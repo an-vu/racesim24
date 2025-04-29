@@ -492,7 +492,7 @@ body {
     }
 }
 
-/*  Animation for Center Card */
+/*  Animation for Right Card */
 @keyframes animate-right {
     100% {
         transform: rotateY(-45deg) translateX(0px);
