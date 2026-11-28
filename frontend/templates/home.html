@@ -29,6 +29,17 @@
                 <p id="weather-condition" class="widget-condition">--</p>
                 <p id="weather-range" class="widget-range">--</p>
             </div>
+
+            <!-- Second page: the weather radar and the forecast lap by lap. Click to flip. -->
+            <div class="radar-page">
+                <canvas id="radar-canvas" class="radar-canvas" role="img" aria-label="Weather radar around the track"></canvas>
+                <div class="radar-info">
+                    <p class="radar-title">Radar</p>
+                    <p id="radar-headline" class="radar-headline">--</p>
+                    <ol id="radar-strip" class="radar-strip" aria-label="Forecast"></ol>
+                </div>
+            </div>
+            <div class="widget-dots" aria-hidden="true"><span></span><span></span></div>
         </section>
 
         <!-- Racing clock: the local time at the track as an LED display, the sun's path

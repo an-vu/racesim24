@@ -1564,9 +1564,109 @@ p {
     background: linear-gradient(180deg, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0) 48%, rgba(0, 0, 0, 0.38));
 }
 
+/* Two pages, like an iPhone widget stack: the photo and the radar. Click to flip. */
+.scene-card {
+    cursor: pointer;
+}
+
+.radar-page {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+}
+
+.scene-card[data-page="radar"] .radar-page {
+    opacity: 1;
+}
+
+.scene-card[data-page="radar"] .widget-content {
+    opacity: 0;
+}
+
+.radar-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.radar-info {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 14px 16px 12px;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+
+.radar-title {
+    color: var(--text-2);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.radar-headline {
+    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.radar-strip {
+    display: flex;
+    justify-content: space-between;
+    margin: auto 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.radar-cell {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    color: var(--text-2);
+    font: 600 10px var(--mono);
+}
+
+.radar-cell svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Page dots, bottom middle */
+.widget-dots {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    z-index: 2;
+    display: flex;
+    gap: 5px;
+    transform: translateX(-50%);
+}
+
+.widget-dots span {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+    transition: background 0.3s;
+}
+
+.scene-card:not([data-page="radar"]) .widget-dots span:first-child,
+.scene-card[data-page="radar"] .widget-dots span:last-child {
+    background: #fff;
+}
+
 .widget-content {
     position: relative;
     z-index: 1;
+    transition: opacity 0.5s ease;
     text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
 }
 

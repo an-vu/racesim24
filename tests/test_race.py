@@ -298,7 +298,7 @@ def test_safety_car_period(race_state, mocker):
     for _ in range(3):
         race_state.next_lap()
     codes = [event.get("code") for event in race_state.events if event["kind"] == "control"]
-    assert codes[-2:] == ["sc_in", "green"]
+    assert "sc_in" in codes and "green" in codes and codes.index("sc_in") < codes.index("green")
     assert race_state.flag() == "green" and not any(car.caution for car in race_state.cars)
 
 def test_race_control_notices(race_state):
@@ -592,3 +592,35 @@ def test_pit_window(race_state):
     race.lap = race.lap_count - 5
     assert race.pit_window(cars[0])["stops"] == 0
     assert race.pit_window(cars[0])["open"] is None
+
+def test_weather_forecast_changes_mid_race(race_state):
+    """The forecast moves the weather on step by step, only to kinds the track allows, with a
+    heads-up from race control first; the racing effects switch over when it changes."""
+    import random
+    from backend.tracks import TRACKS, pick_race_day
+    from backend.weather import NEXT, EFFECTS, WARNING_LAPS, odds
+
+    rng = random.Random(9)
+    changed = 0
+    for _ in range(300):
+        day = pick_race_day(rng, lap_count=267)
+        track = next(t for t in TRACKS if t["id"] == day["id"])
+        allowed = {name for name, _ in odds(track)}
+        previous, last_lap = day["weather"]["condition"], 0
+        for change in day["forecast"]:
+            assert change["condition"] in NEXT[previous] and change["condition"] in allowed
+            assert change["lap"] >= last_lap + 30 and change["lap"] <= 267 - 15
+            previous, last_lap = change["condition"], change["lap"]
+        changed += bool(day["forecast"])
+    assert 100 < changed < 220      # about half the races
+
+    day = pick_race_day(random.Random(1), "spa")
+    day["weather"]["condition"] = "Cloudy"
+    day["forecast"] = [{"lap": 20, "condition": "Rain"}]
+    race_state.set_track(day)
+    race_state.update_weather(20 - WARNING_LAPS)
+    assert race_state.events[-1]["text"] == f"RAIN EXPECTED IN {WARNING_LAPS} LAPS"
+    race_state.update_weather(20)
+    assert race_state.track["weather"]["condition"] == "Rain" and race_state.track["weather"]["surface"] == "Wet"
+    assert race_state.weather is EFFECTS["Rain"] and all(car.weather is EFFECTS["Rain"] for car in race_state.cars)
+    assert race_state.events[-1]["kind"] == "weather" and race_state.events[-1]["code"] == "change"

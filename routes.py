@@ -96,7 +96,7 @@ def initialize_race():
 
     # Always start from a clean race, so pressing START twice can't stack a second field on top
     restart(race)
-    race.set_track(pick_race_day(track_id=track_id))
+    race.set_track(pick_race_day(track_id=track_id, lap_count=race.lap_count))
 
     cars = []
     # Load AI cars from CSV: car numbers and skill ratings. Each race gives the AI
@@ -179,6 +179,7 @@ def get_race_state():
         "winner_quote": race.winner_quote,
         "flag": race.flag(),
         "safety_car": race.safety_car,
+        "forecast": race.upcoming_weather(),
         "cars": cars_data,
         "player_cars_data": player_cars_data
     })

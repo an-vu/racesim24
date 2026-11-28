@@ -5,7 +5,9 @@ import random
 from backend.car import FORCED_PIT_PENALTY, PIT_STOP_TIME, SC_PIT_TIME
 from backend.car_ai import AI
 from backend.radio import CHANCE, messages_this_lap, radio_exchange, radio_line
-from backend.weather import CALM, EFFECTS
+from backend import weather as weather_rules
+from backend.tracks import TRACKS
+from backend.weather import CALM, EFFECTS, WARNING_LAPS
 
 CRASH_CHANCE_IN_1000 = 20  # rolls of 0-20 out of 0-1000: about 2% per lap, 5 or 6 crashes a race
 # A crash brings out the safety car for a few laps. Behind it the field closes up: every lap
@@ -94,6 +96,43 @@ class Race:
         self.weather = EFFECTS.get(track["weather"]["condition"], CALM) if track else CALM
         for car in self.cars:
             car.weather = self.weather
+
+    def upcoming_weather(self):
+        """The weather changes still to come: {"lap", "condition"}, the change after that lap."""
+        return [change for change in (self.track or {}).get("forecast", []) if change["lap"] >= self.lap - 1]
+
+    def update_weather(self, lap):
+        """
+        Moves the weather on when the forecast says so, after a heads-up from race control
+        WARNING_LAPS laps before.
+
+        Args:
+            lap (int): The lap just run.
+        """
+        dry = {"Sunny", "Partly Cloudy", "Cloudy", "Heatwave"}
+        for change in (self.track or {}).get("forecast", []):
+            if change["lap"] - lap == WARNING_LAPS:
+                clearing = change["condition"] in dry and self.track["weather"]["condition"] not in dry
+                text = f"CLEARING IN {WARNING_LAPS} LAPS" if clearing else f"{change['condition'].upper()} EXPECTED IN {WARNING_LAPS} LAPS"
+                self.log_event(lap, text, "weather", code="forecast")
+            elif change["lap"] == lap:
+                self.set_weather(change["condition"], lap)
+
+    def set_weather(self, condition, lap):
+        """
+        Changes the weather mid-race: the racing effects switch over, and the temperature,
+        wind, and humidity follow the new conditions.
+        """
+        weather = self.track["weather"]
+        place = next((track for track in TRACKS if track["id"] == self.track["id"]), None)
+        coolest, warmest = place["temperature"] if place else (60, 80)
+        temperature, high, low = weather_rules.temperatures(condition, coolest, warmest, random)
+        weather.update(condition=condition, temperature=temperature, high=high, low=low,
+                       **weather_rules.air(condition, random), **weather_rules.describe(condition))
+        self.weather = EFFECTS.get(condition, CALM)
+        for car in self.cars:
+            car.weather = self.weather
+        self.log_event(lap, f"{condition.upper()} · TRACK {weather['surface'].upper()}", "weather", code="change")
 
     def add_car(self, car):
         """
@@ -252,6 +291,7 @@ class Race:
         if caution:
             self.count_down_safety_car(lap_run)
         self.maybe_crash(lap_run)
+        self.update_weather(lap_run)
         self.race_control(lap_run)
         self.get_best_time()
         self.record_trace(lap_run)

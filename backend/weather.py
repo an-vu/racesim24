@@ -109,3 +109,47 @@ def describe(condition):
     effect = EFFECTS[condition]
     return {"pace": effect.pace, "wear": effect.wear, "crash": effect.crash,
             "surface": effect.surface, "extreme": condition in EXTREME}
+
+
+# How the weather moves on during a race: each kind and what it can turn into next, one
+# step at a time (sun clouds over, rain builds into a storm, fog lifts, rain turns to snow)
+NEXT = {
+    "Sunny":         ["Partly Cloudy", "Heatwave", "Sandstorm"],
+    "Partly Cloudy": ["Sunny", "Cloudy", "Sandstorm"],
+    "Cloudy":        ["Partly Cloudy", "Rain", "Fog", "Snow"],
+    "Rain":          ["Cloudy", "Downpour", "Thunderstorm", "Hail", "Snow"],
+    "Downpour":      ["Rain", "Thunderstorm", "Typhoon"],
+    "Thunderstorm":  ["Rain", "Downpour", "Hail"],
+    "Hail":          ["Thunderstorm", "Rain"],
+    "Typhoon":       ["Downpour"],
+    "Fog":           ["Cloudy", "Partly Cloudy"],
+    "Snow":          ["Cloudy", "Blizzard", "Rain"],
+    "Blizzard":      ["Snow"],
+    "Sandstorm":     ["Partly Cloudy", "Sunny", "Heatwave"],
+    "Heatwave":      ["Sunny", "Sandstorm"],
+}
+CHANGE_CHANCE = 0.55      # share of races where the weather moves on at least once
+WARNING_LAPS = 10         # race control's heads-up before a change
+
+
+def forecast(track, condition, lap_count, rng):
+    """
+    How the weather will change during a race: none, or one to three steps, each at least
+    30 laps after the last, only to kinds the track's climate allows.
+
+    Returns:
+        list: {"lap", "condition"} for each change, in order. The change comes after that lap.
+    """
+    allowed = {name for name, _ in odds(track)}
+    changes = []
+    if rng.random() >= CHANGE_CHANCE:
+        return changes
+    lap = rng.randint(30, 90)
+    for _ in range(rng.choices([1, 2, 3], weights=[45, 35, 20])[0]):
+        options = [name for name in NEXT.get(condition, []) if name in allowed]
+        if not options or lap > lap_count - 15:
+            break
+        condition = rng.choice(options)
+        changes.append({"lap": lap, "condition": condition})
+        lap += rng.randint(30, 80)
+    return changes

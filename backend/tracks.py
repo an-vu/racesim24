@@ -322,7 +322,7 @@ for _track in TRACKS:
 TRACK_IDS = {track["id"] for track in TRACKS}
 
 
-def pick_race_day(rng=random, track_id=None):
+def pick_race_day(rng=random, track_id=None, lap_count=267):
     """
     Picks a track and the weather for a new race.
 
@@ -334,7 +334,8 @@ def pick_race_day(rng=random, track_id=None):
         dict: The track's id, name, location, outline and start point, the local start
               time ("start_time", minutes after midnight), plus a "weather" dict with the
               condition, temperature, day's high and low (Fahrenheit), the track surface,
-              and what the weather does to the racing (see backend.weather.describe).
+              and what the weather does to the racing (see backend.weather.describe), and the
+              "forecast": how the weather will change during the race (backend.weather.forecast).
     """
     if track_id is None:
         track = rng.choice(TRACKS)
@@ -363,4 +364,5 @@ def pick_race_day(rng=random, track_id=None):
             **weather.air(condition, rng),
             **weather.describe(condition),
         },
+        "forecast": weather.forecast(track, condition, lap_count, rng),
     }

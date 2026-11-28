@@ -179,8 +179,10 @@ function createCircuitBackdrop() {
     const stars = Array.from({ length: 110 }, () => ({
         x: Math.random(), y: Math.random() * 0.42, r: 0.4 + Math.random() * 0.9, phase: Math.random() * 6.3
     }));
-    let clouds = [];
+    let clouds = [];                // each with alpha, easing to target (0 when it's leaving)
     let cloudSprites = [];
+    let oldSprites = null;          // the clouds' last colors, fading out
+    let spriteBlend = 1;
     let cloudKey = '';
 
     // Until there's a race: a made-up field with your two cars in it
@@ -433,16 +435,19 @@ function createCircuitBackdrop() {
     // ---- The sky ----
 
     // A soft cumulus for the sky: round puffs over a flat base, lit on top, shaded below
-    function cloudSprite(top, bottom) {
+    function cloudSprite(top, bottom, seed) {
         const sprite = document.createElement('canvas');
         sprite.width = 520;
         sprite.height = 220;
         const c = sprite.getContext('2d');
-        const puffs = 9 + Math.floor(Math.random() * 5);
+        // A fixed shape for each of the four clouds, so recoloring them for the light doesn't change them
+        let state = seed * 9301 + 49297;
+        const random = () => (state = (state * 9301 + 49297) % 233280) / 233280;
+        const puffs = 9 + Math.floor(random() * 5);
         for (let i = 0; i < puffs; i++) {
-            const x = 90 + Math.random() * 340;
-            const r = 38 + Math.random() * 52 * (1 - Math.abs(x - 260) / 320);
-            const y = 160 - r * (0.55 + Math.random() * 0.4);
+            const x = 90 + random() * 340;
+            const r = 38 + random() * 52 * (1 - Math.abs(x - 260) / 320);
+            const y = 160 - r * (0.55 + random() * 0.4);
             const puff = c.createRadialGradient(x, y, 0, x, y, r);
             puff.addColorStop(0, 'rgba(255, 255, 255, 1)');
             puff.addColorStop(0.6, 'rgba(255, 255, 255, 0.85)');
@@ -477,16 +482,19 @@ function createCircuitBackdrop() {
         if (key === cloudKey) {
             return;
         }
-        const count = Math.round((look.clouds || 0) * 11);
-        const fresh = cloudSprites.length === 0 || clouds.length !== count;
         cloudKey = key;
-        cloudSprites = Array.from({ length: 4 }, () => cloudSprite(top, bottom));
-        if (fresh) {
-            clouds = Array.from({ length: count }, (_, i) => {
-                const y = Math.random() * 0.3;
-                return { sprite: i % 4, x: Math.random() * 1.4 - 0.2, y, size: 1.25 - y * 1.8 + Math.random() * 0.25,
-                         speed: 0.004 + Math.random() * 0.006 };
-            });
+        // New colors fade over the old ones
+        oldSprites = cloudSprites.length ? cloudSprites : null;
+        spriteBlend = oldSprites ? 0 : 1;
+        cloudSprites = Array.from({ length: 4 }, (_, i) => cloudSprite(top, bottom, i + 1));
+        // More cloud fades in where the sky is filling up; less fades out
+        const count = Math.round((look.clouds || 0) * 11);
+        const staying = clouds.filter(cloud => cloud.target > 0);
+        staying.slice(count).forEach(cloud => { cloud.target = 0; });
+        for (let i = staying.length; i < count; i++) {
+            const y = Math.random() * 0.3;
+            clouds.push({ sprite: i % 4, x: Math.random() * 1.4 - 0.2, y, size: 1.25 - y * 1.8 + Math.random() * 0.25,
+                          speed: 0.004 + Math.random() * 0.006, alpha: cloudSprites.length && oldSprites ? 0 : 1, target: 1 });
         }
     }
 
@@ -534,12 +542,18 @@ function createCircuitBackdrop() {
             ctx.fillRect(0, 0, width, height * 0.4);
         }
         const unit = width / 1500;
-        ctx.globalAlpha = 0.55 + 0.4 * light;
+        const base = 0.55 + 0.4 * light;
         clouds.forEach(cloud => {
             const sprite = cloudSprites[cloud.sprite];
             const w = sprite.width * cloud.size * unit;
             const h = sprite.height * cloud.size * unit;
-            ctx.drawImage(sprite, cloud.x * width - w / 2, cloud.y * height - h * 0.55, w, h);
+            const [x, y] = [cloud.x * width - w / 2, cloud.y * height - h * 0.55];
+            if (oldSprites && spriteBlend < 1) {
+                ctx.globalAlpha = base * cloud.alpha * (1 - spriteBlend);
+                ctx.drawImage(oldSprites[cloud.sprite], x, y, w, h);
+            }
+            ctx.globalAlpha = base * cloud.alpha * (oldSprites ? spriteBlend : 1);
+            ctx.drawImage(sprite, x, y, w, h);
         });
         ctx.globalAlpha = 1;
     }
@@ -569,6 +583,14 @@ function createCircuitBackdrop() {
                 cloud.x += cloud.speed * seconds;
                 if (cloud.x > 1.3) cloud.x = -0.3;
             });
+        }
+        // Clouds coming and going fade over a few seconds, and so do their new colors
+        const ease = still ? 1 : Math.min(1, seconds / 3);
+        clouds.forEach(cloud => { cloud.alpha += (cloud.target - cloud.alpha) * (still ? 1 : Math.min(1, seconds * 0.6)); });
+        clouds = clouds.filter(cloud => cloud.target > 0 || cloud.alpha > 0.02);
+        if (spriteBlend < 1) {
+            spriteBlend = Math.min(1, spriteBlend + ease);
+            dirty = true;
         }
         if (!still || dirty || waiting || shown < 1) {
             draw(now / 1000);
@@ -678,6 +700,8 @@ function createWeatherFX(canvas, { glass = false, bolts = false } = {}) {
     let last = 0;
     let parts = [], beads = [], banks = [];
     let flash = 0, nextFlash = 0, bolt = null;
+    let wanted;                              // the kind last asked for
+    let switchTimer = null;
 
     const between = ([low, high]) => low + Math.random() * (high - low);
 
@@ -921,30 +945,53 @@ function createWeatherFX(canvas, { glass = false, bolts = false } = {}) {
     });
 
     return {
-        // kind: a key of WEATHER_FX, or null for none; weatherLook: the haze and its color
+        // kind: a key of WEATHER_FX, or null for none; weatherLook: the haze and its color.
+        // A change of weather fades the old one out and the new one in, rather than cutting.
         set(nextKind, weatherLook = {}) {
-            if (nextKind === kind && running) {
+            if (nextKind === wanted) {
                 return;
             }
-            kind = nextKind;
-            fx = nextKind ? WEATHER_FX[nextKind] : null;
-            look = weatherLook;
-            if (!fx) {
+            const first = wanted === undefined;
+            wanted = nextKind;
+            clearTimeout(switchTimer);
+            if (first || reduceMotion || !fx) {
+                start(nextKind, weatherLook, !first && !reduceMotion);
                 return;
             }
-            resize();
-            seed();
-            if (reduceMotion) {
-                draw(performance.now());
-                return;
-            }
-            if (!running) {
-                running = true;
-                last = performance.now();
-                requestAnimationFrame(frame);
-            }
+            canvas.style.transition = 'opacity 1.4s ease';
+            canvas.style.opacity = '0';
+            switchTimer = setTimeout(() => start(nextKind, weatherLook, true), 1400);
         }
     };
+
+    function start(nextKind, weatherLook, fadeIn) {
+        kind = nextKind;
+        fx = nextKind ? WEATHER_FX[nextKind] : null;
+        look = weatherLook;
+        if (!fx) {
+            canvas.style.opacity = '';
+            return;
+        }
+        resize();
+        seed();
+        if (fadeIn) {
+            canvas.style.transition = 'none';
+            canvas.style.opacity = '0';
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                canvas.style.transition = 'opacity 1.6s ease';
+                canvas.style.opacity = '';
+            }));
+        }
+        if (reduceMotion) {
+            draw(performance.now());
+            return;
+        }
+        if (!running) {
+            running = true;
+            last = performance.now();
+            requestAnimationFrame(frame);
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -2145,6 +2192,9 @@ function initializeHomePage() {
         }
         renderLog(data);
         renderBrief(data);
+        if (data.track) {
+            renderRadar(data);
+        }
         if (centerView === 'trace') {
             loadTrace();
         }
@@ -2187,12 +2237,8 @@ function initializeHomePage() {
         }
         shownTrackId = track.id;
 
-        const weather = track.weather;
-        document.getElementById('weather-widget').dataset.weather = weather.condition;
         setMarquee(document.getElementById('track-name'), track.name);
         document.getElementById('track-location').textContent = track.location;
-        document.getElementById('weather-temp').textContent = `${weather.temperature}°`;
-        document.getElementById('weather-range').textContent = `H:${weather.high}° L:${weather.low}°`;
         // The photo shows once it has loaded and the first grading is on
         const photo = document.getElementById('scene-photo');
         photo.classList.remove('is-ready');
@@ -2203,6 +2249,174 @@ function initializeHomePage() {
         shownPhase = null;
 
         setUpMap(track);
+    }
+
+    // ---- Weather radar ----
+    // The weather widget's second page, like the radar in Apple Weather: the track in the
+    // middle of a dark map, rain (or snow, or sand) drifting toward it before the weather
+    // turns and away after it clears, and below, the forecast lap by lap like the hourly
+    // strip. Click the widget (or its dots) to flip pages; it turns to the radar by itself
+    // when a change is near, and back once it has come.
+
+    const radarCard = document.getElementById('weather-widget');
+    const radarCanvas = document.getElementById('radar-canvas');
+    const radarContext = radarCanvas.getContext('2d');
+    const radarHeadline = document.getElementById('radar-headline');
+    const radarStrip = document.getElementById('radar-strip');
+    const DRY = new Set(['Sunny', 'Partly Cloudy', 'Cloudy', 'Heatwave']);
+    const RADAR_COLORS = {   // what each kind of weather looks like on the radar: inner and outer color
+        'Rain': ['#30d158', '#1f8a3e'], 'Downpour': ['#ffd60a', '#30d158'], 'Thunderstorm': ['#ff453a', '#ffd60a'],
+        'Hail': ['#ff2d92', '#ff453a'], 'Typhoon': ['#ff453a', '#ff9f0a'], 'Snow': ['#ffffff', '#9fd3ff'],
+        'Blizzard': ['#ffffff', '#cfe6ff'], 'Sandstorm': ['#ffb35c', '#b36b2a'], 'Fog': ['#c7ccd6', '#7d8594']
+    };
+    const radar = { page: 'photo', autoFor: null, outline: null, outlineKey: '', running: false, data: null };
+
+    function showWidgetPage(page) {
+        radar.page = page;
+        radarCard.dataset.page = page;
+        if (page === 'radar' && !radar.running) {
+            radar.running = true;
+            requestAnimationFrame(radarFrame);
+        }
+    }
+    radarCard.addEventListener('click', () => {
+        radar.autoFor = null;
+        showWidgetPage(radar.page === 'photo' ? 'radar' : 'photo');
+    });
+
+    // The condition on a given lap, from the forecast
+    function conditionAt(data, lap) {
+        let condition = data.track.weather.condition;
+        (data.forecast || []).forEach(change => {
+            if (change.lap < lap) condition = change.condition;
+        });
+        return condition;
+    }
+
+    function renderRadar(data) {
+        radar.data = data;
+        const lapsRun = data.lap - 1;
+        const next = (data.forecast || []).find(change => change.lap >= lapsRun);
+        const now = data.track.weather.condition;
+        if (next) {
+            const laps = Math.max(1, next.lap - lapsRun);
+            radarHeadline.textContent = DRY.has(next.condition) && !DRY.has(now)
+                ? `Clearing in ~${laps} lap${laps > 1 ? 's' : ''}` : `${next.condition} in ~${laps} lap${laps > 1 ? 's' : ''}`;
+        } else {
+            radarHeadline.textContent = DRY.has(now) ? 'No change expected' : `${now} for the rest of the race`;
+        }
+        // The forecast strip: now, then every 10 laps
+        const cells = [0, 10, 20, 30, 40].filter(ahead => lapsRun + ahead <= data.lap_count).map(ahead => {
+            const lap = lapsRun + ahead;
+            const cell = el('li', 'radar-cell');
+            const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            icon.setAttribute('viewBox', '0 0 24 24');
+            icon.innerHTML = lookOf(conditionAt(data, lap + 1)).icon;
+            cell.append(el('span', 'radar-when', ahead === 0 ? 'Now' : `L${lap}`), icon);
+            return cell;
+        });
+        radarStrip.replaceChildren(...cells);
+
+        // Turn to the radar by itself when a change is near, and back a few laps after it
+        if (next && next.lap - lapsRun <= 12 && radar.autoFor !== next.lap && radar.page === 'photo') {
+            radar.autoFor = next.lap;
+            showWidgetPage('radar');
+        } else if (radar.autoFor !== null && lapsRun - radar.autoFor >= 4 && radar.page === 'radar') {
+            radar.autoFor = null;
+            showWidgetPage('photo');
+        }
+    }
+
+    // A cluster of soft cells for a band of weather, the same shape each frame
+    const BAND = Array.from({ length: 16 }, (_, i) => {
+        const angle = i * 2.399;              // spread round in a sunflower pattern
+        const reach = Math.sqrt(i / 16);
+        return { dx: Math.cos(angle) * reach, dy: Math.sin(angle) * reach * 1.6, size: 0.5 + ((i * 37) % 10) / 20 };
+    });
+
+    function drawBand(ctx, condition, cx, cy, scale, time, strength) {
+        const colors = RADAR_COLORS[condition];
+        if (!colors || strength <= 0) {
+            return;
+        }
+        BAND.forEach((cell, i) => {
+            const wobble = Math.sin(time * 0.6 + i) * 0.04;
+            const x = cx + (cell.dx + wobble) * scale;
+            const y = cy + cell.dy * scale * 0.55;
+            const r = cell.size * scale * 0.55;
+            const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
+            glow.addColorStop(0, colors[0]);
+            glow.addColorStop(0.45, colors[1]);
+            glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.globalAlpha = 0.32 * strength;
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+    }
+
+    function radarFrame(now) {
+        if (radar.page !== 'radar' || !radar.data) {
+            radar.running = false;
+            return;
+        }
+        const data = radar.data;
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const w = radarCanvas.clientWidth;
+        const h = radarCanvas.clientHeight;
+        if (radarCanvas.width !== Math.round(w * ratio)) {
+            radarCanvas.width = Math.round(w * ratio);
+            radarCanvas.height = Math.round(h * ratio);
+        }
+        const ctx = radarContext;
+        const time = now / 1000;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        // A dark map with a faint grid
+        const ground = ctx.createLinearGradient(0, 0, w, h);
+        ground.addColorStop(0, '#0f2236');
+        ground.addColorStop(1, '#0a1622');
+        ctx.fillStyle = ground;
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 22) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, h); ctx.stroke(); }
+        for (let y = 0; y < h; y += 22) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); ctx.stroke(); }
+
+        // The weather: what's here now over the track, and what's coming drifting in from the west
+        const cx = w * 0.62;
+        const cy = h * 0.42;
+        const lapsRun = data.lap - 1;
+        const next = (data.forecast || []).find(change => change.lap >= lapsRun);
+        const nowCondition = data.track.weather.condition;
+        const drift = (time * 3) % 30;
+        drawBand(ctx, nowCondition, cx + drift - 15, cy, w * 0.55, time, 1);
+        if (next) {
+            const laps = Math.max(0, next.lap - lapsRun);
+            const away = Math.min(1, laps / 30);
+            drawBand(ctx, next.condition, cx - away * w * 0.95, cy, w * 0.5, time, 1 - away * 0.3);
+        }
+
+        // The track in white, with a dot where it is
+        const outline = data.track.outline;
+        if (radar.outlineKey !== outline) {
+            radar.outlineKey = outline;
+            radar.outline = new Path2D(outline);
+        }
+        const scale = Math.min(w * 0.28 / 400, h * 0.28 / 160);
+        ctx.save();
+        ctx.translate(cx - 200 * scale, cy - 80 * scale);
+        ctx.scale(scale, scale);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.lineWidth = 2.2 / scale;
+        ctx.stroke(radar.outline);
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff';
+        ctx.fill();
+        requestAnimationFrame(radarFrame);
     }
 
     // ---- Track scene and race clock ----
@@ -2249,10 +2463,14 @@ function initializeHomePage() {
         backdrop.setScene(hour, weather.condition);
         map.fog = weatherLook.haze || 0;
 
-        // Text that changes with the time of day: a clear night shows a moon
+        // Text that changes with the time of day and the weather: a clear night shows a moon
         const phase = phaseOf(hour);
-        if (phase !== shownPhase) {
-            shownPhase = phase;
+        const sceneKey = `${phase}|${weather.condition}|${weather.temperature}`;
+        if (sceneKey !== shownPhase) {
+            shownPhase = sceneKey;
+            sceneCard.dataset.weather = weather.condition;
+            document.getElementById('weather-temp').textContent = `${weather.temperature}°`;
+            document.getElementById('weather-range').textContent = `H:${weather.high}° L:${weather.low}°`;
             const night = light < 0.3;
             const look = WEATHER[weather.condition] || WEATHER['Sunny'];
             const icon = !night ? look.icon
@@ -2327,6 +2545,7 @@ function initializeHomePage() {
         phase: 0,               // laps the field has cruised
         flag: 'green',
         fog: 0,                 // fog or dust, 0 to 1: the far road fades out sooner
+        fogShown: 0,            // easing toward it, so fog rolls in
         view: ['track', '1', '2'].includes(localStorage.getItem('mapView')) ? localStorage.getItem('mapView') : '1',
         camera: null,           // the camera last drawn with
         from: null,             // the camera being left when the view changes
@@ -2365,7 +2584,148 @@ function initializeHomePage() {
         map.heading = null;
         map.from = null;
         map.blend = 1;
+        map.profile = speedProfile(track.series);
         sizeMap();
+    }
+
+    // ---- Speed trace ----
+    // How fast a car goes round the lap, worked out from the track's shape: every point gets
+    // a top speed from how tight the bend is there, then passes round the lap limit how
+    // hard a car can speed up and brake, which gives each corner its braking zone. Speeds
+    // run between the series' slowest corner and top speed (an F1 hairpin to the end of a
+    // straight; ovals never slow down much). The speeds go in race order from the line.
+
+    const SERIES_SPEED = {   // slowest corner and top speed, mph
+        'Formula 1': [50, 205], 'Street': [45, 185], 'Road course': [60, 190], 'Oval': [160, 200], 'Figure 8': [70, 150]
+    };
+    const PROFILE_POINTS = 360;
+
+    function speedProfile(series) {
+        const [slowest, fastest] = SERIES_SPEED[series] || SERIES_SPEED['Formula 1'];
+        const points = Array.from({ length: PROFILE_POINTS }, (_, k) => onTrack(k / PROFILE_POINTS));
+        const headings = points.map((point, k) => {
+            const next = points[(k + 1) % PROFILE_POINTS];
+            return Math.atan2(next[1] - point[1], next[0] - point[0]);
+        });
+        // How sharply the track turns at each point, smoothed over a short stretch
+        const bend = headings.map((heading, k) => Math.abs(turn(headings[(k - 1 + PROFILE_POINTS) % PROFILE_POINTS], heading)));
+        const smooth = bend.map((_, k) => {
+            let sum = 0;
+            for (let d = -4; d <= 4; d++) sum += bend[(k + d + PROFILE_POINTS) % PROFILE_POINTS];
+            return sum / 9;
+        });
+        const sharpest = Math.max(...smooth) || 1;
+        const reach = fastest / slowest - 1;
+        let speed = smooth.map(b => fastest / (1 + reach * b / sharpest));
+        // Speeding up takes about 15% of a lap from slowest to fastest; braking about 5%
+        const accel = (fastest ** 2 - slowest ** 2) / (2 * 0.15 * PROFILE_POINTS);
+        const brake = (fastest ** 2 - slowest ** 2) / (2 * 0.05 * PROFILE_POINTS);
+        const corner = speed.slice();
+        for (let pass = 0; pass < 2; pass++) {
+            for (let k = 0; k < PROFILE_POINTS * 2; k++) {
+                const i = k % PROFILE_POINTS;
+                const before = speed[(i - 1 + PROFILE_POINTS) % PROFILE_POINTS];
+                speed[i] = Math.min(speed[i], Math.sqrt(before ** 2 + 2 * accel));
+            }
+        }
+        const flat = speed.slice();
+        for (let pass = 0; pass < 2; pass++) {
+            for (let k = PROFILE_POINTS * 2; k > 0; k--) {
+                const i = k % PROFILE_POINTS;
+                const after = speed[(i + 1) % PROFILE_POINTS];
+                speed[i] = Math.min(speed[i], Math.sqrt(after ** 2 + 2 * brake));
+            }
+        }
+        // Where braking pulled the speed down, for the red braking zones
+        const braking = speed.map((value, i) => value < flat[i] - 1);
+        return { speed, braking, corner, slowest, fastest };
+    }
+
+    // Speed at a point of the lap, in mph, slowed by the weather and capped behind the safety car
+    function speedAt(laps) {
+        const profile = map.profile;
+        const share = ((laps % 1) + 1) % 1;
+        const t = share * PROFILE_POINTS;
+        const i = Math.floor(t) % PROFILE_POINTS;
+        const value = profile.speed[i] + (profile.speed[(i + 1) % PROFILE_POINTS] - profile.speed[i]) * (t - Math.floor(t));
+        const weather = raceData && raceData.track ? raceData.track.weather : null;
+        const slowed = value * (weather ? 30.5 / (30.5 + weather.pace * 3) : 1);
+        return map.flag === 'sc' ? Math.min(slowed, 110) : slowed;
+    }
+
+    // The strip along the bottom of the map while following a car: the lap's speed, braking
+    // zones in red, where the car is now, and its speed in big numbers like a GPS
+    function drawSpeedTrace(context, laps, color, opacity) {
+        const profile = map.profile;
+        if (!profile) {
+            return;
+        }
+        const height = Math.max(22, Math.min(40, map.height * 0.2));
+        const top = map.height - height - 4;
+        const left = 96;
+        const right = map.width - 14;
+        const metric = !/^en-(US|GB|LR|MM)/.test(navigator.language || '');
+        const now = speedAt(laps);
+        context.save();
+        context.globalAlpha = opacity;
+
+        // The panel
+        context.beginPath();
+        context.roundRect(8, top - 2, map.width - 16, height + 4, 10);
+        context.fillStyle = 'rgba(10, 12, 22, 0.55)';
+        context.fill();
+
+        // The big readout
+        context.fillStyle = '#fff';
+        context.font = `800 ${Math.round(height * 0.62)}px ${mapFont}`;
+        context.textAlign = 'right';
+        context.textBaseline = 'alphabetic';
+        const shown = metric ? now * 1.609 : now;
+        context.fillText(Math.round(shown), left - 30, top + height * 0.78);
+        context.font = `700 9.5px ${mapFont}`;
+        context.fillStyle = 'rgba(235, 235, 245, 0.6)';
+        context.textAlign = 'left';
+        context.fillText(metric ? 'km/h' : 'mph', left - 26, top + height * 0.78);
+
+        // Speed through the lap: white where it's flat out or speeding up, red under braking
+        const xOf = k => left + (k / PROFILE_POINTS) * (right - left);
+        const yOf = mph => top + height - 3 - ((mph - profile.slowest * 0.8) / (profile.fastest - profile.slowest * 0.8)) * (height - 6);
+        context.lineWidth = 1.6;
+        context.lineJoin = 'round';
+        for (const braking of [false, true]) {
+            context.beginPath();
+            let drawing = false;
+            for (let k = 0; k <= PROFILE_POINTS; k++) {
+                const i = k % PROFILE_POINTS;
+                if (profile.braking[i] === braking) {
+                    const [x, y] = [xOf(k), yOf(profile.speed[i])];
+                    if (drawing) context.lineTo(x, y); else context.moveTo(x, y);
+                    drawing = true;
+                } else {
+                    drawing = false;
+                }
+            }
+            context.strokeStyle = braking ? 'rgba(255, 69, 58, 0.95)' : 'rgba(255, 255, 255, 0.75)';
+            context.stroke();
+        }
+
+        // Where the car is on it
+        const share = ((laps % 1) + 1) % 1;
+        const x = xOf(share * PROFILE_POINTS);
+        context.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        context.lineWidth = 1;
+        context.beginPath();
+        context.moveTo(x, top + 2);
+        context.lineTo(x, top + height - 2);
+        context.stroke();
+        context.beginPath();
+        context.arc(x, yOf(profile.speed[Math.floor(share * PROFILE_POINTS) % PROFILE_POINTS]), 3.5, 0, Math.PI * 2);
+        context.fillStyle = color;
+        context.fill();
+        context.lineWidth = 1.5;
+        context.strokeStyle = '#fff';
+        context.stroke();
+        context.restore();
     }
 
     // A point on the outline, by share of the way along it
@@ -2485,7 +2845,7 @@ function initializeHomePage() {
         const target = -Math.PI / 2 - roadAhead(laps);
         map.heading = map.heading === null ? target : map.heading + turn(map.heading, target) * (1 - Math.exp(-dt / 0.35));
         return { cx, cy, angle: map.heading, tilt: MAP_VIEWS.follow.tilt * Math.PI / 180,
-                 scale: map.width / (map.box.size * 0.62), ax: map.width / 2, ay: map.height * 0.72, follow: 1 };
+                 scale: map.width / (map.box.size * 0.62), ax: map.width / 2, ay: map.height * 0.6, follow: 1 };
     }
 
     function mixCameras(a, b, t) {
@@ -2785,12 +3145,21 @@ function initializeHomePage() {
         context.globalCompositeOperation = 'destination-in';
         const fade = context.createLinearGradient(0, 0, 0, map.height);
         fade.addColorStop(0, 'rgba(0, 0, 0, 0)');
-        fade.addColorStop(Math.min(0.85, 0.1 + 0.32 * camera.follow + map.fog * 0.35), '#000');
+        map.fogShown += (map.fog - map.fogShown) * Math.min(1, dt * 0.4);
+        fade.addColorStop(Math.min(0.85, 0.1 + 0.32 * camera.follow + map.fogShown * 0.35), '#000');
         fade.addColorStop(0.92, '#000');
         fade.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
         context.fillStyle = fade;
         context.fillRect(0, 0, map.width, map.height);
         context.globalCompositeOperation = 'source-over';
+
+        // The speed trace, fading in as the camera reaches the car it follows
+        if (following && camera.follow > 0.3) {
+            const car = [...map.cars.values()].find(c => c.slot === following);
+            if (car) {
+                drawSpeedTrace(context, map.phase - car.behind, mapColors[following], Math.min(1, (camera.follow - 0.3) / 0.5));
+            }
+        }
     }
 
     let lastMapFrame = 0;
