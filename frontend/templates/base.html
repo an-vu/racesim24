@@ -7,10 +7,16 @@
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     </head>
     <body id="{% block page_id %}{% endblock %}">
-        <!-- Drifting colors and speed streaks behind everything (pure CSS) -->
+        <!-- Drifting colors and speed streaks on a curved wall behind everything (pure CSS) -->
         <div class="backdrop" aria-hidden="true">
-            <div class="streaks streaks-far"></div>
-            <div class="streaks streaks-near"></div>
+            {% for side in ('left', 'right') %}
+            <div class="wall wall-{{ side }}">
+                <div class="wall-clip"><div class="streaks streaks-far"></div><div class="streaks streaks-near"></div></div>
+                <div class="wall">
+                    <div class="wall-clip"><div class="streaks streaks-far"></div><div class="streaks streaks-near"></div></div>
+                </div>
+            </div>
+            {% endfor %}
         </div>
 
         {% block content %}{% endblock %}

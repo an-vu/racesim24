@@ -121,3 +121,38 @@ def test_race_feed(client):
     events = client.get('/api/race').get_json()["events"]
     assert events[0]["text"] == "Green flag"
     assert {"lap": 1, "text": "Ann pitted", "kind": "pit", "player": True} in events
+
+def test_race_has_track_and_weather(client):
+    """Every race is set at a track, with race-day weather."""
+    start(client)
+    track = client.get('/api/race').get_json()["track"]
+
+    assert track["name"] and track["location"] and track["outline"].startswith("M")
+    weather = track["weather"]
+    assert weather["condition"] in {"Sunny", "Partly Cloudy", "Cloudy", "Rain"}
+    assert weather["low"] < weather["temperature"] <= weather["high"]
+    assert weather["surface"] == ("Wet" if weather["condition"] == "Rain" else "Dry")
+
+    client.post('/api/race/reset')
+    assert client.get('/api/race').get_json()["track"] is None
+
+def test_players_can_pick_the_track(client):
+    """The setup page can choose the track; "random" or nothing picks one at random."""
+    for track_id in ("daytona", "martinsville"):
+        response = client.post('/initialize_race', json={**PLAYERS, "track": track_id})
+        assert response.status_code == 200
+        assert client.get('/api/race').get_json()["track"]["id"] == track_id
+
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "random"}).status_code == 200
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "monza"}).status_code == 400
+
+def test_setup_page_lists_tracks(client):
+    """The setup page offers every track."""
+    page = client.get('/').get_data(as_text=True)
+    for name in ("Daytona", "Indianapolis", "Bristol", "Martinsville"):
+        assert name in page
+
+def test_about_shows_version(client):
+    """The About panel shows the release name from the VERSION file."""
+    start(client)
+    assert routes.read_version() in client.get('/home').get_data(as_text=True)

@@ -270,3 +270,17 @@ def test_crash_halves_gaps():
     race.crash()
 
     assert [car.total_race_time for car in race.get_standings()] == pytest.approx([100.0, 105.0, 105.5, 125.4])
+
+def test_every_track_and_condition_can_come_up():
+    """Over many races, every track and every kind of weather shows up, with sensible temperatures."""
+    import random
+    from backend.tracks import TRACKS, CONDITIONS, pick_race_day
+
+    rng = random.Random(24)
+    days = [pick_race_day(rng) for _ in range(400)]
+
+    assert {day["id"] for day in days} == {track["id"] for track in TRACKS}
+    assert {day["weather"]["condition"] for day in days} == {name for name, _ in CONDITIONS}
+    for day in days:
+        weather = day["weather"]
+        assert weather["low"] < weather["temperature"] <= weather["high"]

@@ -8,7 +8,7 @@ It is built with Flask and plain JavaScript.
 
 ## How the Game Works
 
-1. Enter a name for each player and pick profile pictures, then press **Start Race**.
+1. Enter a name for each player, pick profile pictures and a track, then press **Start Race**.
 2. Press **Auto Play** to run the race, or **Advance Lap** to go one lap at a time. Auto-play pauses when a player car runs low on tires or fuel, so you can decide when to pit. **Advance Lap x10** and **Skip to Final Lap** move faster.
 3. Manage each car from its control card:
    - **Strategy** runs from 1 (conserve) to 5 (attack). Higher levels are faster per lap but wear the tires sooner, so they need more pit stops: about 4 stops at level 1 and 8 at level 5.
@@ -23,6 +23,8 @@ Things to watch for during a race:
 - **Dirty air** costs time when a car is within 0.4 seconds of the car ahead. Good passers, and cars pushing harder than the car ahead, lose less.
 - **Crashes** happen about 5 times a race. A crash halves every gap in the field and sends the crashed car to the back.
 - **The race feed** above the standings shows crashes, pit stops, and penalties as they happen.
+
+Each race runs at the track you pick (Daytona, Indianapolis, Bristol, or Martinsville, or Random) with its own weather, shown in the widget at the top left. The map above the standings shows every car on the track. The weather is for show and does not change the racing yet.
 
 **Export to CSV** downloads the current standings, and **Reset Race** returns to the setup page.
 

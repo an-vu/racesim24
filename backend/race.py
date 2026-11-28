@@ -32,6 +32,7 @@ class Race:
         self.lap_data = {} # init dictionary for lap data
         self.starting_gaps = [i * 0.2 for i in range(16)]
         self.events = [] # race feed: crashes, pit stops, penalties
+        self.track = None # track and weather, picked when the race is set up
 
     def log_event(self, lap, text, kind, car=None):
         """
@@ -301,6 +302,7 @@ def restart(race_instance):
     race_instance.standings = []
     race_instance.lap_data = {} # init dictionary for lap data
     race_instance.events = []
+    race_instance.track = None
     race_instance.starting_gaps = [i * 0.2 for i in range(16)] # re init for reset
     print("Race has been reset.")
 

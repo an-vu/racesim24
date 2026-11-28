@@ -5,12 +5,23 @@
 
 {% block content %}
 <main class="dashboard">
-    <!-- Left: game menu -->
+    <!-- Left: track and weather widget, then the game menu -->
     <aside class="side side-left">
+        <section id="weather-widget" class="card widget" data-sky="sunny">
+            <p id="track-name" class="widget-track">--</p>
+            <p id="track-location" class="widget-location">--</p>
+            <div class="widget-main">
+                <span id="weather-temp" class="widget-temp">--</span>
+                <span id="weather-icon" class="widget-icon" aria-hidden="true"></span>
+            </div>
+            <p id="weather-condition" class="widget-condition">--</p>
+            <p id="weather-range" class="widget-range">--</p>
+        </section>
+
         <section class="card">
             <h2 class="card-title">RaceSim 24</h2>
 
-            <div class="btn-column">
+            <div id="menu-panel" class="btn-column">
                 <button id="lapx10-button" class="btn">Advance Lap x10</button>
                 <button id="skip-button" class="btn">Skip to Final Lap</button>
                 <button id="save-button" class="btn">Save</button>
@@ -20,7 +31,7 @@
                 <button id="about-button" class="btn" aria-expanded="false" aria-controls="about-panel">About</button>
             </div>
 
-            <!-- Shown and hidden by the About button -->
+            <!-- Takes the place of the buttons when About is pressed -->
             <div id="about-panel" class="about-panel" hidden>
                 <p>RaceSim 24 is a Flask-based race simulation platform using real-world racer data.</p>
 
@@ -32,18 +43,35 @@
                     <li>An Vu</li>
                 </ul>
 
-                <p class="muted small">Update November 27, 2026</p>
+                <p class="muted small">{{ version }}</p>
 
                 <a class="btn" href="https://github.com/an-vu/racesim24" target="_blank" rel="noopener">GitHub</a>
+                <button id="about-back-button" class="btn btn-ghost">&lsaquo; Back</button>
             </div>
         </section>
 
         <button id="clock-button" class="btn btn-ghost" title="Click to switch between time and date">--:--</button>
     </aside>
 
-    <!-- Center: standings and lap controls -->
+    <!-- Center: track map, standings, and lap controls -->
     <section class="side side-center">
-        <section class="card">
+        <section class="card map-card">
+            <div class="map-status">
+                <p class="map-label">Leader</p>
+                <p id="map-leader" class="map-value">--</p>
+                <p class="map-label">Laps left</p>
+                <p id="map-laps-left" class="map-value">--</p>
+            </div>
+            <svg id="track-map" class="track-map" viewBox="0 0 400 160" role="img" aria-label="Track map with every car's position">
+                <path id="track-outline" class="track-asphalt" d=""></path>
+                <path id="track-line" class="track-line" d=""></path>
+                <line id="track-start" class="track-start" x1="0" y1="0" x2="0" y2="0"></line>
+                <g id="track-cars"></g>
+            </svg>
+            <ul id="map-legend" class="map-legend"></ul>
+        </section>
+
+        <section class="card standings-card">
             <header class="card-header">
                 <h2 id="standings-title" class="card-title">Lap 1 of 267</h2>
                 <p id="race-feed" class="race-feed" aria-live="polite"></p>
@@ -65,7 +93,7 @@
             </table>
         </section>
 
-        <div class="lap-controls">
+        <div class="lap-controls ornament">
             <button id="nav-prev-button" class="btn btn-ghost" aria-label="Previous lap">&lsaquo;</button>
             <button id="autoplay-button" class="btn" aria-pressed="false">&#9654; Auto Play</button>
             <button id="lap-button" class="btn btn-primary">Advance Lap</button>

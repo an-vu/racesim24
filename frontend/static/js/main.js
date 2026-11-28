@@ -5,6 +5,28 @@ const LOW_TIRE = 15;                // percent: warn and pause auto-play at or b
 const LOW_FUEL = 10;                // percent
 const AUTO_PLAY_DELAY_MS = 350;     // pause between laps while auto-play runs
 const PROFILE_IMAGES = Array.from({ length: 12 }, (_, i) => `profile${i + 1}.png`);
+const DEFAULT_LAP_TIME = 30.5;     // seconds, used on the map before any lap has run
+const MAP_MIN_SPACING = 0.018;     // share of a lap: keeps close cars from hiding each other on the map
+
+// Weather icons for the track widget, drawn inline so there is nothing to download
+const SUN = '<circle cx="12" cy="12" r="4.5" fill="#FFD60A"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="#FFD60A" stroke-width="1.8" stroke-linecap="round"/>';
+const CLOUD = '<path d="M7.5 19h9.5a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 10.2 4.4 4.4 0 0 0 7.5 19z" fill="#fff"/>';
+const WEATHER = {
+    'Sunny': { sky: 'sunny', icon: SUN },
+    'Partly Cloudy': { sky: 'partly', icon: '<g transform="translate(-3 -4) scale(.85)">' + SUN + '</g>' + CLOUD },
+    'Cloudy': { sky: 'cloudy', icon: CLOUD },
+    'Rain': { sky: 'rain', icon: '<g transform="translate(0 -3)">' + CLOUD + '</g><path d="M9 19l-1 2.5M13 19l-1 2.5M17 19l-1 2.5" stroke="#64D2FF" stroke-width="1.8" stroke-linecap="round"/>' }
+};
+
+// Buttons brighten where the pointer is
+document.addEventListener('pointermove', event => {
+    const button = event.target.closest && event.target.closest('.btn');
+    if (button) {
+        const box = button.getBoundingClientRect();
+        button.style.setProperty('--mx', `${event.clientX - box.left}px`);
+        button.style.setProperty('--my', `${event.clientY - box.top}px`);
+    }
+}, { passive: true });
 
 document.addEventListener('DOMContentLoaded', () => {
     const pages = {
@@ -115,6 +137,19 @@ function initializeSetupPage() {
         });
     });
 
+    // Track picker: one choice at a time, remembered for next time
+    const trackOptions = [...document.querySelectorAll('.track-option')];
+    let chosenTrack = localStorage.getItem('track') || 'random';
+    function chooseTrack(id) {
+        if (!trackOptions.some(option => option.dataset.track === id)) {
+            id = 'random';
+        }
+        chosenTrack = id;
+        trackOptions.forEach(option => option.setAttribute('aria-checked', String(option.dataset.track === id)));
+    }
+    trackOptions.forEach(option => option.addEventListener('click', () => chooseTrack(option.dataset.track)));
+    chooseTrack(chosenTrack);
+
     async function startRace() {
         const missing = players.filter(player => !player.name.value.trim());
         if (missing.length) {
@@ -130,11 +165,13 @@ function initializeSetupPage() {
         players.forEach((player, i) => {
             localStorage.setItem(`player${i + 1}Picture`, PROFILE_IMAGES[player.imageIndex]);
         });
+        localStorage.setItem('track', chosenTrack);
 
         try {
             const data = await postJSON('/initialize_race', {
                 player1_name: players[0].name.value.trim(),
-                player2_name: players[1].name.value.trim()
+                player2_name: players[1].name.value.trim(),
+                track: chosenTrack
             });
             if (data.status === 'success') {
                 window.location.href = '/home';
@@ -198,6 +235,160 @@ function initializeHomePage() {
         fillStandings(data.cars);
         renderPlayerCards(data.cars);
         renderFeed(data.events || []);
+        if (data.track) {
+            renderTrack(data.track);
+            renderMap(data);
+        }
+    }
+
+    // ---- Track and weather widget ----
+
+    let shownTrackId = null;
+
+    function renderTrack(track) {
+        if (track.id === shownTrackId) {
+            return;
+        }
+        shownTrackId = track.id;
+
+        const weather = track.weather;
+        const look = WEATHER[weather.condition] || WEATHER['Sunny'];
+        document.getElementById('weather-widget').dataset.sky = look.sky;
+        document.getElementById('track-name').textContent = track.name;
+        document.getElementById('track-location').textContent = track.location;
+        document.getElementById('weather-temp').textContent = `${weather.temperature}°`;
+        document.getElementById('weather-icon').innerHTML = `<svg viewBox="0 0 24 24">${look.icon}</svg>`;
+        document.getElementById('weather-condition').textContent = `${weather.condition} · Track ${weather.surface.toLowerCase()}`;
+        document.getElementById('weather-range').textContent = `H:${weather.high}° L:${weather.low}°`;
+
+        setUpMap(track);
+    }
+
+    // ---- Track map ----
+    // Every car sits on the outline by its time gap to the leader: the leader is at the
+    // start/finish line and a car one second back is one second's worth of track behind.
+
+    const mapOutline = document.getElementById('track-outline');
+    const mapLine = document.getElementById('track-line');
+    const mapStart = document.getElementById('track-start');
+    const mapCars = document.getElementById('track-cars');
+    const mapLegend = document.getElementById('map-legend');
+    const carDots = new Map();   // car number -> { group, x, y }
+    let trackLength = 0;
+    let startDistance = 0;
+
+    function setUpMap(track) {
+        mapOutline.setAttribute('d', track.outline);
+        mapLine.setAttribute('d', track.outline);
+        trackLength = mapOutline.getTotalLength();
+
+        // Find how far along the outline the start/finish line is
+        const [sx, sy] = track.start;
+        let best = Infinity;
+        for (let d = 0; d <= trackLength; d += trackLength / 400) {
+            const point = mapOutline.getPointAtLength(d);
+            const distance = (point.x - sx) ** 2 + (point.y - sy) ** 2;
+            if (distance < best) {
+                best = distance;
+                startDistance = d;
+            }
+        }
+
+        // A short line across the track at the start/finish
+        const a = mapOutline.getPointAtLength(startDistance);
+        const b = mapOutline.getPointAtLength((startDistance + 1) % trackLength);
+        const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        const nx = -(b.y - a.y) / length * 9;
+        const ny = (b.x - a.x) / length * 9;
+        mapStart.setAttribute('x1', a.x - nx);
+        mapStart.setAttribute('y1', a.y - ny);
+        mapStart.setAttribute('x2', a.x + nx);
+        mapStart.setAttribute('y2', a.y + ny);
+    }
+
+    function carDot(car) {
+        if (carDots.has(car.number)) {
+            return carDots.get(car.number);
+        }
+        const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        group.classList.add('map-car');
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('r', isPlayer(car) ? 7 : 3.5);
+        group.appendChild(circle);
+        if (isPlayer(car)) {
+            group.classList.add('is-player', `player-${car.ai_or_player}`);
+            const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            label.textContent = car.number;
+            group.appendChild(label);
+        }
+        mapCars.appendChild(group);
+        const dot = { group, x: null, y: null };
+        carDots.set(car.number, dot);
+        return dot;
+    }
+
+    function renderMap(data) {
+        if (!trackLength || data.cars.length === 0) {
+            return;
+        }
+        const lapsRun = data.lap - 1;
+        const lapTime = lapsRun > 0 ? data.cars[0].total_race_time / lapsRun : DEFAULT_LAP_TIME;
+
+        // Gap to the leader from total race time, which is right even before the first lap
+        const leaderTime = data.cars[0].total_race_time;
+        const gapOf = car => car.total_race_time - leaderTime;
+
+        // Cars are in race order, so each one sits at least a little behind the car ahead
+        let previous = -Infinity;
+        data.cars.forEach(car => {
+            const dot = carDot(car);
+            const behind = Math.max(gapOf(car) / lapTime, previous + MAP_MIN_SPACING);
+            previous = behind;
+            const point = mapOutline.getPointAtLength((startDistance + (behind % 1) * trackLength) % trackLength);
+
+            // Glide to small moves; jump straight across for big ones, like being lapped
+            const far = dot.x !== null && Math.hypot(point.x - dot.x, point.y - dot.y) > 60;
+            if (far) {
+                dot.group.style.transition = 'none';
+            }
+            dot.group.style.transform = `translate(${point.x}px, ${point.y}px)`;
+            if (far) {
+                void dot.group.getBoundingClientRect();
+                dot.group.style.transition = '';
+            }
+            dot.x = point.x;
+            dot.y = point.y;
+        });
+
+        // Player cars draw on top of the field
+        data.cars.filter(isPlayer).forEach(car => mapCars.appendChild(carDots.get(car.number).group));
+
+        // Left of the map: who leads and how many laps are left
+        document.getElementById('map-leader').textContent = data.cars[0].name;
+        document.getElementById('map-laps-left').textContent = Math.max(0, data.lap_count - data.lap + 1);
+
+        // Right of the map: each player's color, name, place, and gap to the leader
+        mapLegend.replaceChildren(...data.cars
+            .map((car, index) => ({ car, place: index + 1 }))
+            .filter(({ car }) => isPlayer(car))
+            .sort((a, b) => a.car.ai_or_player - b.car.ai_or_player)
+            .map(({ car, place }) => {
+                const item = document.createElement('li');
+                item.className = `player-${car.ai_or_player}`;
+                const dot = document.createElement('span');
+                dot.className = 'dot';
+                const name = document.createElement('span');
+                name.className = 'name';
+                name.textContent = car.name;
+                const position = document.createElement('span');
+                position.className = 'place';
+                position.textContent = `P${place}`;
+                const gap = document.createElement('span');
+                gap.className = 'gap';
+                gap.textContent = place === 1 ? 'Leading' : `+${gapOf(car).toFixed(2)}s`;
+                item.append(dot, name, position, gap);
+                return item;
+            }));
     }
 
     function renderPlayerCards(cars) {
@@ -451,12 +642,18 @@ function initializeHomePage() {
     document.getElementById('export-button').addEventListener('click', exportStandings);
     document.getElementById('reset-button').addEventListener('click', manual(resetAndGoToSetup));
 
+    // About swaps the menu buttons for the about text, inside the same window
     const aboutButton = document.getElementById('about-button');
     const aboutPanel = document.getElementById('about-panel');
-    aboutButton.addEventListener('click', () => {
-        aboutPanel.hidden = !aboutPanel.hidden;
-        aboutButton.setAttribute('aria-expanded', String(!aboutPanel.hidden));
-    });
+    const menuPanel = document.getElementById('menu-panel');
+    function showAbout(open) {
+        aboutPanel.hidden = !open;
+        menuPanel.hidden = open;
+        aboutButton.setAttribute('aria-expanded', String(open));
+        (open ? document.getElementById('about-back-button') : aboutButton).focus({ preventScroll: true });
+    }
+    aboutButton.addEventListener('click', () => showAbout(true));
+    document.getElementById('about-back-button').addEventListener('click', () => showAbout(false));
 
     playerCards.forEach((card, i) => {
         const image = localStorage.getItem(`player${i + 1}Picture`) || PROFILE_IMAGES[i];

@@ -9,7 +9,9 @@ Known gaps as of November 27, 2026. Planned versions live in [roadmap.md](roadma
 
 ## Dashboard
 
-- [ ] Map: the old map was removed from the frontend. `/api/map` still serves per-car lap data for a redesign (roadmap v1.6).
+- [ ] More tracks, including road courses like Le Mans or the Nürburgring. They need real outline data (OpenStreetMap has it), not hand-drawn shapes. Add them to `backend/tracks.py`.
+- [ ] Weather is for show. Rain could cut grip, slow laps, or raise the crash chance.
+- [ ] `/api/map` is no longer used by the frontend (the map uses `/api/race`). Remove it or use it.
 - [ ] Phones (roadmap v1.9). Screens under 1100px wide stack into one column, but no phone has been tested.
 - [ ] Add screenshots to the README.
 

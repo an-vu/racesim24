@@ -1,30 +1,53 @@
 /* ==========================================================================
    RaceSim 24
-   One set of shared colors and sizes, one card, one button family.
+   Windows of frosted glass with a rim of light,
+   capsule buttons that brighten on hover, and a toolbar (ornament)
+   floating over the bottom edge of the main window. Things you can point
+   at grow a little on hover, by a shared, gentle amount.
    ========================================================================== */
 
 :root {
+    /* Text, in three levels of vibrancy */
     --text: #fff;
-    --muted: rgba(255, 255, 255, 0.72);
-    --accent: #ff3b30;
-    --accent-hover: #ff5247;
-    --accent-ink: #b3123f;           /* text on white controls */
+    --text-2: rgba(255, 255, 255, 0.62);
+    --text-3: rgba(255, 255, 255, 0.4);
 
-    --glass: rgba(18, 8, 38, 0.24);
-    --glass-strong: rgba(255, 255, 255, 0.14);
-    --line: rgba(255, 255, 255, 0.14);
-    --edge: rgba(255, 255, 255, 0.36);
+    --accent: #ff453a;               /* system red, dark appearance */
+    --accent-hover: #ff5a50;
 
-    --radius: 22px;
+    /* Each player's color, used on the map, the legend, and their avatar ring */
+    --player-1: #ff453a;
+    --player-2: #0a84ff;
+
+    /* Glass material and the fills that sit on it */
+    --glass: rgba(128, 128, 128, 0.3);
+    --glass-blur: blur(40px) saturate(170%);
+    --fill: rgba(255, 255, 255, 0.1);         /* buttons, tracks, platters */
+    --fill-hover: rgba(255, 255, 255, 0.2);
+    --fill-selected: rgba(255, 255, 255, 0.3);
+    --recessed: rgba(0, 0, 0, 0.16);          /* text fields */
+    --line: rgba(255, 255, 255, 0.1);
+
+    --rim: linear-gradient(140deg,
+        rgba(255, 255, 255, 0.5),
+        rgba(255, 255, 255, 0.08) 30%,
+        rgba(255, 255, 255, 0.04) 65%,
+        rgba(255, 255, 255, 0.28));
+    --shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.4);
+
+    --radius: 34px;                  /* windows */
+    --radius-inner: 14px;            /* platters inside a window */
     --pill: 999px;
     --gap: 16px;
 
-    --shadow:
-        inset 1px 1.5px 2px rgba(255, 255, 255, 0.55),
-        inset 1px -0.5px 2px rgba(255, 255, 255, 0.25),
-        0 10px 30px -12px rgba(0, 0, 0, 0.35);
+    /* Hover growth: big things grow less than small things, so they all feel the same */
+    --grow-window: scale(1.015);
+    --grow-control: scale(1.06);
+    --grow-row: scale(1.01);
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font: -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+    --font-display: -apple-system, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
 }
 
 *,
@@ -43,6 +66,7 @@ body {
     font: 15px/1.4 var(--font);
     color: var(--text);
     background: #2b1a4f;               /* shown only before the backdrop paints */
+    -webkit-font-smoothing: antialiased;
 }
 
 main {
@@ -58,7 +82,7 @@ p {
 }
 
 .muted {
-    color: var(--muted);
+    color: var(--text-2);
 }
 
 .small {
@@ -78,6 +102,7 @@ p {
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
+    perspective: 900px;
 }
 
 /* Colors: a strip three screens wide that glides back and forth */
@@ -100,6 +125,60 @@ p {
     background: radial-gradient(ellipse at center, transparent 45%, rgba(10, 4, 30, 0.35) 100%);
 }
 
+/* The streaks run on a curved wall, like the inside of a curved screen:
+   nearly flat in the middle, bending toward you at the sides in two steps,
+   the same way the side windows lean in. Each side is a segment hinged at
+   the center, with an outer segment hinged on its outer edge. */
+.wall {
+    position: absolute;
+    top: 0;
+    width: 30%;
+    height: 100%;
+    transform-style: preserve-3d;
+}
+
+.backdrop > .wall-left {
+    right: 50%;
+    transform-origin: 100% 50%;
+    transform: rotateY(16deg);
+}
+
+.backdrop > .wall-right {
+    left: 50%;
+    transform-origin: 0 50%;
+    transform: rotateY(-16deg);
+}
+
+.wall-left > .wall {
+    right: 100%;
+    width: 100%;
+    transform-origin: 100% 50%;
+    transform: rotateY(28deg);
+}
+
+.wall-right > .wall {
+    left: 100%;
+    width: 100%;
+    transform-origin: 0 50%;
+    transform: rotateY(-28deg);
+}
+
+.wall-clip {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+/* Streaks flow outward from the center; the left side is a mirror of the right */
+.wall-left .wall-clip {
+    transform: scaleX(-1);
+}
+
+/* Shift the right side's pattern so streaks don't meet the left side's at the center */
+.wall-right .streaks {
+    background-position: 0 calc(var(--tile) * 0.21);
+}
+
 /* Streaks: two layers at different speeds for depth */
 .streaks {
     position: absolute;
@@ -109,7 +188,7 @@ p {
     width: calc(100% + var(--tile));
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Cdefs%3E%3ClinearGradient id='s'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.8' stop-color='%23fff' stop-opacity='.9'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23s)'%3E%3Crect x='40' y='42' width='180' height='2'/%3E%3Crect x='380' y='96' width='240' height='2'/%3E%3Crect x='150' y='161' width='120' height='1.5'/%3E%3Crect x='455' y='214' width='200' height='2'/%3E%3Crect x='10' y='268' width='260' height='1.5'/%3E%3Crect x='330' y='322' width='150' height='2'/%3E%3C/g%3E%3C/svg%3E");
     background-size: var(--tile) calc(var(--tile) * 0.5625);
-    animation: streak var(--speed) linear infinite;
+    animation: streak var(--speed) linear infinite reverse;
     will-change: transform;
 }
 
@@ -145,25 +224,58 @@ body.racing .streaks-far {
 }
 
 /* ==========================================================================
-   Card
+   Glass: windows and ornaments share one material
    ========================================================================== */
 
-.card {
+.card,
+.ornament {
     position: relative;
-    padding: 20px;
-    border-radius: var(--radius);
     background: var(--glass);
     box-shadow: var(--shadow);
-    -webkit-backdrop-filter: blur(24px) saturate(140%);
-    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+}
+
+/* Rim of light around the edge, brightest at the top left */
+.card::before,
+.ornament::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--rim);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+/* A window */
+.card {
+    padding: 24px;
+    border-radius: var(--radius);
+    transition: transform 0.35s var(--ease);
+}
+
+.card:hover {
+    transform: var(--grow-window);
+}
+
+/* A toolbar floating over the bottom edge of a window */
+.ornament {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    border-radius: var(--pill);
 }
 
 .card-title {
-    margin-bottom: 14px;
-    text-align: left;
-    font-size: 20px;
-    font-weight: 600;
+    margin-bottom: 16px;
+    font: 700 22px/1.2 var(--font-display);
     letter-spacing: -0.01em;
+    text-align: left;
 }
 
 .card-header {
@@ -171,7 +283,7 @@ body.racing .streaks-far {
     align-items: baseline;
     justify-content: space-between;
     gap: var(--gap);
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
 
 .card-header .card-title {
@@ -180,7 +292,8 @@ body.racing .streaks-far {
 }
 
 /* ==========================================================================
-   Buttons
+   Buttons: borderless capsules that brighten under the pointer,
+   with a soft highlight that follows it (--mx and --my, set in main.js)
    ========================================================================== */
 
 .btn {
@@ -188,25 +301,26 @@ body.racing .streaks-far {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 7px 16px;
-    border: 1px solid var(--edge);
+    padding: 9px 18px;
+    border: 0;
     border-radius: var(--pill);
-    background: var(--glass-strong);
+    background-color: var(--fill);
     color: var(--text);
-    font: 500 14px/1.2 var(--font);
+    font: 600 14px/1.2 var(--font);
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.25s var(--ease);
 }
 
 .btn:hover {
-    background: rgba(255, 255, 255, 0.26);
-    transform: translateY(-1px);
+    transform: var(--grow-control);
+    background-color: var(--fill-hover);
+    background-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.22), transparent 60%);
 }
 
 .btn:active {
-    transform: translateY(0);
+    transform: scale(0.98);
 }
 
 .btn:focus-visible,
@@ -216,40 +330,40 @@ body.racing .streaks-far {
 }
 
 .btn-primary {
-    border-color: transparent;
-    background: var(--accent);
-    box-shadow: 0 6px 18px -6px rgba(255, 59, 48, 0.7);
+    background-color: var(--accent);
+    box-shadow: 0 8px 20px -8px rgba(255, 69, 58, 0.7);
 }
 
 .btn-primary:hover {
-    background: var(--accent-hover);
+    background-color: var(--accent-hover);
 }
 
 .btn-ghost {
-    border-color: transparent;
-    background: transparent;
-    color: var(--muted);
+    background-color: transparent;
+    color: var(--text-2);
 }
 
 .btn-ghost:hover {
-    background: rgba(255, 255, 255, 0.12);
     color: var(--text);
 }
 
 /* Pressed toggle, e.g. auto-play while running */
 .btn[aria-pressed="true"] {
-    border-color: transparent;
-    background: #fff;
-    color: var(--accent-ink);
+    background-color: #fff;
+    color: #1c1c1e;
 }
 
 .btn-lg {
-    padding: 10px 30px;
+    padding: 12px 32px;
     font-size: 16px;
 }
 
 .btn-block {
     width: 100%;
+}
+
+.btn-column[hidden] {
+    display: none;
 }
 
 .btn-column {
@@ -267,21 +381,20 @@ body.racing .streaks-far {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 22px;
+    gap: 26px;
 }
 
 .row {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 22px;
+    gap: 24px;
 }
 
 .brand {
-    font-size: 34px;
-    font-weight: 700;
+    font: 700 40px/1.1 var(--font-display);
     letter-spacing: -0.02em;
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.2);
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.18);
 }
 
 /* ==========================================================================
@@ -289,7 +402,7 @@ body.racing .streaks-far {
    ========================================================================== */
 
 .setup-card {
-    width: 250px;
+    width: 260px;
     text-align: center;
 }
 
@@ -298,49 +411,53 @@ body.racing .streaks-far {
     width: 52px;
     height: 52px;
     padding: 0;
-    border: 2px solid rgba(255, 255, 255, 0.65);
+    border: 0;
     border-radius: 50%;
     background: #ddd center / cover no-repeat;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.5), 0 6px 14px -6px rgba(0, 0, 0, 0.4);
 }
 
 .avatar-lg {
     display: block;
-    width: 96px;
-    height: 96px;
+    width: 100px;
+    height: 100px;
     margin: 0 auto;
     cursor: pointer;
-    transition: transform 0.2s;
+    transition: transform 0.25s var(--ease), box-shadow 0.2s;
 }
 
 .avatar-lg:hover {
-    transform: scale(1.06);
+    transform: var(--grow-control);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 10px 24px -8px rgba(0, 0, 0, 0.45);
 }
 
 .floating-label {
     position: relative;
-    margin-top: 22px;
+    margin-top: 26px;
     text-align: left;
 }
 
+/* Recessed text field */
 .input-field {
     width: 100%;
-    padding: 11px 16px;
-    border: 1px solid var(--edge);
-    border-radius: var(--pill);
+    padding: 12px 16px;
+    border: 0;
+    border-radius: var(--radius-inner);
     outline: none;
-    background: rgba(0, 0, 0, 0.1);
+    background: var(--recessed);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
     color: var(--text);
     font: 15px var(--font);
-    transition: border-color 0.2s, background 0.2s;
+    transition: background 0.2s, box-shadow 0.2s;
 }
 
 .input-field:focus {
-    border-color: #fff;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.22);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18), 0 0 0 2px rgba(255, 255, 255, 0.55);
 }
 
 .input-field.invalid {
-    border-color: var(--accent);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18), 0 0 0 2px var(--accent);
     animation: shake 0.3s;
 }
 
@@ -349,17 +466,17 @@ body.racing .streaks-far {
     top: 50%;
     left: 16px;
     transform: translateY(-50%);
-    color: var(--muted);
+    color: var(--text-3);
     pointer-events: none;
     transition: all 0.2s ease;
 }
 
 .input-field:focus ~ label,
 .input-field:not(:placeholder-shown) ~ label {
-    top: -9px;
-    left: 14px;
-    font-size: 11.5px;
-    color: #fff;
+    top: -11px;
+    left: 4px;
+    font-size: 12px;
+    color: var(--text-2);
 }
 
 @keyframes shake {
@@ -367,8 +484,85 @@ body.racing .streaks-far {
     75% { transform: translateX(4px); }
 }
 
+/* Track picker */
+.track-picker {
+    width: min(760px, 100%);
+}
+
+.track-options {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.track-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 12px 8px 10px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.25s var(--ease);
+}
+
+.track-option:hover {
+    transform: var(--grow-control);
+    background: var(--fill-hover);
+}
+
+.track-option[aria-checked="true"] {
+    background: var(--fill-selected);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+.track-option:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.track-option svg {
+    width: 100%;
+    height: 48px;
+    margin-bottom: 6px;
+    overflow: visible;
+}
+
+.track-option path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 12;
+    stroke-linejoin: round;
+}
+
+.track-option-random {
+    fill: #fff;
+    font: 700 120px/1 var(--font-display);
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
+.track-option-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.track-option-place {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--text-2);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* ==========================================================================
-   Dashboard
+   Dashboard: three windows, the side ones turned toward you
    ========================================================================== */
 
 .dashboard {
@@ -376,7 +570,7 @@ body.racing .streaks-far {
     grid-template-columns: 220px minmax(0, 760px) 270px;
     align-items: center;
     justify-content: center;
-    gap: 28px;
+    gap: 32px;
     width: 100%;
     max-width: 1400px;
     perspective: 1600px;
@@ -385,38 +579,38 @@ body.racing .streaks-far {
 .side {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 18px;
 }
 
-/* Side columns lean in a little toward the standings */
 .side-left {
-    transform: rotateY(10deg);
+    transform: rotateY(12deg);
     transform-origin: right center;
-    animation: enter-left 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: enter-left 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
 .side-right {
-    transform: rotateY(-10deg);
+    transform: rotateY(-12deg);
     transform-origin: left center;
-    animation: enter-right 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: enter-right 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
 .side-center {
-    animation: enter-down 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: enter-down 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
 .side-left > .btn-ghost {
     align-self: center;
+    font-variant-numeric: tabular-nums;
 }
 
 @keyframes enter-left {
     from { opacity: 0; transform: translateX(-60px) rotateY(30deg); }
-    to   { opacity: 1; transform: rotateY(10deg); }
+    to   { opacity: 1; transform: rotateY(12deg); }
 }
 
 @keyframes enter-right {
     from { opacity: 0; transform: translateX(60px) rotateY(-30deg); }
-    to   { opacity: 1; transform: rotateY(-10deg); }
+    to   { opacity: 1; transform: rotateY(-12deg); }
 }
 
 @keyframes enter-down {
@@ -429,10 +623,8 @@ body.racing .streaks-far {
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
     text-align: center;
+    animation: feed-in 0.3s ease;
 }
 
 .about-panel[hidden] {
@@ -450,11 +642,11 @@ body.racing .streaks-far {
     list-style: none;
 }
 
-/* Race feed, top right of the standings card */
+/* Race feed, top right of the standings window */
 .race-feed {
     min-width: 0;
     overflow: hidden;
-    color: var(--muted);
+    color: var(--text-2);
     font-size: 13px;
     text-align: right;
     text-overflow: ellipsis;
@@ -467,10 +659,11 @@ body.racing .streaks-far {
 }
 
 .race-feed.is-alert {
-    padding: 3px 12px;
+    padding: 4px 12px;
     border-radius: var(--pill);
     background: var(--accent);
     color: #fff;
+    font-weight: 600;
 }
 
 .race-feed.is-fresh {
@@ -481,18 +674,23 @@ body.racing .streaks-far {
     from { opacity: 0; transform: translateY(-4px); }
 }
 
+/* Lap controls: an ornament overlapping the standings window's bottom edge */
 .lap-controls {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
+    align-self: center;
+    margin-top: -44px;
+    z-index: 2;
 }
 
-/* Player cards */
+.standings-card {
+    padding-bottom: 44px;            /* room for the ornament */
+}
+
+/* Player windows */
 .player-header {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
 }
 
 .player-header .card-title {
@@ -508,15 +706,19 @@ body.racing .streaks-far {
     grid-template-columns: 34px 1fr 40px;
     align-items: center;
     gap: 10px;
-    margin: 6px 0;
+    margin: 7px 0;
     font-size: 13px;
 }
 
+.meter-row > span:first-child {
+    color: var(--text-2);
+}
+
 .meter {
-    height: 8px;
+    height: 6px;
     overflow: hidden;
     border-radius: var(--pill);
-    background: rgba(255, 255, 255, 0.18);
+    background: var(--fill);
 }
 
 .meter-fill {
@@ -534,28 +736,30 @@ body.racing .streaks-far {
 .meter-value {
     text-align: right;
     font-variant-numeric: tabular-nums;
+    font-weight: 600;
 }
 
 .strategy {
-    margin: 14px 0;
+    margin: 16px 0;
     padding: 0;
     border: 0;
 }
 
 .strategy legend {
-    margin-bottom: 6px;
+    margin-bottom: 7px;
     padding: 0;
-    color: var(--muted);
+    color: var(--text-2);
     font-size: 13px;
 }
 
+/* Segmented picker */
 .segmented {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 2px;
     padding: 3px;
     border-radius: var(--pill);
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--recessed);
 }
 
 .segmented label {
@@ -573,21 +777,25 @@ body.racing .streaks-far {
 
 .segmented span {
     display: block;
-    padding: 5px 0;
+    padding: 6px 0;
     border-radius: var(--pill);
+    color: var(--text-2);
     font-size: 13px;
     font-weight: 600;
     text-align: center;
-    transition: background 0.2s, color 0.2s;
+    transition: background 0.2s, color 0.2s, transform 0.25s var(--ease);
 }
 
 .segmented label:hover span {
-    background: rgba(255, 255, 255, 0.14);
+    transform: var(--grow-control);
+    background: var(--fill);
+    color: var(--text);
 }
 
 .segmented input:checked + span {
-    background: #fff;
-    color: var(--accent-ink);
+    background: var(--fill-selected);
+    color: var(--text);
+    box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.25);
 }
 
 .segmented input:focus-visible + span {
@@ -597,59 +805,280 @@ body.racing .streaks-far {
 .strategy-ends {
     display: flex;
     justify-content: space-between;
-    margin-top: 5px;
+    margin-top: 6px;
+    color: var(--text-3);
 }
 
 /* ==========================================================================
-   Standings table (dashboard and results page)
+   Track and weather widget, styled like the iOS and macOS Weather widget:
+   the sky behind it follows the conditions
+   ========================================================================== */
+
+.widget {
+    padding: 16px 18px;
+    border-radius: 24px;
+    background: var(--sky);
+    line-height: 1.25;
+}
+
+.widget[data-sky="sunny"]  { --sky: linear-gradient(165deg, #1b6fd8, #4ea4f2); }
+.widget[data-sky="partly"] { --sky: linear-gradient(165deg, #3a6ea8, #7fa7d1); }
+.widget[data-sky="cloudy"] { --sky: linear-gradient(165deg, #4e5c6b, #8794a2); }
+.widget[data-sky="rain"]   { --sky: linear-gradient(165deg, #27323f, #556372); }
+
+.widget-track {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.widget-location {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 12px;
+}
+
+.widget-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 6px 0 4px;
+}
+
+.widget-temp {
+    font: 300 44px/1 var(--font-display);
+    letter-spacing: -0.02em;
+}
+
+.widget-icon svg {
+    display: block;
+    width: 38px;
+    height: 38px;
+}
+
+.widget-condition {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.widget-range {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 12px;
+}
+
+/* ==========================================================================
+   Track map: the circuit's outline with every car on it
+   ========================================================================== */
+
+.map-card {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 32px;
+    padding: 16px 28px;
+}
+
+/* Race status, hugging the left of the track */
+.map-status {
+    justify-self: end;
+    display: grid;
+    grid-template-columns: auto;
+    text-align: right;
+}
+
+.map-label {
+    color: var(--text-3);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.map-value {
+    margin-bottom: 8px;
+    font: 700 20px/1.2 var(--font-display);
+    font-variant-numeric: tabular-nums;
+}
+
+.map-value:last-child {
+    margin-bottom: 0;
+}
+
+.track-map {
+    height: 150px;
+    aspect-ratio: 5 / 2;              /* matches the 400 x 160 outlines */
+    overflow: visible;
+}
+
+.track-asphalt {
+    fill: rgba(255, 255, 255, 0.05);
+    stroke: rgba(255, 255, 255, 0.2);
+    stroke-width: 14;
+    stroke-linejoin: round;
+}
+
+.track-line {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.55);
+    stroke-width: 1.2;
+    stroke-dasharray: 5 6;
+}
+
+.track-start {
+    stroke: #fff;
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.map-car {
+    transition: transform 0.3s var(--ease);
+}
+
+.map-car circle {
+    fill: #fff;
+    stroke: rgba(0, 0, 0, 0.25);
+    stroke-width: 1;
+}
+
+.map-car.is-player circle {
+    stroke: #fff;
+    stroke-width: 2.5;
+}
+
+.map-car.player-1 circle { fill: var(--player-1); }
+.map-car.player-2 circle { fill: var(--player-2); }
+
+.map-car text {
+    fill: #fff;
+    font: 700 10px var(--font);
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
+/* Players, hugging the right of the track */
+.map-legend {
+    justify-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+}
+
+.map-legend li {
+    display: grid;
+    grid-template-columns: 10px auto auto;
+    align-items: center;
+    column-gap: 8px;
+    white-space: nowrap;
+}
+
+.map-legend .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px #fff;
+}
+
+.map-legend .player-1 .dot { background: var(--player-1); }
+.map-legend .player-2 .dot { background: var(--player-2); }
+
+.map-legend .name {
+    max-width: 110px;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+}
+
+.map-legend .place {
+    font: 700 15px var(--font-display);
+    font-variant-numeric: tabular-nums;
+}
+
+.map-legend .gap {
+    grid-column: 2 / -1;
+    color: var(--text-2);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Player windows carry their player's color on the avatar ring */
+.player-card[data-car="2"] { --player: var(--player-1); }
+.player-card[data-car="3"] { --player: var(--player-2); }
+
+.player-card .avatar {
+    box-shadow: 0 0 0 2.5px var(--player, #fff), 0 6px 14px -6px rgba(0, 0, 0, 0.4);
+}
+
+/* ==========================================================================
+   Standings list (dashboard and results page)
    ========================================================================== */
 
 .standings-table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     font-size: 14px;
     font-variant-numeric: tabular-nums;
 }
 
 .standings-table th {
-    padding: 6px 10px;
-    color: var(--muted);
-    font-size: 11.5px;
+    padding: 0 12px 8px;
+    color: var(--text-3);
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.05em;
     text-align: left;
-    text-transform: uppercase;
 }
 
 .standings-table td {
-    padding: 6px 10px;
+    padding: 4.5px 12px;
     border-top: 1px solid var(--line);
+}
+
+.standings-table tbody tr:first-child td {
+    border-top-color: transparent;
 }
 
 .standings-table .num {
     text-align: right;
 }
 
+.standings-table td:first-child {
+    color: var(--text-2);
+}
+
+/* Rows become rounded platters when hovered or when they are a player's car */
+.standings-table td:first-child {
+    border-radius: var(--radius-inner) 0 0 var(--radius-inner);
+}
+
+.standings-table td:last-child {
+    border-radius: 0 var(--radius-inner) var(--radius-inner) 0;
+}
+
 .standings-table tbody tr {
-    transition: background 0.2s;
+    transition: transform 0.25s var(--ease);
 }
 
 .standings-table tbody tr:hover {
-    background: rgba(255, 255, 255, 0.08);
+    transform: var(--grow-row);
 }
 
-/* The two player cars stand out from the AI field */
-.standings-table tr.player-row {
-    background: rgba(255, 255, 255, 0.2);
+.standings-table tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.standings-table tr.player-row td {
+    background: var(--fill-selected);
+    border-top-color: transparent;
+    color: var(--text);
     font-weight: 600;
 }
 
-.standings-table tr.player-row td:first-child {
-    box-shadow: inset 3px 0 0 var(--accent);
+.standings-table tr.player-row + tr td {
+    border-top-color: transparent;
 }
 
 .standings-table td.is-low {
-    color: #ffc2bd;
+    color: #ff9f97;
     font-weight: 600;
 }
 
@@ -663,13 +1092,12 @@ body.racing .streaks-far {
 
 .winner {
     margin-bottom: 4px;
-    font-size: 20px;
-    font-weight: 600;
+    font: 700 20px/1.25 var(--font-display);
 }
 
 .player-finishes {
-    margin-bottom: 14px;
-    color: var(--muted);
+    margin-bottom: 16px;
+    color: var(--text-2);
 }
 
 .end-card > .btn,
@@ -693,8 +1121,7 @@ body.racing .streaks-far {
 }
 
 .not-found-card .not-found-code {
-    font-size: 28px;
-    font-weight: 700;
+    font: 700 30px/1.2 var(--font-display);
 }
 
 /* ==========================================================================
@@ -724,11 +1151,37 @@ body.racing .streaks-far {
     .side-right .player-card {
         flex: 1 1 260px;
     }
+
+    .map-card {
+        grid-template-columns: 1fr;
+        justify-items: center;
+    }
+
+    .map-status,
+    .map-legend {
+        justify-self: center;
+    }
 }
 
-@media (max-height: 820px) {
+@media (max-height: 860px) {
+    body {
+        padding-block: 20px;
+    }
+
     .standings-table td {
-        padding-block: 4.5px;
+        padding-block: 3px;
+    }
+
+    .map-card {
+        padding-block: 10px;
+    }
+
+    .track-map {
+        height: 116px;
+    }
+
+    .widget-temp {
+        font-size: 36px;
     }
 }
 

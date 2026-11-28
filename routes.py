@@ -7,15 +7,30 @@ from flask import Flask, render_template, jsonify, redirect, request, send_from_
 from backend.car import Car
 from backend.car_ai import AI
 from backend.race import Race, restart
+from backend.tracks import TRACKS, TRACK_IDS, pick_race_day
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 AI_CAR_INFO = os.path.join(BASE_DIR, "ai_car_info.csv")
+VERSION_FILE = os.path.join(BASE_DIR, "VERSION")
 PLAYER_CAR_NUMBERS = (2, 3)
 
 app = Flask(__name__,  template_folder="frontend/templates", static_folder="frontend/static")
 
 # Initialize the actual race instance
 race = Race()
+
+def read_version():
+    """The release name from the VERSION file, e.g. racesim24x26.1128.004512."""
+    try:
+        with open(VERSION_FILE, encoding="utf-8") as file:
+            return file.read().strip()
+    except OSError:
+        return "dev"
+
+@app.context_processor
+def inject_version():
+    """Makes {{ version }} available in every page."""
+    return {"version": read_version()}
 
 def get_player_car(data):
     """
@@ -50,8 +65,16 @@ def initialize_race():
     if not player1_name or not player2_name:
         return jsonify({"status": "error", "message": "Both player names are required"}), 400
 
+    # The track the players picked, or None for a random one
+    track_id = data.get("track") or None
+    if track_id == "random":
+        track_id = None
+    if track_id is not None and track_id not in TRACK_IDS:
+        return jsonify({"status": "error", "message": f"Unknown track: {track_id}"}), 400
+
     # Always start from a clean race, so pressing START twice can't stack a second field on top
     restart(race)
+    race.track = pick_race_day(track_id=track_id)
 
     cars = []
     # Load AI cars from CSV
@@ -110,6 +133,7 @@ def get_race_state():
         "lap_count": race.lap_count,
         "finished": race.is_finished(),
         "events": race.events[-30:],
+        "track": race.track,
         "cars": cars_data,
         "player_cars_data": player_cars_data
     })
@@ -213,7 +237,7 @@ def setup():
     """
     Function to bring user to setup.html when navigating to the root directory webpage
     """
-    return render_template('setup.html')
+    return render_template('setup.html', tracks=TRACKS)
 
 @app.route('/home')
 def home():
