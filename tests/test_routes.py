@@ -220,3 +220,46 @@ def test_auto_strategy_route(client):
 
     assert client.post('/api/race/auto_strategy', json={"enabled": "yes"}).status_code == 400
     assert client.post('/api/race/auto_strategy', json={"enabled": True, "number": 11}).status_code == 404
+
+def test_images_are_cached_but_code_is_not(client):
+    """Images can be kept for a week; CSS and JavaScript are checked every load."""
+    image = client.get('/static/images/tracks/thumbs/monza.jpg')
+    assert image.status_code == 200 and "max-age=604800" in image.headers.get("Cache-Control", "")
+    script = client.get('/static/js/main.js')
+    assert "max-age=604800" not in script.headers.get("Cache-Control", "")
+    image.close()
+    script.close()
+
+def test_race_trace_records_every_lap(client):
+    """The race trace has the grid (lap 0) and every lap run, and can send only the new laps."""
+    start(client)
+    client.post('/api/race/lap', json={"laps": 5})
+    trace = client.get('/api/race/trace').get_json()
+    assert [entry["lap"] for entry in trace["laps"]] == [0, 1, 2, 3, 4, 5]
+    assert trace["lap_count"] == 267
+    latest = trace["laps"][-1]["gaps"]
+    assert len(latest) == 16 and min(latest.values()) == 0
+    assert trace["laps"][-1]["leader"] > trace["laps"][1]["leader"] > 0
+    assert all(gap >= 0 for gap in latest.values())
+
+    newer = client.get('/api/race/trace?since=3').get_json()
+    assert [entry["lap"] for entry in newer["laps"]] == [4, 5]
+    assert client.get('/api/race/trace?since=x').status_code == 400
+
+    client.post('/api/race/reset')
+    assert client.get('/api/race/trace').get_json()["laps"] == []
+
+def test_sector_times(client):
+    """Each lap splits into three sectors that add up to the lap, with personal and race bests."""
+    start(client)
+    assert client.get('/api/race').get_json()["best_sectors"] == [None, None, None]
+    client.post('/api/race/lap', json={"laps": 6})
+    data = client.get('/api/race').get_json()
+    for car in data["cars"]:
+        assert len(car["sectors"]) == 3 and all(time > 0 for time in car["sectors"])
+        assert sum(car["sectors"]) == pytest.approx(car["last_lap"], abs=0.002)
+        assert all(best <= time + 1e-9 for best, time in zip(car["best_sectors"], car["sectors"]))
+    for i, best in enumerate(data["best_sectors"]):
+        assert best["time"] == min(car["best_sectors"][i] for car in data["cars"])
+        holder = next(car for car in data["cars"] if car["number"] == best["number"])
+        assert holder["best_sectors"][i] == best["time"]

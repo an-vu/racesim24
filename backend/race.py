@@ -9,6 +9,11 @@ from backend.weather import CALM, EFFECTS
 CRASH_CHANCE_IN_1000 = 20  # rolls of 0-20 out of 0-1000: about 2% per lap, 5 or 6 crashes a race
 CAUTION_GAP_KEPT = 0.5  # a crash halves every gap in the field...
 CAUTION_MIN_GAP = 0.5  # ...but cars never end up closer than half a second
+# Each lap splits into three sectors, roughly these shares of the lap. A car's sectors vary
+# a little lap to lap (more in bad weather), so sector bests move around like real timing.
+SECTOR_SHARES = (0.33, 0.35, 0.32)
+SECTOR_SPREAD = 0.01
+
 # What drivers moan about on the radio, by the weather
 WEATHER_TALK = {
     "Rain": "rain", "Downpour": "rain",
@@ -46,6 +51,8 @@ class Race:
         self.fastest_lap = None # the race's fastest lap: who, which lap, and the time
         self.radio_rng = random.Random() # team radio has its own dice, apart from the race's
         self.winner_quote = None # what the winner said crossing the line, for the podium
+        self.trace = [] # every car's gap to the leader after each lap, for the race trace chart
+        self.best_sectors = [None, None, None] # the race's best time in each sector: time and car
 
     def log_event(self, lap, text, kind, car=None, **extra):
         """
@@ -222,6 +229,7 @@ class Race:
         self.update_ai_push()
         self.advance_lap()
         self.record_fastest_lap(lap_run)
+        self.record_sectors()
         self.calc_dirty_air()
         for car in self.cars:
             reason = car.force_pit()
@@ -229,9 +237,22 @@ class Race:
                 self.log_event(lap_run, f"{car.name} {reason}, {FORCED_PIT_PENALTY}s penalty", "penalty", car)
         self.maybe_crash(lap_run)
         self.get_best_time()
+        self.record_trace(lap_run)
         self.map_helper()
         self.team_radio(lap_run, order_before, fastest_before, events_before)
 
+
+    def record_trace(self, lap):
+        """
+        Notes the leader's race time and every car's gap to the leader after a lap (lap 0
+        is the starting grid), for the race trace chart.
+
+        Args:
+            lap (int): The lap just run.
+        """
+        leader = min((car.total_race_time for car in self.cars), default=0)
+        self.trace.append({"lap": lap, "leader": round(leader, 2),
+                           "gaps": {car.number: round(car.total_race_time - leader, 2) for car in self.cars}})
 
     def update_auto_strategy(self, lap):
         """
@@ -413,6 +434,25 @@ class Race:
                     "player": not isinstance(car, AI)
                 }
 
+    def record_sectors(self):
+        """
+        Splits every car's last lap into three sector times, and keeps each car's best and
+        the race's best in each sector, for the sector colors on the timing screens.
+        """
+        spread = SECTOR_SPREAD + 0.003 * self.weather.pace
+        for car in self.cars:
+            if not car.last_lap_time:
+                continue
+            raw = [share * (1 + random.gauss(0, spread)) for share in SECTOR_SHARES]
+            first = round(car.last_lap_time * raw[0] / sum(raw), 3)
+            second = round(car.last_lap_time * raw[1] / sum(raw), 3)
+            car.last_sectors = [first, second, round(car.last_lap_time - first - second, 3)]
+            for i, time in enumerate(car.last_sectors):
+                if car.best_sectors[i] is None or time < car.best_sectors[i]:
+                    car.best_sectors[i] = time
+                if self.best_sectors[i] is None or time < self.best_sectors[i]["time"]:
+                    self.best_sectors[i] = {"time": time, "number": car.number}
+
     def flag(self):
         """
         The flag being shown: "checkered" once the race is over, "yellow" on the lap
@@ -532,6 +572,8 @@ def restart(race_instance):
     race_instance.weather = CALM
     race_instance.fastest_lap = None
     race_instance.winner_quote = None
+    race_instance.trace = []
+    race_instance.best_sectors = [None, None, None]
     race_instance.starting_gaps = [i * 0.2 for i in range(16)] # re init for reset
     print("Race has been reset.")
 

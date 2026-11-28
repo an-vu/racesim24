@@ -46,6 +46,13 @@ const WEATHER = {
 };
 const lookOf = condition => WEATHER[condition] || WEATHER['Sunny'];
 
+// Puts a new look on without its transitions (for the first look after a page loads):
+// transitions are off until the next two frames have drawn
+function settle(element) {
+    element.classList.add('is-settling');
+    requestAnimationFrame(() => requestAnimationFrame(() => element.classList.remove('is-settling')));
+}
+
 // ---------------------------------------------------------------------------
 // Time of day: the sky's colors through the day (top and bottom), how much
 // daylight there is, and the phase names. Shared by the dashboard, the weather
@@ -164,6 +171,7 @@ function createCircuitBackdrop() {
     let last = performance.now();
 
     // The time of day and the weather (setScene)
+    let sceneSet = false;
     let light = 0;                  // 0 at night, 1 in full daylight
     let look = lookOf('Sunny');
     let skyBottom = [27, 35, 64];
@@ -609,6 +617,10 @@ function createCircuitBackdrop() {
         // The time of day and the weather: the sky's colors, the ground, the clouds, and
         // what's falling. hour is local time at the track; condition a key of WEATHER.
         setScene(hour, condition) {
+            if (!sceneSet) {
+                sceneSet = true;
+                settle(document.documentElement);   // the first sky goes straight on
+            }
             const sky = skyFor(hour, condition);
             light = sky.light;
             look = lookOf(condition);
@@ -622,6 +634,11 @@ function createCircuitBackdrop() {
             holder.style.setProperty('--ground', rgb(ground));
             setClouds();
             weatherFx.set(look.fx || null, look);
+            // Every window shares one glass, tinted for the light: clear and pale by day,
+            // smoky at night and under storm clouds
+            const shade = light * (1 - (look.dark || 0) * 0.6);
+            const tint = mix([22, 24, 38], [62, 72, 92], shade);
+            document.documentElement.style.setProperty('--glass', `rgba(${tint.join(', ')}, ${(0.56 - 0.06 * shade).toFixed(2)})`);
             dirty = true;
         }
     };
@@ -1131,6 +1148,29 @@ function lapColor(car, fastest) {
     return Math.abs(car.best_lap - car.last_lap) < 1e-9 ? 'is-green' : 'is-yellow';
 }
 
+// The same colors for each sector: purple for the race's best in that sector, green for
+// the car's own best, yellow otherwise
+function sectorColor(car, i, raceBest) {
+    const time = car.sectors && car.sectors[i];
+    if (time == null) {
+        return '';
+    }
+    const best = raceBest && raceBest[i];
+    if (best && best.number === car.number && Math.abs(best.time - time) < 1e-6) {
+        return 'is-purple';
+    }
+    return car.best_sectors && Math.abs(car.best_sectors[i] - time) < 1e-6 ? 'is-green' : 'is-yellow';
+}
+
+// Last lap against the car's own best: "PB" when it just set it
+function deltaToBest(car) {
+    if (!car.last_lap || !car.best_lap) {
+        return { text: '--', color: '' };
+    }
+    const delta = car.last_lap - car.best_lap;
+    return delta < 1e-6 ? { text: 'PB', color: 'is-green' } : { text: `+${delta.toFixed(3)}`, color: 'is-yellow' };
+}
+
 function healthClass(value, warn, bad) {
     return value <= bad ? 'is-bad' : value <= warn ? 'is-warn' : 'is-good';
 }
@@ -1178,6 +1218,14 @@ const COLUMNS = {
             // Within a second of the car ahead: a battle
             const battle = context.intervalOf && context.intervalOf(car) < 1;
             cell.className = `num timing${battle ? ' is-battle' : ''}`;
+        }
+    },
+    sectors: {
+        render(cell, car, place, context) {
+            const bars = el('span', 'sector-bars');
+            bars.append(...[0, 1, 2].map(i => el('span', `sector ${sectorColor(car, i, context.bestSectors)}`)));
+            cell.replaceChildren(bars);
+            cell.title = car.sectors ? car.sectors.map((time, i) => `S${i + 1} ${time.toFixed(3)}`).join(' · ') : '';
         }
     },
     lastLap: {
@@ -1862,7 +1910,7 @@ function initializeHomePage() {
     const autoPlayButton = document.getElementById('autoplay-button');
 
     const fillStandings = createStandings(document.getElementById('standings-table-body'), [
-        COLUMNS.position, COLUMNS.car, COLUMNS.driver, COLUMNS.gap, COLUMNS.lastLap, COLUMNS.tire, COLUMNS.fuel
+        COLUMNS.position, COLUMNS.car, COLUMNS.driver, COLUMNS.gap, COLUMNS.sectors, COLUMNS.lastLap, COLUMNS.tire, COLUMNS.fuel
     ]);
 
     // Places gained or lost on the last lap (or laps) run, shown as arrows
@@ -1917,7 +1965,7 @@ function initializeHomePage() {
             badges.set(event.car, [...(badges.get(event.car) || []), event.kind]);
         });
 
-        fillStandings(data.cars, { ...timingContext(data.cars), fastest: data.fastest_lap, deltas, badges });
+        fillStandings(data.cars, { ...timingContext(data.cars), fastest: data.fastest_lap, bestSectors: data.best_sectors, deltas, badges });
         renderPlayerCards(data.cars);
         renderFeed(data.events || []);
         if (data.track) {
@@ -1927,6 +1975,9 @@ function initializeHomePage() {
         }
         renderLog(data);
         renderBrief(data);
+        if (centerView === 'trace') {
+            loadTrace();
+        }
     }
 
     // ---- Track and weather widget ----
@@ -1945,7 +1996,12 @@ function initializeHomePage() {
         document.getElementById('track-location').textContent = track.location;
         document.getElementById('weather-temp').textContent = `${weather.temperature}°`;
         document.getElementById('weather-range').textContent = `H:${weather.high}° L:${weather.low}°`;
-        document.getElementById('scene-photo').src = `/static/${track.photo}`;
+        // The photo shows once it has loaded and the first grading is on
+        const photo = document.getElementById('scene-photo');
+        photo.classList.remove('is-ready');
+        photo.onload = () => requestAnimationFrame(() => photo.classList.add('is-ready'));
+        photo.src = `/static/${track.photo}`;
+        settle(sceneCard);
         backdrop.setTrack(track);
         shownPhase = null;
 
@@ -2518,11 +2574,13 @@ function initializeHomePage() {
         const item = document.createElement('li');
         item.className = `pit-player player-${car.ai_or_player}`;
         const entry = {};
-        ['place', 'name', 'gap', 'time'].forEach(part => {
+        ['place', 'name', 'gap', 'time', 'sectors', 'delta'].forEach(part => {
             entry[part] = document.createElement('span');
             entry[part].className = `pit-player-${part}`;
         });
-        item.append(entry.place, entry.name, entry.gap, entry.time);
+        entry.sectorTimes = [0, 1, 2].map(() => el('span', 'sector-time'));
+        entry.sectors.append(...entry.sectorTimes);
+        item.append(entry.place, entry.name, entry.gap, entry.time, entry.sectors, entry.delta);
         mapLegend.appendChild(item);
         legendEntries.set(car.number, entry);
         return entry;
@@ -2580,6 +2638,14 @@ function initializeHomePage() {
                 entry.gap.textContent = place === 1 ? 'Leader' : `+${gapOf(car).toFixed(2)}`;
                 entry.time.textContent = car.last_lap ? car.last_lap.toFixed(3) : '--.---';
                 entry.time.className = `pit-player-time lap-time ${lapColor(car, fastest)}`;
+                // Each sector in its timing color, and the last lap against the car's best
+                entry.sectorTimes.forEach((chip, i) => {
+                    chip.textContent = car.sectors ? car.sectors[i].toFixed(2) : '--.--';
+                    chip.className = `sector-time ${sectorColor(car, i, data.best_sectors)}`;
+                });
+                const delta = deltaToBest(car);
+                entry.delta.textContent = `Δ ${delta.text}`;
+                entry.delta.className = `pit-player-delta ${delta.color}`;
             });
     }
 
@@ -2817,6 +2883,260 @@ function initializeHomePage() {
 
         brief.replaceChildren(...sections);
     }
+
+    // ---- Race trace ----
+    // The race history graph from a pit wall: every car measured against one steady pace
+    // (the leader's average lap so far), lap by lap. Higher is further ahead, so the lines
+    // read top to bottom in race order; a pit stop is a sharp dip, the line climbs back
+    // through the stint, and a crash pulls the field together. It flips with the timing
+    // tower in the center card. The laps come from /api/race/trace as the race runs.
+
+    const centerBody = document.querySelector('.center-body');
+    const tracePanel = document.getElementById('trace-panel');
+    const traceCanvas = document.getElementById('trace-canvas');
+    const traceContext = traceCanvas.getContext('2d');
+    const traceReadout = document.getElementById('trace-readout');
+    const centerButtons = [...document.querySelectorAll('.center-views .mini-option')];
+    const trace = { laps: [], lastLap: -1, loading: false, hoverLap: null, width: 0, height: 0 };
+    let centerView = localStorage.getItem('centerView') === 'trace' ? 'trace' : 'timing';
+
+    function showCenterView(view) {
+        centerView = view;
+        localStorage.setItem('centerView', view);
+        centerButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
+        centerBody.classList.toggle('is-trace', view === 'trace');
+        tracePanel.hidden = view !== 'trace';
+        if (view === 'trace') {
+            sizeTrace();
+            loadTrace();
+        }
+    }
+
+    centerButtons.forEach(button => button.addEventListener('click', () => showCenterView(button.dataset.view)));
+
+    async function loadTrace() {
+        if (trace.loading) {
+            return;
+        }
+        // A new race: start over
+        if (raceData && raceData.lap - 1 < trace.lastLap) {
+            trace.laps = [];
+            trace.lastLap = -1;
+        }
+        trace.loading = true;
+        try {
+            const data = await getJSON(`/api/race/trace?since=${trace.lastLap}`);
+            data.laps.forEach(entry => {
+                if (entry.lap > trace.lastLap) {
+                    trace.laps.push(entry);
+                    trace.lastLap = entry.lap;
+                }
+            });
+        } catch (error) {
+            console.error('Race trace did not load:', error);
+        } finally {
+            trace.loading = false;
+        }
+        drawTrace();
+    }
+
+    function sizeTrace() {
+        const ratio = window.devicePixelRatio || 1;
+        trace.width = tracePanel.clientWidth;
+        trace.height = tracePanel.clientHeight;
+        traceCanvas.width = Math.round(trace.width * ratio);
+        traceCanvas.height = Math.round(trace.height * ratio);
+        traceContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    new ResizeObserver(() => {
+        if (centerView === 'trace') {
+            sizeTrace();
+            drawTrace();
+        }
+    }).observe(tracePanel);
+
+    // A round step for the gridlines, so there are about `count` of them
+    function niceStep(range, count) {
+        const rough = range / count;
+        const power = 10 ** Math.floor(Math.log10(rough));
+        return [1, 2, 5, 10].map(m => m * power).find(step => step >= rough) || power * 10;
+    }
+
+    function drawTrace() {
+        const ctx = traceContext;
+        const { width, height } = trace;
+        ctx.clearRect(0, 0, width, height);
+        if (!trace.laps.length || !raceData || !width) {
+            return;
+        }
+        const cars = raceData.cars;
+        const last = trace.laps[trace.laps.length - 1];
+        const latest = last.gaps;
+        const plot = { left: 48, right: width - 118, top: 26, bottom: height - 24 };
+
+        // Each car against the leader's average lap so far: seconds ahead (up) or behind (down)
+        const pace = last.lap > 0 ? last.leader / last.lap : 0;
+        const deltaOf = (entry, number) => entry.lap * pace - (entry.leader + entry.gaps[number]);
+        const xOf = lap => plot.left + (lap / lapMax) * (plot.right - plot.left);
+        const lapMax = Math.max(20, trace.lastLap);
+
+        // The scale fits the players and most of the field, so a car that crashed or fell a
+        // lap behind doesn't squash everyone else
+        const deltas = [];
+        trace.laps.forEach(entry => Object.keys(entry.gaps).forEach(number => deltas.push(deltaOf(entry, number))));
+        deltas.sort((a, b) => a - b);
+        const playerDeltas = trace.laps.flatMap(entry => cars.filter(isPlayer).map(car => deltaOf(entry, car.number)));
+        let top = Math.max(2, deltas[Math.floor(deltas.length * 0.98)] || 0, ...playerDeltas);
+        let bottom = Math.min(-2, deltas[Math.floor(deltas.length * 0.04)] || 0, ...playerDeltas);
+        const pad = (top - bottom) * 0.06;
+        top += pad;
+        bottom -= pad;
+        const yOf = delta => plot.top + ((top - Math.max(bottom, Math.min(top, delta))) / (top - bottom)) * (plot.bottom - plot.top);
+
+        // Grid: seconds up and down the side, laps along the bottom
+        ctx.font = `600 10.5px ${mapFont}`;
+        ctx.lineWidth = 1;
+        const secondStep = niceStep(top - bottom, 6);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let delta = Math.ceil(bottom / secondStep) * secondStep; delta <= top; delta += secondStep) {
+            const y = Math.round(yOf(delta)) + 0.5;
+            ctx.strokeStyle = delta === 0 ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.07)';
+            ctx.beginPath();
+            ctx.moveTo(plot.left, y);
+            ctx.lineTo(plot.right, y);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(235, 235, 245, 0.45)';
+            ctx.fillText(delta === 0 ? 'Pace' : `${delta > 0 ? '+' : '−'}${Math.abs(delta)}s`, plot.left - 8, y);
+        }
+        const lapStep = niceStep(lapMax, 8);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let lap = 0; lap <= lapMax; lap += lapStep) {
+            const x = Math.round(xOf(lap)) + 0.5;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.beginPath();
+            ctx.moveTo(x, plot.top);
+            ctx.lineTo(x, plot.bottom);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(235, 235, 245, 0.45)';
+            ctx.fillText(`L${lap}`, x, plot.bottom + 7);
+        }
+
+        // Crashes: an amber line where the field bunched up
+        const events = raceData.events || [];
+        ctx.save();
+        ctx.setLineDash([3, 4]);
+        ctx.strokeStyle = 'rgba(255, 214, 10, 0.45)';
+        events.filter(event => event.kind === 'crash').forEach(event => {
+            const x = Math.round(xOf(event.lap)) + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(x, plot.top - 6);
+            ctx.lineTo(x, plot.bottom);
+            ctx.stroke();
+        });
+        ctx.restore();
+
+        // One line per car: the field thin in team colors, the players thick and glowing
+        const colorOf = car => isPlayer(car) ? mapColors[car.ai_or_player] : TEAM_COLORS[car.number % TEAM_COLORS.length];
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(plot.left, plot.top - 4, plot.right - plot.left + 2, plot.bottom - plot.top + 8);
+        ctx.clip();
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        const ordered = [...cars].sort((a, b) => (isPlayer(a) ? 1 : 0) - (isPlayer(b) ? 1 : 0));
+        ordered.forEach(car => {
+            const player = isPlayer(car);
+            ctx.beginPath();
+            trace.laps.forEach((entry, i) => {
+                if (entry.gaps[car.number] === undefined) return;
+                const [x, y] = [xOf(entry.lap), yOf(deltaOf(entry, car.number))];
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.strokeStyle = colorOf(car);
+            ctx.globalAlpha = player ? 1 : 0.4;
+            ctx.lineWidth = player ? 2.6 : 1.2;
+            ctx.shadowColor = player ? colorOf(car) : 'transparent';
+            ctx.shadowBlur = player ? 10 : 0;
+            ctx.stroke();
+        });
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+
+        // The players' pit stops, as dots on their lines
+        const entryAt = new Map(trace.laps.map(entry => [entry.lap, entry]));
+        events.filter(event => (event.kind === 'pit' || event.kind === 'penalty') && event.player).forEach(event => {
+            const car = cars.find(c => c.number === event.car);
+            const entry = entryAt.get(event.lap);
+            if (!car || !entry || entry.gaps[car.number] === undefined) return;
+            ctx.beginPath();
+            ctx.arc(xOf(event.lap), yOf(deltaOf(entry, car.number)), 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#fff';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = colorOf(car);
+            ctx.stroke();
+        });
+        ctx.restore();
+
+        // Where each player is now, at the end of their line
+        const placeOf = new Map(Object.entries(latest).sort((a, b) => a[1] - b[1]).map(([number], i) => [Number(number), i + 1]));
+        const tags = cars.filter(isPlayer).map(car => ({ car, y: yOf(deltaOf(last, car.number)) })).sort((a, b) => a.y - b.y);
+        if (tags.length === 2 && tags[1].y - tags[0].y < 22) {
+            const middle = (tags[0].y + tags[1].y) / 2;
+            tags[0].y = middle - 11;
+            tags[1].y = middle + 11;
+        }
+        ctx.font = `700 11px ${mapFont}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        tags.forEach(({ car, y }) => {
+            const gap = latest[car.number] || 0;
+            const text = `#${car.number} P${placeOf.get(car.number)} ${gap === 0 ? 'Leader' : `+${gap.toFixed(1)}`}`;
+            const w = ctx.measureText(text).width + 14;
+            ctx.beginPath();
+            ctx.roundRect(plot.right + 10, y - 10, w, 20, 10);
+            ctx.fillStyle = colorOf(car);
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.fillText(text, plot.right + 17, y + 0.5);
+        });
+
+        // The lap under the pointer, with where each player was
+        if (trace.hoverLap !== null && entryAt.has(trace.hoverLap)) {
+            const x = Math.round(xOf(trace.hoverLap)) + 0.5;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.beginPath();
+            ctx.moveTo(x, plot.top);
+            ctx.lineTo(x, plot.bottom);
+            ctx.stroke();
+            const gapsThen = entryAt.get(trace.hoverLap).gaps;
+            const order = Object.entries(gapsThen).sort((a, b) => a[1] - b[1]).map(([number]) => Number(number));
+            traceReadout.textContent = `Lap ${trace.hoverLap} · ` + cars.filter(isPlayer)
+                .sort((a, b) => a.ai_or_player - b.ai_or_player)
+                .map(car => `#${car.number} P${order.indexOf(car.number) + 1} ${gapsThen[car.number] === 0 ? 'leading' : `+${gapsThen[car.number].toFixed(2)}`}`)
+                .join(' · ');
+        } else {
+            traceReadout.textContent = '';
+        }
+    }
+
+    traceCanvas.addEventListener('pointermove', event => {
+        const box = traceCanvas.getBoundingClientRect();
+        const left = 48, right = box.width - 118;
+        const lapMax = Math.max(20, trace.lastLap);
+        const lap = Math.round(((event.clientX - box.left - left) / (right - left)) * lapMax);
+        trace.hoverLap = lap >= 0 && lap <= trace.lastLap ? lap : null;
+        drawTrace();
+    });
+    traceCanvas.addEventListener('pointerleave', () => {
+        trace.hoverLap = null;
+        drawTrace();
+    });
+
+    showCenterView(centerView);
 
     // ---- Server calls ----
 

@@ -62,6 +62,8 @@ class Car:
         self.total_race_time = 0
         self.last_lap_time = 0
         self.weather = CALM         # what the race-day weather does to this car (set by the race)
+        self.last_sectors = None    # the last lap's three sector times
+        self.best_sectors = [None, None, None]  # this car's best time in each sector
         self.best_lap_time = None   # fastest lap this car has driven
         self.pit_stops = 0          # stops made, forced ones included
         self.auto_strategy = False  # let the planner pick the push level (player cars)

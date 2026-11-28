@@ -19,8 +19,9 @@
     --player-1: #ff453a;
     --player-2: #0a84ff;
 
-    /* Glass material and the fills that sit on it */
-    --glass: rgba(128, 128, 128, 0.3);
+    /* Glass material and the fills that sit on it. Every window uses the same glass; main.js
+       tints it for the time of day and the weather (pale by day, smoky at night and in storms). */
+    --glass: rgba(28, 30, 44, 0.52);
     --glass-blur: blur(40px) saturate(170%);
     --fill: rgba(255, 255, 255, 0.1);         /* buttons, tracks, platters */
     --fill-hover: rgba(255, 255, 255, 0.2);
@@ -96,8 +97,14 @@ p {
    the track. A little film grain over everything.
    ========================================================================== */
 
-/* The sky and ground colors, set by main.js for the time of day and the weather, and
-   registered so they fade from one to the next */
+/* The sky and ground colors and the windows' glass, set by main.js for the time of day and
+   the weather, and registered so they fade from one to the next */
+@property --glass      { syntax: "<color>"; inherits: true; initial-value: rgba(28, 30, 44, 0.52); }
+
+:root {
+    transition: --glass 3s;
+}
+
 @property --sky-top    { syntax: "<color>"; inherits: true; initial-value: #070b1d; }
 @property --sky-bottom { syntax: "<color>"; inherits: true; initial-value: #1b2340; }
 @property --ground-far { syntax: "<color>"; inherits: true; initial-value: #0d1120; }
@@ -870,6 +877,11 @@ p {
 }
 
 /* Credits: small and quiet */
+/* The active developer's name reads like the about text */
+.about-credits .is-active {
+    color: var(--text-2);
+}
+
 .about-credits {
     margin: 2px 0 0;
     padding: 0;
@@ -917,6 +929,48 @@ p {
 
 .standings-card {
     padding-bottom: 44px;            /* room for the ornament */
+}
+
+/* Title with the Timing | Trace switch beside it */
+.card-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: none;
+}
+
+/* The race trace sits where the timing tower is, the same size */
+.center-body {
+    position: relative;
+}
+
+.center-body.is-trace .timing-table {
+    visibility: hidden;
+}
+
+.trace-panel {
+    position: absolute;
+    inset: 0;
+}
+
+.trace-panel[hidden] {
+    display: none;
+}
+
+.trace-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.trace-readout {
+    position: absolute;
+    top: 6px;
+    left: 56px;
+    color: var(--text-2);
+    font: 600 11.5px var(--mono);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
 }
 
 /* Player windows */
@@ -1111,9 +1165,7 @@ p {
     border-radius: inherit;
     clip-path: inset(0 round 24px);      /* the .widget radius */
     isolation: isolate;
-    /* Safari (WebKit) keeps the rounded clip for GPU layers only under a mask */
-    -webkit-mask-image: -webkit-radial-gradient(white, black);
-    mask-image: radial-gradient(white, black);
+    transform: translateZ(0);            /* its own layer, so Safari clips the layers inside too */
 }
 
 .scene-photo,
@@ -1126,11 +1178,24 @@ p {
     height: 100%;
 }
 
+/* Hidden until it has loaded and been graded, then faded in once, so a reload doesn't
+   flash the bare photo first */
 .scene-photo {
     display: block;
     object-fit: cover;
+    opacity: 0;
     filter: var(--photo-filter, none);
-    transition: filter 1.2s ease;
+    transition: opacity 0.5s ease, filter 1.2s ease;
+}
+
+.scene-photo.is-ready {
+    opacity: 1;
+}
+
+/* The first look after a page loads goes straight on, without fading in from the defaults */
+.is-settling,
+.is-settling * {
+    transition: none !important;
 }
 
 /* Sky color washed over the photo: golden at sunset, cool at night */
@@ -1195,7 +1260,6 @@ p {
     align-items: center;
     padding: 13px 16px 12px;
     border-radius: 24px;
-    background: var(--screen);
     text-align: center;
 }
 
@@ -1359,23 +1423,10 @@ p {
     --mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
 
-/* Data screens are dark, like pit-wall monitors, so the timing colors read clearly.
-   Controls (menu, widget, player cards, buttons) stay light glass. */
-.map-card,
-.standings-card,
-.log-card,
-.brief-card,
-.end-card {
-    background: var(--screen);
-}
-
-:root {
-    --screen: rgba(8, 10, 24, 0.58);
-}
 
 .map-card {
     display: grid;
-    grid-template-columns: 150px minmax(0, 1fr) 190px;
+    grid-template-columns: 150px minmax(0, 1fr) 200px;
     align-items: center;
     gap: 20px;
     padding: 14px 20px;
@@ -1551,18 +1602,75 @@ p {
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr) auto;
     grid-template-areas:
-        "place name name"
-        "place gap  time";
+        "place name    delta"
+        "place gap     time"
+        "place sectors sectors";
     column-gap: 10px;
     row-gap: 2px;
     align-items: center;
 }
 
+/* The player's three sectors in timing colors, and the last lap against their best */
+.pit-player-sectors {
+    grid-area: sectors;
+    display: flex;
+    gap: 3px;
+    margin-top: 2px;
+}
+
+.sector-time {
+    padding: 1px 4px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-3);
+    font: 600 10px var(--mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.sector-time.is-purple { color: var(--timing-purple); }
+.sector-time.is-green  { color: var(--timing-green); }
+.sector-time.is-yellow { color: var(--timing-yellow); }
+
+.sector-time.is-purple,
+.sector-time.is-green,
+.sector-time.is-yellow {
+    background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.pit-player-delta.is-green  { color: var(--timing-green); }
+.pit-player-delta.is-yellow { color: var(--timing-yellow); }
+
+.pit-player-delta {
+    grid-area: delta;
+    color: var(--text-3);
+    font: 700 11px var(--mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+/* Sectors in the timing tower: three bars, like the mini sectors on an F1 screen */
+.sector-bars {
+    display: inline-flex;
+    gap: 3px;
+    vertical-align: middle;
+}
+
+.sector {
+    width: 15px;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.sector.is-purple { background: var(--timing-purple); box-shadow: 0 0 6px var(--timing-purple); }
+.sector.is-green  { background: var(--timing-green); }
+.sector.is-yellow { background: var(--timing-yellow); }
+
 .pit-player-place {
     grid-area: place;
     display: grid;
     place-items: center;
-    height: 38px;
+    height: 44px;
     border-radius: 10px;
     color: #fff;
     font: 800 15px var(--mono);

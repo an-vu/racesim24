@@ -15,7 +15,17 @@ AI_CAR_INFO = os.path.join(BASE_DIR, "ai_car_info.csv")
 VERSION_FILE = os.path.join(BASE_DIR, "VERSION")
 PLAYER_CAR_NUMBERS = (2, 3)
 
-app = Flask(__name__,  template_folder="frontend/templates", static_folder="frontend/static")
+class RaceSimApp(Flask):
+    """Flask, letting browsers keep images and map data for a week instead of checking them on
+    every load (CSS and JavaScript are still checked, so changes show up right away)."""
+
+    def get_send_file_max_age(self, filename):
+        if filename and filename.startswith(("images/", "data/")):
+            return 7 * 24 * 60 * 60
+        return super().get_send_file_max_age(filename)
+
+
+app = RaceSimApp(__name__,  template_folder="frontend/templates", static_folder="frontend/static")
 
 # Initialize the actual race instance
 race = Race()
@@ -117,6 +127,7 @@ def initialize_race():
     # Add all cars to the race
     for car in cars:
         race.add_car(car)
+    race.record_trace(0)
     race.log_event(race.lap, "Green flag", "start")
     weather = race.track["weather"]
     if weather["extreme"]:
@@ -146,7 +157,9 @@ def get_race_state():
             "tire_laps": tire_laps,
             "fuel_laps": fuel_laps,
             "stint_laps": stint_laps,
-            "auto_strategy": car.auto_strategy
+            "auto_strategy": car.auto_strategy,
+            "sectors": car.last_sectors,
+            "best_sectors": car.best_sectors
         })
 
     # Sort cars_data by 'total_race_time'
@@ -160,11 +173,24 @@ def get_race_state():
         "events": race.events,
         "track": race.track,
         "fastest_lap": race.fastest_lap,
+        "best_sectors": race.best_sectors,
         "winner_quote": race.winner_quote,
         "flag": race.flag(),
         "cars": cars_data,
         "player_cars_data": player_cars_data
     })
+
+@app.route('/api/race/trace', methods=['GET'])
+def get_race_trace():
+    """
+    Every car's gap to the leader after each lap, for the race trace chart.
+    Send ?since=n to get only the laps after lap n.
+    """
+    try:
+        since = int(request.args.get("since", -1))
+    except ValueError:
+        return jsonify({"error": "since must be a whole number"}), 400
+    return jsonify({"lap_count": race.lap_count, "laps": [entry for entry in race.trace if entry["lap"] > since]})
 
 # API route to advance the race by one or more laps
 @app.route('/api/race/lap', methods=['POST'])

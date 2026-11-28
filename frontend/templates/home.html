@@ -69,7 +69,7 @@
                     <li>Andrew Carlson</li>
                     <li>Grant Peters</li>
                     <li>Michael Sutton DePennes</li>
-                    <li>An Vu</li>
+                    <li class="is-active">An Vu</li>
                 </ul>
 
                 <div class="about-actions">
@@ -119,12 +119,20 @@
             <ul id="map-legend" class="pit-panel pit-players"></ul>
         </section>
 
+        <!-- The timing tower, or flipped over, the race trace -->
         <section class="card standings-card">
             <header class="card-header">
-                <h2 id="standings-title" class="card-title">Lap 1 of 267</h2>
+                <div class="card-heading">
+                    <h2 id="standings-title" class="card-title">Lap 1 of 267</h2>
+                    <div class="mini-switch center-views" role="group" aria-label="Show">
+                        <button class="mini-option" data-view="timing" aria-pressed="true">Timing</button>
+                        <button class="mini-option" data-view="trace" aria-pressed="false">Trace</button>
+                    </div>
+                </div>
                 <p id="race-feed" class="race-feed" aria-live="polite"></p>
             </header>
 
+            <div class="center-body">
             <table class="standings-table timing-table">
                 <thead>
                     <tr>
@@ -132,6 +140,7 @@
                         <th>Car</th>
                         <th>Driver</th>
                         <th class="num">Gap</th>
+                        <th>Sectors</th>
                         <th class="num">Last lap</th>
                         <th class="num">Tire</th>
                         <th class="num">Fuel</th>
@@ -139,6 +148,12 @@
                 </thead>
                 <tbody id="standings-table-body"></tbody>
             </table>
+
+            <div id="trace-panel" class="trace-panel" hidden>
+                <canvas id="trace-canvas" class="trace-canvas" role="img" aria-label="Race trace: every car's gap to the leader, lap by lap"></canvas>
+                <p id="trace-readout" class="trace-readout"></p>
+            </div>
+            </div>
         </section>
 
         <!-- Shown when auto-play pauses for a car running low -->

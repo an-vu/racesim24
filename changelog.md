@@ -2,7 +2,7 @@
 
 ## Nov 28 Changelog
 
-Versions `racesim24x26.1128.004308`, `racesim24x26.1128.011330`, `racesim24x26.1128.013328`, `racesim24x26.1128.020131`, `racesim24x26.1128.023022`, `racesim24x26.1128.031801`, and `racesim24x26.1128.042048`. Releases are now named `racesim24x26.MMDD.HHMMSS`, with a matching git tag.
+Versions `racesim24x26.1128.004308`, `racesim24x26.1128.011330`, `racesim24x26.1128.013328`, `racesim24x26.1128.020131`, `racesim24x26.1128.023022`, `racesim24x26.1128.031801`, `racesim24x26.1128.042048`, `racesim24x26.1128.044205`, and `racesim24x26.1128.044746`. Releases are now named `racesim24x26.MMDD.HHMMSS`, with a matching git tag.
 
 ### Design:
   - Restyled: neutral frosted glass windows with a rim of light, and borderless capsule buttons that brighten where the pointer is.
@@ -51,6 +51,11 @@ Versions `racesim24x26.1128.004308`, `racesim24x26.1128.011330`, `racesim24x26.1
   - **The sky at the track, in the background**: the night circuit backdrop now follows the time of day and the weather, like the Apple Weather app. A blue sky with drifting clouds by day, golden at sunset, stars and the moon on a clear night, grey and heavy in a storm. By day the light trails shrink to motion blur and the floodlights go off; at night it's a long exposure again. Rain, snow, hail, blowing sand, heat shimmer, fog, and lightning bolts fall and blow across the whole screen, and fog and dust hide the far end of the track (on the 3D map too). The setup page shows the sky outside right now.
   - **Weather widget**: icons for every kind of weather, and the photo graded to match: orange in a sandstorm, burning in a heatwave, white in a blizzard. Snow, hail, sand, fog, and lightning play on the photo, not just rain.
   - **Profile pictures**: the two players start with different pictures (picking the same one on purpose still works), and nobody on the podium shares a picture by chance.
+  - **One glass for every window**: the map, standings, log, brief, results, and clock no longer use a separate dark screen. Every window is the same glass, tinted for the time of day and the weather: slate by day, smoky at night, darker under storm clouds. It changes with the sky as the race runs into the evening.
+  - **No flashing on reload**: the weather widget's photo stays hidden until it has loaded and its grading is on, then fades in once; the sky and glass take the race's time of day straight away instead of fading in from night. The track picker's tiles use small copies of the photos (250 KB for all 20 instead of 3 MB), and the browser keeps images for a week instead of checking each one on every load.
+  - In About, An Vu reads in the about text's color, as the one developer still working on it.
+  - **Race trace** (pit wall widget 1 of 8): a **Timing | Trace** switch on the center window flips the timing tower into the race history graph from a pit wall. Every car is measured against one steady pace (the leader's average lap so far), lap by lap, so the lines read top to bottom in race order: a pit stop is a sharp dip, the line climbs back through the stint, and a crash pulls the field together (amber line). The field is thin in team colors, your cars thick in red and blue with dots at their stops and tags with place and gap at the end; hover for any lap's positions. The server records the leader's time and every gap after each lap (`/api/race/trace`, with `?since=` for just the new laps). The choice is remembered.
+  - **Sector times** (pit wall widget 2 of 8): every lap splits into three sectors, timed like F1: purple for the race's best in that sector, green for the car's own best, yellow otherwise. The timing tower has a Sectors column with three bars per car (hover for the times), and the pit wall shows your cars' three sector times in color and their last lap against their best (Δ, or PB when they just set it). Tires only get slower through a stint, so mid-stint sectors are mostly yellow; the colors light up on fresh tires after a stop. The server keeps each car's and the race's best sectors (`sectors`, `best_sectors` in `/api/race`).
 
 ## Nov 27 Changelog
 

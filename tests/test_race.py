@@ -381,6 +381,7 @@ def test_tracks_are_complete():
         lat, lon = track["coords"]
         assert -90 <= lat <= 90 and -180 <= lon <= 180
         assert (pathlib.Path("frontend/static") / track["photo"]).is_file()
+        assert (pathlib.Path("frontend/static") / track["thumb"]).is_file()
         x, y = track["start"]
         assert 0 <= x <= 400 and 0 <= y <= 160
 

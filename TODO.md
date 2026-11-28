@@ -17,6 +17,19 @@ Known gaps as of November 28, 2026. Planned versions live in [roadmap.md](roadma
 - [ ] Add screenshots to the README.
 - [ ] Check the frame rate on a real machine with the night circuit backdrop and the 3D map running (headless Chrome without a GPU manages about 8 fps).
 
+## Pit wall widgets
+
+Planned one at a time, each released on its own. Layout plan: per-player data goes in the player cards, per-car data in the timing tower, race-wide status in the timing card's header, and the big charts flip with the timing tower in the center card.
+
+- [x] **Race trace**: every car against the leader's average pace, lap by lap (pit stops dip, crashes bunch the field). Flips with the timing tower in the center card (Timing | Trace).
+- [x] **Sector times**: three sectors a lap in F1 timing colors (purple overall best, green personal best, yellow) in the timing tower, and each player's delta to their best lap.
+- [ ] **Tire diagram**: a top-down car with four tires colored by wear and temperature, in each player card in place of the tire bar. Ovals wear the right side harder; heat runs them hot, snow cold.
+- [ ] **Pit window**: a bar of the laps left with each player's best stop laps from the planner, and how many places a stop right now would cost.
+- [ ] **Race control and safety car**: official notices ("SAFETY CAR DEPLOYED", "TRACK LIMITS · CAR 22") in place of the race feed, and a safety car that bunches the field over a few laps instead of halving every gap at once.
+- [ ] **Status bar**: laps left, estimated finish time, air and track temperature, wind, and humidity, as the timing card's header.
+- [ ] **Speed trace**: speed through the lap for the car the 3D map is following, from how tight each corner is, along the bottom of the map with a speed readout.
+- [ ] **Weather radar**: weather that can change during a race (a storm rolling in, a fog lifting), with an Apple Weather-style radar as a second page of the weather widget.
+
 ## Race engine
 
 - [ ] AI cars pit only when tires drop below 10% or fuel below 5%. They don't spread their stops evenly, and they will pit with one lap to go.

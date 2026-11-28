@@ -40,7 +40,7 @@
                             data-lat="{{ track.coords[0] }}" data-lon="{{ track.coords[1] }}" data-name="{{ track.name }}"
                             data-place="{{ track.location }}" data-short="{{ track.short }}" data-series="{{ track.series }}"
                             data-start="{{ track.start | join(',') }}" data-direction="{{ track.direction }}"
-                            style="--photo: url('{{ url_for('static', filename=track.photo) }}')">
+                            style="--photo: url('{{ url_for('static', filename=track.thumb) }}')">
                         <svg viewBox="0 0 400 160" aria-hidden="true"><path d="{{ track.outline }}"></path></svg>
                         <span class="track-option-name">{{ track.short }}</span>
                         <span class="track-option-place">{{ track.location }}</span>

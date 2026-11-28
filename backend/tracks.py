@@ -315,6 +315,10 @@ START_TIMES = [
     (20 * 60 + 30, 1),
 ]
 
+# A small copy of each photo for the track picker's tiles
+for _track in TRACKS:
+    _track["thumb"] = _track["photo"].replace("images/tracks/", "images/tracks/thumbs/")
+
 TRACK_IDS = {track["id"] for track in TRACKS}
 
 
