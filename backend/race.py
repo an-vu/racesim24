@@ -2,9 +2,11 @@
 
 import math
 import random
+from collections import Counter
 from backend.car import FORCED_PIT_PENALTY, PIT_STOP_TIME, SC_PIT_TIME
 from backend.car_ai import AI
-from backend.radio import CHANCE, messages_this_lap, radio_exchange, radio_line, winner_line
+from backend.radio import (CHANCE, TRACK_LINES, WEATHER_TALK, WEATHER_WORDS, messages_this_lap, radio_exchange,
+                           radio_line, weather_change, winner_line)
 from backend import weather as weather_rules
 from backend.tracks import TRACKS
 from backend.weather import CALM, EFFECTS, WARNING_LAPS
@@ -27,13 +29,10 @@ SECTOR_SPREAD = 0.01
 PHOTO_FINISH = 0.3
 RUNAWAY_WIN = 3.0
 
-# What drivers moan about on the radio, by the weather
-WEATHER_TALK = {
-    "Rain": "rain", "Downpour": "rain",
-    "Thunderstorm": "storm", "Typhoon": "storm", "Hail": "storm",
-    "Snow": "snow", "Blizzard": "snow",
-    "Fog": "fog", "Sandstorm": "sand", "Heatwave": "heat",
-}
+# Team radio: what counts as a windy day, a runaway leader, and tires on their last legs
+WINDY = 22            # mph
+LONELY_LEAD = 8.0     # seconds
+WORN_TIRES = 15       # percent
 
 class Race:
     """
@@ -63,6 +62,7 @@ class Race:
         self.weather = CALM # what the weather does to the racing (see backend.weather)
         self.fastest_lap = None # the race's fastest lap: who, which lap, and the time
         self.radio_rng = random.Random() # team radio has its own dice, apart from the race's
+        self.radio_said = Counter() # how often each radio line has been said this race (see radio.MOST_TIMES)
         self.winner_quote = None # what the winner said crossing the line, for the podium
         self.trace = [] # every car's gap to the leader after each lap, for the race trace chart
         self.best_sectors = [None, None, None] # the race's best time in each sector: time and car
@@ -118,7 +118,8 @@ class Race:
             if change["lap"] - lap == WARNING_LAPS:
                 clearing = change["condition"] in dry and self.track["weather"]["condition"] not in dry
                 text = f"CLEARING IN {WARNING_LAPS} LAPS" if clearing else f"{change['condition'].upper()} EXPECTED IN {WARNING_LAPS} LAPS"
-                self.log_event(lap, text, "weather", code="forecast")
+                self.log_event(lap, text, "weather", code="forecast",
+                               condition=change["condition"], was=self.track["weather"]["condition"])
             elif change["lap"] == lap:
                 self.set_weather(change["condition"], lap)
 
@@ -128,6 +129,7 @@ class Race:
         wind, and humidity follow the new conditions.
         """
         weather = self.track["weather"]
+        was = weather["condition"]
         place = next((track for track in TRACKS if track["id"] == self.track["id"]), None)
         coolest, warmest = place["temperature"] if place else (60, 80)
         temperature, high, low = weather_rules.temperatures(condition, coolest, warmest, random)
@@ -136,7 +138,8 @@ class Race:
         self.weather = EFFECTS.get(condition, CALM)
         for car in self.cars:
             car.weather = self.weather
-        self.log_event(lap, f"{condition.upper()} · TRACK {weather['surface'].upper()}", "weather", code="change")
+        self.log_event(lap, f"{condition.upper()} · TRACK {weather['surface'].upper()}", "weather", code="change",
+                       condition=condition, was=was)
 
     def add_car(self, car):
         """
@@ -336,10 +339,13 @@ class Race:
         """
         Drivers get on the radio about what just happened: crashes and who caused them,
         blown tires, lead changes, overtakes, close battles, fastest laps, big moves, pit
-        stops, strategy calls (with the player's race engineer), the final laps, rain, the
-        finish, and plain trash talk. The most important moments go first, each with its own
-        chance, up to a limit rolled each lap; an exchange counts as one call. The finish
-        always gets its say.
+        stops, strategy calls (with the player's race engineer), the safety car and the
+        restart, the final laps, the weather (what it's doing, the heads-up before it turns,
+        and the lap it does), the wind, the sunset, the night, the track they're at, worn
+        tires, a lonely lead, running last, the finish, and plain trash talk. The most
+        important moments go first, each with its own chance, up to a limit rolled each lap;
+        an exchange counts as one call. No line comes up twice in a race until every line
+        that fits has been said. The finish always gets its say.
 
         Args:
             lap (int): The lap just run.
@@ -366,10 +372,25 @@ class Race:
         talk = lambda key, a, b, **fields: moments.append(
             (key, "exchange", key, {"a": a, "b": b}, {"a": name(a), "b": name(b), **fields}))
 
+        players = [number for number in order_after if not isinstance(cars[number], AI)]
         crashed, pitted = set(), set()   # losing places to a pit stop is nothing to shout about
         for event in self.events[events_before:]:
             if event["kind"] == "control" and event.get("code") == "sc_out":
                 line("safety_car", rng.choice(order_after))
+            elif event["kind"] == "control" and event.get("code") == "green":
+                speaker = rng.choice(order_after)
+                line("restart", speaker, rival=other(speaker))
+            elif event["kind"] == "weather" and event.get("code") in ("forecast", "change"):
+                # The weather is about to turn (race control's heads-up) or just has
+                turning = weather_change(event["condition"], event["was"])
+                if turning:
+                    stage = "forecast" if event["code"] == "forecast" else "arrival"
+                    speaker = rng.choice(order_after)
+                    line(stage, speaker, f"{stage}_{turning}", rival=other(speaker))
+                    if stage == "forecast" and players and turning != "cloud":
+                        player = rng.choice(players)
+                        talk("clearing_talk" if turning == "clear" else "forecast_talk", player, player,
+                             weather=WEATHER_WORDS.get(event["condition"]))
             number = event["car"]
             if number not in cars:
                 continue
@@ -406,14 +427,15 @@ class Race:
             line("fastest_lap", fastest["number"])
 
         overtakes = []
+        falls, climbs = [], []   # (places, car) for everyone who moved three places or more
         for number in order_after:
             if number in quiet or number not in order_before:
                 continue
             moved = order_before.index(number) - order_after.index(number)
             if moved <= -3:
-                line("big_loss", number, places=-moved)
+                falls.append((-moved, number))
             elif moved >= 3:
-                line("big_gain", number, places=moved)
+                climbs.append((moved, number))
             # cars this one got past on track (not by them pitting or crashing)
             if moved > 0:
                 for passed in order_before[order_before.index(number) - moved:order_before.index(number)]:
@@ -421,6 +443,12 @@ class Race:
                         overtakes.append((number, passed))
         if overtakes:
             talk("overtake", *rng.choice(overtakes))
+        # One call for the lap's biggest faller and one for its biggest climber (in wild
+        # weather half the field moves three places a lap)
+        for key, movers in (("big_loss", falls), ("big_gain", climbs)):
+            if movers:
+                places, number = max(movers, key=lambda mover: (mover[0], rng.random()))
+                line(key, number, places=places)
 
         close = [(order_after[i], order_after[i - 1]) for i in range(1, len(order_after))
                  if cars[order_after[i]].total_race_time - cars[order_after[i - 1]].total_race_time < 0.4
@@ -430,19 +458,44 @@ class Race:
 
         if 0 <= self.lap_count - lap < 10:
             line("final_laps", rng.choice(order_after))
+
+        # The weather: what it's doing, in the lines for exactly that weather
         weather = (self.track or {}).get("weather", {})
-        moment = WEATHER_TALK.get(weather.get("condition"))
+        moment, pools = WEATHER_TALK.get(weather.get("condition"), (None, ()))
         if moment:
             speaker = rng.choice(order_after)
-            line(moment, speaker, rival=other(speaker))
+            line(moment, speaker, pools, rival=other(speaker))
+        if moment in ("rain", "storm", "snow", "fog", "sand"):
+            pair = rng.randrange(1, len(order_after))
+            talk("weather_banter", order_after[pair], order_after[pair - 1])
+        if weather.get("wind", 0) >= WINDY and moment not in ("storm", "sand"):
+            speaker = rng.choice(order_after)
+            line("wind", speaker, rival=other(speaker))
+
+        # The time of day, and the place
         night = False
         if self.track and "start_time" in self.track:
             # local time at the track: the start time plus the leader's time on track
             hour = (self.track["start_time"] + cars[order_after[0]].total_race_time / 60) / 60 % 24
             night = hour >= 20.5 or hour < 5.5
-            if night:
+            if night or 18 <= hour < 19.5:
                 speaker = rng.choice(order_after)
-                line("night", speaker, rival=other(speaker))
+                line("night" if night else "sunset", speaker, rival=other(speaker))
+        if (self.track or {}).get("id") in TRACK_LINES:
+            speaker = rng.choice(order_after)
+            line("track", speaker, f"track:{self.track['id']}", rival=other(speaker))
+
+        # How the race is going for somebody: tires nearly gone, miles ahead, or last
+        worn = [number for number in order_after if cars[number].tire_life < WORN_TIRES and number not in quiet]
+        if worn:
+            speaker = rng.choice(worn)
+            line("tire_worry", speaker, rival=other(speaker))
+        if lap > 5 and self.safety_car == 0:
+            leader, second, last = order_after[0], order_after[1], order_after[-1]
+            if cars[second].total_race_time - cars[leader].total_race_time >= LONELY_LEAD and leader not in quiet:
+                line("lonely", leader, rival=name(second))
+            if last not in quiet:
+                line("last_place", last, rival=name(order_after[-2]))
 
         pair = rng.randrange(1, len(order_after))
         talk("beef", order_after[pair], order_after[pair - 1])
@@ -450,17 +503,21 @@ class Race:
         line("chatter", speaker, rival=other(speaker))
 
         def say(kind, situation, speakers, fields):
+            """Puts a line or an exchange on the radio. False if there was nothing left to say."""
             if kind == "line":
-                mood, text = radio_line(situation, rng, name=name(speakers["a"]), **fields)
-                self.log_event(lap, text, "radio", cars[speakers["a"]], speaker=name(speakers["a"]), mood=mood)
-                return text
-            for role, mood, text in radio_exchange(situation, rng, **fields):
+                pick = radio_line(situation, rng, self.radio_said, name=name(speakers["a"]), **fields)
+                if pick:
+                    self.log_event(lap, pick[1], "radio", cars[speakers["a"]], speaker=name(speakers["a"]), mood=pick[0])
+                return bool(pick)
+            lines = radio_exchange(situation, rng, self.radio_said, **fields)
+            for role, mood, text in lines:
                 if role == "eng":
                     car = cars[speakers["a"]]
                     self.log_event(lap, text, "radio", car, speaker=f"{car.name}'s engineer", mood=mood, engineer=True)
                 else:
                     car = cars[speakers[role]]
                     self.log_event(lap, text, "radio", car, speaker=car.name, mood=mood)
+            return bool(lines)
 
         priority = list(CHANCE)
         moments.sort(key=lambda moment: priority.index(moment[0]))
@@ -470,8 +527,7 @@ class Race:
             if said >= limit:
                 break
             if rng.random() < CHANCE[key]:
-                say(kind, situation, speakers, fields)
-                said += 1
+                said += say(kind, situation, speakers, fields)
 
         # The finish always gets its say: the winner, then each player who didn't win.
         # The winner's line often fits the kind of win it was.
@@ -749,6 +805,7 @@ def restart(race_instance):
     race_instance.weather = CALM
     race_instance.fastest_lap = None
     race_instance.winner_quote = None
+    race_instance.radio_said = Counter()
     race_instance.trace = []
     race_instance.best_sectors = [None, None, None]
     race_instance.safety_car = 0

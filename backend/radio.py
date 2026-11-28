@@ -2,11 +2,13 @@
 Rated M for language, with nods to racing movies, games, and famous F1 radio moments. """
 
 import random
-from collections import deque
+from collections import Counter, deque
 
 # ---------------------------------------------------------------------------
 # Single lines, by situation, each with the speaker's mood.
 # Fields: {name} speaker, {rival}, {victim}, {places}, {place}
+# Over a race no line is said twice until every line that fits has had its turn, and none
+# more than MOST_TIMES times.
 # ---------------------------------------------------------------------------
 
 LINES = {
@@ -36,6 +38,14 @@ LINES = {
         ("funny", "Ah shit, here we go again."),
         ("funny", "That's it. I'm taking up golf."),
         ("angry", "Tell {rival} I'll find them in the paddock. And then hug them. Really, really hard."),
+        ("funny", "Well, I found the limit. It was back there."),
+        ("angry", "I had it! I had it! I didn't have it."),
+        ("funny", "The good news: I'm okay. The bad news: everything else."),
+        ("angry", "Brakes! I pressed them! Nothing! ...okay, I pressed them late."),
+        ("funny", "The car's a convertible now."),
+        ("funny", "Tell the mechanics I'm sorry. Tell them it's a jigsaw puzzle. A big one."),
+        ("angry", "That barrier's been waiting for me all day. Smug bastard."),
+        ("funny", "I'd like to phone a friend. And a tow truck."),
     ],
     "crash_reaction": [
         ("cocky", "Ha! Saw that coming from three laps back."),
@@ -58,6 +68,14 @@ LINES = {
         ("funny", "{victim} just speedran the crash, any percent."),
         ("funny", "Somebody give {victim} a participation trophy and a map."),
         ("funny", "Wasted. Not me. {victim}. Hahaha."),
+        ("funny", "{victim}'s in the wall. Thoughts and prayers. Mostly thoughts."),
+        ("calm", "Debris on the line from {victim}. Careful through there."),
+        ("funny", "Was that {victim}? That car's a different shape now."),
+        ("cocky", "{victim} binned it. One less to pass."),
+        ("angry", "I nearly collected {victim}! Where are the flags?!"),
+        ("funny", "{victim} just redecorated the barrier."),
+        ("funny", "Big one for {victim}. Glad they're okay. Glad it's not me."),
+        ("calm", "Yellow, yellow. {victim}'s out of the car. Good."),
     ],
     "blew a tire": [
         ("angry", "Tire's gone! TIRE'S GONE! Who the fuck was watching the wear?"),
@@ -68,6 +86,11 @@ LINES = {
         ("funny", "We're on three wheels and a prayer, guys."),
         ("angry", "Whose genius idea was it to run these tires for a hundred years?"),
         ("funny", "I'm sparking like a Fourth of July parade over here."),
+        ("angry", "Puncture! PUNCTURE! It's flapping around like a fish!"),
+        ("funny", "Tire's gone. The car's leaning like it's had a few."),
+        ("angry", "It let go on the straight! I'm dragging the floor!"),
+        ("funny", "The tire resigned. Effective immediately."),
+        ("calm", "Tire's delaminated. Limping back. Slowly."),
     ],
     "ran out of fuel": [
         ("angry", "Fuel? OUT of fuel? Are you shitting me?"),
@@ -77,6 +100,11 @@ LINES = {
         ("funny", "Tank's empty. Like my bank account. Like my soul."),
         ("funny", "Engine just coughed and died. Sounded like my uncle at Thanksgiving."),
         ("angry", "Fuel saving, they said. Not THAT much fuel saving, dumbasses!"),
+        ("angry", "It's coughing! The engine's coughing! We're dry!"),
+        ("funny", "The fuel light's been on a while. I thought it was decorative."),
+        ("funny", "It's so quiet. I can hear the crowd. They're laughing."),
+        ("angry", "Who did the fuel math? Show your work!"),
+        ("calm", "No fuel pressure. Rolling in on fumes and shame."),
     ],
     "new_leader": [
         ("cocky", "P1, baby. Get used to the view of my gearbox, boys."),
@@ -91,6 +119,14 @@ LINES = {
         ("cocky", "Out of my way, peasants. Oh wait. There's nobody in my way."),
         ("cocky", "Front of the pack. The air's cleaner and the vibes are immaculate."),
         ("cocky", "Mission passed. Respect plus."),
+        ("cocky", "P1. As the prophecy foretold."),
+        ("funny", "I'm leading! Nobody panic! I'm panicking!"),
+        ("cocky", "Clean air at last. I'd forgotten what it tastes like."),
+        ("calm", "We've got the lead. Head down, hit the marks."),
+        ("cocky", "Bye, {rival}. It's my race now."),
+        ("funny", "First place! Quick, somebody take a screenshot!"),
+        ("cocky", "Nothing ahead but track and destiny."),
+        ("funny", "I can see the whole track from here. It's empty. It's beautiful."),
     ],
     "lost_lead": [
         ("angry", "He dive-bombed me! That's a dick move and he knows it."),
@@ -104,6 +140,12 @@ LINES = {
         ("angry", "That's a cheap move, {rival}. Cheap like your haircut."),
         ("angry", "I had one job. ONE JOB."),
         ("angry", "Tell {rival} I've got a long memory and a short temper."),
+        ("angry", "{rival} got by. Not for long."),
+        ("funny", "Lost the lead. Checking the lost and found."),
+        ("calm", "P2 now. Tuck in, save fuel, get it back later."),
+        ("angry", "Where did {rival} come from?! Where?!"),
+        ("funny", "Okay, I was leading. Past tense. Working on it."),
+        ("cocky", "Let {rival} have it for a lap. I'm feeling generous."),
     ],
     "fastest_lap": [
         ("cocky", "Purple sector, purple lap, purple everything. You're welcome."),
@@ -117,6 +159,12 @@ LINES = {
         ("funny", "That lap was so fast it went back in time."),
         ("cocky", "Write my name on the purple screen, bitches."),
         ("funny", "Fastest lap, baby. Somebody sponsor me already."),
+        ("cocky", "The timing screen just turned my favorite color."),
+        ("funny", "That lap had everything. Speed. Drama. Me."),
+        ("calm", "That's the fastest lap. Felt tidy."),
+        ("cocky", "Quickest of anyone, all day. You're welcome."),
+        ("funny", "Fastest lap! Do I get a cookie?"),
+        ("cocky", "That's the benchmark. Everybody else, take notes."),
     ],
     "player_pit": [
         ("calm", "Boxing. Make it quick, lads, I've got people to beat."),
@@ -126,6 +174,12 @@ LINES = {
         ("funny", "Box box. Make it a pit stop, not a Fast & Furious sequel."),
         ("funny", "Coming in hot. Like, actually hot. The brakes are on fire."),
         ("angry", "Pitting. Two-second stop or I'm firing everybody."),
+        ("funny", "New shoes! Feels like Christmas."),
+        ("calm", "Fresh rubber's on. Out lap, then we go."),
+        ("cocky", "Tires are on. Now watch this stint."),
+        ("funny", "That stop was so quick I didn't finish my sip."),
+        ("angry", "Cold tires! Cold tires! It's like driving on soap!"),
+        ("funny", "Pit lane speed limit feels like parking. Let me OUT."),
     ],
     "ai_pit": [
         ("calm", "Pitting. Don't screw up the left rear again."),
@@ -134,6 +188,16 @@ LINES = {
         ("funny", "We are checking. We are still checking. Just box me."),
         ("angry", "Pitting. Last stop was slower than my grandma. Fix it."),
         ("funny", "In this lap. Somebody wake up the tire guys."),
+        ("calm", "Boxing this lap."),
+        ("funny", "Pit stop. Somebody check the oil and wash the windows."),
+        ("cocky", "Quick splash and I'm coming for {rival}."),
+        ("funny", "In for tires. Out for revenge."),
+        ("angry", "Come on, come on, come on, wheel gun! Today!"),
+        ("calm", "Tires and fuel. Clean stop. Back out."),
+        ("funny", "Box box. I need tires and a hug."),
+        ("funny", "Pitting. Don't let {rival} take my spot in line."),
+        ("cocky", "Undercut time. Watch this."),
+        ("funny", "In the pits. Hi, crew. Bye, crew."),
     ],
     "big_loss": [
         ("angry", "Where did they all come from?! I'm going backwards like a shopping cart."),
@@ -143,6 +207,22 @@ LINES = {
         ("angry", "Did everybody else get a turbo? Because I didn't get a fucking turbo."),
         ("angry", "{places} places. I'm screaming into my helmet right now. Can you hear it?"),
         ("funny", "This car's got the pace of a shopping cart with three wheels."),
+        ("angry", "{places} places! In one lap! Is the handbrake on?!"),
+        ("funny", "Lost {places} spots. I'm going backwards so fast I need a beeper."),
+        ("calm", "Dropped {places}. Something's off. Resetting."),
+        ("angry", "They're passing me on both sides! Both sides!"),
+        ("funny", "{places} places gone. It's fine. I didn't want them anyway."),
+        ("angry", "I'm a sitting duck out here! Quack quack, motherfuckers!"),
+        ("funny", "Got freight-trained. {places} cars. Choo choo."),
+        ("calm", "That hurt. {places} positions. Long way to go, though."),
+        ("angry", "Somebody tell me why I'm slow! {places} cars just drove around me!"),
+        ("funny", "Down {places}. I'm collecting positions. Other people's."),
+        ("calm", "Lost {places}. Tires aren't in the window. Working on it."),
+        ("funny", "I've been passed by so many cars I'm getting to know the whole field."),
+        ("angry", "{places} spots! Did I hit an oil slick or is this just my life now?"),
+        ("funny", "Going the wrong way through the order. Somebody turn the list upside down."),
+        ("angry", "No pace! No grip! None of the {places} places I had a minute ago!"),
+        ("funny", "Fell {places} places. Like a stone in a pond. A slow stone."),
     ],
     "big_gain": [
         ("cocky", "{places} cars in one lap. Somebody call the highlights team."),
@@ -153,6 +233,22 @@ LINES = {
         ("cocky", "Passing people like they owe me money."),
         ("funny", "Who's driving these other cars, their dads?"),
         ("cocky", "Clear the road, I'm coming through like a wrecking ball."),
+        ("cocky", "{places} places in a lap. Call it a hobby."),
+        ("funny", "Made up {places} spots. Did everybody else stop for lunch?"),
+        ("cocky", "Carving through. {places} down, more to go."),
+        ("calm", "Up {places}. The car's coming to us now."),
+        ("funny", "Passed {places} cars. Didn't even say sorry."),
+        ("cocky", "They're in my way. Were. They were in my way."),
+        ("funny", "{places} places! I'm on a heater! Somebody stop me! Don't stop me!"),
+        ("cocky", "Elbows out, {places} up. Next."),
+        ("cocky", "Up {places}. The field's just a to-do list."),
+        ("funny", "{places} cars! I'm passing them so fast I can't read the names."),
+        ("calm", "Gained {places}. Keep the tires under us."),
+        ("cocky", "That's {places} more who'll be telling their grandkids about me."),
+        ("funny", "On a charge. {places} places. Somebody time this stint, it's a good one."),
+        ("cocky", "They moved over. Smart. {places} of them."),
+        ("funny", "Gained {places}. Is this what being good feels like? I like it."),
+        ("cocky", "Coming through the field like a rumor. {places} up."),
     ],
     "final_laps": [
         ("calm", "Ten laps to go. Nobody fucking breathe."),
@@ -162,6 +258,14 @@ LINES = {
         ("angry", "Tires are dead, I'm dead, let's fucking finish this."),
         ("funny", "Final stint. Leave it all on the track. Except the car. Bring the car back."),
         ("funny", "How many laps left? Don't tell me. Okay tell me. No don't."),
+        ("calm", "Last laps. Hit every mark."),
+        ("funny", "Almost done. My legs are numb. My soul left on lap 100."),
+        ("cocky", "Closing laps. This is where I'm dangerous."),
+        ("angry", "Don't you dare throw a caution now. Don't you DARE."),
+        ("funny", "Final laps. If the car breaks, I'm carrying it over the line."),
+        ("cocky", "The finish is close. I can smell the champagne."),
+        ("calm", "Smooth and tidy from here. Nothing silly."),
+        ("funny", "A few laps left. Everything hurts and I'm thriving."),
     ],
     "rain": [
         ("funny", "Rain? I'm on slicks and good vibes."),
@@ -173,6 +277,25 @@ LINES = {
         ("funny", "Box for a snorkel. I'm serious. Box for a snorkel."),
         ("cocky", "Rain's where legends are made. Watch me become one."),
         ("funny", "Aquaplaned so hard I'm legally a boat now."),
+        ("funny", "My visor's a waterfall. Very relaxing. Can't see a thing."),
+        ("angry", "Standing water on the straight! Standing! It should sit down!"),
+        ("funny", "I'm not driving anymore. I'm steering a jet ski."),
+        ("calm", "Rain's steady. Grip's coming and going. Mostly going."),
+        ("cocky", "Everybody's tiptoeing. I'm tap dancing."),
+        ("funny", "Spray's so thick I'm following {rival} by smell."),
+        ("angry", "{rival}'s rooster tail is a fucking car wash. I didn't pay for a car wash."),
+        ("funny", "Wipers! Where are my wipers? Why don't we have wipers?"),
+        ("funny", "The puddle in turn three has its own lifeguard now."),
+        ("cocky", "Wet line, dry line, my line. Watch and learn."),
+        ("angry", "Aquaplaning at 180. That's not driving, that's praying."),
+        ("funny", "Rain in my boots. Squelch, brake, squelch, throttle."),
+        ("funny", "If this gets any wetter I want hazard pay. And flippers."),
+        ("calm", "Short-shifting everywhere. Smooth is fast. Smooth is alive."),
+        ("funny", "Tell {rival} their brake light's out. Or it's just underwater."),
+        ("angry", "No grip, no visibility, no idea why I chose this career."),
+        ("funny", "Somebody build an ark. Two of every tire compound."),
+        ("cocky", "Love the rain. Hides the tears of everyone I pass."),
+        ("funny", "Caught a slide so big the crowd gave it a seven out of ten."),
     ],
     "safety_car": [
         ("funny", "Safety car's out. Finally, a lap where nobody's trying to kill me."),
@@ -182,16 +305,30 @@ LINES = {
         ("angry", "Who binned it? Tell me who binned it so I can send a fruit basket. With a brick in it."),
         ("funny", "Keep the tires warm, they said. Weaving like I'm drunk, officer."),
         ("cocky", "Free pit stop, baby. Box this lap, we're stealing this race."),
+        ("funny", "Safety car. Time for a snack and a stretch."),
+        ("calm", "Safety car's out. Delta positive. Saving fuel."),
+        ("angry", "There goes the gap I spent twenty laps building. Poof."),
+        ("cocky", "Caution's out. Everyone line up behind me. As it should be."),
+        ("funny", "That safety car's got a nice line through here. Give him a seat."),
+        ("funny", "Slow laps. I can read the billboards now. So many energy drinks."),
+        ("angry", "Can the safety car go any slower? My tires are turning to stone!"),
+        ("funny", "The safety car's lights are hypnotic. Flash. Flash. I'm sleepy now."),
     ],
     "storm": [
-        ("angry", "Lightning just hit the grandstand. Are we seriously still racing?"),
-        ("funny", "If I get struck by lightning, tell my mom I was leading."),
-        ("funny", "Thunder's louder than my engine. I feel disrespected."),
-        ("angry", "Something just bounced off my helmet. Ice? Is the sky throwing ice at me?"),
         ("cocky", "Storm's got nothing on me. I am the storm. {rival} is the drizzle."),
-        ("funny", "Wind just moved me half a lane. I didn't authorize that."),
         ("angry", "I can't see the car in front, I can't see the track, I can see Jesus though."),
         ("funny", "Is this a race or a disaster movie? Who's the director? I want a word."),
+        ("funny", "The sky's having a tantrum. Same, sky. Same."),
+        ("angry", "This weather is a war crime. I want it noted."),
+        ("funny", "Somebody upstairs is mad. I blame {rival}."),
+        ("calm", "Conditions are biblical. Carrying on."),
+        ("cocky", "Bad weather's just a filter for bad drivers. Bye, {rival}."),
+        ("funny", "Even the marshals went inside. The MARSHALS."),
+        ("funny", "My horoscope said stay home today. Should've listened."),
+        ("angry", "Who signed off on racing in this? Give me a name."),
+        ("funny", "On the bright side, the car's getting washed for free."),
+        ("calm", "Eyes up, hands soft, pray hard."),
+        ("funny", "If we finish this, we all deserve a medal. And a towel."),
     ],
     "snow": [
         ("funny", "It's snowing. On a race track. Somebody check the calendar."),
@@ -201,6 +338,23 @@ LINES = {
         ("funny", "My tires are cold, my hands are cold, my heart is cold. Nothing new."),
         ("angry", "{rival} just did a 360 in front of me and somehow kept going. Fuck physics."),
         ("funny", "Visibility's gone. I'm following the snowplow. Is that the safety car?"),
+        ("funny", "Snowflakes on the visor. Pretty. Deadly. Pretty deadly."),
+        ("angry", "I'm drifting every corner and I'm not even trying to!"),
+        ("funny", "Do we have snow tires? No? Chains? No? Prayer? Great."),
+        ("calm", "Slow hands in the snow. Slow everything in the snow."),
+        ("cocky", "Call me Frosty. Ice cold and coming for {rival}."),
+        ("funny", "My brakes are suggestions now. Polite, frozen suggestions."),
+        ("funny", "Somebody built a snowman at the apex. He's got more grip than me."),
+        ("angry", "The white lines are gone. EVERYTHING's a white line."),
+        ("funny", "Can't feel my toes. Can't feel the grip. Feel great otherwise."),
+        ("funny", "This is a rally now. Where's my co-driver? Where are my pace notes?"),
+        ("cocky", "Snow's just rain with a better PR team. Keep pushing."),
+        ("angry", "Front tires are ice skates. Rear tires are also ice skates."),
+        ("funny", "I'd kill for heated seats. I'd kill for a heated anything."),
+        ("funny", "Left a perfect set of tracks through turn two. Then {rival} ruined them."),
+        ("calm", "Track temp's below freezing. So is my confidence."),
+        ("funny", "Tell the crew to swap the champagne for hot chocolate."),
+        ("funny", "I just got passed by a guy on skis. Not in the race. Just a guy."),
     ],
     "fog": [
         ("funny", "Fog's so thick I'm overtaking ghosts."),
@@ -209,6 +363,24 @@ LINES = {
         ("cocky", "Can't see me in the fog? Neither can the stewards."),
         ("funny", "Someone's tail lights just vanished. Either they pitted or they're in Narnia."),
         ("angry", "{rival} came out of the fog like a horror movie. I almost shit."),
+        ("funny", "Fog's so thick I tried to roll down a window I don't have."),
+        ("calm", "Braking on memory. Turning on faith."),
+        ("funny", "Is that {rival} ahead or a tree? Either way, I'm passing it."),
+        ("angry", "I missed the corner because I never SAW the corner!"),
+        ("funny", "It's like driving inside a cloud. A cloud full of walls."),
+        ("funny", "Spotter, where am I? Spotter? Hello? Anybody?"),
+        ("cocky", "Fog's fine. I know this track with my eyes closed. They basically are."),
+        ("funny", "Somebody honk so I know where the field is."),
+        ("angry", "Tail lights at the last second! Every! Single! Time!"),
+        ("funny", "I've been following the same lights for a lap. It's a lamppost."),
+        ("calm", "Can't see the apex. Aiming for where the apex usually lives."),
+        ("funny", "Very spooky out here. If I hear a chainsaw, I'm pitting."),
+        ("funny", "Whoever's running the smoke machine: enough."),
+        ("cocky", "They can't block what they can't see."),
+        ("angry", "Somebody turn the track back on. Where did the track go?"),
+        ("funny", "I'm getting lapped by rumors."),
+        ("funny", "The pit board's invisible. Am I P3 or P13? Surprise me."),
+        ("calm", "Fog's lifting a little. No, wait. That's just my hopes."),
     ],
     "sand": [
         ("funny", "There's sand in my helmet, my gloves, my soul."),
@@ -217,6 +389,24 @@ LINES = {
         ("cocky", "Sandstorm? I'll make it a sand-norm. Keep pushing."),
         ("angry", "Tires are getting sandblasted to shit. Box soon or I'm on rims."),
         ("funny", "If a camel passes me, I'm retiring."),
+        ("funny", "My teeth are crunchy. I didn't eat anything crunchy."),
+        ("angry", "The racing line's a beach! Where's the lifeguard!"),
+        ("funny", "Sandblasted the sponsor logos clean off. Sorry, sponsors."),
+        ("calm", "Dust on the line. Braking early. Breathing never."),
+        ("funny", "I've got more sand in my suit than a toddler at the beach."),
+        ("cocky", "Dune or die. And I don't die."),
+        ("angry", "Air filter's choking, I'm choking, everybody's choking."),
+        ("funny", "Visibility: brown. Just brown. All the way down."),
+        ("funny", "Tell {rival} this is a sandstorm, not a sandcastle contest. Move."),
+        ("funny", "I am Lawrence of the back straight."),
+        ("angry", "The wind's throwing the whole desert at my visor!"),
+        ("funny", "Witness me! ...wrong movie? Feels right."),
+        ("calm", "Grip's like marbles on glass. Tiptoe mode."),
+        ("funny", "My drink tube is serving sand. Sand smoothie. Zero stars."),
+        ("cocky", "Sand in the eyes, foot on the floor. That's the job."),
+        ("funny", "The tires look like sugar donuts. Do not eat the tires."),
+        ("angry", "Every straight's a brown wall. I'm braking at shadows."),
+        ("funny", "There's a dune forming in turn four. It has a name now. It's Steve."),
     ],
     "heat": [
         ("angry", "It's a thousand degrees in here. My seat is cooking me like a fucking panini."),
@@ -225,6 +415,24 @@ LINES = {
         ("cocky", "Heat doesn't bother me. I'm cold-blooded."),
         ("angry", "Tires are overheating every lap. This is a sauna with a steering wheel."),
         ("funny", "If I pass out, just know I was faster than {rival} at the time."),
+        ("funny", "I'm sweating in places I didn't know could sweat."),
+        ("angry", "The pedals are hot! THE PEDALS! Through the boots!"),
+        ("funny", "Cockpit's 140 degrees. I'm slow-cooked. Fall-off-the-bone tender."),
+        ("calm", "Managing temps. Car's hot, tires are hot, I'm medium rare."),
+        ("funny", "Somebody throw a bucket of ice at me as I go by. I mean it."),
+        ("cocky", "It's hot? Good. I'm from hot. Let {rival} melt."),
+        ("funny", "The air coming in the vents is hotter than the air going out. Explain."),
+        ("angry", "The tarmac's shimmering. I can see three of every corner!"),
+        ("funny", "I just saw an oasis in turn six. It was a puddle of my own sweat."),
+        ("funny", "The steering wheel's branding my hands. I'm property of the team now."),
+        ("calm", "Tires are blistering. Lifting early to keep them alive."),
+        ("funny", "You could fry an egg on the sidepod. Somebody try it at the stop."),
+        ("angry", "Brakes are cooked, tires are cooked, I'm cooked. It's a barbecue."),
+        ("funny", "Lost five pounds this stint. Best diet I've ever been on."),
+        ("funny", "A fan. Any fan. A paper fan. A fan of mine waving a program. Anything."),
+        ("cocky", "Never let them see you sweat. They can't. It evaporates instantly."),
+        ("funny", "My visor's fogging from the inside. That's me. I'm the weather now."),
+        ("angry", "Who races in an oven? We do. We race in an oven."),
     ],
     "night": [
         ("funny", "Who turned off the sun? I want to speak to the manager of the sun."),
@@ -233,6 +441,18 @@ LINES = {
         ("cocky", "I drive better in the dark. Fewer people watching me be this good."),
         ("funny", "It's past my bedtime and {rival} is still in my mirrors. Nightmare."),
         ("funny", "Neon lights, night race, zero sleep. Living the dream."),
+        ("funny", "The floodlights make everyone look fast. Even {rival}."),
+        ("calm", "Track's cooling off. Grip's coming in. Lovely."),
+        ("funny", "Brake discs are glowing like Christmas. Festive."),
+        ("cocky", "Night shift. I'm on the clock and I'm the best in the building."),
+        ("funny", "Moths. So many moths. My visor's an all-you-can-eat buffet."),
+        ("funny", "Somebody's exhaust is spitting flames. Very dramatic. Ten out of ten."),
+        ("angry", "The light changes in every corner. Bright, dark, bright, wall."),
+        ("funny", "I can see the stars. Wait. Those are sparks. Am I on fire? Kidding. Probably."),
+        ("calm", "Headlights in the mirrors. {rival}'s still there. Fine."),
+        ("funny", "Midnight snack? Box for a midnight snack?"),
+        ("cocky", "They say nothing good happens after dark. They never watched me drive."),
+        ("funny", "Moon's out, tires are in, life is good."),
     ],
     "finish_win": [
         ("cocky", "WE WON! WE FUCKING WON! Drinks are on me! ...expense it to the team."),
@@ -380,6 +600,16 @@ LINES = {
         ("funny", "Not my day. Not my week. Not my year, honestly."),
         ("angry", "Shoutout to the wall, the tires, and {rival}. All three ruined my day."),
         ("funny", "P{place}. Could've been worse. Could've been {rival}."),
+        ("funny", "P{place}. I've had worse days. Not many."),
+        ("angry", "P{place}?! After all that?!"),
+        ("calm", "P{place}. We learn, we come back."),
+        ("funny", "Congrats to {rival}. I hope the trophy's heavy and they drop it on a toe."),
+        ("funny", "P{place}. Participation trophy, please."),
+        ("angry", "{rival} won? {rival}?! I need a minute."),
+        ("cocky", "P{place} today. Enjoy it, {rival}. Next week's mine."),
+        ("funny", "Finished P{place}. The car finished in better shape than me."),
+        ("calm", "Checkered flag. P{place}. Thanks, everyone."),
+        ("funny", "P{place}. Somebody else is buying the drinks."),
     ],
     "chatter": [
         ("funny", "Is it just me or does {rival} brake for absolutely nothing?"),
@@ -442,6 +672,411 @@ LINES = {
         ("funny", "Ah shit, here we go again."),
         ("angry", "All we had to do was follow the damn racing line!"),
         ("funny", "Two-star wanted level. Totally worth it."),
+        ("funny", "Is it too late to become a dentist?"),
+        ("funny", "There's a bug on my visor. He's been with me for forty laps. His name is Dale."),
+        ("angry", "Understeer. Understeer everywhere. It turns like a bus."),
+        ("funny", "Oversteer in every corner. Free drifting lessons for the fans."),
+        ("calm", "Balance is okay. A little loose on exit."),
+        ("funny", "Drink button's broken. Send help. Send soda."),
+        ("funny", "What's for dinner? I'm asking now so I can look forward to it."),
+        ("cocky", "Car's a dream. Driver's a legend. Carry on."),
+        ("angry", "Something's rattling. Something expensive."),
+        ("funny", "My left leg's asleep. My right leg's doing all the work. Typical."),
+        ("funny", "Did I leave the oven on?"),
+        ("funny", "The sponsor wants me to mention the product. Mentioned. Done."),
+        ("angry", "Blue flags! Where are the blue flags! {rival}'s a mobile chicane!"),
+        ("funny", "I waved at a fan. They didn't wave back. Devastated."),
+        ("calm", "Radio check. Loud and clear?"),
+        ("funny", "I've had the same song stuck in my head since lap two. Send help."),
+        ("cocky", "I could do this with one hand. I won't. But I could."),
+        ("funny", "{rival}'s driving like there's a wasp in the car."),
+        ("angry", "The brake pedal's long. Longer every lap. That's not ideal!"),
+        ("funny", "If you see my talent out there, tell it to come home."),
+        ("funny", "My back hurts. I'm too old for this. I'm 26."),
+        ("funny", "Do we get overtime for this?"),
+        ("calm", "Fuel number looks good. Carrying on."),
+        ("funny", "I need to pee. That's not a question, it's a warning."),
+        ("cocky", "Somebody tell {rival} I said nothing. Let them wonder."),
+        ("funny", "Something smells like burning. Is that me or is that everyone?"),
+        ("angry", "Who taught {rival} to drive? I just want to talk to them."),
+        ("funny", "Remember when this was fun? Me neither. Kidding. Love it."),
+        ("funny", "A bird just flew alongside me in turn four. I think we're dating now."),
+        ("calm", "Tires feel okay. Tell me the gaps."),
+        ("funny", "I forgot which lap we're on. Don't tell the boss."),
+        ("cocky", "Mirrors are for people with something to worry about."),
+        ("funny", "My seat's too tight. Or lunch was too big. One of those."),
+        ("angry", "Vibrations! It's like sitting on a washing machine!"),
+        ("funny", "The crowd did the wave. I did it back. Nearly crashed. Worth it."),
+        ("funny", "Thinking about getting a dog. Thoughts?"),
+        ("funny", "{rival} smells like fear and cheap deodorant. I can tell from here."),
+        ("cocky", "Just here doing what I do. Being great."),
+        ("funny", "Can you turn the engine up? I can't hear myself overthinking."),
+        ("angry", "I've been stuck behind {rival} so long I know their bumper stickers."),
+        ("funny", "Fun fact: I've turned the wheel six thousand times today. My arms know."),
+        ("calm", "All good in here. Keep me posted."),
+        ("funny", "I want a milkshake. After this, somebody get me a milkshake."),
+        ("funny", "Is {rival} lost? Should we call somebody?"),
+        ("cocky", "Plan's simple. Go fast. Don't crash. Nailing half of it."),
+        ("funny", "The helmet itch. The helmet itch is back. I can't reach it."),
+        ("funny", "Just remembered a text I didn't answer. From Tuesday."),
+        ("angry", "The balance is gone. It was here a lap ago. Who took the balance?"),
+        ("funny", "I've named the car. She's called Brenda. Brenda's angry today."),
+        ("funny", "Engineer, tell me a joke. No? Fine. I'll be the joke."),
+        ("funny", "Quick question: are we winning? No? Okay. Just checking."),
+        ("funny", "My water's warm. My seat's hard. My dreams are alive."),
+        ("calm", "Copy all. Head down."),
+        ("funny", "I can hear the crowd. Or it's tinnitus. Either way, thanks for coming."),
+        ("angry", "Who put the kerbs there? I keep finding them with my spine."),
+        ("funny", "There's a helicopter following me. Am I in trouble? Am I famous?"),
+        ("cocky", "Somebody get the highlights guy. I'm about to do something."),
+        ("funny", "I sneezed in the braking zone. Lost a tenth. Gained perspective."),
+        ("funny", "Tell {rival} their blinker's been on for six laps."),
+        ("calm", "Lap times are steady. Happy with the car."),
+        ("funny", "My trainer said this would get easier. My trainer lied."),
+        ("angry", "The dash is beeping at me. I don't know why. Stop beeping!"),
+        ("funny", "If I win, I'm thanking my cat first. Then the team."),
+        ("funny", "I had a nightmare I was stuck behind {rival} all day. Oh. Wait."),
+        ("cocky", "Every lap's a qualifying lap when you're me."),
+        ("funny", "Does anyone else smell hot dogs? Just me? Okay."),
+        ("funny", "My hands are cramping into claws. Lobster mode."),
+        ("calm", "Brake balance forward a click. That's better."),
+        ("funny", "Whose idea was it to make races this long? I'd like a word."),
+        ("angry", "I'm losing time in every slow corner. The front won't bite!"),
+        ("funny", "I can see my house from here. Kidding. I can't see anything. I'm doing 180."),
+        ("funny", "{rival} drives like my GPS. Recalculating. Recalculating."),
+        ("cocky", "This is easy. Why does everybody say it's hard?"),
+        ("funny", "My stomach just growled louder than the engine."),
+        ("funny", "Somebody in the crowd's holding a sign. Can't read it. Assuming it's about me."),
+        ("calm", "Traffic ahead. Being patient."),
+        ("angry", "Patience is gone. I've used all of it. There's none left."),
+        ("funny", "Fun game: count how many times {rival} misses the apex. I'm at forty."),
+        ("funny", "I'd like to file a complaint about the seat, the sun, and {rival}."),
+        ("funny", "My mirrors are full of angry people. Love that for me."),
+        ("cocky", "Tell the engineers the car's fine. It's the driver that's special."),
+        ("funny", "I just yawned at 190. That can't be good."),
+        ("funny", "Halfway through this stint I remembered I hate cardio."),
+        ("calm", "Rear's stepping out a bit on entry. Manageable."),
+        ("funny", "Is it lunch yet? Did I miss lunch? I missed lunch."),
+        ("angry", "Why is {rival} weaving on the straight? Pick a lane! Any lane!"),
+        ("funny", "I hope my parking meter hasn't run out."),
+        ("funny", "Message for {rival}: your gas cap's open. Made you look."),
+        ("cocky", "I don't have rivals. I have fans who happen to be in other cars."),
+        ("funny", "There's a wasp in the car. THERE IS A WASP IN THE CAR."),
+        ("funny", "Update: the wasp and I have reached an understanding."),
+        ("calm", "Everything's in the window. Temps, pressures, me."),
+        ("funny", "Who's leading? Is it me? It's never me when I ask."),
+        ("funny", "I've been holding this fart for thirty laps. Pray for me."),
+        ("angry", "The gearbox is arguing with me. Third gear and I aren't speaking."),
+        ("funny", "I waved at the camera. Did I look cool? Tell me I looked cool."),
+        ("cocky", "Somewhere a kid's watching me and deciding to become a racer. You're welcome, kid."),
+        ("funny", "The lap counter must be broken. It's going up so slowly."),
+        ("funny", "My neck's so tired my head's just rolling around in here."),
+        ("funny", "If {rival} brakes that early again I'm going to end up in their trunk."),
+    ],
+    # More weather, each kind with its own lines (see WEATHER_TALK)
+    "downpour": [
+        ("angry", "This isn't rain, it's the ocean falling over! Red flag it!"),
+        ("funny", "I've had showers with less water pressure than this!"),
+        ("funny", "I'm lapping underwater. Call me Aquaman."),
+        ("angry", "The straight is a lake. THE STRAIGHT IS A LAKE."),
+        ("funny", "My dash says 150. My eyes say nothing. My eyes are closed."),
+        ("calm", "Full wets, full focus, full of regret."),
+        ("funny", "There are ducks on the apex. I'm giving them racing room."),
+        ("cocky", "Monsoon? Perfect. I learned to drive in a car wash."),
+        ("angry", "It's coming down sideways! How is it coming down SIDEWAYS?"),
+        ("funny", "The gutters are faster than me right now. I checked."),
+        ("funny", "Engineer, question: can this car float? Asking for me."),
+        ("angry", "Can't see {rival}, can't see the wall, can't see my own fucking hands."),
+    ],
+    "thunderstorm": [
+        ("angry", "Lightning just hit the grandstand. Are we seriously still racing?"),
+        ("funny", "If I get struck by lightning, tell my mom I was leading."),
+        ("funny", "Thunder's louder than my engine. I feel disrespected."),
+        ("funny", "That thunder set off every car alarm in the parking lot."),
+        ("angry", "Lightning's closer every lap, and I'm holding a carbon stick in a metal box!"),
+        ("funny", "Counted three seconds between the flash and the bang. Then I stopped counting. Then I screamed."),
+        ("cocky", "Lightning never strikes twice. So it's {rival}'s turn."),
+        ("funny", "The sky just took a flash photo. Hope it got my good side."),
+        ("funny", "Zeus, buddy, I'm working here."),
+        ("angry", "That bolt lit the whole track up. Saw my braking point and my life flash by."),
+        ("calm", "Thunder overhead. Rain's heavy. Car's fine. I'm not."),
+        ("funny", "Free light show with every lap. Terrible value. Would not recommend."),
+        ("funny", "My hair's standing up under the helmet. Is that bad? That feels bad."),
+        ("cocky", "Thunder and lightning. Finally, entrance music worthy of me."),
+    ],
+    "typhoon": [
+        ("funny", "Wind just moved me half a lane. I didn't authorize that."),
+        ("angry", "A typhoon! We're racing in a typhoon! Who's promoting this, Poseidon?"),
+        ("funny", "The wind just overtook me. On the outside."),
+        ("funny", "A grandstand umbrella just lapped me."),
+        ("angry", "Crosswind's steering more than I am. I'm a passenger with a helmet."),
+        ("funny", "I saw a palm tree doing 90 down the straight. Clean line, too."),
+        ("calm", "Gusts in every corner. Correcting. Correcting. Correcting."),
+        ("funny", "The windsock left. It just left. Flew away."),
+        ("cocky", "Tailwind on the straight, baby. New top speed. Brakes optional."),
+        ("angry", "The rain's going UP. Explain that. Somebody explain that."),
+        ("funny", "Pretty sure a cow just went by. Wrong movie. Still."),
+        ("funny", "The advertising boards are racing now. One of them's quick."),
+        ("angry", "Every straight's a fight. The wind wants me in the wall personally."),
+        ("funny", "Got blown a full car width sideways. Thanks for the free overtake, weather."),
+    ],
+    "hail": [
+        ("angry", "Something just bounced off my helmet. Ice? Is the sky throwing ice at me?"),
+        ("angry", "Hail! It's like driving through a bag of marbles!"),
+        ("funny", "Ping. Ping. Ping. My helmet's a xylophone."),
+        ("funny", "The track's covered in ice cubes. Somebody bring a drink."),
+        ("angry", "Golf balls! The sky is throwing golf balls! Fore, motherfucker!"),
+        ("funny", "The bodywork's getting free dimples. Like a golf ball. I'll be faster."),
+        ("calm", "Hail on the racing line. It's like ball bearings. Tiptoeing."),
+        ("funny", "Something just cracked my visor. Send the sky my repair bill."),
+        ("cocky", "Hail can't hit what it can't catch."),
+        ("angry", "It sounds like popcorn in here. Painful, expensive popcorn."),
+        ("funny", "I'm being stoned by the weather. Medieval."),
+        ("funny", "The car's getting a massage. A violent, terrible massage."),
+        ("angry", "Hailstones bouncing off the nose like it owes them money."),
+        ("funny", "Is this hail or is {rival}'s car just falling apart ahead of me?"),
+    ],
+    "blizzard": [
+        ("angry", "Whiteout! Total whiteout! I'm navigating by the screaming!"),
+        ("funny", "Blizzard. I can see two things: white, and more white."),
+        ("funny", "I'm leaving breadcrumbs so I can find the pit lane."),
+        ("angry", "There's a snowdrift on the racing line the size of {rival}'s ego."),
+        ("calm", "Visibility's ten feet. Driving at twelve. Living dangerously."),
+        ("funny", "Somebody send a St. Bernard with a little barrel."),
+        ("cocky", "Blizzard? Yetis fear me."),
+        ("funny", "The car's wearing a snow hat. Looks cute. Weighs a ton."),
+        ("angry", "My front wing's a snowplow now. Unpaid. Unappreciated."),
+        ("funny", "I think I lapped the same snowman twice. Or there are two snowmen."),
+        ("funny", "This isn't racing, it's an Arctic expedition with sponsors."),
+        ("angry", "The wind's throwing snow at me like it's personal."),
+        ("funny", "If I stop moving they'll find me in the spring."),
+        ("calm", "Following the tail lights ahead. If they crash, I crash. Teamwork."),
+    ],
+    "sunset": [
+        ("angry", "Sun's right in my eyes into turn one! I'm braking by guesswork!"),
+        ("funny", "Golden hour. I look amazing right now. Shame about the helmet."),
+        ("calm", "Sun's going down. Track's cooling. Tires are happier."),
+        ("funny", "That sunset's gorgeous. Nearly missed my braking point admiring it."),
+        ("cocky", "Riding into the sunset. In the lead, ideally."),
+        ("funny", "Visor down, sun in my face, can't see {rival}. Honestly? An improvement."),
+        ("angry", "Low sun, long shadows, zero idea where the apex went."),
+        ("funny", "Sky's all pink and orange. Somebody get a photo. Not you, I'm driving."),
+        ("calm", "Light's going. Floodlights are coming on. Here we go."),
+        ("funny", "Sunset on the straight is a religious experience. Mostly because I'm praying."),
+    ],
+    "sunny": [
+        ("calm", "Sun's out. Track's rubbered in. No excuses today."),
+        ("funny", "Beautiful day. Blue sky, hot laps, {rival} in my mirrors ruining it."),
+        ("cocky", "Perfect conditions. So it's all on talent. Bad news for everyone else."),
+        ("funny", "Not a cloud up there. Should've worn sunscreen under the helmet."),
+        ("funny", "Lovely weather for it. Picnic weather. Why are we working?"),
+        ("calm", "Grip's good everywhere. Let's use all of it."),
+        ("funny", "Nice day for a drive. Shame about the fifteen lunatics."),
+        ("cocky", "Sun's shining on me specifically. I checked."),
+        ("funny", "Weather's perfect. Car's perfect. I'm the problem. Wait."),
+        ("angry", "Dry track, clear sky, and I'm still stuck behind {rival}. Unbelievable."),
+    ],
+    "cloudy": [
+        ("calm", "Clouds are rolling over. Track temp's dropping a touch."),
+        ("funny", "Sky's gone gray. Matches my mood behind {rival}."),
+        ("funny", "Is that a rain cloud? Somebody ask the cloud what it wants."),
+        ("calm", "Overcast. Easier on the eyes. Easier on the tires."),
+        ("funny", "Fifty shades of gray up there. Zero drops. Keep it that way."),
+        ("cocky", "No sun, no problem. I bring my own shine."),
+        ("funny", "Those clouds look heavy. Unlike {rival}'s right foot."),
+        ("angry", "If it's going to rain, rain. If not, stop looking at me like that, sky."),
+    ],
+    "wind": [
+        ("angry", "Crosswind in the fast stuff. The rear's doing its own thing."),
+        ("funny", "Headwind on the straight. I'm pedaling as hard as I can."),
+        ("funny", "The wind's pushing me around like an older brother."),
+        ("calm", "Gusty into the braking zone. Leaving a margin."),
+        ("cocky", "Tailwind down the straight. Free speed. I'll take it."),
+        ("funny", "A hot dog wrapper just hit my visor at 190. Mustard side."),
+        ("funny", "The flags are standing straight out. So is my hair, probably."),
+        ("angry", "Every gust moves the car a foot. I'm aiming at where the track will be."),
+    ],
+    # The weather about to turn ("forecast_", race control's heads-up ten laps before) and turning ("arrival_")
+    "forecast_rain": [
+        ("funny", "Rain in ten? I just got these tires warm!"),
+        ("calm", "Rain's coming. Copy. Thinking about it. Not liking it."),
+        ("cocky", "Rain on the way? Good. Wash the amateurs off the track."),
+        ("angry", "Rain?! Now?! I was just starting to enjoy myself!"),
+        ("funny", "The clouds over turn three look like they've got opinions."),
+        ("funny", "I can smell it coming. Smells like wet {rival}."),
+        ("calm", "First spots on the visor. Here it comes."),
+        ("funny", "Rain in ten laps. Plenty of time to panic properly."),
+    ],
+    "forecast_storm": [
+        ("angry", "A storm's coming? What do you mean a storm's coming?!"),
+        ("funny", "That sky's the color of a bruise. I don't like it."),
+        ("calm", "Storm front inbound. Head down. Bank the laps now."),
+        ("cocky", "Storm in ten. Ten laps to build a gap, then it's everyone else's problem."),
+        ("funny", "The clouds over there just growled at me."),
+        ("funny", "Ten laps till the storm. Anybody got a will I can sign?"),
+        ("angry", "It was a nice day five minutes ago! What happened?!"),
+        ("funny", "The birds are flying the other way. Birds know things."),
+    ],
+    "forecast_snow": [
+        ("funny", "Snow coming? I didn't pack a jacket."),
+        ("angry", "Snow. In ten laps. On slicks. Fantastic."),
+        ("calm", "Temperature's dropping fast. I can feel it in the fronts."),
+        ("funny", "I can see my breath in the helmet. That's new."),
+        ("cocky", "Snow on the way. Hope everybody else remembers how to drift."),
+        ("funny", "Ten laps till snow. Somebody put the kettle on."),
+    ],
+    "forecast_fog": [
+        ("funny", "Fog rolling in? I can already not see it."),
+        ("calm", "Mist in the low spots already. It's coming."),
+        ("angry", "Fog. Great. I love guessing where the corners are."),
+        ("funny", "The far end of the track just disappeared. Was it always missing?"),
+        ("cocky", "Fog on the way. Good. The stewards can't protest what they can't see."),
+    ],
+    "forecast_sand": [
+        ("funny", "There's a brown wall on the horizon. It's getting bigger."),
+        ("angry", "Sandstorm coming? Close the vents! What vents! We have no vents!"),
+        ("calm", "Dust on the wind already. Ten laps till it hits."),
+        ("funny", "The horizon's gone beige. That can't be good."),
+        ("cocky", "Sandstorm in ten. Finally, weather with some character."),
+        ("funny", "I can taste it already. Tastes like the desert's revenge."),
+    ],
+    "forecast_heat": [
+        ("funny", "Getting hotter? I'm already a puddle with a helmet on!"),
+        ("calm", "Track temp's climbing. The tires are going to hate this."),
+        ("angry", "A heatwave. Sure. Why not. Cook me."),
+        ("funny", "Heat's coming. Put ice in my drink bottle. And my boots."),
+        ("cocky", "Bring the heat. I've been hot all day."),
+    ],
+    "forecast_clear": [
+        ("funny", "It's clearing? Don't tease me. Don't you dare tease me."),
+        ("calm", "Sky's getting lighter over the back straight. About time."),
+        ("cocky", "Clearing up. Now they'll see how fast I really am."),
+        ("funny", "Is that blue sky? I'd forgotten what that looked like."),
+        ("angry", "Ten more laps of this?! Fine. Ten. I'm counting."),
+        ("funny", "Clearing in ten. I can hold my breath that long. Probably."),
+        ("calm", "A dry line's starting to show. Just a ribbon. I'll take it."),
+        ("funny", "The weather's leaving. Don't let the door hit you, weather."),
+    ],
+    "forecast_cloud": [
+        ("calm", "Clouds building. Might cool the track down."),
+        ("funny", "Clouds coming in. There goes my tan."),
+        ("funny", "The sky's thinking about something. Don't know what yet."),
+        ("cocky", "Clouds or sun, same plan. Flat out."),
+    ],
+    "arrival_rain": [
+        ("angry", "And there's the rain. Right on schedule. Hate it."),
+        ("funny", "It's raining! I repeat, the sky is leaking!"),
+        ("calm", "Rain's here. Track's going greasy. Easy does it."),
+        ("cocky", "Finally. Rain. Now we find out who can actually drive."),
+        ("funny", "First wet lap. Nearly met the wall. We shook hands. Moving on."),
+        ("funny", "Slippery! Slippery slippery slippery!"),
+        ("angry", "The grip just packed its bags and left!"),
+        ("funny", "Rain's arrived and it brought friends."),
+    ],
+    "arrival_storm": [
+        ("angry", "Here it is! It's here! It's all coming down at once!"),
+        ("funny", "The storm's arrived. It did not knock."),
+        ("calm", "Storm's on us. Short shifts, soft hands."),
+        ("funny", "Okay. Okay. This is fine. THIS IS NOT FINE."),
+        ("cocky", "Storm's here. Everybody scared? Good. I'm not."),
+        ("angry", "It went from bad to biblical in half a lap!"),
+        ("funny", "Storm's here and it wants to speak to a manager."),
+        ("funny", "Welcome to the storm, everybody. Keep your arms and legs inside the car."),
+    ],
+    "arrival_snow": [
+        ("funny", "It's snowing! It's actually snowing! Somebody tell my mom!"),
+        ("angry", "First flakes and the grip's already gone on holiday."),
+        ("calm", "Snow's settling off line. Stay on the dark stuff."),
+        ("funny", "Let it snow, let it snow, let it... WHOA. Okay. Focus."),
+        ("cocky", "Snow's here. Time to dance."),
+        ("funny", "Snow on the track. This is a Christmas special now."),
+    ],
+    "arrival_fog": [
+        ("funny", "And the fog's here. Bye, corners. Nice knowing you."),
+        ("calm", "Fog's down. Driving on memory from here."),
+        ("angry", "Where'd everybody go? Where'd EVERYTHING go?"),
+        ("funny", "Fog just swallowed turn five whole."),
+        ("cocky", "Fog's in. I've had this track memorized since Tuesday."),
+    ],
+    "arrival_sand": [
+        ("angry", "The sand's here! It's everywhere! It's in the car!"),
+        ("funny", "Sandstorm's arrived. Visibility: imaginary."),
+        ("calm", "Dust wall just hit. Lifting on the straights."),
+        ("funny", "Day just turned brown. Just brown."),
+        ("cocky", "Sand's here. Mouth shut, foot down."),
+        ("funny", "I'm being exfoliated at 180 miles an hour."),
+    ],
+    "arrival_heat": [
+        ("funny", "Somebody opened the oven door. Oh. That's just outside."),
+        ("angry", "There's the heat. The tires went off like milk."),
+        ("calm", "Track temp just jumped. Backing off a touch to save the rubber."),
+        ("funny", "It's so hot the mirage has a mirage."),
+        ("cocky", "Heat's on. So am I."),
+    ],
+    "arrival_clear": [
+        ("funny", "It stopped! It actually stopped! I can see!"),
+        ("calm", "It's cleared up. Track's drying on the line."),
+        ("cocky", "Sky's clear. No more excuses for anyone. Especially {rival}."),
+        ("funny", "Hello, sun. Where the hell have you been?"),
+        ("funny", "I can see the next corner. What a luxury."),
+        ("angry", "Now it clears. NOW. After all that."),
+        ("funny", "Dry line! I see a dry line! I love you, dry line!"),
+        ("calm", "Conditions improving. Pushing when the track's ready."),
+    ],
+    "arrival_cloud": [
+        ("calm", "Clouded over. Track's a few degrees cooler already."),
+        ("funny", "Sun's gone in. It saw {rival} driving and couldn't watch."),
+        ("funny", "Gray skies now. Moody. Cinematic."),
+        ("cocky", "Clouds are in. I'm still the brightest thing out here."),
+    ],
+    # More moments: a restart, worn tires, leading by a mile ({rival} is second), running last ({rival} is the car ahead)
+    "restart": [
+        ("cocky", "Green flag! See you at the finish, losers!"),
+        ("funny", "Safety car's in. Everybody remember how to race?"),
+        ("angry", "{rival} jumped the restart! That's a jump! Check the tape!"),
+        ("calm", "Green, green, green. Tires are cold. Careful into one."),
+        ("funny", "Lights out on the safety car. Elbows out on me."),
+        ("cocky", "Restarts are my love language."),
+        ("funny", "Cold tires, hot heads. This'll be fun."),
+        ("angry", "Somebody's going to do something stupid into turn one. Might be me."),
+        ("funny", "We're racing again! I was getting bored of driving safely."),
+        ("cocky", "Gap's gone, tires are warm-ish, {rival}'s nervous. Love it."),
+        ("calm", "Going green. Head down."),
+        ("funny", "Four wide into turn one. Three of us are lying about fitting."),
+    ],
+    "tire_worry": [
+        ("angry", "These tires are finished. I'm driving on the idea of rubber."),
+        ("funny", "The fronts are bald. Balder than my uncle."),
+        ("calm", "Rears are going. Losing traction on every exit."),
+        ("funny", "The tires are making a noise. Tires shouldn't make that noise."),
+        ("angry", "I've got no grip! None! I'm steering a bar of soap!"),
+        ("funny", "Left front's got more canvas than a painting."),
+        ("calm", "The cliff's coming. I can feel it. Box soon."),
+        ("funny", "These tires have seen things. Let them retire."),
+        ("cocky", "Dead tires and still quicker than {rival}. Just saying."),
+        ("angry", "The vibration's so bad I can't read the dash!"),
+        ("funny", "I'm sliding around like a dog on a kitchen floor."),
+        ("funny", "The tires are down to the prayers."),
+    ],
+    "lonely": [
+        ("funny", "Lonely up here. Somebody send a postcard."),
+        ("cocky", "Can't see {rival} in the mirrors. Are the mirrors broken? No? Good."),
+        ("calm", "Gap's healthy. Managing the pace."),
+        ("funny", "Might turn the radio on. The real radio. Got any jazz?"),
+        ("cocky", "I'm so far ahead I'm in tomorrow."),
+        ("funny", "Talking to myself now. Good conversation, honestly."),
+        ("calm", "Clean air, clear track. Just bring it home."),
+        ("cocky", "Somebody check on {rival}. Make sure they're still coming."),
+    ],
+    "last_place": [
+        ("funny", "Last place. Somebody's got to be. Today it's me."),
+        ("angry", "Dead last! I'm being lapped by the safety car's shadow!"),
+        ("funny", "From back here I can see everything. It's all terrible."),
+        ("calm", "Last on the road. Long race. Staying patient."),
+        ("funny", "I'm not last. I'm leading the race from the back."),
+        ("cocky", "Back of the field. More cars to pass. More fun for me."),
+        ("funny", "At least nobody's in my mirrors. Silver linings."),
+        ("angry", "Tell me {rival} is slower than me. Lie if you have to."),
     ],
 }
 
@@ -545,6 +1180,156 @@ WIN_MOMENTS = {
 _recent_wins = deque(maxlen=80)
 
 # ---------------------------------------------------------------------------
+# What drivers say about the place they're racing, by track id (backend.tracks).
+# ---------------------------------------------------------------------------
+
+TRACK_LINES = {
+    "daytona": [
+        ("funny", "Thirty-one degrees of banking. My neck's filing a complaint."),
+        ("cocky", "Drafting at Daytona. I'm the meat in a 200-mile-an-hour sandwich."),
+        ("funny", "Daytona. Turn left. Turn left. Turn left. I love my job."),
+        ("calm", "Lined up in the draft. Waiting. Waiting. Not yet."),
+        ("angry", "Three wide at 200 and somebody's getting ideas. Stop having ideas!"),
+    ],
+    "indianapolis": [
+        ("calm", "Over the yard of bricks again. Never gets old."),
+        ("funny", "Four corners, all different, all terrifying. Indianapolis, baby."),
+        ("cocky", "Save me some milk. I'm thirsty and I plan on winning."),
+        ("funny", "A hundred years of history here and I'm adding a tire mark to it."),
+        ("angry", "Turn one comes at you like a brick wall. Because there IS a brick wall."),
+    ],
+    "bristol": [
+        ("funny", "Bristol's a cereal bowl and we're all the cereal."),
+        ("angry", "Fifteen seconds a lap. I haven't blinked since the green."),
+        ("funny", "The Last Great Colosseum. I'm the lion. Or the snack. Unclear."),
+        ("cocky", "Half a mile, a full field of angry people, and me. Perfect."),
+        ("funny", "I've lapped this place so many times I'm dizzy. That's not a joke. I'm dizzy."),
+    ],
+    "martinsville": [
+        ("funny", "It's a paperclip. We're racing around a paperclip."),
+        ("funny", "I can smell the hot dogs from the car. Box for hot dogs."),
+        ("cocky", "I want that grandfather clock. Clear a wall at my place."),
+        ("angry", "Brake, turn, bump, repeat. My brakes are glowing like the sun!"),
+        ("calm", "Easy on the brakes. They've got to last all day here."),
+    ],
+    "monaco": [
+        ("angry", "Nobody can pass here! It's like racing in a hallway!"),
+        ("funny", "Through the tunnel. Dark, loud, fast. Like my twenties."),
+        ("cocky", "Kissing barriers past the yachts. Wave, rich people."),
+        ("funny", "Somebody's watching from a balcony with a croissant. Living my dream."),
+        ("calm", "Casino, Mirabeau, hairpin. Millimeters from the wall. Normal."),
+    ],
+    "silverstone": [
+        ("calm", "Maggotts, Becketts, flat. Lovely. Do it again."),
+        ("funny", "Silverstone. Four seasons a lap. Classic."),
+        ("cocky", "Copse flat out. My neck hates me. I love me."),
+        ("funny", "It's an old airfield. Explains the crosswind. Explains nothing about the weather."),
+        ("cocky", "Home of British motor racing. I'm making myself at home."),
+    ],
+    "spa": [
+        ("cocky", "Eau Rouge, flat. Don't lift. Never lift."),
+        ("funny", "Spa. Raining at one end, sunny at the other. Normal."),
+        ("calm", "Up the Kemmel straight. Best view in racing."),
+        ("funny", "My ears popped going up the hill. That's how you know it's Spa."),
+        ("angry", "Blanchimont flat in traffic. Who thought of this? A genius. A maniac."),
+    ],
+    "monza": [
+        ("cocky", "Monza. The temple of speed. I'm here to pray at 220."),
+        ("funny", "Braking for the first chicane. Braking. BRAKING. There it is."),
+        ("funny", "The tifosi are screaming. I'm pretending it's for me."),
+        ("calm", "Slipstream down to the Parabolica. Late on the brakes. Hold it."),
+        ("funny", "The kerbs at the second chicane just rattled a filling loose."),
+    ],
+    "suzuka": [
+        ("calm", "Through the esses. Left, right, left, right. Like a dance."),
+        ("cocky", "130R flat. Tell my mother I'm sorry."),
+        ("funny", "It's a figure eight. I drive over myself. Deep, when you think about it."),
+        ("funny", "Spoon curve. Longest corner of my life. I aged in there."),
+        ("cocky", "The best track in the world deserves the best driver. Lucky track."),
+    ],
+    "interlagos": [
+        ("funny", "Interlagos. Counterclockwise. My neck was built for the other way."),
+        ("cocky", "Down the Senna S. Somebody up there's watching. No pressure."),
+        ("funny", "The crowd here's louder than the engine. I love Brazil."),
+        ("calm", "Up the hill to the line, foot flat, praying for the tow."),
+        ("funny", "It always rains here when it matters. Check the sky. Check it again."),
+    ],
+    "nurburgring": [
+        ("funny", "The Green Hell. Lovely name. Very welcoming."),
+        ("calm", "Cold, gray, pine trees, concentration. Germany."),
+        ("cocky", "If Lauda could do it, so can I. With less fire, ideally."),
+        ("funny", "The forest's watching. I can feel it. Judging my lines."),
+        ("angry", "Every corner's cambered the wrong way! Who paved this, a goat?"),
+    ],
+    "cota": [
+        ("funny", "Turn one's uphill, blind, and five cars wide. Texas-sized."),
+        ("cocky", "Everything's bigger in Texas. Especially my talent."),
+        ("funny", "The bumps here are rearranging my spine."),
+        ("cocky", "The esses, flat-ish. I said -ish. Don't tell anybody."),
+        ("funny", "Somebody in the grandstand's wearing a cowboy hat the size of my car."),
+    ],
+    "singapore": [
+        ("angry", "It's ninety degrees at night. How is it ninety degrees at NIGHT?"),
+        ("funny", "Twenty-three corners and the walls are right there. Hi, walls."),
+        ("calm", "Humidity's brutal. Drinking on every straight."),
+        ("funny", "I've lost a gallon of sweat and we're not halfway."),
+        ("cocky", "City lights, concrete walls, no room. My kind of evening."),
+    ],
+    "lasvegas": [
+        ("funny", "Down the Strip at 210. What happens here stays in the barriers."),
+        ("cocky", "Vegas. I'm all in. I'm always all in."),
+        ("funny", "Just passed a casino, a chapel, and {rival}. In that order."),
+        ("funny", "The Sphere just showed my face. Or I'm hallucinating. Either's fine."),
+        ("calm", "Cold track, long straights, tires like glass. Careful on the brakes."),
+    ],
+    "baku": [
+        ("angry", "The castle section's as wide as a bathtub! Who approved this?"),
+        ("funny", "Two kilometers flat out, then a ninety-degree left. Very Baku."),
+        ("cocky", "Threading the old town. Needle, meet thread."),
+        ("funny", "Fastest street straight in the world, and a medieval wall at the end of it."),
+        ("calm", "Wind off the Caspian's moving the car around. Noted."),
+    ],
+    "zandvoort": [
+        ("funny", "Banked corners at the beach. Sand on the track. Lovely."),
+        ("funny", "The whole grandstand's orange. It's like racing inside a carrot."),
+        ("calm", "Tight, twisty, old school. No room for mistakes."),
+        ("cocky", "Up the banking at Tarzan. Higher line, more speed. Love it."),
+        ("funny", "Seagulls on the back straight. They don't move. They're locals."),
+    ],
+    "shuto": [
+        ("cocky", "The Wangan at night. This is what the car was born for."),
+        ("funny", "Is that a truck? On the expressway? Oh. It's {rival}."),
+        ("calm", "Tunnel, bridge, tunnel. Tokyo's lit up like a circuit board."),
+        ("funny", "Passed a taxi. I think it was racing me. It nearly won."),
+        ("angry", "The expansion joints! Every bridge kicks the car sideways!"),
+    ],
+    "lofoten": [
+        ("funny", "Fjord on the left, mountain on the right, no runoff anywhere. Cozy."),
+        ("calm", "Clean air up here. Cold as hell. Beautiful."),
+        ("funny", "If I go off here I land in a fishing boat."),
+        ("cocky", "Midnight sun, empty road, wide open. This is living."),
+        ("funny", "There's a sheep on the hill watching every lap. Biggest fan I've got."),
+    ],
+    "dunesea": [
+        ("funny", "It's an oval in the Sahara. Who built this? Why? Thank you."),
+        ("angry", "Sand blows across turn three every single lap!"),
+        ("cocky", "King of the dunes. Bow, camels."),
+        ("calm", "Sand's drifting over the back straight. Staying in the tire tracks."),
+        ("funny", "The mirage on the straight looks like a pit lane. I've nearly pitted twice."),
+    ],
+    "outback": [
+        ("funny", "A figure eight. With a crossover. In the outback. What could go wrong."),
+        ("angry", "The crossover! Somebody's going to T-bone me at the crossover!"),
+        ("funny", "A kangaroo's watching from turn two. He looks disappointed."),
+        ("cocky", "Thunderdome. Sixteen cars enter. One car leaves first. Me."),
+        ("funny", "The red dust's in everything. The car's a different color now."),
+    ],
+}
+
+# They're picked like any other lines, as "track:<id>"
+LINES.update({f"track:{track}": lines for track, lines in TRACK_LINES.items()})
+
+# ---------------------------------------------------------------------------
 # Back-and-forth exchanges. Roles: "a" and "b" are drivers, "eng" is a player's
 # race engineer. Fields: {a}, {b} for the two drivers' names.
 # ---------------------------------------------------------------------------
@@ -564,6 +1349,30 @@ EXCHANGES = {
         [("b", "funny", "Wow, {a}. Classy move. Real classy."), ("a", "cocky", "Class is for school. This is racing.")],
         [("a", "cocky", "Bye, {b}. Say hi to the back of the field for me."), ("b", "angry", "Say hi to my front wing in your gearbox next lap.")],
         [("b", "angry", "{a}, you absolute weapon!"), ("a", "funny", "Thank you! Oh. You meant that as an insult.")],
+        [("a", "cocky", "On your left, {b}."), ("b", "angry", "On your left THIS.")],
+        [("b", "angry", "Where did {a} come from?!"), ("a", "funny", "Behind you. Then next to you. Now ahead of you. Keep up.")],
+        [("a", "funny", "Sorry, {b}. Not sorry. But sorry."), ("b", "angry", "You will be.")],
+        [("b", "calm", "{a}'s through. I'll get it back."), ("a", "cocky", "You're welcome to try.")],
+        [("a", "cocky", "That's one, {b}. Who's next?"), ("b", "funny", "Your mirrors. I'm next. Again.")],
+        [("b", "angry", "{a} ran me wide! All four wheels!"), ("a", "funny", "I left a car's width. A small car. A toy car.")],
+        [("a", "cocky", "Later on the brakes than you, {b}. Always."), ("b", "angry", "Late on the brakes, early in the wall. Wait for it.")],
+        [("b", "funny", "Okay, that was a good move. I hate that it was a good move."), ("a", "cocky", "I know.")],
+        [("a", "funny", "Beep beep, {b}."), ("b", "angry", "Did you just BEEP at me?"), ("a", "funny", "Beep.")],
+        [("b", "angry", "{a}, you divebombing lunatic!"), ("a", "cocky", "It's only a divebomb if it doesn't work.")],
+        [("a", "cocky", "Thanks for the tow, {b}. Bye now."), ("b", "angry", "I wasn't giving you a tow!")],
+        [("b", "angry", "{a} came out of nowhere!"), ("a", "funny", "I came out of your blind spot. It's huge, by the way.")],
+        [("a", "funny", "Coming through, {b}. Mind the paint."), ("b", "angry", "Mind your own paint!")],
+        [("b", "calm", "Lost the place to {a}. Tires are gone."), ("a", "cocky", "Sure. Blame the tires.")],
+        [("a", "cocky", "Around the outside, {b}. The OUTSIDE."), ("b", "funny", "Show-off.")],
+        [("b", "angry", "That's my position, {a}!"), ("a", "funny", "Was. It was your position.")],
+        [("a", "calm", "Past {b}. Clean."), ("b", "calm", "Clean. Now watch your mirrors.")],
+        [("b", "funny", "{a} passed me like I was parked."), ("a", "funny", "You weren't? Could've fooled me.")],
+        [("a", "cocky", "Switchback, {b}. Textbook. You're in the textbook now."), ("b", "angry", "As the victim!")],
+        [("b", "angry", "{a} is using all the track and some of mine!"), ("a", "cocky", "It's all the track. That's why they call it the track.")],
+        [("a", "funny", "Hi {b}. Bye {b}."), ("b", "angry", "Hi and bye yourself. I'm coming back.")],
+        [("b", "funny", "Did {a} find a shortcut? Is there a shortcut?"), ("a", "cocky", "It's called the throttle.")],
+        [("a", "cocky", "You left the door open, {b}. I let myself in."), ("b", "angry", "It was open a crack!"), ("a", "funny", "I'm very thin.")],
+        [("b", "angry", "I had the line, {a}!"), ("a", "funny", "You had a line. I had a faster one.")],
     ],
     # a is right behind b
     "battle": [
@@ -575,6 +1384,30 @@ EXCHANGES = {
         [("b", "funny", "Can I get a restraining order against {a}?"), ("a", "cocky", "Too late. I live in your mirrors now.")],
         [("a", "cocky", "Tick tock, {b}. I'm coming."), ("b", "angry", "Tick tock on these nuts, {a}.")],
         [("b", "angry", "{a}, back the fuck off!"), ("a", "funny", "Back off? I'm not even trying yet.")],
+        [("a", "cocky", "I can read your sponsor's fine print from here, {b}."), ("b", "funny", "Then read the part that says back off.")],
+        [("b", "angry", "{a}'s all over me like a rash!"), ("a", "funny", "A fast rash.")],
+        [("a", "calm", "{b}'s slow in sector two. That's where I go."), ("b", "cocky", "I can hear you. It won't work.")],
+        [("b", "funny", "Hey {a}, enjoying the tow? I charge by the lap."), ("a", "cocky", "Put it on my tab. I'm about to leave.")],
+        [("a", "angry", "{b} moved under braking! Twice!"), ("b", "cocky", "It's called defending. Try it sometime.")],
+        [("b", "calm", "{a}'s right there. Covering the inside."), ("a", "cocky", "Then I'll take the outside. Thanks for the tip.")],
+        [("a", "funny", "Knock knock, {b}."), ("b", "angry", "Nobody's home."), ("a", "funny", "I'll let myself in.")],
+        [("b", "angry", "Tell {a} to stop flashing me!"), ("a", "funny", "That's not flashing. That's my headlights sneezing.")],
+        [("a", "cocky", "One mistake, {b}. That's all I need."), ("b", "cocky", "Keep waiting.")],
+        [("b", "funny", "{a}, if you get any closer you'll have to buy me dinner."), ("a", "funny", "Pick a restaurant. I'm paying with your position.")],
+        [("a", "angry", "You're holding everyone up, {b}!"), ("b", "funny", "Everyone? I only see you.")],
+        [("b", "angry", "I can't shake {a}! It's like a bad smell!"), ("a", "cocky", "The smell of someone faster.")],
+        [("a", "calm", "Sizing {b} up. Next lap, turn one."), ("b", "calm", "Covering turn one. Thanks.")],
+        [("b", "cocky", "Three laps you've been back there, {a}. Having fun?"), ("a", "angry", "I'm about to.")],
+        [("a", "funny", "{b}, your rear wing's got a sticker peeling. Third one from the left."), ("b", "angry", "Stop reading my car!")],
+        [("b", "calm", "{a}'s closing. Half a second."), ("a", "cocky", "Less. Check again.")],
+        [("a", "angry", "Every corner, {b} parks it on the apex!"), ("b", "funny", "That's where the apex goes.")],
+        [("b", "funny", "{a}, you're so close I can hear you breathing."), ("a", "funny", "That's panting. I'm working hard back here.")],
+        [("a", "cocky", "Tow, late brakes, whatever it takes. I'm having {b}."), ("b", "cocky", "You're having my dust.")],
+        [("b", "angry", "{a} keeps showing me a nose. Put it away!"), ("a", "funny", "It's a nice nose.")],
+        [("a", "calm", "Inside's shut. Outside's shut. {b}'s good at this."), ("b", "cocky", "Thank you. Stay there.")],
+        [("b", "funny", "Is {a} drafting me or proposing?"), ("a", "funny", "Both. Say yes and move over.")],
+        [("a", "angry", "I'm quicker everywhere and I can't get by!"), ("b", "funny", "Everywhere except in front, apparently.")],
+        [("b", "calm", "Defending into one. Again."), ("a", "angry", "Again! Every lap! Give me something!")],
     ],
     # a crashed, b was the car just ahead
     "crash_blame": [
@@ -583,6 +1416,12 @@ EXCHANGES = {
         [("b", "funny", "Oops. My bad. Not really."), ("a", "angry", "I will END you in the paddock.")],
         [("a", "angry", "{b} brake-tested me into the barrier! Penalty! PENALTY!"), ("b", "cocky", "Learn to drive and you won't hit things.")],
         [("a", "angry", "{b}! What the fuck was that?!"), ("b", "funny", "Racing incident, bro."), ("a", "angry", "Racing incident my ASS.")],
+        [("a", "angry", "{b} squeezed me! There was nowhere to go!"), ("b", "calm", "There was a whole track. You picked the wall.")],
+        [("a", "angry", "That's on you, {b}! All of it!"), ("b", "funny", "I was ahead. Hard to hit you from in front.")],
+        [("b", "calm", "Is {a} okay?"), ("a", "angry", "I'm fine! No thanks to you!")],
+        [("a", "angry", "{b}, I hope you step on a Lego."), ("b", "funny", "That's cold.")],
+        [("a", "funny", "Hey {b}, you owe me a car."), ("b", "cocky", "Bill me.")],
+        [("a", "angry", "You saw me there, {b}! You SAW me!"), ("b", "funny", "I saw you. Then I didn't. Then I heard you.")],
     ],
     # a took the lead from b
     "lead_change": [
@@ -590,6 +1429,14 @@ EXCHANGES = {
         [("b", "angry", "{a}, that was a dive-bomb and you know it!"), ("a", "cocky", "It's called overtaking. Look it up.")],
         [("a", "cocky", "Hey {b}, how's P2? Cozy?"), ("b", "angry", "Go fuck yourself. Respectfully.")],
         [("b", "angry", "Give it back, {a}!"), ("a", "cocky", "Finders keepers, {b}.")],
+        [("a", "funny", "Knock knock, {b}. It's P1. It's for me."), ("b", "angry", "Don't get comfortable.")],
+        [("b", "calm", "{a}'s got the lead. Staying in the tow."), ("a", "cocky", "Enjoy the view back there.")],
+        [("a", "cocky", "The lead's mine, {b}. Thanks for looking after it."), ("b", "funny", "It's a loan. With interest.")],
+        [("b", "angry", "{a} only got by because of traffic!"), ("a", "funny", "Traffic's part of the track, sweetheart.")],
+        [("a", "cocky", "New leader, same old me."), ("b", "angry", "Same old me's coming back for it.")],
+        [("b", "funny", "Fine, {a}. You lead. You hit the bugs first."), ("a", "funny", "Worth it.")],
+        [("a", "calm", "That's the lead. Clean move."), ("b", "calm", "Clean. Annoying, but clean.")],
+        [("b", "angry", "I had that covered!"), ("a", "cocky", "You had the inside covered. I took the outside.")],
     ],
     # a is a player car, eng is its engineer
     "pit_talk": [
@@ -599,6 +1446,14 @@ EXCHANGES = {
         [("eng", "funny", "Fresh tires. Try not to kill them in two laps this time."), ("a", "cocky", "No promises.")],
         [("a", "funny", "One more slow stop and I'm changing the tires myself."), ("eng", "calm", "Noted. Please don't.")],
         [("eng", "calm", "Clean stop. Go go go!"), ("a", "cocky", "That's what I'm talking about!")],
+        [("eng", "calm", "Box this lap. Tires are ready."), ("a", "calm", "Copy. Coming in.")],
+        [("a", "funny", "Can I get fries with the tires?"), ("eng", "calm", "Negative on the fries.")],
+        [("eng", "calm", "Pit lane's clear. Hit your marks."), ("a", "cocky", "I always hit my marks.")],
+        [("a", "angry", "Was that a slow stop? It felt like a slow stop!"), ("eng", "calm", "Two point eight. It was a good stop."), ("a", "funny", "Okay. I'll calm down.")],
+        [("eng", "calm", "You'll come out in traffic. Be smart."), ("a", "funny", "Smart's my middle name. It isn't. But still.")],
+        [("eng", "funny", "Try not to run over the front jack man this time."), ("a", "funny", "That was ONE time.")],
+        [("a", "calm", "How do the tires look that came off?"), ("eng", "calm", "Finished. Good call to stop.")],
+        [("eng", "calm", "Out lap is critical. Push, push."), ("a", "cocky", "Pushing. Hold on to something.")],
     ],
     "strategy_talk": [
         [("eng", "calm", "Plan B. Changing push level."), ("a", "cocky", "Plan B is my favorite plan.")],
@@ -606,6 +1461,14 @@ EXCHANGES = {
         [("eng", "calm", "You're clear to push."), ("a", "cocky", "Finally. Let's fucking go.")],
         [("a", "angry", "Why are we changing the plan?!"), ("eng", "calm", "Because the old plan was losing."), ("a", "funny", "Fair.")],
         [("eng", "calm", "Push level change. Trust the numbers."), ("a", "funny", "I trust numbers like I trust {b}. I don't.")],
+        [("eng", "calm", "Target lap time is half a second quicker."), ("a", "funny", "I'd love that too.")],
+        [("eng", "calm", "We're switching the plan. Turn it up."), ("a", "cocky", "Music to my ears.")],
+        [("eng", "calm", "Back it down. Save the tires."), ("a", "angry", "Save them for what? The museum?")],
+        [("a", "calm", "What's {b} doing on strategy?"), ("eng", "calm", "Same as us, a few laps offset."), ("a", "cocky", "Then we just drive faster.")],
+        [("eng", "calm", "New push level. The numbers like it."), ("a", "funny", "The numbers aren't driving the car.")],
+        [("a", "funny", "Are we on Plan A, B, or oh shit?"), ("eng", "calm", "B. Trending toward A.")],
+        [("eng", "calm", "Lift and coast into the heavy stops."), ("a", "angry", "Lift and coast. My two least favorite words.")],
+        [("eng", "calm", "You're racing {b} for position. Push now."), ("a", "cocky", "Consider {b} handled.")],
     ],
     # two drivers near each other start something
     "beef": [
@@ -617,38 +1480,167 @@ EXCHANGES = {
         [("b", "cocky", "{a}, I'll sign your autograph after the race. On your bumper."), ("a", "angry", "Come closer and I'll sign yours with my front wing.")],
         [("a", "angry", "{b} cut me off in the parking lot this morning. This is personal now."), ("b", "cocky", "Should've parked faster.")],
         [("a", "funny", "{b}, is that a dent or did your car always look that sad?"), ("b", "angry", "That's from your mom's minivan, smartass.")],
+        [("a", "funny", "{b}, did you get your license in a cereal box?"), ("b", "angry", "Did you get yours revoked yet?")],
+        [("b", "funny", "Hey {a}, your rear wing's crooked. Like your driving."), ("a", "cocky", "Take a good look. It's all you'll see today.")],
+        [("a", "cocky", "{b}, I've forgotten more about racing than you'll ever know."), ("b", "funny", "You've forgotten where the apex is, that's for sure.")],
+        [("a", "funny", "{b}, blink twice if you need help."), ("b", "angry", "Blink THIS.")],
+        [("b", "angry", "{a} talks a lot for somebody behind me."), ("a", "cocky", "Not for long.")],
+        [("a", "funny", "Is it true {b} practices on a ride-on mower?"), ("b", "funny", "At least my mower finishes races.")],
+        [("a", "angry", "Stay in your lane, {b}!"), ("b", "funny", "They're all my lanes.")],
+        [("b", "funny", "{a}, your pit crew called. They want a faster driver."), ("a", "angry", "Your pit crew called. They quit.")],
+        [("a", "cocky", "Bet you fifty bucks I finish ahead of you, {b}."), ("b", "cocky", "Make it a hundred."), ("a", "cocky", "Easy money.")],
+        [("a", "funny", "{b}, what's that smell? Oh. It's your tires. And your chances."), ("b", "angry", "Smell my exhaust, clown.")],
+        [("b", "funny", "Hey {a}, nice helmet. Did your mom pick it out?"), ("a", "funny", "She did. She says hi. She says you're slow.")],
+        [("a", "angry", "{b}, you drive like you text."), ("b", "funny", "Fast and with typos?"), ("a", "angry", "With typos.")],
+        [("a", "funny", "{b}, after the race, parking lot. Bring snacks."), ("b", "funny", "I thought we were fighting."), ("a", "funny", "We are. I get hungry.")],
+        [("b", "cocky", "{a}, I've done faster laps on the way to the grid."), ("a", "angry", "And I've had better conversations with a wall.")],
+        [("a", "funny", "Does {b} know the brake's the one on the left?"), ("b", "angry", "I know where my middle finger is.")],
+        [("a", "calm", "Nothing personal, {b}."), ("b", "angry", "It's extremely personal."), ("a", "funny", "Okay, it's a little personal.")],
+        [("b", "funny", "{a}, you still mad about last week?"), ("a", "angry", "I'm still mad about last YEAR.")],
+        [("a", "cocky", "They should put {b}'s driving in a museum. Under ancient history."), ("b", "funny", "Next to your career.")],
+        [("a", "funny", "{b}, your car sounds sick. Has it tried soup?"), ("b", "angry", "It's about to try your rear bumper.")],
+        [("b", "angry", "{a}, I swear, one more word."), ("a", "funny", "Word.")],
+        [("a", "funny", "{b}, quick survey: on a scale of one to ten, how slow are you?"), ("b", "angry", "Eleven. Wait.")],
+        [("b", "cocky", "{a}, I'd explain racing lines to you, but I don't have crayons."), ("a", "angry", "Bring them. I'll draw you a map to second place.")],
+        [("a", "angry", "{b}, you've got the awareness of a traffic cone!"), ("b", "funny", "Cones don't get passed by you either.")],
+        [("a", "funny", "{b}, is your radio broken or are you just ignoring me?"), ("b", "calm", "Ignoring you."), ("a", "funny", "Fair.")],
+        [("b", "funny", "{a}, I saw your onboard. Do you drive with your eyes shut?"), ("a", "cocky", "Only when I pass you. It's more sporting.")],
+        [("a", "cocky", "Autograph session after the race, {b}. I'll save you a spot in line."), ("b", "angry", "Save yourself a seat in the medical center.")],
+        [("a", "funny", "{b}, we should carpool. You're always right in front of me anyway."), ("b", "cocky", "Get used to it.")],
+        [("b", "angry", "{a}, stop following me!"), ("a", "funny", "It's a circuit. We're all following you. And each other. Forever.")],
+        [("a", "funny", "{b}, your mechanic told me your secret. You're slow."), ("b", "angry", "My mechanic told me yours. You cry in the truck.")],
+        [("b", "funny", "{a}, I've seen wheelbarrows with better balance than your car."), ("a", "angry", "And better drivers than you pushing them.")],
+    ],
+    # Weather. forecast_talk and clearing_talk: a player and their engineer, ten laps before it turns
+    # ({weather}: "rain", "a typhoon"...). weather_banter: two drivers running together in bad weather.
+    "forecast_talk": [
+        [("eng", "calm", "Heads up. We're expecting {weather} in about ten laps."), ("a", "calm", "Copy. Keep me posted.")],
+        [("eng", "calm", "Radar shows {weather} on the way. Ten laps."), ("a", "funny", "Can you make it not?"), ("eng", "calm", "Negative.")],
+        [("a", "calm", "The sky looks different. What've you got?"), ("eng", "calm", "It's {weather}, ten laps out. Confirmed.")],
+        [("eng", "calm", "Weather update: {weather}, ten laps away."), ("a", "angry", "Of course. Of course there is.")],
+        [("eng", "calm", "Expect {weather} in ten. Think about your tires."), ("a", "cocky", "I think about my tires constantly. It's all I think about.")],
+        [("eng", "funny", "Bad news or bad news?"), ("a", "funny", "Surprise me."), ("eng", "calm", "We've got {weather} coming. Ten laps.")],
+        [("eng", "calm", "Ten laps until {weather}. We may change the plan."), ("a", "calm", "Understood. Tell me when.")],
+        [("a", "funny", "Is it me or is the sky up to something?"), ("eng", "calm", "It's not you. We've got {weather} in ten laps.")],
+        [("eng", "calm", "The radar's lighting up. That's {weather}, ten laps out."), ("a", "funny", "Great. I'll alert my therapist.")],
+        [("eng", "calm", "Forecast says {weather} in ten laps. Bank some time now."), ("a", "cocky", "Banking. Watch the deposits.")],
+    ],
+    "clearing_talk": [
+        [("eng", "calm", "Good news. It should clear in about ten laps."), ("a", "funny", "I could kiss you. I won't. But I could.")],
+        [("eng", "calm", "Radar shows it clearing. Ten laps."), ("a", "calm", "Copy. I'll hang on.")],
+        [("a", "angry", "How much longer does this go on?!"), ("eng", "calm", "Ten laps. Then it clears."), ("a", "funny", "I'm counting every one.")],
+        [("eng", "calm", "Weather's moving off. Ten more laps of this."), ("a", "cocky", "I was just getting good at it.")],
+        [("eng", "funny", "There's light at the end of the tunnel. Ten laps."), ("a", "funny", "Is it a train?"), ("eng", "calm", "It's the sun.")],
+        [("eng", "calm", "Clearing in ten. The track will come back to us."), ("a", "calm", "Good. So will my heart rate.")],
+        [("a", "funny", "Tell me it's stopping. Lie if you have to."), ("eng", "calm", "No lie. Ten laps and it clears.")],
+        [("eng", "calm", "It's easing in ten laps. Don't throw it away now."), ("a", "cocky", "Me? Never.")],
+    ],
+    "weather_banter": [
+        [("a", "funny", "{b}, you alive up there?"), ("b", "funny", "Define alive.")],
+        [("a", "angry", "I can't see a thing behind you, {b}!"), ("b", "cocky", "Then pass me. Oh, wait.")],
+        [("a", "funny", "Nice weather we're having, {b}."), ("b", "angry", "Shut up and drive.")],
+        [("b", "funny", "{a}, if I disappear, tell my family I was ahead of you."), ("a", "funny", "I'll tell them you were lost.")],
+        [("a", "cocky", "Conditions like these separate the drivers from the passengers, {b}."), ("b", "funny", "Which one just went sideways through turn two? You.")],
+        [("b", "angry", "Who can even race in this?!"), ("a", "cocky", "Me. Watch.")],
+        [("a", "funny", "Truce until the weather passes, {b}?"), ("b", "cocky", "No.")],
+        [("b", "calm", "Careful out here, {a}."), ("a", "funny", "Aw. You do care."), ("b", "angry", "I care about my car.")],
+        [("a", "funny", "{b}, I'd wave but I need both hands. And a prayer."), ("b", "funny", "Wave with your face.")],
+        [("b", "funny", "{a}, is this what they mean by character building?"), ("a", "angry", "I've got enough character. I want grip.")],
     ],
 }
+
+# ---------------------------------------------------------------------------
+# Which lines go with which weather.
+# ---------------------------------------------------------------------------
+
+# For each kind of weather: the kind of talk it is (a chance in CHANCE, and a key of
+# WIN_MOMENTS), and the lists in LINES that fit it. A typhoon gets the storm lines and its
+# own, a downpour the rain lines and its own.
+WEATHER_TALK = {
+    "Sunny":         ("fair", ("sunny",)),
+    "Partly Cloudy": ("fair", ("sunny", "cloudy")),
+    "Cloudy":        ("fair", ("cloudy",)),
+    "Rain":          ("rain", ("rain",)),
+    "Downpour":      ("rain", ("rain", "downpour")),
+    "Thunderstorm":  ("storm", ("storm", "thunderstorm")),
+    "Typhoon":       ("storm", ("storm", "typhoon")),
+    "Hail":          ("storm", ("storm", "hail")),
+    "Snow":          ("snow", ("snow",)),
+    "Blizzard":      ("snow", ("snow", "blizzard")),
+    "Fog":           ("fog", ("fog",)),
+    "Sandstorm":     ("sand", ("sand",)),
+    "Heatwave":      ("heat", ("heat",)),
+}
+FAIR = {"Sunny", "Partly Cloudy", "Cloudy"}
+
+# How an engineer names the weather on its way: "We're expecting ... in about ten laps."
+WEATHER_WORDS = {
+    "Rain": "rain", "Downpour": "a downpour", "Thunderstorm": "a thunderstorm", "Typhoon": "a typhoon",
+    "Hail": "hail", "Snow": "snow", "Blizzard": "a blizzard", "Fog": "fog", "Sandstorm": "a sandstorm",
+    "Heatwave": "a heatwave",
+}
+
+
+def weather_change(condition, was):
+    """
+    Which lines fit the weather turning from `was` to `condition`: the end of a key in LINES
+    after "forecast_" (the heads-up ten laps before) or "arrival_" (the lap it turns).
+
+    Returns:
+        str or None: "clear" when bad weather gives way to fair, "cloud" when a dry day clouds
+        over, the kind of talk for the weather coming in ("rain", "storm", "snow", "fog",
+        "sand" or "heat") otherwise, and None when there's nothing to remark on (the sun
+        coming out on a day that was already dry).
+    """
+    if condition in FAIR:
+        if was not in FAIR and was != "Heatwave":
+            return "clear"
+        return "cloud" if condition == "Cloudy" else None
+    return WEATHER_TALK.get(condition, (None,))[0]
+
 
 # How likely each kind of moment gets a radio call, most important first
 CHANCE = {
     "crash": 1.0,
     "penalty": 1.0,
+    "arrival": 0.9,          # the weather has just turned
+    "forecast_talk": 0.7,    # a player's engineer with the heads-up, ten laps before
+    "clearing_talk": 0.7,
+    "forecast": 0.6,         # a driver on the same news
+    "safety_car": 0.6,
+    "restart": 0.6,
     "crash_blame": 0.45,
-    "new_leader": 0.6,
-    "lead_change": 0.35,
-    "big_loss": 0.6,
+    "new_leader": 0.35,
+    "lead_change": 0.2,
+    "big_loss": 0.4,
     "fastest_lap": 0.5,
     "pit_talk": 0.5,
-    "overtake": 0.5,
+    "overtake": 0.2,
     "crash_reaction": 0.4,
-    "lost_lead": 0.4,
+    "lost_lead": 0.3,
     "strategy_talk": 0.4,
     "player_pit": 0.3,
     "big_gain": 0.4,
     "final_laps": 0.3,
-    "battle": 0.3,
+    "battle": 0.13,
     "ai_pit": 0.2,
-    "rain": 0.15,
-    "safety_car": 0.6,
-    "storm": 0.22,
-    "snow": 0.22,
-    "fog": 0.18,
-    "sand": 0.2,
-    "heat": 0.18,
-    "night": 0.12,
-    "beef": 0.18,
-    "chatter": 0.25,
+    "rain": 0.12,
+    "storm": 0.14,
+    "snow": 0.14,
+    "fog": 0.12,
+    "sand": 0.12,
+    "heat": 0.12,
+    "fair": 0.05,            # sun and cloud: not much to say
+    "weather_banter": 0.03,
+    "wind": 0.04,
+    "sunset": 0.06,
+    "night": 0.07,
+    "tire_worry": 0.1,
+    "lonely": 0.06,
+    "last_place": 0.025,
+    "track": 0.015,
+    "beef": 0.15,
+    "chatter": 0.55,
 }
 
 # How many radio calls a lap can carry is rolled each lap: usually one or two, sometimes
@@ -656,6 +1648,8 @@ CHANCE = {
 CAP_ROLLS = [1, 2, 3, 4]
 CAP_WEIGHTS = [25, 40, 22, 13]
 MAX_PER_LAP = 5
+# How many times one line (or one back-and-forth) can be said in a race
+MOST_TIMES = 2
 
 
 def messages_this_lap(rng=random, crash=False):
@@ -675,20 +1669,49 @@ def messages_this_lap(rng=random, crash=False):
 
 def _fill(text, fields):
     values = {"name": "", "rival": "that idiot", "victim": "that idiot", "places": "Three",
-              "place": "10", "a": "that idiot", "b": "that idiot", "track": "this track", "margin": "0.1"}
+              "place": "10", "a": "that idiot", "b": "that idiot", "track": "this track", "margin": "0.1",
+              "weather": "bad weather"}
     values.update({key: value for key, value in fields.items() if value is not None})
     return text.format(**values)
 
 
-def radio_line(situation, rng=random, **fields):
+def _pick(pool, rng, said, key):
+    """
+    Picks from a pool, the least-said items first. `said` counts how often each item has
+    come up this race, by key(item); the pick is counted in it. So nothing repeats until the
+    whole pool has had a turn, and once everything has been said MOST_TIMES times there is
+    nothing left to say: the pick is None. With no `said`, any item can come up.
+    """
+    if said is None:
+        return rng.choice(pool)
+    fewest = min(said[key(item)] for item in pool)
+    if fewest >= MOST_TIMES:
+        return None
+    choice = rng.choice([item for item in pool if said[key(item)] == fewest])
+    said[key(choice)] += 1
+    return choice
+
+
+def radio_line(situation, rng=random, said=None, **fields):
     """
     Picks a single radio line for a situation and fills in the names.
 
+    Args:
+        situation (str or tuple of str): A key of LINES, or several to pick from all of them.
+        rng: Source of randomness, for tests.
+        said (collections.Counter, optional): How often each line has been said this race,
+            so nothing comes up again until every line that fits has had its turn. The pick
+            is counted in it.
+        fields: {rival}, {victim}, and the like.
+
     Returns:
-        tuple: (mood, text)
+        tuple or None: (mood, text), or None when every line that fits has been said
+        MOST_TIMES times.
     """
-    mood, text = rng.choice(LINES[situation])
-    return mood, _fill(text, fields)
+    keys = (situation,) if isinstance(situation, str) else situation
+    pool = [line for key in keys for line in LINES[key]]
+    pick = _pick(pool, rng, said, lambda line: line[1])
+    return pick and (pick[0], _fill(pick[1], fields))
 
 
 def winner_line(rng=random, moments=(), **fields):
@@ -714,11 +1737,20 @@ def winner_line(rng=random, moments=(), **fields):
     return mood, _fill(text, fields)
 
 
-def radio_exchange(situation, rng=random, **fields):
+def radio_exchange(situation, rng=random, said=None, **fields):
     """
     Picks a back-and-forth for a situation and fills in the names.
 
+    Args:
+        situation (str): A key of EXCHANGES.
+        rng: Source of randomness, for tests.
+        said (collections.Counter, optional): How often each has been said this race (see
+            radio_line); an exchange goes by its opening line.
+        fields: {a}, {b}, {weather}.
+
     Returns:
         list of tuple: (role, mood, text) for each line, in order. Role is "a", "b" or "eng".
+        Empty when every exchange has been said MOST_TIMES times.
     """
-    return [(role, mood, _fill(text, fields)) for role, mood, text in rng.choice(EXCHANGES[situation])]
+    talk = _pick(EXCHANGES[situation], rng, said, lambda talk: talk[0][2])
+    return [(role, mood, _fill(text, fields)) for role, mood, text in talk or []]

@@ -511,6 +511,82 @@ def test_radio_lines_fill_in():
                 assert role in {"a", "b", "eng"} and mood in moods
                 assert "{" not in text and "}" not in text
 
+def test_radio_lines_do_not_repeat():
+    """Nothing is said twice until every line that fits has had its turn, and nothing more
+    than MOST_TIMES times; then there's nothing left to say."""
+    import random
+    from collections import Counter
+    from backend import radio
+
+    rng = random.Random(2)
+    said = Counter()
+    pool = len(radio.LINES["storm"]) + len(radio.LINES["hail"])
+    first = [radio.radio_line(("storm", "hail"), rng, said, rival="Bo")[1] for _ in range(pool)]
+    assert len(set(first)) == pool, "a line came back before the others had their turn"
+    again = [radio.radio_line(("storm", "hail"), rng, said, rival="Bo")[1] for _ in range(pool * (radio.MOST_TIMES - 1))]
+    assert set(again) == set(first)
+    assert radio.radio_line(("storm", "hail"), rng, said) is None
+    assert radio.radio_line("storm", rng, said) is None          # the storm lines are used up for hail and all
+    assert radio.radio_line("rain", rng, said) is not None       # other lines aren't
+
+    talks = len(radio.EXCHANGES["lead_change"])
+    openers = [radio.radio_exchange("lead_change", rng, said, a="Ann", b="Bo")[0][2] for _ in range(talks)]
+    assert len(set(openers)) == talks
+    for _ in range(talks * (radio.MOST_TIMES - 1)):
+        assert radio.radio_exchange("lead_change", rng, said, a="Ann", b="Bo")
+    assert radio.radio_exchange("lead_change", rng, said, a="Ann", b="Bo") == []
+
+def test_radio_fits_the_weather_and_the_track():
+    """Every kind of weather and every track has lines of its own, and a change of weather
+    maps to the right ones."""
+    from backend import radio
+    from backend.tracks import TRACKS
+    from backend.weather import EFFECTS
+
+    for condition in list(EFFECTS) + ["Sunny", "Partly Cloudy", "Cloudy"]:
+        talk, pools = radio.WEATHER_TALK[condition]
+        assert talk in radio.CHANCE and pools and all(pool in radio.LINES for pool in pools)
+        if condition not in radio.FAIR:
+            assert radio.WEATHER_WORDS[condition]
+    assert radio.WEATHER_TALK["Typhoon"][1] != radio.WEATHER_TALK["Hail"][1]
+    for track in TRACKS:
+        assert len(radio.LINES[f"track:{track['id']}"]) >= 5
+
+    change = radio.weather_change
+    assert change("Rain", "Cloudy") == "rain" and change("Typhoon", "Rain") == "storm"
+    assert change("Sunny", "Rain") == "clear" and change("Cloudy", "Blizzard") == "clear"
+    assert change("Cloudy", "Sunny") == "cloud" and change("Sunny", "Cloudy") is None
+    assert change("Heatwave", "Sunny") == "heat" and change("Sunny", "Heatwave") is None
+    for turning in ("rain", "storm", "snow", "fog", "sand", "heat", "clear", "cloud"):
+        assert radio.LINES[f"forecast_{turning}"] and radio.LINES[f"arrival_{turning}"]
+
+def test_radio_reacts_to_the_forecast(race_state, mocker):
+    """Race control's heads-up gets a driver and a player's engineer talking about what's
+    coming, and the lap it turns gets a reaction too."""
+    import random
+    from backend import radio
+    from backend.tracks import pick_race_day
+    from backend.weather import WARNING_LAPS
+
+    mocker.patch.dict(radio.CHANCE, {"forecast": 1.0, "forecast_talk": 1.0, "arrival": 1.0})
+    mocker.patch('backend.race.messages_this_lap', return_value=5)
+    mocker.patch('random.randint', return_value=500)          # nobody crashes
+    day = pick_race_day(random.Random(1), "spa")
+    day["weather"]["condition"] = "Cloudy"
+    day["forecast"] = [{"lap": 14, "condition": "Thunderstorm"}]
+    race_state.set_track(day)
+    race_state.radio_rng.seed(5)
+    for _ in range(14):
+        race_state.next_lap()
+
+    radio_on = lambda lap: [event for event in race_state.events if event["kind"] == "radio" and event["lap"] == lap]
+    fill = lambda pool: {text.format(rival=car.name, name="") for _, text in radio.LINES[pool] for car in race_state.cars}
+    heads_up = radio_on(14 - WARNING_LAPS)
+    assert any(event["text"] in fill("forecast_storm") for event in heads_up)
+    assert any(event.get("engineer") and "a thunderstorm" in event["text"] for event in heads_up)
+    assert any(event["text"] in fill("arrival_storm") for event in radio_on(14))
+    assert race_state.track["weather"]["condition"] == "Thunderstorm"
+
 def test_winner_lines():
     """The winner's lines fill in, fit the kind of win, and don't repeat race after race."""
     import random

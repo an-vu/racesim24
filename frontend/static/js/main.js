@@ -739,6 +739,15 @@ function createWeatherFX(canvas, { glass = false, bolts = false } = {}) {
     function spawn(anywhere) {
         const depth = 0.3 + Math.random() * 0.7;
         const part = { depth, x: Math.random() * (width + 80) - 40, y: anywhere ? Math.random() * height : -30 - Math.random() * 60 };
+        // What falls with the wind comes in over the top edge and, blown sideways, over the
+        // left edge too: as much over each as crosses it, so it falls evenly everywhere.
+        // (From the top alone, the wind leaves the lower left dry; from the side alone, the
+        // upper right.)
+        const drift = (fx.wind || 0) * height;
+        if (!anywhere && ['streak', 'pellet', 'flake'].includes(fx.type) && Math.random() < drift / (width + drift)) {
+            part.x = -20 - Math.random() * 40;
+            part.y = Math.random() * height;
+        }
         if (fx.type === 'streak') {
             part.length = between(fx.length) * (0.5 + depth * 0.7);
             part.speed = between(fx.speed) * (0.5 + depth * 0.6);
@@ -752,10 +761,6 @@ function createWeatherFX(canvas, { glass = false, bolts = false } = {}) {
             part.r = between(fx.size) * (0.5 + depth * 0.7);
             part.vy = between(fx.speed) * (0.5 + depth * 0.7);
             part.phase = Math.random() * Math.PI * 2;
-            if (!anywhere && fx.wind > 1) {
-                part.x = -20 - Math.random() * 60;            // a blizzard blows in from the side
-                part.y = Math.random() * height;
-            }
         } else if (fx.type === 'dust') {
             part.x = anywhere ? part.x : -30 - Math.random() * 80;
             part.y = Math.random() * height;

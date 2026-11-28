@@ -24,7 +24,7 @@ Things to watch for during a race:
 - **Dirty air** costs time when a car is within 0.4 seconds of the car ahead. Good passers, and cars pushing harder than the car ahead, lose less.
 - **Crashes** happen about 5 times a race. A crash halves every gap in the field and sends the crashed car to the back.
 - **The race feed** above the standings shows crashes, pit stops, and penalties as they happen.
-- **Team radio** in the Log tab: drivers react to what happens, angry, cocky, or just running their mouths. Rated M for strong language.
+- **Team radio** in the Log tab: drivers react to what happens (crashes, passes, the weather turning, the safety car, the track they're at, each other), angry, cocky, or just running their mouths, and your engineer calls in the forecast. About 1,500 lines, and none repeats until the rest have had a turn. Rated M for strong language.
 - **The pit wall** above it shows the track with every car on it, the flag, the lap, the leader, the race's fastest lap (purple), and each player's last lap: green for a personal best, yellow otherwise.
 
 Each race runs at the track you pick (US ovals, Formula 1 circuits, and a few made-up tracks, 20 in all, or Random), with its own weather, shown in the widget at the top left. The 3D map above the standings shows every car on the track, either the whole circuit or riding behind one of your cars like GPS. You can also pick the track by spinning the globe on the setup page and clicking its pin. Races start anywhere from late morning to night, and the track clock runs with the race, so you can race into the sunset.
