@@ -527,7 +527,7 @@ p {
 
 /* Setup screen: players and tracks on the left, the globe on the right */
 .setup-grid {
-    --globe-size: clamp(300px, min(32vw, 58vh), 500px);
+    --globe-size: clamp(320px, min(36vw, 64vh), 580px);
     display: grid;
     grid-template-columns: minmax(0, 860px) auto;
     align-items: center;
@@ -572,8 +572,8 @@ p {
     transform: translateX(-50%);
 }
 
-/* The planet (WebGL) with the pins over it. The canvases are bigger than the space the
-   globe takes, so there's room to zoom in; only the planet itself catches the pointer. */
+/* The planet (WebGL) with the pins over it. The planet fills its space; the canvases reach
+   a little past it for the atmosphere and the pin labels. Only the planet catches the pointer. */
 .globe-stack {
     position: relative;
     width: var(--globe-size);
@@ -583,9 +583,9 @@ p {
 
 .globe-layer {
     position: absolute;
-    inset: -15%;
-    width: 130%;
-    height: 130%;
+    inset: -8%;
+    width: 116%;
+    height: 116%;
     pointer-events: none;
 }
 
@@ -601,6 +601,42 @@ p {
 
 .globe-hit.is-dragging {
     cursor: grabbing;
+}
+
+/* The locate button, like the one in Apple Maps: outlined until it's found you, then blue.
+   It sits still in the globe's bottom right corner, outside the planet. */
+.globe-locate {
+    position: absolute;
+    top: calc(var(--globe-size) * 0.86 - 19px);
+    left: calc(50% + var(--globe-size) * 0.37);
+    z-index: 2;
+}
+
+.globe-locate svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+
+.globe-locate[data-state="on"] {
+    color: #0a84ff;
+}
+
+.globe-locate[data-state="on"] svg {
+    fill: currentColor;
+}
+
+.globe-locate[data-state="finding"] svg {
+    animation: locate-finding 1s ease-in-out infinite alternate;
+}
+
+.globe-locate[data-state="off"] {
+    color: var(--text-3);
+}
+
+@keyframes locate-finding {
+    to { opacity: 0.3; }
 }
 
 @keyframes globe-float {
@@ -899,9 +935,40 @@ p {
     text-align: right;
 }
 
-.race-feed .is-player {
+/* Race control: uppercase notices with a flag in their color, like an F1 race control screen */
+.race-feed {
+    --control: var(--timing-green);
     color: var(--text);
-    font-weight: 600;
+    font: 700 11.5px var(--font);
+    letter-spacing: 0.05em;
+}
+
+.race-feed[data-code="sc_out"],
+.race-feed[data-code="sc_in"],
+.race-feed[data-code="incident"],
+.race-feed[data-code="weather"] { --control: var(--timing-yellow); }
+.race-feed[data-code="limits"],
+.race-feed[data-code="noted"]   { --control: #fff; }
+.race-feed[data-code="nfa"]     { --control: var(--text-3); }
+
+.race-feed[data-code="sc_out"],
+.race-feed[data-code="sc_in"] {
+    color: var(--timing-yellow);
+}
+
+.control-flag {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 8px;
+    border-radius: 2px;
+    background: var(--control);
+    box-shadow: 0 0 8px var(--control);
+    vertical-align: 0;
+}
+
+.race-feed[data-code="sc_out"] .control-flag {
+    animation: flag-blink 0.9s steps(2) infinite;
 }
 
 .race-feed.is-alert {
@@ -937,6 +1004,81 @@ p {
     align-items: center;
     gap: 12px;
     flex: none;
+}
+
+/* The timing window's header: lap, Timing | Trace, the status bar, then race control. The
+   window measures its own width and drops the least important status items when narrow. */
+.standings-card {
+    container-type: inline-size;
+}
+
+.standings-card .card-header {
+    align-items: center;
+}
+
+.status-lap {
+    font-size: 20px;
+    white-space: nowrap;
+}
+
+.status-of {
+    color: var(--text-3);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.status-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    white-space: nowrap;
+}
+
+.status-item {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    color: var(--text-3);
+    font-size: 11.5px;
+}
+
+.status-item b {
+    color: var(--text);
+    font: 600 12.5px var(--mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.status-item svg {
+    align-self: center;
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: var(--text-2);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.status-item[data-item="togo"] svg { fill: var(--text-2); stroke: none; }
+
+@container (max-width: 880px) {
+    .status-item[data-item="humidity"] { display: none; }
+}
+
+@container (max-width: 780px) {
+    .status-item[data-item="wind"] { display: none; }
+}
+
+@container (max-width: 700px) {
+    .status-item[data-item="temp"] { display: none; }
+}
+
+@container (max-width: 600px) {
+    .status-item[data-item="finish"] { display: none; }
 }
 
 /* The race trace sits where the timing tower is, the same size */
@@ -1705,7 +1847,7 @@ p {
 }
 
 .flag-chip[data-flag="green"]     { background: rgba(48, 209, 88, 0.18);  color: var(--timing-green); }
-.flag-chip[data-flag="yellow"]    { background: rgba(255, 214, 10, 0.2);  color: var(--timing-yellow); animation: flag-blink 0.9s steps(2) infinite; }
+.flag-chip[data-flag="sc"]        { background: rgba(255, 214, 10, 0.2);  color: var(--timing-yellow); animation: flag-blink 0.9s steps(2) infinite; }
 .flag-chip[data-flag="checkered"] { background: #fff; color: #1c1c1e; }
 
 @keyframes flag-blink {
@@ -2201,6 +2343,8 @@ p {
 .kind-start   .log-dot { background: var(--timing-green); }
 .kind-strategy .log-dot { background: var(--timing-purple); }
 .kind-weather .log-dot { background: var(--timing-yellow); box-shadow: 0 0 8px var(--timing-yellow); }
+.kind-control .log-dot { border-radius: 2px; background: var(--timing-yellow); }
+.kind-control .log-text { letter-spacing: 0.03em; text-transform: uppercase; font-size: 12px; font-weight: 600; }
 
 .kind-crash .log-text { color: #ffb3ad; }
 .kind-weather .log-text { color: #ffe58a; }
@@ -2609,6 +2753,15 @@ p {
 
     .side-right .player-card .tire-panel {
         margin-top: 2px;
+    }
+
+    .side-right .player-card .avatar {
+        width: 42px;
+        height: 42px;
+    }
+
+    .side-right .player-card .card-title {
+        font-size: 19px;
     }
 }
 

@@ -70,6 +70,35 @@ def temperatures(condition, coolest, warmest, rng):
     return temperature, high, low
 
 
+# Wind (mph) and humidity (%) ranges for each kind of weather
+AIR = {
+    "Sunny":         ((2, 10), (30, 55)),
+    "Partly Cloudy": ((4, 12), (40, 65)),
+    "Cloudy":        ((5, 14), (55, 75)),
+    "Rain":          ((8, 18), (80, 95)),
+    "Fog":           ((0, 4), (95, 100)),
+    "Thunderstorm":  ((15, 35), (80, 95)),
+    "Downpour":      ((12, 25), (92, 100)),
+    "Hail":          ((18, 40), (70, 90)),
+    "Typhoon":       ((45, 80), (90, 100)),
+    "Snow":          ((6, 18), (75, 92)),
+    "Blizzard":      ((30, 55), (80, 95)),
+    "Sandstorm":     ((25, 50), (8, 22)),
+    "Heatwave":      ((2, 9), (15, 40)),
+}
+
+
+def air(condition, rng):
+    """
+    The wind and humidity on race day for a kind of weather.
+
+    Returns:
+        dict: wind (mph) and humidity (%).
+    """
+    wind, humidity = AIR.get(condition, AIR["Sunny"])
+    return {"wind": rng.randint(*wind), "humidity": rng.randint(*humidity)}
+
+
 def describe(condition):
     """
     The weather's effects in the shape the dashboard uses.

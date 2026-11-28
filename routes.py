@@ -178,6 +178,7 @@ def get_race_state():
         "best_sectors": race.best_sectors,
         "winner_quote": race.winner_quote,
         "flag": race.flag(),
+        "safety_car": race.safety_car,
         "cars": cars_data,
         "player_cars_data": player_cars_data
     })

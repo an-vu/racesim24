@@ -360,6 +360,7 @@ def pick_race_day(rng=random, track_id=None):
             "temperature": temperature,
             "high": high,
             "low": low,
+            **weather.air(condition, rng),
             **weather.describe(condition),
         },
     }

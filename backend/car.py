@@ -24,6 +24,12 @@ FUEL_PER_LAP = 1.6
 PIT_STOP_TIME = 40
 FORCED_PIT_PENALTY = 80
 
+# Behind the safety car every lap is slow and the tires barely wear, and a pit stop costs
+# less because everyone else is going slowly too
+SC_LAP_LOSS = 9.0
+SC_WEAR = 0.45
+SC_PIT_TIME = 24
+
 class Car:
     """
     Car class representing a race car with attributes related to its performance, tire life, fuel, and race time.
@@ -62,6 +68,7 @@ class Car:
         self.total_race_time = 0
         self.last_lap_time = 0
         self.weather = CALM         # what the race-day weather does to this car (set by the race)
+        self.caution = False        # running behind the safety car (set by the race)
         self.tire_age = 0           # laps run on the current set of tires
         self.last_sectors = None    # the last lap's three sector times
         self.best_sectors = [None, None, None]  # this car's best time in each sector
@@ -97,7 +104,11 @@ class Car:
         if level:
             # Bad weather costs time every lap, a bit more or less each lap, and changes tire wear
             loss = self.weather.pace * random.uniform(1 - PACE_SPREAD, 1 + PACE_SPREAD) if self.weather.pace else 0
-            self.update_drive(level.falloff, level.wear * self.weather.wear, level.pace + loss)
+            wear = level.wear * self.weather.wear
+            if self.caution:
+                loss += SC_LAP_LOSS
+                wear *= SC_WEAR
+            self.update_drive(level.falloff, wear, level.pace + loss)
 
     def update_drive(self, lap_time_increase, tire_decrease, race_time_adjustment):
         """
@@ -138,7 +149,7 @@ class Car:
         self.tire_life = 100
         self.tire_age = 0
         self.fuel_level = 100
-        self.total_race_time += PIT_STOP_TIME
+        self.total_race_time += SC_PIT_TIME if self.caution else PIT_STOP_TIME
         self.pit_stops += 1
 
     def edit_push(self, push_level):

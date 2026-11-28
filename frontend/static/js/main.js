@@ -1449,12 +1449,22 @@ function createEarth(canvas) {
     return earth;
 }
 
+// Distance between two places on Earth along its surface, in kilometers
+function distanceKm(a, b) {
+    const rad = Math.PI / 180;
+    const dLat = (b.lat - a.lat) * rad;
+    const dLon = (b.lon - a.lon) * rad;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+    return 6371 * 2 * Math.asin(Math.sqrt(h));
+}
+
 function createGlobe(canvas, earthCanvas, hit, markers, onPick) {
     const ctx = canvas.getContext('2d');
     const earth = createEarth(earthCanvas);
     const rad = Math.PI / 180;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const PLANET = 0.4 / 1.3;                // the planet's radius as a share of the canvas, which leaves room to zoom
+    const PLANET = 0.475 / 1.16;             // the planet's radius as a share of the canvas: it fills its space
+    const ZOOM_OUT = 0.7;                    // pinching can shrink it this far, and back (never past its space)
     const font = getComputedStyle(document.body).fontFamily;
     let land = [];                           // drawn continents, for when WebGL isn't there
     let size = 0;
@@ -1468,6 +1478,18 @@ function createGlobe(canvas, earthCanvas, hit, markers, onPick) {
     let selected = null;
     let hovered = null;
     let pins = [];                           // where each pin was drawn, for clicks
+    let you = null;                          // where you are, once you've shared it
+    let showYou = false;                     // label the blue dot until a track is picked
+
+    function faceYou() {
+        if (!you) {
+            return;
+        }
+        spinning = false;
+        velocity = 0;
+        showYou = true;
+        target = { lat: Math.max(-60, Math.min(60, you.lat + 8)), lon: you.lon };
+    }
     let drag = null;
     let last = performance.now();
 
@@ -1666,6 +1688,50 @@ function createGlobe(canvas, earthCanvas, hit, markers, onPick) {
             const top = marker(chosen.x, chosen.y, now);
             label(chosen.x, top + 2, chosen.spot.short);
         }
+
+        // Where you are, if you've shared it: a blue dot in a white ring, pulsing, like Apple Maps
+        if (you) {
+            const lat = you.lat * rad;
+            const dLon = you.lon * rad - lon0;
+            const facing = sinLat0 * Math.sin(lat) + cosLat0 * Math.cos(lat) * Math.cos(dLon);
+            if (facing > 0.05) {
+                const x = c + r * Math.cos(lat) * Math.sin(dLon);
+                const y = c - r * (cosLat0 * Math.sin(lat) - sinLat0 * Math.cos(lat) * Math.cos(dLon));
+                pins.push({ id: 'you', x, y });
+                const pulse = (now / 2000) % 1;
+                ctx.fillStyle = `rgba(10, 132, 255, ${0.35 * (1 - pulse)})`;
+                ctx.beginPath();
+                ctx.arc(x, y, 8 + pulse * 22, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+                ctx.shadowBlur = 6;
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(x, y, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowColor = 'transparent';
+                ctx.fillStyle = '#0a84ff';
+                ctx.beginPath();
+                ctx.arc(x, y, 5.6, 0, Math.PI * 2);
+                ctx.fill();
+                if (hovered === 'you' || showYou) {
+                    label(x, y + 8, youLabel());
+                }
+            }
+        }
+    }
+
+    // "You", and how far it is to the chosen track
+    function youLabel() {
+        const spot = markers.find(m => m.id === selected);
+        if (!spot) {
+            return 'You are here';
+        }
+        // Miles where people use them (the US, the UK, Liberia, Myanmar), kilometers elsewhere
+        const metric = !/^en-(US|GB|LR|MM)/.test(navigator.language || '');
+        const km = distanceKm(you, spot);
+        const amount = metric ? km : km * 0.621371;
+        return `You · ${Math.round(amount).toLocaleString()} ${metric ? 'km' : 'mi'} to ${spot.short}`;
     }
 
     function pinAt(event) {
@@ -1718,7 +1784,10 @@ function createGlobe(canvas, earthCanvas, hit, markers, onPick) {
         if (drag.moved < 5) {
             velocity = 0;
             const id = pinAt(event);
-            if (id) {
+            if (id === 'you') {
+                faceYou();
+            } else if (id) {
+                showYou = false;
                 onPick(id);
             }
         } else if (performance.now() - drag.time > 120) {
@@ -1740,7 +1809,7 @@ function createGlobe(canvas, earthCanvas, hit, markers, onPick) {
     hit.addEventListener('wheel', event => {
         event.preventDefault();
         if (event.ctrlKey) {
-            zoom = Math.max(0.85, Math.min(1.45, zoom * Math.exp(-event.deltaY * 0.01)));
+            zoom = Math.max(ZOOM_OUT, Math.min(1, zoom * Math.exp(-event.deltaY * 0.01)));
             sizeHit();
         } else {
             target = null;
@@ -1758,7 +1827,7 @@ function createGlobe(canvas, earthCanvas, hit, markers, onPick) {
     });
     hit.addEventListener('gesturechange', event => {
         event.preventDefault();
-        zoom = Math.max(0.85, Math.min(1.45, pinchStart * event.scale));
+        zoom = Math.max(ZOOM_OUT, Math.min(1, pinchStart * event.scale));
         sizeHit();
         restUntil = performance.now() + 4000;
     });
@@ -1801,9 +1870,25 @@ function createGlobe(canvas, earthCanvas, hit, markers, onPick) {
                 spinning = false;
                 selected = id;
                 velocity = 0;
+                showYou = false;
                 // face the track, tilted a touch so it sits just below the middle
                 target = { lat: Math.max(-60, Math.min(60, spot.lat + 8)), lon: spot.lon };
             }
+        },
+        // Where you are, from the browser; the globe turns to it once it's known
+        locate(quietly = false) {
+            if (!navigator.geolocation) {
+                return Promise.reject(new Error('Location is not available'));
+            }
+            return new Promise((resolve, reject) => {
+                navigator.geolocation.getCurrentPosition(position => {
+                    you = { lat: position.coords.latitude, lon: position.coords.longitude };
+                    if (!quietly) {
+                        faceYou();
+                    }
+                    resolve(you);
+                }, reject, { maximumAge: 10 * 60 * 1000, timeout: 15000 });
+            });
         }
     };
 }
@@ -1878,6 +1963,31 @@ function initializeSetupPage() {
             .map(option => ({ id: option.dataset.track, short: option.dataset.short, lat: Number(option.dataset.lat), lon: Number(option.dataset.lon) })),
         id => chooseTrack(id));
     let chosenTrack = localStorage.getItem('track') || 'random';
+
+    // The locate button shows where you are on the globe. Once you've allowed it, it comes
+    // back by itself next time (the location never leaves the browser).
+    const locateButton = document.getElementById('globe-locate');
+    if (!navigator.geolocation) {
+        locateButton.hidden = true;
+    }
+    function locate(quietly) {
+        locateButton.dataset.state = 'finding';
+        globe.locate(quietly)
+            .then(() => {
+                locateButton.dataset.state = 'on';
+                locateButton.title = 'Show where you are';
+                localStorage.setItem('showLocation', 'true');
+            })
+            .catch(() => {
+                locateButton.dataset.state = 'off';
+                locateButton.title = 'Location is off. Allow it for this site in Safari to see where you are.';
+                localStorage.removeItem('showLocation');
+            });
+    }
+    locateButton.addEventListener('click', () => locate(false));
+    if (localStorage.getItem('showLocation') === 'true') {
+        locate(true);
+    }
     // The backdrop shows the chosen circuit; on Random it moves on through every track
     const circuitOf = option => ({
         outline: option.querySelector('svg path').getAttribute('d'),
@@ -2004,7 +2114,8 @@ function initializeHomePage() {
     // ---- Rendering ----
 
     function render(data) {
-        title.textContent = `Lap ${Math.min(data.lap, data.lap_count)} of ${data.lap_count}`;
+        title.replaceChildren(`Lap ${Math.min(data.lap, data.lap_count)}`, el('span', 'status-of', `/${data.lap_count}`));
+        renderStatus(data);
 
         if (data.lap !== deltasForLap) {
             deltas = new Map();
@@ -2037,6 +2148,33 @@ function initializeHomePage() {
         if (centerView === 'trace') {
             loadTrace();
         }
+    }
+
+    // ---- Status bar ----
+    // Laps to go, when the race should finish (local time at the track, from the leader's
+    // average lap), the air and the track temperature (the sun heats the track, cloud keeps
+    // it cooler), the wind, and the humidity.
+
+    function renderStatus(data) {
+        const track = data.track;
+        if (!track || !data.cars.length) {
+            return;
+        }
+        const weather = track.weather;
+        const lapsRun = Math.max(0, data.lap - 1);
+        const leaderTime = data.cars[0].total_race_time;
+        const lapsToGo = Math.max(0, data.lap_count - lapsRun);
+        const averageLap = lapsRun > 0 ? leaderTime / lapsRun : DEFAULT_LAP_TIME;
+        const finish = track.start_time + (leaderTime + lapsToGo * averageLap) / 60;
+        const minutes = Math.round(finish) % (24 * 60);
+        const hour = ((track.start_time + leaderTime / 60) / 60) % 24;
+        const sun = daylight(hour) * (1 - (lookOf(weather.condition).clouds || 0) * 0.7);
+        document.getElementById('status-togo').textContent = lapsToGo;
+        document.getElementById('status-finish').textContent = `~${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+        document.getElementById('status-air').textContent = `${weather.temperature}°`;
+        document.getElementById('status-track').textContent = `${Math.round(weather.temperature + 6 + 30 * sun)}°`;
+        document.getElementById('status-wind').textContent = weather.wind ?? '--';
+        document.getElementById('status-humidity').textContent = weather.humidity ?? '--';
     }
 
     // ---- Track and weather widget ----
@@ -2455,7 +2593,7 @@ function initializeHomePage() {
 
         // The field cruises on round the lap (slower under yellow), and gaps glide to their new size
         const pace = mapStill || map.flag === 'checkered' ? 0
-            : map.flag === 'yellow' ? 0.5
+            : map.flag === 'sc' ? 0.5
             : document.body.classList.contains('racing') ? 1.6 : 1;
         map.phase += dt * pace / MAP_LAP_SECONDS;
         const glide = 1 - Math.exp(-dt / 0.45);
@@ -2532,10 +2670,50 @@ function initializeHomePage() {
                 cars.push({ car, number, laps, x, y, px, py, z, shrink });
             }
         });
+        // The safety car, just ahead of the leader, while it's out
+        if (map.flag === 'sc') {
+            const leader = [...map.cars.values()].reduce((best, car) => (!best || car.behind < best.behind ? car : best), null);
+            if (leader) {
+                const laps = map.phase - leader.behind + 0.012;
+                const [x, y] = onTrack(laps);
+                const [px, py, z, shrink] = project(x, y);
+                if (z > near) {
+                    cars.push({ car: { slot: 0, safetyCar: true }, number: 'SC', laps, x, y, px, py, z, shrink });
+                }
+            }
+        }
         cars.sort((a, b) => (a.car.slot ? 1 : 0) - (b.car.slot ? 1 : 0) || b.z - a.z);
         const flatten = Math.cos(camera.tilt);
 
         cars.forEach(({ car, number, laps, x, y, px, py, shrink }) => {
+            if (car.safetyCar) {
+                // Amber with lights flashing on its roof, and an SC tag
+                const flash = Math.floor(time * 4) % 2;
+                context.beginPath();
+                context.arc(px, py, look('car') * 1.25 * shrink, 0, Math.PI * 2);
+                context.fillStyle = '#ffd60a';
+                context.shadowColor = flash ? '#ffd60a' : '#ff9f0a';
+                context.shadowBlur = 12;
+                context.fill();
+                context.shadowBlur = 0;
+                context.lineWidth = 1.5;
+                context.strokeStyle = flash ? '#fff' : '#ff9f0a';
+                context.stroke();
+                const tag = Math.min(1.2, Math.max(0.8, shrink));
+                context.font = `800 ${10 * tag}px ${mapFont}`;
+                const w = context.measureText('SC').width + 12 * tag;
+                const h = 16 * tag;
+                const tagY = py - look('car') * 1.25 * shrink - 6 * tag - h;
+                context.beginPath();
+                context.roundRect(px - w / 2, tagY, w, h, h / 2);
+                context.fillStyle = '#ffd60a';
+                context.fill();
+                context.fillStyle = '#1c1c1e';
+                context.textAlign = 'center';
+                context.textBaseline = 'middle';
+                context.fillText('SC', px, tagY + h / 2 + 0.5);
+                return;
+            }
             if (!car.slot) {
                 context.beginPath();
                 context.arc(px, py, look('car') * shrink, 0, Math.PI * 2);
@@ -2659,7 +2837,7 @@ function initializeHomePage() {
         // How many laps each car is behind the leader. Cars are in race order, so each one
         // sits at least a little behind the car ahead; the map glides them there.
         map.flag = data.flag;
-        backdrop.setPace(data.flag === 'yellow' ? 0.5 : data.flag === 'checkered' ? 0.35 : 1);
+        backdrop.setPace(data.flag === 'sc' ? 0.5 : data.flag === 'checkered' ? 0.35 : 1);
         let previous = -Infinity;
         data.cars.forEach((car, index) => {
             const behind = Math.max(gapOf(car) / lapTime, previous + MAP_MIN_SPACING);
@@ -2677,7 +2855,7 @@ function initializeHomePage() {
         // Left: flag, lap, leader, fastest lap
         const flag = document.getElementById('pit-flag');
         flag.dataset.flag = data.flag;
-        flag.textContent = { green: 'Green', yellow: 'Yellow', checkered: 'Finish' }[data.flag] || data.flag;
+        flag.textContent = { green: 'Green', sc: 'SC', checkered: 'Finish' }[data.flag] || data.flag;
         document.getElementById('pit-lap').textContent = Math.min(data.lap, data.lap_count);
         document.getElementById('pit-lap-total').textContent = data.lap_count;
         setMarquee(document.getElementById('map-leader'), data.cars[0].name);
@@ -2834,33 +3012,32 @@ function initializeHomePage() {
         text.textContent = `${value.toFixed(0)}%`;
     }
 
-    // Shows everything that happened on the most recent lap with news, e.g. "Lap 84: CHA crashed · An pitted"
+    // Race control, top right of the timing window: the latest official notice in the style
+    // of an F1 race control screen ("SAFETY CAR DEPLOYED", "TRACK LIMITS · CAR 22 ..."), or
+    // TRACK CLEAR when there's nothing new. A message from your own button presses (a pit
+    // call, say) takes its place until the next lap.
+    const CONTROL_KINDS = new Set(['control', 'weather']);
     function renderFeed(allEvents) {
         feed.classList.toggle('is-alert', Boolean(feedAlert));
-        const events = allEvents.filter(event => event.kind !== 'radio');   // radio lives in the Log
-
+        const events = allEvents.filter(event => CONTROL_KINDS.has(event.kind));
+        const lapsRun = raceData ? raceData.lap - 1 : 0;
+        const latest = events[events.length - 1];
+        const recent = latest && lapsRun - latest.lap <= 3 ? latest : null;
         const nodes = [];
         if (feedAlert) {
+            feed.dataset.code = '';
             nodes.push(document.createTextNode(feedAlert));
-        } else if (events.length) {
-            const lap = events[events.length - 1].lap;
-            nodes.push(document.createTextNode(`Lap ${lap}: `));
-            events.filter(event => event.lap === lap).forEach((event, i) => {
-                if (i > 0) {
-                    nodes.push(document.createTextNode(' · '));
-                }
-                const span = document.createElement('span');
-                span.textContent = event.text;
-                if (event.player) {
-                    span.className = 'is-player';
-                }
-                nodes.push(span);
-            });
+        } else if (recent) {
+            feed.dataset.code = recent.kind === 'weather' ? 'weather' : recent.code || '';
+            nodes.push(el('span', 'control-flag'), document.createTextNode(recent.text.toUpperCase()));
+        } else {
+            feed.dataset.code = raceData && raceData.flag === 'sc' ? 'sc_out' : 'clear';
+            nodes.push(el('span', 'control-flag'), document.createTextNode(raceData && raceData.flag === 'sc' ? 'SAFETY CAR' : 'TRACK CLEAR'));
         }
         setMarquee(feed, nodes);
 
-        // Hovering the feed shows the recent history
-        feed.title = events.slice(-10).reverse().map(event => `Lap ${event.lap}: ${event.text}`).join('\n');
+        // Hovering shows race control's recent notices
+        feed.title = events.slice(-10).reverse().map(event => `Lap ${event.lap} · ${event.text.toUpperCase()}`).join('\n');
 
         if (feed.dataset.marqueeText !== lastFeedText) {
             lastFeedText = feed.dataset.marqueeText;
@@ -2936,7 +3113,7 @@ function initializeHomePage() {
         // Newest lap first, but within a lap in the order things were said, so conversations read top to bottom
         const shown = events
             .map((event, index) => ({ event, index }))
-            .filter(({ event }) => logFilter === 'all' || event.player)
+            .filter(({ event }) => logFilter === 'all' || (logFilter === 'mine' ? event.player : CONTROL_KINDS.has(event.kind)))
             .sort((a, b) => b.event.lap - a.event.lap || a.index - b.index)
             .map(({ event }) => event);
 
@@ -2961,7 +3138,7 @@ function initializeHomePage() {
             return item;
         }));
         if (!shown.length) {
-            raceLog.append(el('li', 'log-empty', logFilter === 'all' ? 'Nothing yet.' : 'Nothing about your cars yet.'));
+            raceLog.append(el('li', 'log-empty', { all: 'Nothing yet.', mine: 'Nothing about your cars yet.', control: 'No notices from race control yet.' }[logFilter]));
         }
     }
 
@@ -2986,7 +3163,7 @@ function initializeHomePage() {
         const fastest = data.fastest_lap;
         const events = data.events || [];
         const weather = data.track.weather;
-        const flag = el('span', 'flag-chip', { green: 'Green', yellow: 'Yellow', checkered: 'Finish' }[data.flag] || data.flag);
+        const flag = el('span', 'flag-chip', { green: 'Green', sc: 'Safety car', checkered: 'Finish' }[data.flag] || data.flag);
         flag.dataset.flag = data.flag;
 
         const race = el('section', 'brief-section');
@@ -3001,6 +3178,7 @@ function initializeHomePage() {
             briefRow('Leader', data.cars[0].name),
             briefRow('Fastest lap', fastest ? `${fastest.time.toFixed(3)} · ${fastest.name}` : '--', fastest ? 'is-purple' : ''),
             briefRow('Crashes', String(events.filter(event => event.kind === 'crash').length), 'is-red'),
+            briefRow('Safety cars', String(events.filter(event => event.code === 'sc_out').length) + (data.safety_car ? ` · out, ${data.safety_car} lap${data.safety_car > 1 ? 's' : ''} left` : ''), 'is-yellow'),
             briefRow('Pit stops', String(events.filter(event => event.kind === 'pit' || event.kind === 'penalty').length), 'is-blue')
         );
 
@@ -3184,8 +3362,17 @@ function initializeHomePage() {
             ctx.fillText(`L${lap}`, x, plot.bottom + 7);
         }
 
-        // Crashes: an amber line where the field bunched up
+        // Safety car periods: an amber band; crashes: an amber line where it came out
         const events = raceData.events || [];
+        let outSince = null;
+        const bands = [];
+        events.filter(event => event.kind === 'control').forEach(event => {
+            if (event.code === 'sc_out') outSince = event.lap;
+            if (event.code === 'green' && outSince !== null) { bands.push([outSince, event.lap]); outSince = null; }
+        });
+        if (outSince !== null) bands.push([outSince, trace.lastLap]);
+        ctx.fillStyle = 'rgba(255, 214, 10, 0.08)';
+        bands.forEach(([from, to]) => ctx.fillRect(xOf(from), plot.top, Math.max(2, xOf(to) - xOf(from)), plot.bottom - plot.top));
         ctx.save();
         ctx.setLineDash([3, 4]);
         ctx.strokeStyle = 'rgba(255, 214, 10, 0.45)';

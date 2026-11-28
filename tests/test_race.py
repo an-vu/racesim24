@@ -125,7 +125,8 @@ def test_crash(race_state, mocker):
     # Ensure deterministic behavior:
     # First random call (0-1000) must trigger a crash: return a number <= 50, say 10.
     # Second random call (0-15) chooses the crashed car index, say 1.
-    mocker.patch('random.randint', side_effect=[10, 1])
+    # Then the safety car's laps (3-5) and the sector the incident is in (1-3).
+    mocker.patch('random.randint', side_effect=[10, 1, 4, 2])
 
     standings_before = race_state.get_standings()
     crashed_car_pre = standings_before[1]  # Car at index 1 will "crash"
@@ -161,7 +162,7 @@ def test_crash_drops_car_to_last_in_full_field(mocker):
             race.add_car(Car(f"Car {number}", number, 30.5, 22.45, -10.65, race, 3))
         crashed_car = race.get_standings()[crashed_index]
 
-        mocker.patch('random.randint', side_effect=[10, crashed_index])
+        mocker.patch('random.randint', side_effect=[10, crashed_index, 4, 2])
         race.maybe_crash()
 
         standings = race.get_standings()
@@ -172,7 +173,7 @@ def test_crash_with_small_field(race_state, mocker):
     """
     A crash never picks a car that is not in the race, whatever the field size.
     """
-    spy = mocker.spy(race_state, 'crash')
+    spy = mocker.spy(race_state, 'deploy_safety_car')
     mocker.patch('random.randint', side_effect=lambda low, high: 10 if high == 1000 else high)
 
     race_state.maybe_crash()
@@ -260,17 +261,62 @@ def test_events_logged(race_state, mocker):
     assert penalty["player"] is True
     assert "ran out of fuel" in penalty["text"]
 
-def test_crash_halves_gaps():
-    """A caution halves each gap, never below half a second, and keeps the order."""
+def test_safety_car_squeezes_gaps():
+    """Each lap behind the safety car shrinks every gap, never below 0.6 s, and keeps the order."""
     race = Race()
     for number, time in [(1, 100.0), (2, 110.0), (3, 110.2), (4, 150.0)]:
         car = Car(f"Car {number}", number, 30.5, 20, -12, race, 3)
         car.total_race_time = time
         race.cars.append(car)
 
-    race.crash()
+    race.squeeze_field()
 
-    assert [car.total_race_time for car in race.get_standings()] == pytest.approx([100.0, 105.0, 105.5, 125.4])
+    assert [car.total_race_time for car in race.get_standings()] == pytest.approx([100.0, 104.5, 105.1, 123.01])
+
+def test_safety_car_period(race_state, mocker):
+    """A crash brings out the safety car: slow laps, little tire wear, cheaper stops, then green."""
+    from backend.car import SC_PIT_TIME, PUSH_LEVELS as LEVELS
+    mocker.patch('random.randint', side_effect=lambda low, high: {1000: 10, 5: 3, 3: 2}.get(high, low))
+    race_state.maybe_crash(1)
+    assert race_state.flag() == "sc" and race_state.safety_car == 3
+    codes = [event.get("code") for event in race_state.events if event["kind"] == "control"]
+    assert codes == ["incident", "sc_out"]
+    assert all(car.caution for car in race_state.cars)
+    mocker.stopall()
+
+    car = race_state.cars[0]
+    car.edit_push(3)
+    tires, time = car.tire_life, car.total_race_time
+    car.drive()
+    assert car.tire_life == pytest.approx(tires - LEVELS[3].wear * 0.45)
+    assert car.last_lap_time > 30.5 + 8
+    before = car.total_race_time
+    car.pit_stop()
+    assert car.total_race_time == pytest.approx(before + SC_PIT_TIME)
+
+    mocker.patch.object(race_state, 'maybe_crash')
+    for _ in range(3):
+        race_state.next_lap()
+    codes = [event.get("code") for event in race_state.events if event["kind"] == "control"]
+    assert codes[-2:] == ["sc_in", "green"]
+    assert race_state.flag() == "green" and not any(car.caution for car in race_state.cars)
+
+def test_race_control_notices(race_state):
+    """Track limits and noted incidents come up now and then; noted ones are let go later."""
+    class Always:
+        def random(self): return 0.0
+        def choice(self, items): return items[0]
+        def randint(self, low, high): return low
+    race_state.radio_rng = Always()
+    standings = race_state.get_standings()
+    standings[1].total_race_time = standings[0].total_race_time + 0.1
+    race_state.race_control(5)
+    texts = [event["text"] for event in race_state.events if event["kind"] == "control"]
+    assert any("TRACK LIMITS" in text and "LAP TIME DELETED" in text for text in texts)
+    assert any("INCIDENT NOTED" in text for text in texts)
+    race_state.radio_rng = __import__("random").Random(1)
+    race_state.race_control(8)
+    assert any("NO FURTHER INVESTIGATION" in event["text"] for event in race_state.events)
 
 def test_every_track_and_condition_can_come_up():
     """Over many races, every track and every kind of weather shows up, with sensible temperatures."""
@@ -289,6 +335,7 @@ def test_every_track_and_condition_can_come_up():
         weather = day["weather"]
         assert weather["low"] < weather["temperature"] <= weather["high"]
         assert weather["surface"] == EFFECTS[weather["condition"]].surface
+        assert 0 <= weather["wind"] <= 80 and 0 <= weather["humidity"] <= 100
 
 def test_extreme_weather_fits_the_place():
     """Each track only gets the wild weather its climate allows, and the temperature matches it."""
@@ -350,7 +397,7 @@ def test_weather_changes_the_racing(race_state):
         calm_race.maybe_crash(1)
     finally:
         random.randint = original
-    assert [event["kind"] for event in race.events] == ["crash"]
+    assert [event["kind"] for event in race.events] == ["crash", "control", "control"]   # and the safety car
     assert calm_race.events == []
 
 def test_random_names_mix_legends():
@@ -386,7 +433,7 @@ def test_tracks_are_complete():
         assert 0 <= x <= 400 and 0 <= y <= 160
 
 def test_fastest_lap_and_flags(race_state, mocker):
-    """The race keeps its fastest lap, and shows a yellow flag on the lap after a crash."""
+    """The race keeps its fastest lap, and shows the safety car flag while it's out."""
     mocker.patch.object(race_state, 'maybe_crash')
     assert race_state.fastest_lap is None
     assert race_state.flag() == "green"
@@ -397,8 +444,8 @@ def test_fastest_lap_and_flags(race_state, mocker):
     assert fastest["time"] == min(car.best_lap_time for car in race_state.cars)
     assert all(car.best_lap_time <= car.last_lap_time for car in race_state.cars)
 
-    race_state.log_event(race_state.lap - 1, "Someone crashed", "crash")
-    assert race_state.flag() == "yellow"
+    race_state.safety_car = 2
+    assert race_state.flag() == "sc"
     race_state.lap = race_state.lap_count + 1
     assert race_state.flag() == "checkered"
 
@@ -536,6 +583,10 @@ def test_pit_window(race_state):
     assert len(window["later"]) == window["stops"] - 1
     # The two cars 15 s and 30 s behind would get by; the one 45 s behind wouldn't
     assert window["place"] == 1 and window["place_if_stop"] == 3
+    # Behind the safety car a stop costs less: only the car 15 s behind gets by
+    race.set_caution(True)
+    assert race.pit_window(cars[0])["place_if_stop"] == 2
+    race.set_caution(False)
 
     # Near the end, with enough left on board: no stop
     race.lap = race.lap_count - 5

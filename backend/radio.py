@@ -173,6 +173,15 @@ LINES = {
         ("cocky", "Rain's where legends are made. Watch me become one."),
         ("funny", "Aquaplaned so hard I'm legally a boat now."),
     ],
+    "safety_car": [
+        ("funny", "Safety car's out. Finally, a lap where nobody's trying to kill me."),
+        ("angry", "Safety car? I had a twelve-second lead! Twelve! Gone!"),
+        ("cocky", "Bunch 'em up. Restart's where I eat."),
+        ("funny", "Following the safety car like a duckling. Quack."),
+        ("angry", "Who binned it? Tell me who binned it so I can send a fruit basket. With a brick in it."),
+        ("funny", "Keep the tires warm, they said. Weaving like I'm drunk, officer."),
+        ("cocky", "Free pit stop, baby. Box this lap, we're stealing this race."),
+    ],
     "storm": [
         ("angry", "Lightning just hit the grandstand. Are we seriously still racing?"),
         ("funny", "If I get struck by lightning, tell my mom I was leading."),
@@ -420,6 +429,7 @@ CHANCE = {
     "battle": 0.3,
     "ai_pit": 0.2,
     "rain": 0.15,
+    "safety_car": 0.6,
     "storm": 0.22,
     "snow": 0.22,
     "fog": 0.18,

@@ -2,14 +2,20 @@
 
 import math
 import random
-from backend.car import FORCED_PIT_PENALTY, PIT_STOP_TIME
+from backend.car import FORCED_PIT_PENALTY, PIT_STOP_TIME, SC_PIT_TIME
 from backend.car_ai import AI
 from backend.radio import CHANCE, messages_this_lap, radio_exchange, radio_line
 from backend.weather import CALM, EFFECTS
 
 CRASH_CHANCE_IN_1000 = 20  # rolls of 0-20 out of 0-1000: about 2% per lap, 5 or 6 crashes a race
-CAUTION_GAP_KEPT = 0.5  # a crash halves every gap in the field...
-CAUTION_MIN_GAP = 0.5  # ...but cars never end up closer than half a second
+# A crash brings out the safety car for a few laps. Behind it the field closes up: every lap
+# each gap shrinks to SC_SQUEEZE of itself, but never under SC_MIN_GAP, and the order stays.
+SAFETY_CAR_LAPS = (3, 5)
+SC_SQUEEZE = 0.45
+SC_MIN_GAP = 0.6
+# Race control's other notices, rolled each lap on the radio's dice (they don't change the race)
+TRACK_LIMITS_CHANCE = 0.012
+INCIDENT_CHANCE = 0.03
 # Each lap splits into three sectors, roughly these shares of the lap. A car's sectors vary
 # a little lap to lap (more in bad weather), so sector bests move around like real timing.
 SECTOR_SHARES = (0.33, 0.35, 0.32)
@@ -54,6 +60,8 @@ class Race:
         self.winner_quote = None # what the winner said crossing the line, for the podium
         self.trace = [] # every car's gap to the leader after each lap, for the race trace chart
         self.best_sectors = [None, None, None] # the race's best time in each sector: time and car
+        self.safety_car = 0 # laps the safety car is still out for
+        self.under_review = [] # incidents race control is looking at: (lap to answer, cars)
 
     def log_event(self, lap, text, kind, car=None, **extra):
         """
@@ -62,7 +70,7 @@ class Race:
         Args:
             lap (int): The lap it happened on.
             text (str): What happened, e.g. "CHA crashed".
-            kind (str): "start", "weather", "crash", "pit", "penalty", "strategy" or "radio".
+            kind (str): "start", "weather", "control", "crash", "pit", "penalty", "strategy" or "radio".
             car (Car or AI, optional): The car involved, used to flag player cars.
             **extra: More fields for the event, e.g. a radio message's speaker and mood.
         """
@@ -97,6 +105,7 @@ class Race:
 
         self.cars.append(car)
         car.weather = self.weather
+        car.caution = self.safety_car > 0
         random_number = random.choice(self.starting_gaps)
         car.set_starting_pos(random_number)
         self.starting_gaps.remove(random_number)
@@ -226,17 +235,24 @@ class Race:
         order_before = [car.number for car in sorted(self.cars, key=lambda car: car.total_race_time)]
         fastest_before = self.fastest_lap
         events_before = len(self.events)
+        caution = self.safety_car > 0
         self.update_auto_strategy(lap_run)
         self.update_ai_push()
         self.advance_lap()
         self.record_fastest_lap(lap_run)
         self.record_sectors()
-        self.calc_dirty_air()
+        if caution:
+            self.squeeze_field()   # nobody races behind the safety car; the field closes up
+        else:
+            self.calc_dirty_air()
         for car in self.cars:
             reason = car.force_pit()
             if reason:
                 self.log_event(lap_run, f"{car.name} {reason}, {FORCED_PIT_PENALTY}s penalty", "penalty", car)
+        if caution:
+            self.count_down_safety_car(lap_run)
         self.maybe_crash(lap_run)
+        self.race_control(lap_run)
         self.get_best_time()
         self.record_trace(lap_run)
         self.map_helper()
@@ -308,6 +324,8 @@ class Race:
 
         crashed, pitted = set(), set()   # losing places to a pit stop is nothing to shout about
         for event in self.events[events_before:]:
+            if event["kind"] == "control" and event.get("code") == "sc_out":
+                line("safety_car", rng.choice(order_after))
             number = event["car"]
             if number not in cars:
                 continue
@@ -440,7 +458,8 @@ class Race:
         When the car should make its next stop, at its current push level. The window opens
         at the earliest lap that still needs no extra stop and closes when the tires or fuel
         give out; the ideal lap splits what's left into even stints. Also how many places a
-        stop right now would cost: the cars less than a pit stop behind would get by.
+        stop right now would cost: the cars less than a pit stop behind would get by (a stop
+        is cheaper behind the safety car).
 
         Laps are race laps: the stop comes after that lap ("open" can be the lap just run,
         meaning now).
@@ -455,7 +474,8 @@ class Race:
         on_board = min(tire_laps, fuel_laps)
         others = [other.total_race_time for other in self.cars if other is not car]
         place = 1 + sum(1 for time in others if time < car.total_race_time)
-        passed_by = sum(1 for time in others if car.total_race_time <= time < car.total_race_time + PIT_STOP_TIME)
+        stop = SC_PIT_TIME if car.caution else PIT_STOP_TIME   # cheaper behind the safety car
+        passed_by = sum(1 for time in others if car.total_race_time <= time < car.total_race_time + stop)
         window = {"stops": 0, "open": None, "ideal": None, "close": None, "later": [],
                   "place": place, "place_if_stop": place + passed_by}
         if on_board >= laps_to_go or stint <= 0:
@@ -490,13 +510,13 @@ class Race:
 
     def flag(self):
         """
-        The flag being shown: "checkered" once the race is over, "yellow" on the lap
-        after a crash, otherwise "green".
+        The flag being shown: "checkered" once the race is over, "sc" while the safety car is
+        out, otherwise "green".
         """
         if self.is_finished():
             return "checkered"
-        if any(event["kind"] == "crash" and event["lap"] == self.lap - 1 for event in self.events):
-            return "yellow"
+        if self.safety_car > 0:
+            return "sc"
         return "green"
 
     def race_end(self):
@@ -544,25 +564,89 @@ class Race:
                     )
                 }
 
-    def crash(self):
+    def control(self, lap, text, code, car=None):
         """
-        When a crash happens the field closes up behind the caution: every gap to the car
-        ahead is cut in half, down to a minimum of half a second. The order stays the same.
+        Logs a race control notice for the dashboard, e.g. "SAFETY CAR DEPLOYED".
+
+        Args:
+            code (str): What kind: "sc_out", "sc_in", "green", "incident", "limits", "noted" or "nfa".
+        """
+        self.log_event(lap, text, "control", car, code=code)
+
+    @staticmethod
+    def tag(car):
+        """A car as race control writes it: CAR 22 (MOSS)."""
+        return f"CAR {car.number} ({car.name.split()[-1].upper()})"
+
+    def set_caution(self, on):
+        """Puts every car behind the safety car, or lets them race again."""
+        for car in self.cars:
+            car.caution = on
+
+    def deploy_safety_car(self, lap, crashed_car):
+        """
+        Sends the safety car out after a crash, for a few laps (or longer, if it's already out).
+
+        Args:
+            lap (int): The lap the crash happened on.
+            crashed_car (Car or AI): The car that crashed.
+        """
+        already_out = self.safety_car > 0
+        self.safety_car = max(self.safety_car, random.randint(*SAFETY_CAR_LAPS))
+        self.set_caution(True)
+        self.control(lap, f"INCIDENT · {self.tag(crashed_car)} · SECTOR {random.randint(1, 3)}", "incident", crashed_car)
+        if not already_out:
+            self.control(lap, "SAFETY CAR DEPLOYED", "sc_out")
+
+    def squeeze_field(self):
+        """
+        Behind the safety car the field closes up: every gap to the car ahead shrinks to
+        SC_SQUEEZE of itself, down to SC_MIN_GAP. The order stays the same.
         """
         standings = self.get_standings()
-        new_times = [standings[0].total_race_time] if standings else []  # Leader keeps their time
-
+        new_times = [standings[0].total_race_time] if standings else []  # the leader keeps their time
         for ahead, car in zip(standings, standings[1:]):
             gap = car.total_race_time - ahead.total_race_time
-            new_times.append(new_times[-1] + max(CAUTION_MIN_GAP, gap * CAUTION_GAP_KEPT))
-
+            new_times.append(new_times[-1] + max(SC_MIN_GAP, gap * SC_SQUEEZE))
         for car, new_time in zip(standings, new_times):
             car.total_race_time = new_time
 
+    def count_down_safety_car(self, lap):
+        """One lap fewer behind the safety car; it comes in, and the race goes green again."""
+        self.safety_car -= 1
+        if self.safety_car == 1:
+            self.control(lap, "SAFETY CAR IN THIS LAP", "sc_in")
+        elif self.safety_car == 0:
+            self.set_caution(False)
+            self.control(lap, "TRACK CLEAR · GREEN FLAG", "green")
+
+    def race_control(self, lap):
+        """
+        Race control's other notices: track limits, and close moments it notes and then
+        lets go. They're for show, rolled on the radio's dice, so they never change the race.
+        """
+        rng = self.radio_rng
+        due = [(cars, when) for cars, when in self.under_review if when <= lap]
+        for cars, _ in due:
+            self.control(lap, f"{' AND '.join(self.tag(car) for car in cars)} · NO FURTHER INVESTIGATION", "nfa")
+        self.under_review = [(cars, when) for cars, when in self.under_review if when > lap]
+        if self.safety_car > 0 or len(self.cars) < 2:
+            return
+        if rng.random() < TRACK_LIMITS_CHANCE:
+            car = rng.choice(self.cars)
+            self.control(lap, f"TRACK LIMITS · {self.tag(car)} · TURN {rng.randint(1, 16)} · LAP TIME DELETED", "limits", car)
+        standings = sorted(self.cars, key=lambda car: car.total_race_time)
+        close = [(ahead, car) for ahead, car in zip(standings, standings[1:])
+                 if car.total_race_time - ahead.total_race_time < 0.3]
+        if close and rng.random() < INCIDENT_CHANCE:
+            pair = rng.choice(close)
+            self.control(lap, f"{self.tag(pair[0])} AND {self.tag(pair[1])} · INCIDENT NOTED", "noted")
+            self.under_review.append((pair, lap + rng.randint(2, 4)))
+
     def maybe_crash(self, lap=None):
         """
-        Rolls for a crash (about 2% chance per lap, more in bad weather). A crash halves the gaps
-        in the field and drops the crashed car to last place, one second behind everyone else.
+        Rolls for a crash (about 2% chance per lap, more in bad weather). A crash brings out the
+        safety car and drops the crashed car to last place, one second behind everyone else.
 
         Args:
             lap (int, optional): The lap to log the crash under. Defaults to the current lap.
@@ -579,8 +663,7 @@ class Race:
 
             crashed_car = self.cars[crashed_index]
             self.log_event(self.lap if lap is None else lap, f"{crashed_car.name} crashed", "crash", crashed_car)
-            # Call the crash method to reposition and tighten the pack
-            self.crash()
+            self.deploy_safety_car(self.lap if lap is None else lap, crashed_car)
 
             # Move the crashed car to last place, one second behind the rest of the field
             other_times = [car.total_race_time for car in self.cars if car is not crashed_car]
@@ -609,6 +692,8 @@ def restart(race_instance):
     race_instance.winner_quote = None
     race_instance.trace = []
     race_instance.best_sectors = [None, None, None]
+    race_instance.safety_car = 0
+    race_instance.under_review = []
     race_instance.starting_gaps = [i * 0.2 for i in range(16)] # re init for reset
     print("Race has been reset.")
 

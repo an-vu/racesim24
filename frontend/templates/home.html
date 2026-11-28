@@ -123,12 +123,20 @@
         <section class="card standings-card">
             <header class="card-header">
                 <div class="card-heading">
-                    <h2 id="standings-title" class="card-title">Lap 1 of 267</h2>
+                    <h2 id="standings-title" class="card-title status-lap">Lap 1<span class="status-of">/267</span></h2>
                     <div class="mini-switch center-views" role="group" aria-label="Show">
                         <button class="mini-option" data-view="timing" aria-pressed="true">Timing</button>
                         <button class="mini-option" data-view="trace" aria-pressed="false">Trace</button>
                     </div>
                 </div>
+                <!-- Status bar: laps to go, finish time, temperatures, wind, humidity -->
+                <ul class="status-bar" aria-label="Race status">
+                    <li class="status-item" data-item="togo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14V2.5h8.5l-1.8 3 1.8 3H4"/></svg><b id="status-togo">--</b><span>to go</span></li>
+                    <li class="status-item" data-item="finish"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg><span>Finish</span><b id="status-finish">--</b></li>
+                    <li class="status-item" data-item="temp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5V3a1.5 1.5 0 0 1 3 0v6.5a3 3 0 1 1-3 0z"/></svg><b id="status-air">--</b><span>air</span><b id="status-track">--</b><span>track</span></li>
+                    <li class="status-item" data-item="wind"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h8a2 2 0 1 0-2-2M2 10h11a2 2 0 1 1-2 2"/></svg><b id="status-wind">--</b><span>mph</span></li>
+                    <li class="status-item" data-item="humidity"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2s4.5 5 4.5 8a4.5 4.5 0 0 1-9 0C3.5 7 8 2 8 2z"/></svg><b id="status-humidity">--</b><span>%</span></li>
+                </ul>
                 <p id="race-feed" class="race-feed" aria-live="polite"></p>
             </header>
 
@@ -227,6 +235,7 @@
                 <div class="mini-switch" role="group" aria-label="Show">
                     <button class="mini-option" data-filter="all" aria-pressed="true">All</button>
                     <button class="mini-option" data-filter="mine" aria-pressed="false">Mine</button>
+                    <button class="mini-option" data-filter="control" aria-pressed="false">Control</button>
                 </div>
             </header>
             <ol id="race-log" class="race-log"></ol>
