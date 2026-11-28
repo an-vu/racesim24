@@ -2,7 +2,7 @@
 
 ## Nov 28 Changelog
 
-Versions `racesim24x26.1128.004308`, `racesim24x26.1128.011330`, `racesim24x26.1128.013328`, `racesim24x26.1128.020131`, `racesim24x26.1128.023022`, `racesim24x26.1128.031801`, `racesim24x26.1128.042048`, `racesim24x26.1128.044205`, `racesim24x26.1128.044746`, `racesim24x26.1128.045338`, `racesim24x26.1128.045701`, `racesim24x26.1128.050216`, `racesim24x26.1128.050649`, `racesim24x26.1128.051008`, `racesim24x26.1128.051218`, `racesim24x26.1128.051728`, `racesim24x26.1128.053608`, and `racesim24x26.1128.055647`. Releases are now named `racesim24x26.MMDD.HHMMSS`, with a matching git tag.
+Versions `racesim24x26.1128.004308`, `racesim24x26.1128.011330`, `racesim24x26.1128.013328`, `racesim24x26.1128.020131`, `racesim24x26.1128.023022`, `racesim24x26.1128.031801`, `racesim24x26.1128.042048`, `racesim24x26.1128.044205`, `racesim24x26.1128.044746`, `racesim24x26.1128.045338`, `racesim24x26.1128.045701`, `racesim24x26.1128.050216`, `racesim24x26.1128.050649`, `racesim24x26.1128.051008`, `racesim24x26.1128.051218`, `racesim24x26.1128.051728`, `racesim24x26.1128.053608`, `racesim24x26.1128.055647`, `racesim24x26.1128.060406`, and `rs24x26.1128.0609.19`. Releases are now named with a matching git tag: `racesim24x26.MMDD.HHMMSS` at first, then `rs24x26.MMDD.HHMM.SS`.
 
 ### Design:
   - Restyled: neutral frosted glass windows with a rim of light, and borderless capsule buttons that brighten where the pointer is.
@@ -75,6 +75,9 @@ Versions `racesim24x26.1128.004308`, `racesim24x26.1128.011330`, `racesim24x26.1
   - **Race log**: the All / Mine / Control filter spreads its three options evenly across the window.
   - **Cars move with the race**: on the 3D map and in the backdrop, the field waits on the grid before the first lap (two by two, pole just behind the line), drives while laps are being run, and glides to a stop when the race is paused. The speed readout runs down to 0 with it, and in the backdrop the trails of light shrink to just the cars' lights.
   - Race control notes incidents about half as often, and only between cars within 0.15 s of each other.
+  - **Winner's words, nearly ten times as many** (21 to 198). A section of real ones from real racers, or close to it: Webber's "Not bad for a number two driver", Bottas's "To whom it may concern", Kimi, Senna, Andretti, Earnhardt, Sainz singing Smooth Operator, Ricciardo's shoey, plus Ricky Bobby, Ford v Ferrari, and Clarkson. Over a hundred new unhinged ones. Lines that fit the race come up a little over half the time when they apply: a photo finish (under 0.3 s), a runaway (3 s or more), a pass on the last lap, a finish behind the safety car, a night finish, and rain, storms, snow, fog, sand, or heat. A line isn't used again until 80 other races have gone by.
+  - **RS24**: releases are now named `rs24x26.MMDD.HHMM.SS`, and the build after the title follows (`x26.1128.0604.53`). Then the game itself: it is RS24 everywhere now (the setup title, About, page titles, the README). The GitHub repo is still `racesim24`.
+  - **Race brief**: the plan sits on two lines, when the next stop is and how many are left ("Stop in ~22 laps" over "4 more stops"), and other rows wrap only between their parts, so a name or a number is never split across lines on a narrow screen.
 
 ## Nov 27 Changelog
 

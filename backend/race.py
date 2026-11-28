@@ -4,7 +4,7 @@ import math
 import random
 from backend.car import FORCED_PIT_PENALTY, PIT_STOP_TIME, SC_PIT_TIME
 from backend.car_ai import AI
-from backend.radio import CHANCE, messages_this_lap, radio_exchange, radio_line
+from backend.radio import CHANCE, messages_this_lap, radio_exchange, radio_line, winner_line
 from backend import weather as weather_rules
 from backend.tracks import TRACKS
 from backend.weather import CALM, EFFECTS, WARNING_LAPS
@@ -22,6 +22,10 @@ INCIDENT_CHANCE = 0.015
 # a little lap to lap (more in bad weather), so sector bests move around like real timing.
 SECTOR_SHARES = (0.33, 0.35, 0.32)
 SECTOR_SPREAD = 0.01
+# Winning margins, in seconds, that get the winner talking about them. Half of all races are
+# won by under 0.75 s; about one in ten by under 0.3 s, and one in ten by 3 s or more.
+PHOTO_FINISH = 0.3
+RUNAWAY_WIN = 3.0
 
 # What drivers moan about on the radio, by the weather
 WEATHER_TALK = {
@@ -431,10 +435,12 @@ class Race:
         if moment:
             speaker = rng.choice(order_after)
             line(moment, speaker, rival=other(speaker))
+        night = False
         if self.track and "start_time" in self.track:
             # local time at the track: the start time plus the leader's time on track
             hour = (self.track["start_time"] + cars[order_after[0]].total_race_time / 60) / 60 % 24
-            if hour >= 20.5 or hour < 5.5:
+            night = hour >= 20.5 or hour < 5.5
+            if night:
                 speaker = rng.choice(order_after)
                 line("night", speaker, rival=other(speaker))
 
@@ -467,10 +473,23 @@ class Race:
                 say(kind, situation, speakers, fields)
                 said += 1
 
-        # The finish always gets its say: the winner, then each player who didn't win
+        # The finish always gets its say: the winner, then each player who didn't win.
+        # The winner's line often fits the kind of win it was.
         if self.is_finished():
-            winner = order_after[0]
-            self.winner_quote = say("line", "finish_win", {"a": winner}, {})
+            winner, second = order_after[0], order_after[1]
+            margin = cars[second].total_race_time - cars[winner].total_race_time
+            fits = [key for key, applies in (
+                ("photo", margin < PHOTO_FINISH),
+                ("runaway", margin >= RUNAWAY_WIN),
+                ("last_lap", bool(order_before) and order_before[0] != winner),
+                ("safety_car", self.safety_car > 0),
+                ("night", night),
+                (moment, moment is not None),
+            ) if applies]
+            mood, text = winner_line(rng, fits, rival=name(second), margin=f"{margin:.1f}",
+                                     track=(self.track or {}).get("short"))
+            self.log_event(lap, text, "radio", cars[winner], speaker=name(winner), mood=mood)
+            self.winner_quote = text
             for number in order_after[1:]:
                 if not isinstance(cars[number], AI):
                     say("line", "finish_loss", {"a": number},

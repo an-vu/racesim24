@@ -1,4 +1,4 @@
-# Roadmap for RaceSim 24
+# Roadmap for RS24
 
 ## v1.0 - **Public Release** ✅
 - Initial release with core gameplay functionality.

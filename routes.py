@@ -15,7 +15,7 @@ AI_CAR_INFO = os.path.join(BASE_DIR, "ai_car_info.csv")
 VERSION_FILE = os.path.join(BASE_DIR, "VERSION")
 PLAYER_CAR_NUMBERS = (2, 3)
 
-class RaceSimApp(Flask):
+class RS24App(Flask):
     """Flask, letting browsers keep images and map data for a week instead of checking them on
     every load (CSS and JavaScript are still checked, so changes show up right away)."""
 
@@ -25,13 +25,13 @@ class RaceSimApp(Flask):
         return super().get_send_file_max_age(filename)
 
 
-app = RaceSimApp(__name__,  template_folder="frontend/templates", static_folder="frontend/static")
+app = RS24App(__name__,  template_folder="frontend/templates", static_folder="frontend/static")
 
 # Initialize the actual race instance
 race = Race()
 
 def read_version():
-    """The release name from the VERSION file, e.g. racesim24x26.1128.004512."""
+    """The release name from the VERSION file, e.g. rs24x26.1128.0607.12."""
     try:
         with open(VERSION_FILE, encoding="utf-8") as file:
             return file.read().strip()
@@ -39,10 +39,14 @@ def read_version():
         return "dev"
 
 def short_build(version):
-    """The build shown after the name, matching the git tag: racesim24x26.1128.004512 -> x26.1128.004512."""
-    if not version.startswith("racesim24"):
-        return ""
-    return version[len("racesim24"):]
+    """
+    The build shown after the name, matching the git tag: rs24x26.1128.0607.12 -> x26.1128.0607.12.
+    Releases were named racesim24x26.MMDD.HHMMSS until Nov 28, 2026; those still work.
+    """
+    for prefix in ("rs24", "racesim24"):
+        if version.startswith(prefix):
+            return version[len(prefix):]
+    return ""
 
 @app.context_processor
 def inject_version():

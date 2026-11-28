@@ -509,6 +509,26 @@ def test_radio_lines_fill_in():
                 assert role in {"a", "b", "eng"} and mood in moods
                 assert "{" not in text and "}" not in text
 
+def test_winner_lines():
+    """The winner's lines fill in, fit the kind of win, and don't repeat race after race."""
+    import random
+    from backend import radio
+
+    for line in radio.LINES["finish_win"] + [line for lines in radio.WIN_MOMENTS.values() for line in lines]:
+        text = radio._fill(line[1], {"rival": "Bo", "margin": "0.2", "track": "Monza"})
+        assert line[0] in {"angry", "cocky", "funny", "calm"}
+        assert "{" not in text and "}" not in text
+
+    radio._recent_wins.clear()
+    rng = random.Random(4)
+    photo = {radio._fill(text, {"rival": "Bo", "margin": "0.2"}) for _, text in radio.WIN_MOMENTS["photo"]}
+    picks = [radio.winner_line(rng, ["photo"], rival="Bo", margin="0.2")[1] for _ in range(40)]
+    assert 10 <= sum(text in photo for text in picks) < 40, "photo finish lines should come up often, not always"
+
+    radio._recent_wins.clear()
+    picks = [radio.winner_line(rng)[1] for _ in range(60)]
+    assert len(set(picks)) == 60, "a winner's line came back within 60 races"
+
 def test_crash_gets_on_the_radio(race_state, mocker):
     """A driver who crashes always gets on the radio, and no lap goes over the limit."""
     from backend.radio import MAX_PER_LAP

@@ -2,6 +2,7 @@
 Rated M for language, with nods to racing movies, games, and famous F1 radio moments. """
 
 import random
+from collections import deque
 
 # ---------------------------------------------------------------------------
 # Single lines, by situation, each with the speaker's mood.
@@ -260,6 +261,117 @@ LINES = {
         ("cocky", "Wasted? Nah. WINNING. Five-star wanted level and I don't care."),
         ("funny", "Ah shit, here we go again. Another trophy. Where do I even put these?"),
         ("cocky", "All you had to do was follow the damn leader. And the leader was me."),
+        # Said for real (or close to it) by real racers, and a few from racing films and TV
+        ("cocky", "Not bad for a number two driver."),                                   # Mark Webber, Silverstone 2010
+        ("angry", "To whom it may concern: fuck you."),                                  # Valtteri Bottas, Australia 2019
+        ("calm", "Simply lovely."),                                                      # Max Verstappen, after plenty of wins
+        ("calm", "Leave me alone, I know what I'm doing."),                              # Kimi Räikkönen, Abu Dhabi 2012
+        ("funny", "Sorry I'm late to the podium. I was having a shit."),                 # Kimi Räikkönen, Brazil 2006
+        ("calm", "Bwoah. It was okay."),                                                 # Kimi Räikkönen, every interview
+        ("funny", "Smoooooth operatoooor! Smooth operatoooor!"),                         # Carlos Sainz, singing on the radio
+        ("funny", "Grazie ragazzi! Grazie mille! Forza, forza, forza!"),                 # Vettel and Leclerc, winning in red
+        ("cocky", "Get in there! GET IN THERE!"),                                        # Lewis Hamilton
+        ("cocky", "Still I rise."),                                                      # Lewis Hamilton
+        ("funny", "Bono, my tires are gone. Didn't matter. Get in there!"),              # Lewis Hamilton to his engineer
+        ("cocky", "Hammer time? It's been hammer time all race."),                       # Hamilton's engineer's call
+        ("angry", "Here's a message for race control: fuck off. Respectfully. I won."),  # Sebastian Vettel, Mexico 2016
+        ("cocky", "Hey {rival}? Suck my balls, honey."),                                 # Kevin Magnussen, Hungary 2017
+        ("cocky", "Multi 21? Never heard of her."),                                      # Vettel ignoring team orders, Malaysia 2013
+        ("cocky", "Valtteri, it's James? Don't know him. Didn't listen. Won."),          # Bottas's team orders, 2018
+        ("funny", "GP2 engine? Not today. Today it's a fucking rocket."),                # Fernando Alonso, Suzuka 2015
+        ("cocky", "It was always El Plan."),                                             # Fernando Alonso, 2023
+        ("funny", "I am stupid? I am STUPID fast."),                                     # Charles Leclerc, Baku 2019
+        ("cocky", "If you no longer go for a gap that exists, you are no longer a racing driver."),  # Ayrton Senna, 1990
+        ("cocky", "I am not designed to come second or third. I am designed to win."),  # Ayrton Senna
+        ("cocky", "If everything seems under control, you're just not going fast enough."),  # Mario Andretti
+        ("cocky", "Second place is just the first loser."),                              # Dale Earnhardt
+        ("funny", "Twenty years! Can you believe it?!"),                                 # Dale Earnhardt, Daytona 500 1998
+        ("funny", "Boogity, boogity, boogity! That's how we go racin', boys!"),          # Darrell Waltrip
+        ("funny", "I played a lot of NASCAR 2005 on the GameCube growing up. Paid off."),  # Ross Chastain, Martinsville 2022
+        ("cocky", "Sex. Breakfast of champions."),                                       # the patch on James Hunt's overalls
+        ("funny", "Somebody pass me a shoe. It's shoey time."),                          # Daniel Ricciardo's podium shoey
+        ("funny", "Guenther! We don't look like a bunch of wankers today!"),             # Guenther Steiner
+        ("funny", "POWEEEEERRRRR!"),                                                     # Jeremy Clarkson
+        ("funny", "I'm not sure what to do with my hands."),                             # Ricky Bobby, Talladega Nights
+        ("calm", "There's a point at 7,000 RPM where everything fades. I live there now."),  # Ken Miles, Ford v Ferrari
+        ("calm", "Racing is life. Anything before or after is just waiting."),           # Steve McQueen, Le Mans
+        ("cocky", "Number one. Finger up. Everybody look at the finger."),               # Sebastian Vettel's finger
+        # Unhinged
+        ("cocky", "I'm not saying I'm God. I'm saying nobody's ever seen us in the same room."),
+        ("cocky", "Somebody get me a mirror. I need to look at a winner."),
+        ("cocky", "Put my face on the money. All of it. The coins too."),
+        ("funny", "Tell the scientists I broke physics. They'll want to know."),
+        ("cocky", "I want a parade. I want a national holiday. I want a statue a little taller than me."),
+        ("cocky", "Rename the track after me. Rename the town. Rename the planet, honestly."),
+        ("funny", "Mom, I'm on TV! Change it back, I'm on TV!"),
+        ("funny", "If anyone needs me I'll be in the champagne. Not near it. In it."),
+        ("funny", "I'm sleeping with this trophy tonight. Don't make it weird."),
+        ("funny", "Somebody tell my high school guidance counselor to suck it."),
+        ("funny", "My driving test examiner failed me twice. Look at me now, Gary."),
+        ("cocky", "They're making a movie about this. I want to be played by me."),
+        ("cocky", "I didn't win the race. The race lost to me. Big difference."),
+        ("funny", "I'm gonna celebrate like a responsible adult. Kidding. I'm setting something on fire."),
+        ("funny", "Happiest day of my life. Sorry, wedding day. You had a good run."),
+        ("funny", "My therapist is gonna be so proud. Or so concerned. Probably both."),
+        ("funny", "I think I left a kidney in turn three. Worth it."),
+        ("funny", "Can't feel my hands, my neck's gone, I think I'm deaf. Best day ever."),
+        ("funny", "I peed in the seat around lap 140. Not ashamed. Winners pee where they want."),
+        ("funny", "AAAAAAAAAAAAAH! Sorry. That's all I've got. AAAAAAAAAAH!"),
+        ("funny", "Is this a dream? Don't pinch me. If I'm dreaming I'm not waking up."),
+        ("cocky", "Somebody call NASA. I was flying out there."),
+        ("cocky", "That wasn't a race, that was a TED talk on how to be fast."),
+        ("cocky", "I'm running for president. Platform: more racing, less losing."),
+        ("cocky", "I want the trophy in gold. Not gold-colored. GOLD."),
+        ("funny", "I'm not crying. The visor's leaking."),
+        ("funny", "I'm hugging everyone. Mechanics, marshals, the guy selling hot dogs. Everyone."),
+        ("funny", "Cancel my dentist. Cancel everything. I'm partying until next season."),
+        ("funny", "Pit crew, you beautiful lunatics, I love every one of you. Except Kevin. Kevin knows why."),
+        ("funny", "Engineer, I owe you a beer. I owe you a brewery."),
+        ("cocky", "Donate my body to science. They need to study this."),
+        ("funny", "Chat, did you see that? Clip it. Clip ALL of it."),
+        ("cocky", "That's a W. That's a massive W. That's every W in the alphabet."),
+        ("cocky", "Skill issue. Everybody else had a skill issue."),
+        ("cocky", "GG. No re. EZ."),
+        ("cocky", "I'm him. I've always been him. Ask anybody. Ask {rival}."),
+        ("funny", "Get the champagne. Get the confetti. Get the fireworks. Get a tiger. I want a tiger."),
+        ("funny", "{track}, I love you. I'm buying a house in the infield. Don't care if there isn't one."),
+        ("funny", "My firstborn's gonna be called {track}. Boy or girl. Doesn't matter."),
+        ("funny", "I kissed the finish line. Tasted like rubber and victory. Ten out of ten."),
+        ("funny", "Can we go again? Let's go again. Everybody back out. Not you, {rival}."),
+        ("cocky", "I could've won that blindfolded. Next time I'm doing it blindfolded."),
+        ("funny", "This one's for my dog, who doesn't know what racing is but believes in me."),
+        ("funny", "To my cat: I know you don't care. I won anyway."),
+        ("funny", "Goodnight, everybody! I'm here all season! Tip your mechanics!"),
+        ("cocky", "I'm the final boss and none of you had the cheat codes."),
+        ("cocky", "Game over, man. Game over. For you. I'm on New Game Plus."),
+        ("cocky", "Achievement unlocked: humiliate the entire grid."),
+        ("cocky", "Speedrun complete. World record. Unverified, but trust me."),
+        ("funny", "Buying a boat. Naming it Second Place so {rival} has something to look at."),
+        ("funny", "Honestly? I peaked. It's all downhill from here. Wheeeee."),
+        ("cocky", "Victory tastes like burnt rubber, warm champagne, and the tears of my enemies."),
+        ("funny", "Putting this on my résumé. Under skills: winning."),
+        ("funny", "Somebody put this on a T-shirt. Somebody put ME on a T-shirt."),
+        ("funny", "First place pays the bills. And the speeding tickets. So many speeding tickets."),
+        ("funny", "I'm getting so drunk tonight the trophy's gonna have to drive me home."),
+        ("cocky", "I don't need a podium. I need a throne. Somebody upgrade this."),
+        ("funny", "I'm gonna be insufferable for weeks. Months. Forever, probably."),
+        ("funny", "Somebody thank the wall for not killing me. Lovely wall. Great wall."),
+        ("cocky", "{rival}, buddy, pal, friend. You were close. Close doesn't get champagne."),
+        ("cocky", "Second is a lovely participation trophy, {rival}. Treasure it."),
+        ("cocky", "{rival} stared at my rear wing so long they could draw it from memory."),
+        ("funny", "{rival} is gonna need therapy. I'll pay. Out of my winnings. Which are huge."),
+        ("cocky", "{rival}, you're a legend. Just not today. Today the legend is me."),
+        ("funny", "Don't cry, {rival}. Okay, cry a little. It's good for you."),
+        ("cocky", "Rest in peace to everyone's chances. Gone too soon."),
+        ("cocky", "They'll teach this race in schools. Mandatory."),
+        ("funny", "I'm a menace. A champion menace. Lock up your trophies."),
+        ("cocky", "Losers, form an orderly line. Single file. You've had all race to practice."),
+        ("funny", "Is the car on fire? Doesn't matter. I won. Somebody grab an extinguisher, though."),
+        ("funny", "Somebody tell Hollywood the sequel writes itself."),
+        ("cocky", "I'd thank the haters, but they're all still out on track."),
+        ("funny", "Ladies and gentlemen, the main character has entered the chat."),
+        ("funny", "Cue the music. No, the good one. With the eagle screaming."),
+        ("cocky", "Nobody beats me in this lifetime or the next. I checked."),
     ],
     "finish_loss": [
         ("angry", "That's it? That's the race? I demand a rematch."),
@@ -332,6 +444,105 @@ LINES = {
         ("funny", "Two-star wanted level. Totally worth it."),
     ],
 }
+
+# ---------------------------------------------------------------------------
+# The winner's words for a particular kind of win (see winner_line).
+# Fields: {rival} the runner-up, {margin} the winning gap in seconds, {track}.
+# ---------------------------------------------------------------------------
+
+WIN_MOMENTS = {
+    "photo": [   # won by a whisker
+        ("funny", "By {margin} seconds! I've had sneezes longer than that!"),
+        ("cocky", "Photo finish? Print it. Frame it. Hang it in the Louvre."),
+        ("funny", "{margin} seconds. That's not a gap, that's a hair. I won by a hair. My hair."),
+        ("funny", "I leaned forward in the seat for that. Like that does anything. It did something."),
+        ("funny", "Check the photo. Check it twice. Then give me the trophy."),
+        ("funny", "If I'd blinked I'd be second. Good thing I haven't blinked since lap 200."),
+        ("funny", "My heart rate's like 400. Is that normal? Check after the champagne."),
+        ("cocky", "Sorry {rival}. I'd say it was close, but that'd be rubbing it in. It was SO close."),
+        ("funny", "Won by a nose. My nose. It's a great nose."),
+        ("funny", "Did I win? Tell me I won. Don't say it if it's not true. SAY IT."),
+        ("funny", "Nail-biter? I ate my whole hand."),
+        ("angry", "{margin} seconds! I'm gonna throw up! Out of joy! Mostly joy!"),
+    ],
+    "runaway": [   # won by a mile
+        ("cocky", "Where is everybody? Hello? Was this a race or a time trial?"),
+        ("funny", "{margin} seconds clear. I made a sandwich on the last lap."),
+        ("funny", "Got so bored out front I started naming the clouds."),
+        ("funny", "Been alone so long I started talking to the car. The car says hi."),
+        ("cocky", "Was there anyone else in this race? Didn't see them."),
+        ("cocky", "Could've stopped for a coffee and still won."),
+        ("cocky", "{rival}, if you're out there somewhere: it's over. You can stop now."),
+        ("cocky", "Total domination. Like a nature documentary, and I'm the lion."),
+        ("cocky", "Not even close. Not even the same zip code."),
+        ("cocky", "{margin} seconds. I could've done a lap backwards and waved."),
+    ],
+    "last_lap": [   # took the lead on the last lap
+        ("cocky", "LAST LAP! LAST CORNER! LAST LAUGH!"),
+        ("funny", "Is that Glock?! No! It's ME!"),          # the commentary at Brazil 2008
+        ("cocky", "Sorry {rival}, I was in your mirror the whole time. You just didn't look."),
+        ("cocky", "You can lead all race. I only need the last lap."),
+        ("cocky", "That's a heist. Ocean's Eleven, baby."),
+        ("cocky", "Stole it! Grand theft auto! Five stars!"),
+        ("funny", "{rival} had it. {rival} had it all race. And then {rival} didn't."),
+        ("funny", "Snatched it at the line like a seagull with a french fry."),
+        ("funny", "I didn't plan that. I'm telling everyone I planned that."),
+        ("cocky", "You snooze, you lose, {rival}. And you snoozed on the last lap."),
+    ],
+    "safety_car": [   # finished behind the safety car
+        ("cocky", "Won behind the safety car. A win's a win. Shut up."),
+        ("funny", "Thanks, safety car! Best wingman I've ever had."),
+        ("funny", "Cruised home at parade pace and waved to the fans. Very royal."),
+        ("cocky", "They'll say it doesn't count under yellow. Look at the trophy. It counts."),
+    ],
+    "night": [
+        ("funny", "Under the lights, baby. This is a music video now."),
+        ("cocky", "Night race win. I'm a vampire now. I only come out to win."),
+        ("funny", "Midnight, champagne, neon. This is a Drake song."),
+        ("funny", "Way past my bedtime and I'm on top of the world. Tuck me in with the trophy."),
+        ("funny", "The moon saw that. The moon's a fan now."),
+    ],
+    "rain": [
+        ("cocky", "Rain master! Somebody tell Senna I'm coming for his crown."),
+        ("funny", "Who needs a dry track? I'm half fish now."),
+        ("cocky", "Rain on my parade? There IS no parade. I'm the parade."),
+        ("funny", "Soaked, freezing, and the winner. Two out of three are great."),
+        ("funny", "Singing in the rain! I'm singing in the rain! And nobody else is!"),
+    ],
+    "storm": [
+        ("cocky", "Thor tried to stop me. Thor lost."),
+        ("funny", "Lightning hit somewhere near turn four. I hit the finish line first."),
+        ("cocky", "Won in a storm. Next I'm racing a tornado."),
+        ("cocky", "Mother Nature threw everything she had. Missed. Every time."),
+        ("cocky", "Name the storm after me. It'll be the second scariest thing out there."),
+    ],
+    "snow": [
+        ("funny", "Snow day! No school! Just winning!"),
+        ("funny", "I'm Santa now. Everybody gets second place for Christmas."),
+        ("funny", "Let it go! Let it gooooo! The lead? Never."),
+        ("funny", "Can't feel my fingers. Can feel the trophy. That's enough."),
+    ],
+    "fog": [
+        ("cocky", "Couldn't see a thing. Didn't need to. I just followed my destiny."),
+        ("funny", "Drove the whole race by smell. Smelled like victory."),
+        ("cocky", "Out of the fog like a ghost. Boo, motherfuckers."),
+        ("funny", "Silent Hill vibes all race. Final boss: me."),
+    ],
+    "sand": [
+        ("funny", "Sand in my teeth, sand in my suit, sand in places I can't say on the radio. Still won."),
+        ("cocky", "Lawrence of Arabia who? King of the desert, right here."),
+        ("funny", "I'll be finding sand in my ears for a week. Winner's sand."),
+    ],
+    "heat": [
+        ("funny", "Hot? I'm on fire. The seat was literally on fire. And I won."),
+        ("funny", "Lost half my body weight in sweat. Gaining it back in champagne."),
+        ("funny", "I'm cooked. Medium rare. Seasoned with victory."),
+        ("cocky", "Sun's out, guns out, trophy out."),
+    ],
+}
+
+# The winner's lines used in recent races, so the podium doesn't keep saying the same thing
+_recent_wins = deque(maxlen=80)
 
 # ---------------------------------------------------------------------------
 # Back-and-forth exchanges. Roles: "a" and "b" are drivers, "eng" is a player's
@@ -464,7 +675,7 @@ def messages_this_lap(rng=random, crash=False):
 
 def _fill(text, fields):
     values = {"name": "", "rival": "that idiot", "victim": "that idiot", "places": "Three",
-              "place": "10", "a": "that idiot", "b": "that idiot"}
+              "place": "10", "a": "that idiot", "b": "that idiot", "track": "this track", "margin": "0.1"}
     values.update({key: value for key, value in fields.items() if value is not None})
     return text.format(**values)
 
@@ -477,6 +688,29 @@ def radio_line(situation, rng=random, **fields):
         tuple: (mood, text)
     """
     mood, text = rng.choice(LINES[situation])
+    return mood, _fill(text, fields)
+
+
+def winner_line(rng=random, moments=(), **fields):
+    """
+    Picks what the winner says crossing the line. When the race had something special about
+    it (a photo finish, a runaway win, a last-lap pass, the safety car, the night, the
+    weather), it's a line about that a little over half the time; otherwise any winner's
+    line. Lines from recent races are skipped while there are others left.
+
+    Args:
+        rng: Source of randomness, for tests.
+        moments (iterable of str): Keys of WIN_MOMENTS that fit this race.
+        fields: {rival}, {margin}, {track}, and the like.
+
+    Returns:
+        tuple: (mood, text)
+    """
+    special = [line for moment in moments for line in WIN_MOMENTS.get(moment, [])]
+    pool = special if special and rng.random() < 0.55 else LINES["finish_win"]
+    fresh = [line for line in pool if line[1] not in _recent_wins] or pool
+    mood, text = rng.choice(fresh)
+    _recent_wins.append(text)
     return mood, _fill(text, fields)
 
 

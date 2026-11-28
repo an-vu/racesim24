@@ -1,5 +1,5 @@
 /* ==========================================================================
-   RaceSim 24
+   RS24
    Windows of frosted glass with a rim of light,
    capsule buttons that brighten on hover, and a toolbar (ornament)
    floating over the bottom edge of the main window. Things you can point
@@ -2672,6 +2672,17 @@ p {
     font-size: 12px;
     font-weight: 600;
     text-align: right;
+}
+
+/* A value in set lines, like the plan: each line stays whole */
+.brief-line {
+    display: block;
+    white-space: nowrap;
+}
+
+/* A value in parts: it wraps between them, and inside one only if it can't fit a line by itself */
+.brief-part {
+    display: inline-block;
 }
 
 /* ==========================================================================

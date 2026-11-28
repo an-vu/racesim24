@@ -1,4 +1,4 @@
-// RaceSim 24: one script for every page. The body id picks which page to set up.
+// RS24: one script for every page. The body id picks which page to set up.
 
 const PLAYER_NUMBERS = [2, 3];      // the two player cars, in player order
 const LOW_TIRE = 15;                // percent: warn and pause auto-play at or below this
@@ -3776,7 +3776,16 @@ function initializeHomePage() {
         const row = el('div', 'brief-row');
         row.append(el('span', 'brief-label', label));
         const cell = el('span', `brief-value ${valueClass}`);
-        (Array.isArray(value) ? value : [value]).forEach(part => cell.append(part));
+        // Text in parts ("31.021 · Sebastian Alonso") only breaks between the parts, never inside one
+        const parts = typeof value === 'string' ? value.split(' · ') : null;
+        if (parts && parts.length > 1) {
+            parts.forEach((text, i) => {
+                cell.append(el('span', 'brief-part', i < parts.length - 1 ? `${text} ·` : text));
+                if (i < parts.length - 1) cell.append(' ');
+            });
+        } else {
+            (Array.isArray(value) ? value : [value]).forEach(part => cell.append(part));
+        }
         row.append(cell);
         return row;
     }
@@ -3817,9 +3826,11 @@ function initializeHomePage() {
             .forEach(({ car, place }) => {
                 const onBoard = Math.min(car.tire_laps, car.fuel_laps);
                 const stopsNeeded = onBoard >= lapsToGo ? 0 : Math.ceil((lapsToGo - onBoard) / Math.max(1, car.stint_laps));
+                // Two lines, each kept whole: when to stop next, then how many stops are left
+                const lines = (...texts) => texts.map(text => el('span', 'brief-line', text));
                 const plan = stopsNeeded === 0
-                    ? ['Can finish without stopping', 'is-green']
-                    : [`Stop in ~${onBoard} laps · ${stopsNeeded} more stop${stopsNeeded > 1 ? 's' : ''}`, onBoard <= 3 ? 'is-red' : 'is-yellow'];
+                    ? [lines('No more stops', 'Makes it to the flag'), 'is-green']
+                    : [lines(`Stop in ~${onBoard} laps`, `${stopsNeeded} more stop${stopsNeeded > 1 ? 's' : ''}`), onBoard <= 3 ? 'is-red' : 'is-yellow'];
 
                 const section = el('section', `brief-section player-${car.ai_or_player}`);
                 const heading = el('h3', 'brief-heading brief-player');

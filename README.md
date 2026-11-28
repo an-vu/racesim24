@@ -1,6 +1,6 @@
-# RaceSim 24
+# RS24
 
-**RaceSim 24** is a race strategy game that runs in your browser. Two players each manage a car through a 267-lap race against 14 AI drivers, deciding how hard to push and when to pit.
+**RS24** is a race strategy game that runs in your browser. Two players each manage a car through a 267-lap race against 14 AI drivers, deciding how hard to push and when to pit.
 
 It is built with Flask and plain JavaScript.
 
@@ -57,8 +57,8 @@ To turn on Flask's reloader and debugger while developing, start it with `FLASK_
 ### Run with Docker
 
 ```bash
-docker build -t racesim24 .
-docker run -p 5001:5001 racesim24
+docker build -t rs24 .
+docker run -p 5001:5001 rs24
 ```
 
 Then open `http://localhost:5001`.
