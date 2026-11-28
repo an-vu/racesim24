@@ -90,11 +90,18 @@ p {
 }
 
 /* ==========================================================================
-   Backdrop: the windows float in front of the
-   track you're racing at: its photo, drawn small by main.js so it's softly out
-   of focus, dimmed, and drifting slowly. Speed streaks and film grain on top.
-   Everything moves by transform or opacity only, so nothing repaints each frame.
+   Backdrop: the circuit from a drone. main.js draws the track in perspective
+   with the cars' trails of light, and the sky's clouds, stars, and weather, on
+   two canvases. Behind them, the sky and ground colors for the time of day at
+   the track. A little film grain over everything.
    ========================================================================== */
+
+/* The sky and ground colors, set by main.js for the time of day and the weather, and
+   registered so they fade from one to the next */
+@property --sky-top    { syntax: "<color>"; inherits: true; initial-value: #070b1d; }
+@property --sky-bottom { syntax: "<color>"; inherits: true; initial-value: #1b2340; }
+@property --ground-far { syntax: "<color>"; inherits: true; initial-value: #0d1120; }
+@property --ground     { syntax: "<color>"; inherits: true; initial-value: #06070b; }
 
 .backdrop {
     position: fixed;
@@ -102,45 +109,12 @@ p {
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
-    background:
-        radial-gradient(ellipse 80% 60% at 50% 45%, #1c1c24 0%, #0c0c10 70%),
-        #08080b;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 30%, var(--ground-far) 46%, var(--ground) 74%);
+    transition: --sky-top 3s, --sky-bottom 3s, --ground-far 3s, --ground 3s;
 }
 
-.environment {
-    position: absolute;
-    inset: -5%;
-    animation: environment-drift 80s ease-in-out infinite alternate;
-}
-
-.environment-photo {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    transition: opacity 1.6s ease;
-}
-
-.environment-photo.is-shown {
-    opacity: 1;
-}
-
-/* Dimmed so the glass and text stay easy to read */
-.environment::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(8, 10, 20, 0.38), rgba(8, 10, 20, 0.58));
-}
-
-@keyframes environment-drift {
-    from { transform: scale(1.02) translate(-1.2%, 0.6%); }
-    to   { transform: scale(1.1) translate(1.4%, -1%); }
-}
-
-/* Speed streaks, drawn by main.js along curves on the inside of a cylinder */
-.streaks-canvas {
+.circuit-canvas,
+.weather-canvas {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -312,6 +286,27 @@ p {
     flex-direction: column;
     align-items: center;
     gap: 8px;
+}
+
+/* Extra space between groups of buttons */
+.menu-gap {
+    height: 10px;
+}
+
+/* Round glass button holding just an icon */
+.icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.icon-btn svg {
+    width: 19px;
+    height: 19px;
+    fill: currentColor;
 }
 
 /* ==========================================================================
@@ -843,6 +838,18 @@ p {
     display: none;
 }
 
+.card.is-about > .card-title {
+    display: none;
+}
+
+.about-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 4px;
+}
+
 /* The name and build, styled like the title on the setup page */
 .about-version {
     font: 700 20px/1.2 var(--font-display);
@@ -856,18 +863,15 @@ p {
     font-size: 12px;
 }
 
-/* Credits: small and quiet */
-.about-credits-title {
-    margin-top: 2px;
-    color: var(--text-3);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+.about-text {
+    color: var(--text-2);
+    font-size: 13px;
+    line-height: 1.35;
 }
 
+/* Credits: small and quiet */
 .about-credits {
-    margin: 0;
+    margin: 2px 0 0;
     padding: 0;
     color: var(--text-3);
     font-size: 11px;
@@ -1080,15 +1084,36 @@ p {
     line-height: 1.25;
 }
 
-/* The track scene: a real photo, graded for time of day and weather */
+/* The track scene: a real photo, graded for time of day and weather. The photo covers the
+   whole card, so it doesn't blur what's behind it like the other glass windows: in Safari a
+   backdrop blur in a tilted, rounded card can show square corners. */
 .scene-card {
     overflow: hidden;
     min-height: 168px;
     background: #0b1020;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
 }
 
 .scene-card::before {
     z-index: 2;                      /* keep the rim of light on top of the photo */
+}
+
+/* The photo, its grading layers, the rain, and the scrim, clipped to the card's rounded
+   corners. overflow: hidden alone isn't enough here: in a card that's tilted in 3D and
+   grows on hover, Safari and Chrome can drop the rounded clip for layers moved to the GPU
+   (the rain canvas, and the photo while its grading fades), and their square corners poke
+   out past the card. */
+.scene-layers {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    clip-path: inset(0 round 24px);      /* the .widget radius */
+    isolation: isolate;
+    /* Safari (WebKit) keeps the rounded clip for GPU layers only under a mask */
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+    mask-image: radial-gradient(white, black);
 }
 
 .scene-photo,
@@ -1102,6 +1127,7 @@ p {
 }
 
 .scene-photo {
+    display: block;
     object-fit: cover;
     filter: var(--photo-filter, none);
     transition: filter 1.2s ease;
@@ -1134,7 +1160,7 @@ p {
 }
 
 
-/* Rain: falling streaks and beads on the glass, drawn by main.js when it's wet */
+/* Weather on the photo: rain and beads on the glass, snow, hail, sand, fog, lightning (main.js) */
 .scene-rain {
     position: absolute;
     inset: 0;
@@ -1144,7 +1170,7 @@ p {
     transition: opacity 0.8s;
 }
 
-.is-raining .scene-rain {
+.has-weather .scene-rain {
     opacity: 1;
 }
 
@@ -1890,8 +1916,10 @@ p {
 .kind-penalty .log-dot { background: var(--timing-orange); }
 .kind-start   .log-dot { background: var(--timing-green); }
 .kind-strategy .log-dot { background: var(--timing-purple); }
+.kind-weather .log-dot { background: var(--timing-yellow); box-shadow: 0 0 8px var(--timing-yellow); }
 
 .kind-crash .log-text { color: #ffb3ad; }
+.kind-weather .log-text { color: #ffe58a; }
 
 /* Team radio: speaker in team color, the quote in italics, the dot shows the mood */
 .kind-radio {

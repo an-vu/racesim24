@@ -27,9 +27,11 @@ Things to watch for during a race:
 - **Team radio** in the Log tab: drivers react to what happens, angry, cocky, or just running their mouths. Rated M for strong language.
 - **The pit wall** above it shows the track with every car on it, the flag, the lap, the leader, the race's fastest lap (purple), and each player's last lap: green for a personal best, yellow otherwise.
 
-Each race runs at the track you pick (US ovals, Formula 1 circuits, and a few made-up tracks, 20 in all, or Random), with its own weather, shown in the widget at the top left. The 3D map above the standings shows every car on the track, either the whole circuit or riding behind one of your cars like GPS. You can also pick the track by spinning the globe on the setup page and clicking its pin. Races start anywhere from late morning to night, and the track clock runs with the race, so you can race into the sunset. The weather and time of day are for show and do not change the racing yet.
+Each race runs at the track you pick (US ovals, Formula 1 circuits, and a few made-up tracks, 20 in all, or Random), with its own weather, shown in the widget at the top left. The 3D map above the standings shows every car on the track, either the whole circuit or riding behind one of your cars like GPS. You can also pick the track by spinning the globe on the setup page and clicking its pin. Races start anywhere from late morning to night, and the track clock runs with the race, so you can race into the sunset.
 
-**Export to CSV** downloads the current standings, and **Reset Race** returns to the setup page.
+**Weather changes the race.** Besides sun, cloud, and rain, each track can get the wild weather its climate allows: thunderstorms, downpours, typhoons, hail, fog, snow, blizzards, sandstorms, and heatwaves. Bad weather slows every lap (and shuffles the field, since each car loses a different amount), changes how fast tires wear (snow and rain are gentle, heat and sand eat them), and makes crashes likelier: a typhoon or blizzard brings about twice as many. The Brief tab shows the numbers, and the auto-strategy planner takes them into account. The background shows it all: the sky at the track's time of day with drifting clouds, stars at night, and whatever is falling or blowing.
+
+**Advance Lap x10** and **Skip to Final Lap** move the race on quickly, and **Reset Race** returns to the setup page.
 
 ---
 

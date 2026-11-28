@@ -1,0 +1,82 @@
+""" Module providing race-day weather: the conditions, what each one does to the racing, and the odds """
+
+from collections import namedtuple
+
+# What the weather does every lap:
+#   pace:    seconds added to every car's lap. Each car loses a bit more or less than that,
+#            lap to lap (PACE_SPREAD), so bad weather shuffles the field.
+#   wear:    tire wear multiplier. Cold and wet roads are gentle on tires; heat and sand eat them.
+#   crash:   crash chance multiplier
+#   surface: what the track is like
+Effect = namedtuple("Effect", ["pace", "wear", "crash", "surface"])
+EFFECTS = {
+    "Sunny":         Effect(pace=0.0, wear=1.00, crash=1.00, surface="Dry"),
+    "Partly Cloudy": Effect(pace=0.0, wear=1.00, crash=1.00, surface="Dry"),
+    "Cloudy":        Effect(pace=0.0, wear=1.00, crash=1.00, surface="Dry"),
+    "Rain":          Effect(pace=1.2, wear=0.92, crash=1.40, surface="Wet"),
+    "Fog":           Effect(pace=0.9, wear=1.00, crash=1.60, surface="Damp"),
+    "Thunderstorm":  Effect(pace=1.8, wear=0.90, crash=1.70, surface="Wet"),
+    "Downpour":      Effect(pace=2.4, wear=0.88, crash=1.80, surface="Flooded"),
+    "Hail":          Effect(pace=2.0, wear=1.10, crash=1.80, surface="Wet"),
+    "Typhoon":       Effect(pace=3.6, wear=0.85, crash=2.40, surface="Flooded"),
+    "Snow":          Effect(pace=3.0, wear=0.75, crash=2.00, surface="Snowy"),
+    "Blizzard":      Effect(pace=4.8, wear=0.70, crash=2.60, surface="Icy"),
+    "Sandstorm":     Effect(pace=2.2, wear=1.30, crash=1.60, surface="Sandy"),
+    "Heatwave":      Effect(pace=0.7, wear=1.35, crash=1.15, surface="Scorching"),
+}
+CALM = EFFECTS["Sunny"]
+PACE_SPREAD = 0.4
+
+# Weather any track can get, and how often
+EVERYDAY = [("Sunny", 24), ("Partly Cloudy", 18), ("Cloudy", 12), ("Rain", 10)]
+# The rest only come up where a track's climate allows them (each track's "extremes")
+EXTREME = sorted(set(EFFECTS) - {name for name, _ in EVERYDAY})
+
+
+def odds(track):
+    """
+    The weather a track can get and how often: the everyday kinds, plus its own extremes.
+
+    Args:
+        track (dict): A track from backend.tracks, with an "extremes" dict of condition -> weight.
+
+    Returns:
+        list: (condition, weight) pairs.
+    """
+    return EVERYDAY + sorted(track.get("extremes", {}).items())
+
+
+def temperatures(condition, coolest, warmest, rng):
+    """
+    The day's high and low and the temperature at the start, in Fahrenheit, for a condition
+    at a track whose usual highs run from coolest to warmest. Snow brings the cold with it,
+    a heatwave goes past the track's usual warmest, and wet days run cooler.
+
+    Returns:
+        tuple: (temperature, high, low)
+    """
+    if condition == "Blizzard":
+        high = rng.randint(14, 26)
+    elif condition == "Snow":
+        high = rng.randint(26, 35)
+    elif condition == "Heatwave":
+        high = warmest + rng.randint(6, 14)
+    else:
+        cooler = {"Rain": 8, "Thunderstorm": 6, "Downpour": 8, "Hail": 12, "Typhoon": 4, "Fog": 10}.get(condition, 0)
+        warmest -= cooler
+        high = rng.randint(min(coolest + 10, warmest), warmest)
+    low = high - rng.randint(8, 14)
+    temperature = rng.randint(low + 2, high)
+    return temperature, high, low
+
+
+def describe(condition):
+    """
+    The weather's effects in the shape the dashboard uses.
+
+    Returns:
+        dict: pace (seconds a lap), wear and crash (multipliers), surface, and whether it's extreme.
+    """
+    effect = EFFECTS[condition]
+    return {"pace": effect.pace, "wear": effect.wear, "crash": effect.crash,
+            "surface": effect.surface, "extreme": condition in EXTREME}

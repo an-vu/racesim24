@@ -275,18 +275,83 @@ def test_crash_halves_gaps():
 def test_every_track_and_condition_can_come_up():
     """Over many races, every track and every kind of weather shows up, with sensible temperatures."""
     import random
-    from backend.tracks import TRACKS, CONDITIONS, pick_race_day
+    from backend.tracks import TRACKS, pick_race_day
+    from backend.weather import EFFECTS
 
     rng = random.Random(24)
-    days = [pick_race_day(rng) for _ in range(400)]
+    days = [pick_race_day(rng) for _ in range(3000)]
 
     assert {day["id"] for day in days} == {track["id"] for track in TRACKS}
     starts = {day["start_time"] for day in days}
     assert min(starts) >= 11 * 60 and max(starts) <= 21 * 60 and len(starts) >= 5
-    assert {day["weather"]["condition"] for day in days} == {name for name, _ in CONDITIONS}
+    assert {day["weather"]["condition"] for day in days} == set(EFFECTS)
     for day in days:
         weather = day["weather"]
         assert weather["low"] < weather["temperature"] <= weather["high"]
+        assert weather["surface"] == EFFECTS[weather["condition"]].surface
+
+def test_extreme_weather_fits_the_place():
+    """Each track only gets the wild weather its climate allows, and the temperature matches it."""
+    import random
+    from backend.tracks import TRACKS, pick_race_day
+    from backend.weather import EXTREME
+
+    for track in TRACKS:
+        assert track["extremes"] and set(track["extremes"]) <= set(EXTREME)
+        assert all(weight > 0 for weight in track["extremes"].values())
+
+    rng = random.Random(5)
+    for track in TRACKS:
+        allowed = {"Sunny", "Partly Cloudy", "Cloudy", "Rain"} | set(track["extremes"])
+        for _ in range(150):
+            weather = pick_race_day(rng, track["id"])["weather"]
+            assert weather["condition"] in allowed
+            assert weather["extreme"] == (weather["condition"] in EXTREME)
+            if weather["condition"] in ("Snow", "Blizzard"):
+                assert weather["high"] <= 35
+            if weather["condition"] == "Heatwave":
+                assert weather["high"] > track["temperature"][1]
+
+def test_weather_changes_the_racing(race_state):
+    """Bad weather slows every lap, changes tire wear, and makes crashes likelier."""
+    import random
+    from backend.tracks import pick_race_day
+    from backend.weather import EFFECTS
+
+    race = Race()
+    day = pick_race_day(random.Random(1), "lofoten")
+    day["weather"]["condition"] = "Blizzard"
+    race.set_track(day)
+    calm_car = Car("Calm", 7, 30.5, 22.45, -10.65, race_state, 1)
+    snowed_in = Car("Snowed", 8, 30.5, 22.45, -10.65, race_state, 1)
+    race.add_car(snowed_in)
+    assert snowed_in.weather is EFFECTS["Blizzard"] and race.weather is EFFECTS["Blizzard"]
+
+    for car in (calm_car, snowed_in):
+        car.edit_push(3)
+        car.total_race_time = 0
+        car.drive()
+    assert snowed_in.tire_life == pytest.approx(100 - PUSH_LEVELS[3].wear * 0.70)
+    assert snowed_in.last_lap_time > calm_car.last_lap_time + 4.8 * 0.5
+
+    # The planner knows: slower to the flag, but the tires last longer
+    assert snowed_in.time_to_finish(3, 100) > calm_car.time_to_finish(3, 100) + 100
+    assert snowed_in.laps_left()[2] >= calm_car.laps_left()[2]
+
+    # A crash roll of 40 out of 1000 is a crash in a blizzard (about 52) but not on a calm day (20)
+    calm_race = Race()
+    for each in (race, calm_race):
+        each.add_car(Car("A", 1, 30.5, 22.45, -10.65, race_state, 1))
+        each.events = []
+    original = random.randint
+    random.randint = lambda a, b: 40 if (a, b) == (0, 1000) else original(a, b)
+    try:
+        race.maybe_crash(1)
+        calm_race.maybe_crash(1)
+    finally:
+        random.randint = original
+    assert [event["kind"] for event in race.events] == ["crash"]
+    assert calm_race.events == []
 
 def test_random_names_mix_legends():
     """Names pair any legend's first name with any legend's last name, never repeating,

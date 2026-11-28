@@ -7,15 +7,13 @@
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     </head>
     <body id="{% block page_id %}{% endblock %}">
-        <!-- Backdrop: the windows float in front of the track
-             you're racing at, a photo softly out of focus (main.js), with speed streaks on a
-             curved wall in front of it and a little film grain -->
+        <!-- Backdrop: the circuit from a drone, every car painting a trail of light round it, under
+             the sky at the track's time of day with its clouds and weather (all drawn in main.js),
+             and a little film grain -->
         <div class="backdrop" aria-hidden="true">
-            <div class="environment">
-                <canvas class="environment-photo"></canvas>
-                <canvas class="environment-photo"></canvas>
-            </div>
-            <canvas id="streaks" class="streaks-canvas"></canvas>
+            <canvas id="circuit" class="circuit-canvas"></canvas>
+            <canvas id="weather" class="weather-canvas"></canvas>
+            <svg class="track-source" focusable="false"><path id="circuit-outline" d=""></path></svg>
             <div class="grain"></div>
         </div>
 

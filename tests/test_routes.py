@@ -2,6 +2,7 @@
 
 import pytest
 import routes
+from backend.weather import EFFECTS
 
 PLAYERS = {"player1_name": "Ann", "player2_name": "Bo"}
 
@@ -146,12 +147,24 @@ def test_race_has_track_and_weather(client):
     assert track["name"] and track["location"] and track["outline"].startswith("M")
     assert track["series"] and track["direction"] in {"with", "against"}
     weather = track["weather"]
-    assert weather["condition"] in {"Sunny", "Partly Cloudy", "Cloudy", "Rain"}
+    assert weather["condition"] in EFFECTS
     assert weather["low"] < weather["temperature"] <= weather["high"]
-    assert weather["surface"] == ("Wet" if weather["condition"] == "Rain" else "Dry")
+    assert weather["surface"] == EFFECTS[weather["condition"]].surface
+    assert {"pace", "wear", "crash", "extreme"} <= set(weather)
 
     client.post('/api/race/reset')
     assert client.get('/api/race').get_json()["track"] is None
+
+def test_extreme_weather_is_announced(client, monkeypatch):
+    """A race in extreme weather starts with a warning in the race feed."""
+    import backend.weather as weather
+    monkeypatch.setattr(weather, "EVERYDAY", [])
+    client.post('/initialize_race', json={**PLAYERS, "track": "lofoten"})
+    data = client.get('/api/race').get_json()
+    condition = data["track"]["weather"]["condition"]
+    assert condition in weather.EXTREME
+    warnings = [event for event in data["events"] if event["kind"] == "weather"]
+    assert len(warnings) == 1 and warnings[0]["text"].startswith(f"{condition} warning")
 
 def test_players_can_pick_the_track(client):
     """The setup page can choose the track; "random" or nothing picks one at random."""

@@ -1,7 +1,9 @@
 """ Module providing the Car class """
 
 import math
+import random
 from collections import namedtuple
+from backend.weather import CALM, PACE_SPREAD
 
 # What each push level does to a car, every lap:
 #   falloff: seconds added to the lap time per lap on the same tires (worn tires get slower)
@@ -59,6 +61,7 @@ class Car:
         self.defending = defending
         self.total_race_time = 0
         self.last_lap_time = 0
+        self.weather = CALM         # what the race-day weather does to this car (set by the race)
         self.best_lap_time = None   # fastest lap this car has driven
         self.pit_stops = 0          # stops made, forced ones included
         self.auto_strategy = False  # let the planner pick the push level (player cars)
@@ -89,7 +92,9 @@ class Car:
 
         level = PUSH_LEVELS.get(self.push_tire)
         if level:
-            self.update_drive(level.falloff, level.wear, level.pace)
+            # Bad weather costs time every lap, a bit more or less each lap, and changes tire wear
+            loss = self.weather.pace * random.uniform(1 - PACE_SPREAD, 1 + PACE_SPREAD) if self.weather.pace else 0
+            self.update_drive(level.falloff, level.wear * self.weather.wear, level.pace + loss)
 
     def update_drive(self, lap_time_increase, tire_decrease, race_time_adjustment):
         """
@@ -169,7 +174,7 @@ class Car:
         Returns:
             tuple: (laps left on these tires, laps left on this fuel, laps in a full stint)
         """
-        wear = PUSH_LEVELS.get(self.push_tire, PUSH_LEVELS[3]).wear
+        wear = PUSH_LEVELS.get(self.push_tire, PUSH_LEVELS[3]).wear * self.weather.wear
         laps = lambda amount, per_lap: max(0, int((amount - 1e-9) // per_lap))  # never quite to zero
         tire_laps = laps(self.tire_life, wear)
         fuel_laps = laps(self.fuel_level, FUEL_PER_LAP)
@@ -189,12 +194,13 @@ class Car:
             float: Estimated seconds to the flag.
         """
         push = PUSH_LEVELS[level]
-        on_board = min(int((self.tire_life - 1e-9) // push.wear), int((self.fuel_level - 1e-9) // FUEL_PER_LAP))
-        full_stint = min(int((100 - 1e-9) // push.wear), int((100 - 1e-9) // FUEL_PER_LAP))
+        wear = push.wear * self.weather.wear
+        on_board = min(int((self.tire_life - 1e-9) // wear), int((self.fuel_level - 1e-9) // FUEL_PER_LAP))
+        full_stint = min(int((100 - 1e-9) // wear), int((100 - 1e-9) // FUEL_PER_LAP))
 
         def stint(start, laps):
-            # lap i of a stint costs start + i * falloff + pace
-            return laps * (start + push.pace) + push.falloff * laps * (laps + 1) / 2
+            # lap i of a stint costs start + i * falloff + pace, plus the weather's average loss
+            return laps * (start + push.pace + self.weather.pace) + push.falloff * laps * (laps + 1) / 2
 
         if on_board >= laps_to_go:
             return stint(self.current_laptime_standing, laps_to_go)

@@ -12,12 +12,89 @@ const MAP_MIN_SPACING = 0.018;     // share of a lap: keeps close cars from hidi
 const SUN = '<circle cx="12" cy="12" r="4.5" fill="#FFD60A"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="#FFD60A" stroke-width="1.8" stroke-linecap="round"/>';
 const CLOUD = '<path d="M7.5 19h9.5a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 10.2 4.4 4.4 0 0 0 7.5 19z" fill="#fff"/>';
 const MOON = '<path d="M15.5 3.5a8.5 8.5 0 1 0 5 15.4A7 7 0 0 1 15.5 3.5z" fill="#f2f4ff"/>';
+const UP = svg => `<g transform="translate(0 -3)">${svg}</g>`;          // the cloud raised for what falls from it
+const BOLT = '<path d="M13 13.2 9.6 18.6h2.9l-1.4 4.2 4.6-6h-2.9l1.7-3.6z" fill="#FFD60A"/>';
+const SNOWFLAKE = '<path d="M12 2.8v18.4M4 7.4l16 9.2M4 16.6l16-9.2M12 2.8l-2 2M12 2.8l2 2M12 21.2l-2-2M12 21.2l2-2" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none"/>';
+
+// Every kind of weather: its icon, and how it looks.
+//   grey:   washes the sky and photo out (negative: more vivid)    dark:  darkens the day
+//   clouds: how much of the sky is cloud, 0 to 1                    fx:    what falls or blows (createWeatherFX)
+//   haze:   fog or dust over everything, 0 to 1, in hazeColor       tint:  a color laid over the photo
 const WEATHER = {
-    'Sunny': { sky: 'sunny', icon: SUN },
-    'Partly Cloudy': { sky: 'partly', icon: '<g transform="translate(-3 -4) scale(.85)">' + SUN + '</g>' + CLOUD },
-    'Cloudy': { sky: 'cloudy', icon: CLOUD },
-    'Rain': { sky: 'rain', icon: '<g transform="translate(0 -3)">' + CLOUD + '</g><path d="M9 19l-1 2.5M13 19l-1 2.5M17 19l-1 2.5" stroke="#64D2FF" stroke-width="1.8" stroke-linecap="round"/>' }
+    'Sunny':         { icon: SUN },
+    'Partly Cloudy': { icon: '<g transform="translate(-3 -4) scale(.85)">' + SUN + '</g>' + CLOUD, grey: 0.12, clouds: 0.35 },
+    'Cloudy':        { icon: CLOUD, grey: 0.45, clouds: 0.85, dark: 0.15 },
+    'Rain':          { icon: UP(CLOUD) + '<path d="M9 19l-1 2.5M13 19l-1 2.5M17 19l-1 2.5" stroke="#64D2FF" stroke-width="1.8" stroke-linecap="round"/>',
+                       grey: 0.6, clouds: 0.95, dark: 0.3, fx: 'rain' },
+    'Downpour':      { icon: UP(CLOUD) + '<path d="M7.5 18l-1.6 4.4M11 18l-1.6 4.4M14.5 18l-1.6 4.4M18 18l-1.6 4.4" stroke="#64D2FF" stroke-width="1.9" stroke-linecap="round"/>',
+                       grey: 0.72, clouds: 1, dark: 0.5, fx: 'downpour', haze: 0.12 },
+    'Thunderstorm':  { icon: UP(CLOUD) + BOLT, grey: 0.72, clouds: 1, dark: 0.6, fx: 'storm' },
+    'Typhoon':       { icon: '<circle cx="12" cy="12" r="2.6" fill="none" stroke="#9FD3FF" stroke-width="2"/><path d="M12 3.4c-4.6 0-8.1 3-8.6 7.2 2-2.7 4.7-3.8 8.6-3.8M12 20.6c4.6 0 8.1-3 8.6-7.2-2 2.7-4.7 3.8-8.6 3.8" stroke="#9FD3FF" stroke-width="2" fill="none" stroke-linecap="round"/>',
+                       grey: 0.8, clouds: 1, dark: 0.7, fx: 'typhoon', haze: 0.2 },
+    'Hail':          { icon: UP(CLOUD) + '<circle cx="8.5" cy="19.6" r="1.4" fill="#fff"/><circle cx="12.5" cy="21.4" r="1.4" fill="#fff"/><circle cx="16.5" cy="19.6" r="1.4" fill="#fff"/>',
+                       grey: 0.6, clouds: 1, dark: 0.45, fx: 'hail' },
+    'Fog':           { icon: '<g transform="translate(2 -4) scale(.8)">' + CLOUD + '</g><path d="M3.5 15h17M5.5 18.5h13M3.5 22h17" stroke="#E5E5EA" stroke-width="1.8" stroke-linecap="round"/>',
+                       grey: 0.55, clouds: 0.5, dark: 0.15, fx: 'fog', haze: 0.5 },
+    'Snow':          { icon: UP(CLOUD) + '<path d="M8 18.4v3.2M6.4 20h3.2M16 18.4v3.2M14.4 20h3.2M12 19.6v3.2M10.4 21.2h3.2" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>',
+                       grey: 0.5, clouds: 0.95, dark: 0.1, fx: 'snow', haze: 0.18, tint: '#dbe9ff', tintOpacity: 0.35 },
+    'Blizzard':      { icon: '<g transform="translate(-2 -1) scale(.8)">' + SNOWFLAKE + '</g><path d="M12 17h7a2.2 2.2 0 1 0-2.2-2.2M10 21h6.5a2 2 0 1 1-2 2" stroke="#9FD3FF" stroke-width="1.7" fill="none" stroke-linecap="round"/>',
+                       grey: 0.65, clouds: 1, dark: 0.2, fx: 'blizzard', haze: 0.45, tint: '#e6efff', tintOpacity: 0.4 },
+    'Sandstorm':     { icon: '<path d="M3 8h11a3 3 0 1 0-3-3M3 13h16a3 3 0 1 1-3 3M3 18h8" stroke="#E8B57A" stroke-width="1.9" stroke-linecap="round" fill="none"/>',
+                       grey: 0.25, clouds: 0, dark: 0.2, fx: 'sand', haze: 0.45, hazeColor: [214, 150, 84], tint: '#d9893a', tintOpacity: 0.55 },
+    'Heatwave':      { icon: '<circle cx="12" cy="8.5" r="4" fill="#FF9F0A"/><path d="M12 1.5v1.6M4.4 8.5H2.8M21.2 8.5h-1.6M6.5 3.2l1.1 1.1M17.5 3.2l-1.1 1.1" stroke="#FF9F0A" stroke-width="1.7" stroke-linecap="round"/><path d="M4 16c1.6-1.3 2.6 1.3 4.2 0s2.6 1.3 4.2 0 2.6 1.3 4.2 0 2.6 1.3 3.4.4M4 20.4c1.6-1.3 2.6 1.3 4.2 0s2.6 1.3 4.2 0 2.6 1.3 4.2 0" stroke="#FF453A" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+                       grey: -0.2, clouds: 0, fx: 'heat', haze: 0.12, hazeColor: [255, 170, 90], tint: '#ff7a2f', tintOpacity: 0.32 }
 };
+const lookOf = condition => WEATHER[condition] || WEATHER['Sunny'];
+
+// ---------------------------------------------------------------------------
+// Time of day: the sky's colors through the day (top and bottom), how much
+// daylight there is, and the phase names. Shared by the dashboard, the weather
+// widget, and the backdrop.
+// ---------------------------------------------------------------------------
+
+const SKY = [   // hour, sky top, sky bottom
+    [0, '#070b1d', '#1b2340'], [5, '#0d1430', '#2b3553'], [6, '#3d3b6e', '#f4a582'],
+    [7, '#4a78c8', '#ffd6a5'], [9, '#2f80ed', '#9fd3f7'], [13, '#2b74d9', '#8ccaf3'],
+    [16.5, '#3567c4', '#a8c9e8'], [18, '#5b5ea6', '#f7b267'], [19.2, '#3b2c5e', '#f4845f'],
+    [20.2, '#1c1d3f', '#7a3e65'], [21.2, '#0a0f24', '#1d2445'], [24, '#070b1d', '#1b2340']
+];
+const hexToRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const mix = (from, to, amount) => from.map((value, i) => Math.round(value + (to[i] - value) * amount));
+const rgb = color => `rgb(${color.join(',')})`;
+
+function skyAt(hour) {
+    const next = SKY.findIndex(([h]) => h > hour);
+    const [h0, top0, bottom0] = SKY[next - 1];
+    const [h1, top1, bottom1] = SKY[next];
+    const t = (hour - h0) / (h1 - h0);
+    return [mix(hexToRgb(top0), hexToRgb(top1), t), mix(hexToRgb(bottom0), hexToRgb(bottom1), t)];
+}
+
+// 0 at night, 1 in full daylight
+function daylight(hour) {
+    if (hour < 5 || hour >= 21) return 0;
+    if (hour < 7.5) return (hour - 5) / 2.5;
+    if (hour < 17) return 1;
+    return 1 - (hour - 17) / 4;
+}
+
+function phaseOf(hour) {
+    if (hour < 5 || hour >= 21) return 'Night';
+    if (hour < 7.5) return 'Dawn';
+    if (hour < 17) return 'Day';
+    if (hour < 20) return 'Sunset';
+    return 'Dusk';
+}
+
+// The sky for an hour and a kind of weather: washed grey under cloud, darker in a storm
+function skyFor(hour, condition) {
+    const look = lookOf(condition);
+    const light = daylight(hour);
+    const grey = Math.max(0, look.grey || 0) * (0.4 + 0.6 * light);
+    const dark = (look.dark || 0) * light * 0.55;
+    const [top, bottom] = skyAt(hour).map(color => mix(mix(color, [107, 119, 133], grey), [14, 18, 28], dark));
+    return { top, bottom, light };
+}
 
 // Buttons brighten where the pointer is
 document.addEventListener('pointermove', event => {
@@ -29,11 +106,10 @@ document.addEventListener('pointermove', event => {
     }
 }, { passive: true });
 
-let environment = null;
+let backdrop = null;
 
 document.addEventListener('DOMContentLoaded', () => {
-    environment = createEnvironment();
-    startStreaks();
+    backdrop = createCircuitBackdrop();
     const pages = {
         'setup-page': initializeSetupPage,
         'home-page': initializeHomePage,
@@ -46,247 +122,687 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Environment
-// The windows float in a place: the track you're racing at, as a
-// photo behind everything. Each photo is drawn small once, which softens it for
-// free, and stretched to fill the screen; a new one fades in over the old one.
+// Backdrop: the circuit seen from a drone. The track lies huge on the ground in
+// perspective while the camera slowly circles it, and every car paints a trail
+// of light round it: white headlights when it's coming toward you, red tail
+// lights going away, your two cars in their own colors. On the dashboard the
+// trails are the real race, in order with the real gaps; they speed up during
+// auto-play and slow under yellow. The glass windows blur it into moving light.
+// Above it, the sky at the track's time of day, like the Apple Weather app:
+// blue with drifting clouds by day, golden at sunset, stars and the moon at
+// night, and the weather falling or blowing across all of it. By night it's a
+// long exposure under floodlights; by day the trails shrink to motion blur.
 // ---------------------------------------------------------------------------
 
-function createEnvironment() {
-    const holder = document.querySelector('.environment');
-    const layers = [...document.querySelectorAll('.environment-photo')];
-    const WIDTH = 480;                      // pixels across the photo is drawn at
-    let front = 0;
-    let wanted = null;
-    let image = null;
-
-    function paint(layer, photo) {
-        layer.width = WIDTH;
-        layer.height = Math.round(WIDTH * window.innerHeight / window.innerWidth);
-        const ctx = layer.getContext('2d');
-        // Cover the screen's shape, a little oversized so the soft edges stay off screen
-        const scale = Math.max(layer.width / photo.width, layer.height / photo.height) * 1.04;
-        const w = photo.width * scale;
-        const h = photo.height * scale;
-        ctx.filter = 'blur(1.5px)';
-        ctx.drawImage(photo, (layer.width - w) / 2, (layer.height - h) / 2, w, h);
-    }
-
-    function show(url) {
-        if (!holder || !url || url === wanted) {
-            return;
-        }
-        wanted = url;
-        const photo = new Image();
-        photo.onload = () => {
-            if (wanted !== url) {
-                return;                     // a newer one was asked for meanwhile
-            }
-            image = photo;
-            const back = layers[1 - front];
-            paint(back, photo);
-            back.classList.add('is-shown');
-            layers[front].classList.remove('is-shown');
-            front = 1 - front;
-        };
-        photo.src = url;
-    }
-
-    // Matches the light at the track: the dashboard passes the same grading as the track photo
-    function grade(filter) {
-        if (holder) {
-            holder.style.filter = filter;
-        }
-    }
-
-    let resizeTimer;
-    window.addEventListener('resize', () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => image && paint(layers[front], image), 200);
-    });
-
-    return { show, grade };
-}
-
-// ---------------------------------------------------------------------------
-// Background streaks
-// Streaks run along the inside wall of a cylinder around you, so they curve:
-// level through the middle, bending up (above) or down (below) toward the edges.
-// A point at angle a around the wall and height h lands on screen at
-//   x = center + F * tan(a),   y = middle + h * R / cos(a)
-// Every streak travels the same way, right to left, so it reads as speed. In
-// perspective they look slow in the middle and fast at the edges, like scenery
-// going past. They speed up while auto-play runs.
-// ---------------------------------------------------------------------------
-
-function startStreaks() {
-    const canvas = document.getElementById('streaks');
-    if (!canvas) {
-        return;
+function createCircuitBackdrop() {
+    const canvas = document.getElementById('circuit');
+    const outline = document.getElementById('circuit-outline');
+    const holder = document.querySelector('.backdrop');
+    if (!canvas || !outline) {
+        return { setTrack() {}, setField() {}, setPace() {}, setScene() {} };
     }
     const ctx = canvas.getContext('2d');
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const COUNT = 70;
-    const MAX_ANGLE = 1.25;                 // radians either side of center, past the screen edges
-    let width, height, centerX, centerY, focal, radius;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const SAMPLES = 360;            // points measured along the outline
+    const LAP_SECONDS = 24;         // a cruising lap
+    const ORBIT_SECONDS = 360;      // one turn of the camera round the circuit
+    const TILT = 63 * Math.PI / 180;
+    const TRAIL = 0.17;             // how much of a lap each trail of light covers
+    const PLAYER_COLORS = { 1: [255, 69, 58], 2: [10, 132, 255] };
+    const HEADLIGHT = [255, 244, 228];
+    const TAILLIGHT = [255, 52, 40];
+
+    let width = 0, height = 0, ratio = 1, depth = 1000;
+    let track = null;               // the circuit being shown
+    let waiting = null;             // the next one, once this one has faded out
+    let shown = 0;                  // how faded in the scene is, 0..1
+    let field = new Map();          // car -> { behind, target, slot }: laps behind the leader
+    let pace = 1;
+    let phase = 0;                  // laps the field has cruised
+    let orbit = Math.random() * Math.PI * 2;
+    let dirty = true;
+    let last = performance.now();
+
+    // The time of day and the weather (setScene)
+    let light = 0;                  // 0 at night, 1 in full daylight
+    let look = lookOf('Sunny');
+    let skyBottom = [27, 35, 64];
+    const weatherFx = createWeatherFX(document.getElementById('weather'), { bolts: true });
+    const stars = Array.from({ length: 110 }, () => ({
+        x: Math.random(), y: Math.random() * 0.42, r: 0.4 + Math.random() * 0.9, phase: Math.random() * 6.3
+    }));
+    let clouds = [];
+    let cloudSprites = [];
+    let cloudKey = '';
+
+    // Until there's a race: a made-up field with your two cars in it
+    for (let i = 0; i < 16; i++) {
+        const behind = i * 0.05 + Math.random() * 0.02;
+        field.set(i, { behind, target: behind, slot: i === 3 ? 1 : i === 8 ? 2 : 0 });
+    }
+
+    function build(spec) {
+        outline.setAttribute('d', spec.outline);
+        const length = outline.getTotalLength();
+        const points = [];
+        for (let i = 0; i < SAMPLES; i++) {
+            const point = outline.getPointAtLength(length * i / SAMPLES);
+            points.push([point.x, point.y]);
+        }
+        const normals = points.map((_, i) => {
+            const [x0, y0] = points[(i - 1 + SAMPLES) % SAMPLES];
+            const [x1, y1] = points[(i + 1) % SAMPLES];
+            const size = Math.hypot(x1 - x0, y1 - y0) || 1;
+            return [-(y1 - y0) / size, (x1 - x0) / size];
+        });
+        const xs = points.map(p => p[0]);
+        const ys = points.map(p => p[1]);
+        const box = { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+        box.cx = box.x + box.w / 2;
+        box.cy = box.y + box.h / 2;
+        box.size = Math.max(box.w, box.h);
+        let start = 0;
+        let best = Infinity;
+        const [sx, sy] = spec.start || points[0];
+        points.forEach(([x, y], i) => {
+            const distance = (x - sx) ** 2 + (y - sy) ** 2;
+            if (distance < best) {
+                best = distance;
+                start = i / SAMPLES;
+            }
+        });
+        return { outline: spec.outline, points, normals, box, start, travel: spec.direction === 'with' ? -1 : 1 };
+    }
+
+    // A point on the outline, by share of the way round; side moves it across the track
+    function at(share, side = 0) {
+        const t = (((share % 1) + 1) % 1) * SAMPLES;
+        const i = Math.floor(t) % SAMPLES;
+        const j = (i + 1) % SAMPLES;
+        const f = t - Math.floor(t);
+        const a = track.points[i], b = track.points[j];
+        const n = track.normals[i];
+        return [a[0] + (b[0] - a[0]) * f + n[0] * side, a[1] + (b[1] - a[1]) * f + n[1] * side];
+    }
+
+    // Where a car is when it's this many laps past the start/finish line
+    const onTrack = (laps, side = 0) => at(track.start - track.travel * laps, side);
+
+    function projector(camera) {
+        const cos = Math.cos(camera.angle), sin = Math.sin(camera.angle);
+        const lean = Math.sin(TILT), rise = Math.cos(TILT);
+        return (x, y) => {
+            const dx = (x - camera.cx) * camera.scale;
+            const dy = (y - camera.cy) * camera.scale;
+            const across = dx * cos - dy * sin;
+            const ahead = -(dx * sin + dy * cos);
+            const z = depth + ahead * lean;
+            const shrink = depth / z;
+            return [camera.ax + across * shrink, camera.ay - ahead * rise * shrink, z, shrink];
+        };
+    }
 
     function resize() {
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        ratio = Math.min(window.devicePixelRatio || 1, 1.25);
         width = window.innerWidth;
         height = window.innerHeight;
         canvas.width = Math.round(width * ratio);
         canvas.height = Math.round(height * ratio);
-        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-        centerX = width / 2;
-        centerY = height / 2;
-        focal = width * 0.32;
-        radius = height * 0.42;
+        depth = Math.max(width, height) * 1.05;
+        dirty = true;
     }
 
-    // New streaks enter just past the right edge; at the start they're spread everywhere
-    function spawn(streak, anywhere) {
-        streak.height = (Math.random() * 2 - 1) * 1.15;
-        streak.depth = 0.35 + Math.random() * 0.65;     // dimmer, thinner, slower when far
-        streak.length = 0.06 + Math.random() * 0.12;
-        streak.angle = anywhere
-            ? (Math.random() * 2 - 1) * MAX_ANGLE
-            : MAX_ANGLE + Math.random() * 0.3;
-    }
-
-    function project(streak, angle) {
-        return [
-            centerX + focal * Math.tan(angle),
-            centerY + streak.height * radius / Math.cos(angle)
-        ];
-    }
-
-    const streaks = Array.from({ length: COUNT }, () => {
-        const streak = {};
-        spawn(streak, true);
-        return streak;
-    });
-
-    function draw() {
-        ctx.clearRect(0, 0, width, height);
-        ctx.lineCap = 'round';
-        streaks.forEach(streak => {
-            const head = streak.angle;                      // leading end, on the left
-            const tail = Math.min(MAX_ANGLE + 0.3, head + streak.length);
-            if (head > MAX_ANGLE) {
-                return;                                     // still off screen to the right
+    // Strokes a closed loop of projected points, narrowing with distance
+    function strokeLoop(projected, near, widthAtFocus, style) {
+        const groups = new Map();
+        for (let i = 0; i < projected.length; i++) {
+            const a = projected[i];
+            const b = projected[(i + 1) % projected.length];
+            if (a[2] < near || b[2] < near) {
+                continue;
             }
-            const [hx, hy] = project(streak, head);
-            const [tx, ty] = project(streak, tail);
-            const alpha = 0.45 * streak.depth;
-            const gradient = ctx.createLinearGradient(tx, ty, hx, hy);
-            gradient.addColorStop(0, 'rgba(225, 233, 255, 0)');
-            gradient.addColorStop(1, `rgba(225, 233, 255, ${alpha})`);
-            ctx.strokeStyle = gradient;
-            ctx.lineWidth = (0.6 + 1.4 * streak.depth) / Math.cos(Math.min(Math.abs(head), Math.abs(tail)));
-
+            const group = Math.round(Math.log((a[3] + b[3]) / 2) / Math.log(1.2));
+            if (!groups.has(group)) {
+                groups.set(group, []);
+            }
+            groups.get(group).push(a, b);
+        }
+        ctx.strokeStyle = style;
+        groups.forEach((segments, group) => {
+            ctx.lineWidth = Math.max(0.5, widthAtFocus * 1.2 ** group);
             ctx.beginPath();
-            for (let i = 0; i <= 6; i++) {
-                const [x, y] = project(streak, tail + (head - tail) * i / 6);
-                if (i === 0) {
-                    ctx.moveTo(x, y);
-                } else {
-                    ctx.lineTo(x, y);
+            let lastPoint = null;
+            for (let k = 0; k < segments.length; k += 2) {
+                if (segments[k] !== lastPoint) {
+                    ctx.moveTo(segments[k][0], segments[k][1]);
                 }
+                ctx.lineTo(segments[k + 1][0], segments[k + 1][1]);
+                lastPoint = segments[k + 1];
             }
             ctx.stroke();
         });
     }
 
-    let last = performance.now();
+    const rgba = (color, alpha) => `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`;
+
+    function draw(time) {
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        if (!track || shown <= 0) {
+            return;
+        }
+        const box = track.box;
+        const camera = {
+            cx: box.cx, cy: box.cy, angle: orbit,
+            scale: Math.max(width, height * 1.5) * 0.98 / box.size,
+            ax: width / 2, ay: height * 0.64
+        };
+        const project = projector(camera);
+        const near = depth * 0.15;
+        const unit = 1 / camera.scale;          // one pixel at the middle, in map units
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // The ground: a grid fixed to the circuit, so it turns with the camera
+        const step = box.size / 9;
+        const reach = box.size * 2.2;
+        ctx.beginPath();
+        for (let offset = -reach; offset <= reach; offset += step) {
+            for (const [x0, y0, x1, y1] of [
+                [box.cx + offset, box.cy - reach, box.cx + offset, box.cy + reach],
+                [box.cx - reach, box.cy + offset, box.cx + reach, box.cy + offset]
+            ]) {
+                let a = project(x0, y0);
+                let b = project(x1, y1);
+                if (a[2] < near && b[2] < near) {
+                    continue;
+                }
+                if (a[2] < near || b[2] < near) {
+                    const t = (near - a[2]) / (b[2] - a[2]);
+                    const cut = project(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+                    if (a[2] < near) a = cut; else b = cut;
+                }
+                ctx.moveTo(a[0], a[1]);
+                ctx.lineTo(b[0], b[1]);
+            }
+        }
+        ctx.strokeStyle = rgba(mix([170, 190, 255], [255, 255, 255], light), 0.045 + 0.05 * light);
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // The track: asphalt (faintly lit at night, dark by day) with white edges
+        const half = 13 * unit;
+        const middle = track.points.map(([x, y]) => project(x, y));
+        const edges = [-1, 1].map(side => track.points.map(([x, y], i) =>
+            project(x + track.normals[i][0] * half * side, y + track.normals[i][1] * half * side)));
+        strokeLoop(middle, near, 26, rgba(mix([255, 255, 255], [8, 10, 16], light), 0.05 + 0.3 * light));
+        edges.forEach(edge => strokeLoop(edge, near, 1.3, `rgba(255, 255, 255, ${0.2 + 0.25 * light})`));
+
+        ctx.globalCompositeOperation = 'lighter';
+
+        // Floodlights round the outside of the track, twinkling a little; off in daylight
+        const floodlights = 1 - 0.9 * light;
+        for (let i = 0; i < SAMPLES && floodlights > 0.05; i += 9) {
+            const side = (i / 9) % 2 ? 2.1 : -2.1;
+            const [x, y] = [track.points[i][0] + track.normals[i][0] * half * side, track.points[i][1] + track.normals[i][1] * half * side];
+            const [px, py, z, shrink] = project(x, y);
+            if (z < near) {
+                continue;
+            }
+            const glow = (0.55 + 0.45 * Math.sin(time * 1.3 + i * 1.7)) * floodlights;
+            ctx.fillStyle = `rgba(255, 220, 170, ${0.1 * glow})`;
+            ctx.beginPath();
+            ctx.arc(px, py, 11 * shrink, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = `rgba(255, 240, 214, ${0.9 * glow})`;
+            ctx.beginPath();
+            ctx.arc(px, py, 1.8 * shrink, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Trails of light, players last so they sit on top. A long exposure at night;
+        // in daylight they shrink to a short blur behind each car.
+        const trail = TRAIL * (1 - 0.72 * light);
+        const bloom = 1 - 0.55 * light;
+        const cars = [...field.values()].sort((a, b) => (a.slot ? 1 : 0) - (b.slot ? 1 : 0));
+        cars.forEach((car, index) => {
+            const head = phase - car.behind;
+            const lane = ((index * 7) % 5 - 2) * half * 0.28;     // cars spread across the track a little
+            const points = [];
+            for (let k = 0; k <= 40; k++) {
+                const [x, y] = onTrack(head - trail * (1 - k / 40), lane);
+                const projected = project(x, y);
+                if (projected[2] < near) {
+                    return;
+                }
+                points.push(projected);
+            }
+            const tail = points[0];
+            const tip = points[points.length - 1];
+            // Coming toward the camera: headlights; going away: tail lights
+            const toward = (tail[2] - tip[2]) / (Math.abs(tail[2] - tip[2]) + depth * 0.01);
+            const color = car.slot ? PLAYER_COLORS[car.slot]
+                : HEADLIGHT.map((value, c) => Math.round(TAILLIGHT[c] + (value - TAILLIGHT[c]) * (toward * 0.5 + 0.5)));
+            const path = () => {
+                ctx.beginPath();
+                points.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+            };
+            // Bloom: a wide soft glow, a medium glow, and a hot core
+            const passes = car.slot ? [[44, 0.07], [13, 0.26], [3.8, 1]] : [[30, 0.05], [9, 0.2], [2.6, 1]];
+            for (const [widthAtFocus, alpha] of passes) {
+                const gradient = ctx.createLinearGradient(tail[0], tail[1], tip[0], tip[1]);
+                gradient.addColorStop(0, rgba(color, 0));
+                gradient.addColorStop(1, rgba(color, (alpha < 1 ? alpha * bloom : alpha) * shown));
+                ctx.strokeStyle = gradient;
+                ctx.lineWidth = widthAtFocus * tip[3];
+                path();
+                ctx.stroke();
+            }
+            ctx.fillStyle = rgba(color, 0.22 * shown);
+            ctx.beginPath();
+            ctx.arc(tip[0], tip[1], (car.slot ? 12 : 7) * tip[3], 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.9 * shown})`;
+            ctx.beginPath();
+            ctx.arc(tip[0], tip[1], (car.slot ? 2.6 : 1.6) * tip[3], 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // Fade toward the horizon (sooner in fog and dust), and the whole scene in and out
+        // between tracks
+        const haze = look.haze || 0;
+        ctx.globalCompositeOperation = 'destination-in';
+        const fade = ctx.createLinearGradient(0, 0, 0, height);
+        fade.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        fade.addColorStop(0.12 + haze * 0.25, 'rgba(0, 0, 0, 0)');
+        fade.addColorStop(0.48 + haze * 0.3, `rgba(0, 0, 0, ${shown})`);
+        fade.addColorStop(1, `rgba(0, 0, 0, ${shown})`);
+        ctx.fillStyle = fade;
+        ctx.fillRect(0, 0, width, height);
+        ctx.globalCompositeOperation = 'source-over';
+    }
+
+    // ---- The sky ----
+
+    // A soft cumulus for the sky: round puffs over a flat base, lit on top, shaded below
+    function cloudSprite(top, bottom) {
+        const sprite = document.createElement('canvas');
+        sprite.width = 520;
+        sprite.height = 220;
+        const c = sprite.getContext('2d');
+        const puffs = 9 + Math.floor(Math.random() * 5);
+        for (let i = 0; i < puffs; i++) {
+            const x = 90 + Math.random() * 340;
+            const r = 38 + Math.random() * 52 * (1 - Math.abs(x - 260) / 320);
+            const y = 160 - r * (0.55 + Math.random() * 0.4);
+            const puff = c.createRadialGradient(x, y, 0, x, y, r);
+            puff.addColorStop(0, 'rgba(255, 255, 255, 1)');
+            puff.addColorStop(0.6, 'rgba(255, 255, 255, 0.85)');
+            puff.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            c.fillStyle = puff;
+            c.beginPath();
+            c.arc(x, y, r, 0, Math.PI * 2);
+            c.fill();
+        }
+        c.globalCompositeOperation = 'source-in';
+        const shade = c.createLinearGradient(0, 40, 0, 180);
+        shade.addColorStop(0, rgb(top));
+        shade.addColorStop(1, rgb(bottom));
+        c.fillStyle = shade;
+        c.fillRect(0, 0, sprite.width, sprite.height);
+        return sprite;
+    }
+
+    // Clouds: white by day, grey and heavy in a storm, dark and moonlit at night
+    function cloudColors() {
+        const dark = look.dark || 0;
+        const dayTop = mix([255, 255, 255], [150, 158, 172], dark);
+        const dayBottom = mix([206, 215, 229], [86, 92, 106], dark);
+        const top = mix([62, 70, 90], dayTop, light);
+        const bottom = mix(mix([28, 33, 46], dayBottom, light), skyBottom, 0.2);
+        return [top, bottom];
+    }
+
+    function setClouds() {
+        const [top, bottom] = cloudColors();
+        const key = `${top}|${bottom}|${look.clouds || 0}`;
+        if (key === cloudKey) {
+            return;
+        }
+        const count = Math.round((look.clouds || 0) * 11);
+        const fresh = cloudSprites.length === 0 || clouds.length !== count;
+        cloudKey = key;
+        cloudSprites = Array.from({ length: 4 }, () => cloudSprite(top, bottom));
+        if (fresh) {
+            clouds = Array.from({ length: count }, (_, i) => {
+                const y = Math.random() * 0.3;
+                return { sprite: i % 4, x: Math.random() * 1.4 - 0.2, y, size: 1.25 - y * 1.8 + Math.random() * 0.25,
+                         speed: 0.004 + Math.random() * 0.006 };
+            });
+        }
+    }
+
+    function drawSky(time) {
+        const cover = look.clouds || 0;
+        // Stars and the moon on a clear night
+        const night = (1 - light) * (1 - light);
+        const clear = 1 - cover * 0.9;
+        if (night * clear > 0.02) {
+            stars.forEach(star => {
+                const twinkle = 0.5 + 0.5 * Math.sin(time * 1.7 + star.phase * 3);
+                ctx.fillStyle = `rgba(255, 255, 255, ${(night * clear * (0.35 + 0.6 * twinkle)).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(star.x * width, star.y * height, star.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            const [mx, my] = [width * 0.18, height * 0.1];
+            const halo = ctx.createRadialGradient(mx, my, 0, mx, my, 70);
+            halo.addColorStop(0, `rgba(220, 230, 255, ${(0.22 * night * clear).toFixed(3)})`);
+            halo.addColorStop(1, 'rgba(220, 230, 255, 0)');
+            ctx.fillStyle = halo;
+            ctx.fillRect(mx - 70, my - 70, 140, 140);
+            ctx.fillStyle = `rgba(242, 244, 255, ${(0.9 * night * clear).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(mx, my, 10, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        // The sun's glow by day, golden toward sunset
+        const sun = light * (1 - cover * 0.8);
+        if (sun > 0.02) {
+            const [sx, sy] = [width * 0.82, height * (0.02 + 0.2 * (1 - light))];
+            const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, height * 0.55);
+            glow.addColorStop(0, rgba(mix([255, 246, 220], skyBottom, 1 - light), (0.4 * sun).toFixed(3)));
+            glow.addColorStop(1, rgba(skyBottom, 0));
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, width, height);
+        }
+        // An overcast deck closing over the top of the sky, then the clouds drifting by
+        if (cover >= 0.9) {
+            const [top] = cloudColors();
+            const deck = ctx.createLinearGradient(0, 0, 0, height * 0.4);
+            deck.addColorStop(0, rgba(top, 0.55));
+            deck.addColorStop(1, rgba(top, 0));
+            ctx.fillStyle = deck;
+            ctx.fillRect(0, 0, width, height * 0.4);
+        }
+        const unit = width / 1500;
+        ctx.globalAlpha = 0.55 + 0.4 * light;
+        clouds.forEach(cloud => {
+            const sprite = cloudSprites[cloud.sprite];
+            const w = sprite.width * cloud.size * unit;
+            const h = sprite.height * cloud.size * unit;
+            ctx.drawImage(sprite, cloud.x * width - w / 2, cloud.y * height - h * 0.55, w, h);
+        });
+        ctx.globalAlpha = 1;
+    }
+
     function frame(now) {
         const seconds = Math.min(0.05, (now - last) / 1000);
         last = now;
-        const speed = document.body.classList.contains('racing') ? 0.9 : 0.28;
-        streaks.forEach(streak => {
-            streak.angle -= speed * seconds * streak.depth;
-            if (streak.angle + streak.length < -MAX_ANGLE) {
-                spawn(streak, false);
+        // Fade out to the next track, then fade it in
+        if (waiting) {
+            shown = Math.max(0, shown - seconds / 0.5);
+            if (shown === 0) {
+                track = waiting;
+                waiting = null;
             }
-        });
-        draw();
+        } else if (track && shown < 1) {
+            shown = Math.min(1, shown + seconds / 0.9);
+        }
+        if (!still) {
+            const racing = document.body.classList.contains('racing') ? 2 : 1;
+            phase += seconds * pace * racing / LAP_SECONDS;
+            orbit += seconds * Math.PI * 2 / ORBIT_SECONDS;
+            const glide = 1 - Math.exp(-seconds / 0.6);
+            field.forEach(car => { car.behind += (car.target - car.behind) * glide; });
+        }
+        if (!still) {
+            clouds.forEach(cloud => {
+                cloud.x += cloud.speed * seconds;
+                if (cloud.x > 1.3) cloud.x = -0.3;
+            });
+        }
+        if (!still || dirty || waiting || shown < 1) {
+            draw(now / 1000);
+            drawSky(now / 1000);
+            dirty = false;
+        }
         requestAnimationFrame(frame);
     }
 
     resize();
-    window.addEventListener('resize', () => {
-        resize();
-        draw();
-    });
-    if (reduceMotion) {
-        draw();
-    } else {
-        requestAnimationFrame(frame);
-    }
+    window.addEventListener('resize', resize);
+    requestAnimationFrame(frame);
+
+    return {
+        // spec: { outline, start, direction }
+        setTrack(spec) {
+            if (!spec || !spec.outline || (waiting || track)?.outline === spec.outline) {
+                return;
+            }
+            const next = build(spec);
+            if (track) {
+                waiting = next;
+            } else {
+                track = next;
+            }
+            dirty = true;
+        },
+        // cars: [{ number, behind, slot }], behind in laps; cars missing from the list keep cruising
+        setField(cars) {
+            if (field.has(0) && !cars.some(car => car.number === 0)) {
+                field = new Map();
+            }
+            cars.forEach(car => {
+                const shownCar = field.get(car.number);
+                if (shownCar) {
+                    shownCar.target = car.behind;
+                } else {
+                    field.set(car.number, { behind: car.behind, target: car.behind, slot: car.slot });
+                }
+            });
+            dirty = true;
+        },
+        setPace(value) {
+            pace = value;
+        },
+        // The time of day and the weather: the sky's colors, the ground, the clouds, and
+        // what's falling. hour is local time at the track; condition a key of WEATHER.
+        setScene(hour, condition) {
+            const sky = skyFor(hour, condition);
+            light = sky.light;
+            look = lookOf(condition);
+            skyBottom = sky.bottom;
+            let ground = mix([6, 7, 11], [30, 40, 54], light);
+            if (look.fx === 'snow' || look.fx === 'blizzard') ground = mix(ground, [150, 162, 180], 0.3 * (0.4 + 0.6 * light));
+            if (look.fx === 'sand') ground = mix(ground, [120, 82, 48], 0.45);
+            holder.style.setProperty('--sky-top', rgb(sky.top));
+            holder.style.setProperty('--sky-bottom', rgb(sky.bottom));
+            holder.style.setProperty('--ground-far', rgb(mix(sky.bottom, ground, 0.55)));
+            holder.style.setProperty('--ground', rgb(ground));
+            setClouds();
+            weatherFx.set(look.fx || null, look);
+            dirty = true;
+        }
+    };
 }
 
 // ---------------------------------------------------------------------------
-// Rain on the track photo: thin streaks falling at different depths with a bit
-// of wind, plus water beads on the glass, some sliding down. Runs only while it
-// rains, on a canvas the size of the card.
+// Weather you can see: rain at different depths with a bit of wind (up to a
+// sideways typhoon), hail that bounces, snow that sways (up to a blizzard),
+// blowing sand, heat shimmer, drifting fog, and lightning. One engine draws it
+// on the weather widget, with water beads on the glass, and across the whole
+// backdrop, with bolts in the sky. There's more of it on a bigger canvas.
 // ---------------------------------------------------------------------------
 
-function createRain(canvas) {
+const WEATHER_FX = {
+    rain:     { type: 'streak', count: 80,  wind: 0.16, speed: [260, 780],  length: [6, 20],  beads: 16 },
+    downpour: { type: 'streak', count: 190, wind: 0.24, speed: [420, 1050], length: [10, 30], beads: 28 },
+    storm:    { type: 'streak', count: 150, wind: 0.32, speed: [380, 950],  length: [8, 26],  beads: 22, lightning: 1 },
+    typhoon:  { type: 'streak', count: 260, wind: 0.95, speed: [520, 1250], length: [12, 34], beads: 30, lightning: 0.7 },
+    hail:     { type: 'pellet', count: 70,  wind: 0.12, speed: [320, 620],  size: [1, 2.6],   beads: 8 },
+    snow:     { type: 'flake',  count: 90,  wind: 0.35, speed: [22, 60],    size: [0.8, 2.8] },
+    blizzard: { type: 'flake',  count: 280, wind: 2.6,  speed: [90, 220],   size: [0.7, 2.4] },
+    sand:     { type: 'dust',   count: 170, speed: [180, 420], length: [4, 14] },
+    heat:     { type: 'shimmer', count: 9 },
+    fog:      { type: 'fog' }
+};
+
+function createWeatherFX(canvas, { glass = false, bolts = false } = {}) {
+    if (!canvas) {
+        return { set() {} };
+    }
     const ctx = canvas.getContext('2d');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const WIND = 0.16;                       // sideways drift per unit of fall
-    let width = 0;
-    let height = 0;
-    let raining = false;
+    const fullScreen = !canvas.clientWidth || canvas.classList.contains('weather-canvas');
+    let width = 0, height = 0, scale = 1;
+    let kind = null, fx = null, look = {};
     let running = false;
     let last = 0;
-    let drops = [];
-    let beads = [];
+    let parts = [], beads = [], banks = [];
+    let flash = 0, nextFlash = 0, bolt = null;
+
+    const between = ([low, high]) => low + Math.random() * (high - low);
 
     function resize() {
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        width = canvas.clientWidth;
-        height = canvas.clientHeight;
+        const ratio = Math.min(window.devicePixelRatio || 1, fullScreen ? 1.25 : 2);
+        width = fullScreen ? window.innerWidth : canvas.clientWidth;
+        height = fullScreen ? window.innerHeight : canvas.clientHeight;
         canvas.width = Math.round(width * ratio);
         canvas.height = Math.round(height * ratio);
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        scale = Math.min(7, Math.max(1, (width * height) / (240 * 170)));
     }
 
-    const newDrop = anywhere => {
+    function spawn(anywhere) {
         const depth = 0.3 + Math.random() * 0.7;
-        return {
-            x: Math.random() * (width + 40) - 20,
-            y: anywhere ? Math.random() * height : -20 - Math.random() * 40,
-            length: 6 + depth * 14,
-            speed: 260 + depth * 520,
-            depth
-        };
-    };
+        const part = { depth, x: Math.random() * (width + 80) - 40, y: anywhere ? Math.random() * height : -30 - Math.random() * 60 };
+        if (fx.type === 'streak') {
+            part.length = between(fx.length) * (0.5 + depth * 0.7);
+            part.speed = between(fx.speed) * (0.5 + depth * 0.6);
+        } else if (fx.type === 'pellet') {
+            part.r = between(fx.size) * (0.6 + depth * 0.5);
+            part.vy = between(fx.speed) * (0.6 + depth * 0.5);
+            part.vx = part.vy * fx.wind;
+            part.floor = height * (0.75 + Math.random() * 0.25);
+            part.bounced = false;
+        } else if (fx.type === 'flake') {
+            part.r = between(fx.size) * (0.5 + depth * 0.7);
+            part.vy = between(fx.speed) * (0.5 + depth * 0.7);
+            part.phase = Math.random() * Math.PI * 2;
+            if (!anywhere && fx.wind > 1) {
+                part.x = -20 - Math.random() * 60;            // a blizzard blows in from the side
+                part.y = Math.random() * height;
+            }
+        } else if (fx.type === 'dust') {
+            part.x = anywhere ? part.x : -30 - Math.random() * 80;
+            part.y = Math.random() * height;
+            part.length = between(fx.length) * (0.5 + depth);
+            part.vx = between(fx.speed) * (0.5 + depth * 0.7);
+            part.vy = (Math.random() - 0.3) * 30;
+        } else if (fx.type === 'shimmer') {
+            part.y = anywhere ? Math.random() * height : height + 10;
+            part.speed = 8 + Math.random() * 14;
+            part.wave = 6 + Math.random() * 10;
+        }
+        return part;
+    }
 
-    const newBead = () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: 1 + Math.random() * 2.6,
-        slide: Math.random() < 0.35 ? 8 + Math.random() * 26 : 0
-    });
+    const newBead = () => ({ x: Math.random() * width, y: Math.random() * height, r: 1 + Math.random() * 2.6,
+                             slide: Math.random() < 0.35 ? 8 + Math.random() * 26 : 0 });
 
     function seed() {
-        drops = Array.from({ length: 80 }, () => newDrop(true));
-        beads = Array.from({ length: 16 }, newBead);
+        const count = fx.count ? Math.round(fx.count * scale) : 0;
+        parts = Array.from({ length: count }, () => spawn(true));
+        beads = glass && fx.beads ? Array.from({ length: fx.beads }, newBead) : [];
+        const haze = look.haze || 0;
+        banks = fx.type === 'fog' || haze > 0.25
+            ? Array.from({ length: 6 }, () => ({ x: Math.random() * width, y: height * (0.15 + Math.random() * 0.8),
+                                                 r: width * (0.25 + Math.random() * 0.35), speed: 6 + Math.random() * 14 }))
+            : [];
+        flash = 0;
+        nextFlash = performance.now() + 1500 + Math.random() * 3000;
     }
 
-    function draw() {
-        ctx.clearRect(0, 0, width, height);
+    // A jagged bolt from the top of the sky
+    function makeBolt() {
+        const points = [[width * (0.15 + Math.random() * 0.7), -10]];
+        let [x, y] = points[0];
+        const bottom = height * (0.25 + Math.random() * 0.3);
+        while (y < bottom) {
+            x += (Math.random() - 0.5) * 60;
+            y += 18 + Math.random() * 30;
+            points.push([x, y]);
+        }
+        return points;
+    }
 
-        // Falling streaks: nearer drops are longer, brighter and faster
-        ctx.lineCap = 'round';
-        drops.forEach(drop => {
-            ctx.strokeStyle = `rgba(214, 228, 255, ${(0.18 + 0.42 * drop.depth).toFixed(2)})`;
-            ctx.lineWidth = 0.5 + 0.9 * drop.depth;
-            ctx.beginPath();
-            ctx.moveTo(drop.x, drop.y);
-            ctx.lineTo(drop.x - drop.length * WIND, drop.y - drop.length);
-            ctx.stroke();
+    function draw(now) {
+        ctx.clearRect(0, 0, width, height);
+        if (!fx) {
+            return;
+        }
+        const hazeColor = look.hazeColor || [222, 228, 238];
+        const haze = look.haze || 0;
+
+        // Fog and dust over everything, and banks of it drifting past
+        if (haze > 0) {
+            ctx.fillStyle = `rgba(${hazeColor.join(',')}, ${(haze * (glass ? 0.45 : 0.3)).toFixed(3)})`;
+            ctx.fillRect(0, 0, width, height);
+        }
+        banks.forEach(bank => {
+            const gradient = ctx.createRadialGradient(bank.x, bank.y, 0, bank.x, bank.y, bank.r);
+            gradient.addColorStop(0, `rgba(${hazeColor.join(',')}, ${(0.18 + haze * 0.25).toFixed(3)})`);
+            gradient.addColorStop(1, `rgba(${hazeColor.join(',')}, 0)`);
+            ctx.fillStyle = gradient;
+            ctx.fillRect(bank.x - bank.r, bank.y - bank.r, bank.r * 2, bank.r * 2);
         });
+
+        ctx.lineCap = 'round';
+        if (fx.type === 'streak') {
+            parts.forEach(part => {
+                ctx.strokeStyle = `rgba(214, 228, 255, ${(0.16 + 0.42 * part.depth).toFixed(2)})`;
+                ctx.lineWidth = 0.5 + 0.9 * part.depth;
+                ctx.beginPath();
+                ctx.moveTo(part.x, part.y);
+                ctx.lineTo(part.x - part.length * fx.wind, part.y - part.length);
+                ctx.stroke();
+            });
+        } else if (fx.type === 'pellet') {
+            ctx.fillStyle = 'rgba(240, 246, 255, 0.85)';
+            parts.forEach(part => {
+                ctx.beginPath();
+                ctx.arc(part.x, part.y, part.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        } else if (fx.type === 'flake') {
+            parts.forEach(part => {
+                ctx.fillStyle = `rgba(255, 255, 255, ${(0.45 + 0.5 * part.depth).toFixed(2)})`;
+                ctx.beginPath();
+                ctx.arc(part.x, part.y, part.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        } else if (fx.type === 'dust') {
+            parts.forEach(part => {
+                ctx.strokeStyle = `rgba(232, 180, 118, ${(0.18 + 0.4 * part.depth).toFixed(2)})`;
+                ctx.lineWidth = 0.6 + part.depth;
+                ctx.beginPath();
+                ctx.moveTo(part.x, part.y);
+                ctx.lineTo(part.x - part.length, part.y - part.length * part.vy / part.vx);
+                ctx.stroke();
+            });
+        } else if (fx.type === 'shimmer') {
+            ctx.lineWidth = 1.2;
+            parts.forEach(part => {
+                ctx.strokeStyle = `rgba(255, 196, 140, ${(0.06 + 0.08 * part.depth).toFixed(3)})`;
+                ctx.beginPath();
+                for (let x = 0; x <= width; x += 12) {
+                    const y = part.y + Math.sin(x / 40 + now / 380 + part.wave) * part.wave * 0.5;
+                    if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            });
+        }
 
         // Beads on the glass: a soft dark edge and a bright highlight
         beads.forEach(bead => {
@@ -299,53 +815,117 @@ function createRain(canvas) {
             ctx.arc(bead.x, bead.y, bead.r, 0, Math.PI * 2);
             ctx.fill();
         });
+
+        // Lightning: the sky flashes, flickers, and on the backdrop a bolt comes down
+        if (flash > 0) {
+            ctx.fillStyle = `rgba(225, 232, 255, ${(flash * (glass ? 0.55 : 0.35)).toFixed(3)})`;
+            ctx.fillRect(0, 0, width, height);
+            if (bolt) {
+                ctx.strokeStyle = `rgba(255, 255, 255, ${flash.toFixed(3)})`;
+                ctx.shadowColor = 'rgba(170, 190, 255, 0.9)';
+                ctx.shadowBlur = 18;
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                bolt.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+        }
+    }
+
+    function step(seconds, now) {
+        parts.forEach((part, i) => {
+            if (fx.type === 'streak') {
+                part.y += part.speed * seconds;
+                part.x += part.speed * seconds * fx.wind;
+                if (part.y - part.length > height || part.x - part.length > width + 40) parts[i] = spawn(false);
+            } else if (fx.type === 'pellet') {
+                part.y += part.vy * seconds;
+                part.x += part.vx * seconds;
+                if (!part.bounced && part.y > part.floor) {
+                    part.bounced = true;              // hits the ground and hops
+                    part.vy = -part.vy * 0.28;
+                    part.vx = (Math.random() - 0.5) * 80;
+                } else if (part.bounced) {
+                    part.vy += 900 * seconds;
+                }
+                if (part.y > height + 10 || (part.bounced && part.y > part.floor + 30)) parts[i] = spawn(false);
+            } else if (fx.type === 'flake') {
+                part.phase += seconds * 1.8;
+                part.y += part.vy * seconds;
+                part.x += (fx.wind * part.vy + Math.sin(part.phase) * 14) * seconds;
+                if (part.y - part.r > height || part.x - part.r > width + 30) parts[i] = spawn(false);
+            } else if (fx.type === 'dust') {
+                part.x += part.vx * seconds;
+                part.y += part.vy * seconds;
+                if (part.x - part.length > width + 30) parts[i] = spawn(false);
+            } else if (fx.type === 'shimmer') {
+                part.y -= part.speed * seconds;
+                if (part.y < -20) parts[i] = spawn(false);
+            }
+        });
+        beads.forEach((bead, i) => {
+            bead.y += bead.slide * seconds;
+            if (bead.y - bead.r > height || Math.random() < 0.002) beads[i] = newBead();
+        });
+        banks.forEach(bank => {
+            bank.x += bank.speed * seconds;
+            if (bank.x - bank.r > width) bank.x = -bank.r;
+        });
+        if (fx.lightning) {
+            flash = Math.max(0, flash - seconds * 2.6);
+            if (now > nextFlash) {
+                flash = 1;
+                bolt = bolts && Math.random() < 0.8 ? makeBolt() : null;
+                // a quick second flicker now and then
+                nextFlash = now + (Math.random() < 0.35 ? 140 : (2500 + Math.random() * 6000) / fx.lightning);
+            }
+        }
     }
 
     function frame(now) {
-        if (!raining) {
+        if (!fx) {
             running = false;
             ctx.clearRect(0, 0, width, height);
             return;
         }
         const seconds = Math.min(0.05, (now - last) / 1000);
         last = now;
-        drops.forEach((drop, i) => {
-            drop.y += drop.speed * seconds;
-            drop.x += drop.speed * seconds * WIND;
-            if (drop.y - drop.length > height) {
-                drops[i] = newDrop(false);
-            }
-        });
-        beads.forEach((bead, i) => {
-            bead.y += bead.slide * seconds;
-            if (bead.y - bead.r > height || Math.random() < 0.002) {
-                beads[i] = newBead();          // beads run off or dry up, new ones land
-            }
-        });
-        draw();
+        step(seconds, now);
+        draw(now);
         requestAnimationFrame(frame);
     }
 
     window.addEventListener('resize', () => {
-        resize();
-        seed();
+        if (fx) {
+            resize();
+            seed();
+        }
     });
 
     return {
-        set(on) {
-            raining = on;
-            if (!on || running) {
+        // kind: a key of WEATHER_FX, or null for none; weatherLook: the haze and its color
+        set(nextKind, weatherLook = {}) {
+            if (nextKind === kind && running) {
+                return;
+            }
+            kind = nextKind;
+            fx = nextKind ? WEATHER_FX[nextKind] : null;
+            look = weatherLook;
+            if (!fx) {
                 return;
             }
             resize();
             seed();
             if (reduceMotion) {
-                draw();
+                draw(performance.now());
                 return;
             }
-            running = true;
-            last = performance.now();
-            requestAnimationFrame(frame);
+            if (!running) {
+                running = true;
+                last = performance.now();
+                requestAnimationFrame(frame);
+            }
         }
     };
 }
@@ -1075,6 +1655,20 @@ function createGlobe(canvas, earthCanvas, hit, markers, onPick) {
         restUntil = performance.now() + 4000;
     }, { passive: false });
 
+    // Safari sends a trackpad pinch as gesture events rather than ctrl + scroll
+    let pinchStart = 1;
+    hit.addEventListener('gesturestart', event => {
+        event.preventDefault();
+        pinchStart = zoom;
+    });
+    hit.addEventListener('gesturechange', event => {
+        event.preventDefault();
+        zoom = Math.max(0.85, Math.min(1.45, pinchStart * event.scale));
+        sizeHit();
+        restUntil = performance.now() + 4000;
+    });
+    hit.addEventListener('gestureend', event => event.preventDefault());
+
     function frame(now) {
         const seconds = Math.min(0.05, (now - last) / 1000);
         last = now;
@@ -1124,11 +1718,18 @@ function createGlobe(canvas, earthCanvas, hit, markers, onPick) {
 // ---------------------------------------------------------------------------
 
 function initializeSetupPage() {
+    // The sky behind the setup page is the one outside right now
+    const now = new Date();
+    backdrop.setScene(now.getHours() + now.getMinutes() / 60, 'Partly Cloudy');
+
+    // The players start with two different pictures (clicking through to the same one is fine)
+    const firstPicture = Math.floor(Math.random() * PROFILE_IMAGES.length);
+    const secondPicture = (firstPicture + 1 + Math.floor(Math.random() * (PROFILE_IMAGES.length - 1))) % PROFILE_IMAGES.length;
     const players = [1, 2].map(n => ({
         picture: document.getElementById(`player${n}-picture`),
         name: document.getElementById(`player${n}-name`),
         shuffle: document.getElementById(`player${n}-shuffle`),
-        imageIndex: Math.floor(Math.random() * PROFILE_IMAGES.length)
+        imageIndex: n === 1 ? firstPicture : secondPicture
     }));
 
     // Suggested names: a random legend's first name with a random legend's last name
@@ -1182,13 +1783,18 @@ function initializeSetupPage() {
             .map(option => ({ id: option.dataset.track, short: option.dataset.short, lat: Number(option.dataset.lat), lon: Number(option.dataset.lon) })),
         id => chooseTrack(id));
     let chosenTrack = localStorage.getItem('track') || 'random';
-    // On Random the environment cycles through every track
-    const photos = trackOptions.map(option => option.dataset.photo).filter(Boolean);
-    let environmentTimer = null;
-    let cycleIndex = Math.floor(Math.random() * photos.length);
-    function cycleEnvironment() {
-        cycleIndex = (cycleIndex + 1) % photos.length;
-        environment.show(photos[cycleIndex]);
+    // The backdrop shows the chosen circuit; on Random it moves on through every track
+    const circuitOf = option => ({
+        outline: option.querySelector('svg path').getAttribute('d'),
+        start: option.dataset.start.split(',').map(Number),
+        direction: option.dataset.direction
+    });
+    const circuits = trackOptions.filter(option => option.dataset.start).map(circuitOf);
+    let circuitTimer = null;
+    let cycleIndex = Math.floor(Math.random() * circuits.length);
+    function cycleCircuit() {
+        cycleIndex = (cycleIndex + 1) % circuits.length;
+        backdrop.setTrack(circuits[cycleIndex]);
     }
 
     function chooseTrack(id) {
@@ -1198,17 +1804,17 @@ function initializeSetupPage() {
         chosenTrack = id;
         trackOptions.forEach(option => option.setAttribute('aria-checked', String(option.dataset.track === id)));
         const option = trackOptions.find(o => o.dataset.track === id);
-        clearInterval(environmentTimer);
+        clearInterval(circuitTimer);
         if (id === 'random') {
-            cycleEnvironment();
-            environmentTimer = setInterval(cycleEnvironment, 8000);
+            cycleCircuit();
+            circuitTimer = setInterval(cycleCircuit, 14000);
             globe.spin();
             document.getElementById('globe-series').textContent = 'World';
             setMarquee(document.getElementById('globe-name'), 'Random track');
             document.getElementById('globe-place').textContent = 'Anywhere in the world';
         } else {
             globe.focus(id);
-            environment.show(option.dataset.photo);
+            backdrop.setTrack(circuitOf(option));
             document.getElementById('globe-series').textContent = option.dataset.series;
             setMarquee(document.getElementById('globe-name'), option.dataset.name);
             document.getElementById('globe-place').textContent = option.dataset.place;
@@ -1334,14 +1940,13 @@ function initializeHomePage() {
         shownTrackId = track.id;
 
         const weather = track.weather;
-        const look = WEATHER[weather.condition] || WEATHER['Sunny'];
-        document.getElementById('weather-widget').dataset.sky = look.sky;
+        document.getElementById('weather-widget').dataset.weather = weather.condition;
         setMarquee(document.getElementById('track-name'), track.name);
         document.getElementById('track-location').textContent = track.location;
         document.getElementById('weather-temp').textContent = `${weather.temperature}°`;
         document.getElementById('weather-range').textContent = `H:${weather.high}° L:${weather.low}°`;
         document.getElementById('scene-photo').src = `/static/${track.photo}`;
-        environment.show(`/static/${track.photo}`);
+        backdrop.setTrack(track);
         shownPhase = null;
 
         setUpMap(track);
@@ -1352,44 +1957,9 @@ function initializeHomePage() {
     // leader's time on track, so a late start runs through sunset into the night.
     // The track photo is graded to match: daylight, sunset, night with floodlights, rain.
 
-    const SKY = [   // hour, sky top, sky bottom
-        [0, '#070b1d', '#1b2340'], [5, '#0d1430', '#2b3553'], [6, '#3d3b6e', '#f4a582'],
-        [7, '#4a78c8', '#ffd6a5'], [9, '#2f80ed', '#9fd3f7'], [13, '#2b74d9', '#8ccaf3'],
-        [16.5, '#3567c4', '#a8c9e8'], [18, '#5b5ea6', '#f7b267'], [19.2, '#3b2c5e', '#f4845f'],
-        [20.2, '#1c1d3f', '#7a3e65'], [21.2, '#0a0f24', '#1d2445'], [24, '#070b1d', '#1b2340']
-    ];
-    const GREY = { 'Sunny': 0, 'Partly Cloudy': 0.12, 'Cloudy': 0.45, 'Rain': 0.6 };
     const sceneCard = document.getElementById('weather-widget');
-    const rain = createRain(document.getElementById('scene-rain'));
+    const sceneWeather = createWeatherFX(document.getElementById('scene-rain'), { glass: true });
     let shownPhase = null;
-
-    const hexToRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-    const mix = (from, to, amount) => from.map((value, i) => Math.round(value + (to[i] - value) * amount));
-    const rgb = color => `rgb(${color.join(',')})`;
-
-    function skyAt(hour) {
-        const next = SKY.findIndex(([h]) => h > hour);
-        const [h0, top0, bottom0] = SKY[next - 1];
-        const [h1, top1, bottom1] = SKY[next];
-        const t = (hour - h0) / (h1 - h0);
-        return [mix(hexToRgb(top0), hexToRgb(top1), t), mix(hexToRgb(bottom0), hexToRgb(bottom1), t)];
-    }
-
-    // 0 at night, 1 in full daylight
-    function daylight(hour) {
-        if (hour < 5 || hour >= 21) return 0;
-        if (hour < 7.5) return (hour - 5) / 2.5;
-        if (hour < 17) return 1;
-        return 1 - (hour - 17) / 4;
-    }
-
-    function phaseOf(hour) {
-        if (hour < 5 || hour >= 21) return 'Night';
-        if (hour < 7.5) return 'Dawn';
-        if (hour < 17) return 'Day';
-        if (hour < 20) return 'Sunset';
-        return 'Dusk';
-    }
 
     // The sun's path across the clock: midnight at the edges, noon at the top,
     // crossing the horizon at six in the morning and six in the evening
@@ -1406,22 +1976,25 @@ function initializeHomePage() {
         const minutes = track.start_time + leaderTime / 60;
         const hour = (minutes / 60) % 24;
         const light = daylight(hour);
-        const grey = GREY[weather.condition] || 0;
+        const weatherLook = lookOf(weather.condition);
+        const grey = weatherLook.grey || 0;
 
         // Grade the photo: darker and bluer toward night with floodlights, warm at sunset,
-        // washed out under cloud and rain
+        // washed out under cloud and rain, orange in a sandstorm, burning in a heatwave
         const phaseNow = phaseOf(hour);
-        const [top] = skyAt(hour).map(color => mix(color, [107, 119, 133], grey * (0.4 + 0.6 * light)));
+        const { top } = skyFor(hour, weather.condition);
         const warm = phaseNow === 'Sunset' || phaseNow === 'Dawn' ? 0.5 : phaseNow === 'Dusk' ? 0.35 : 0.18;
-        const photoFilter = `saturate(${(1 - grey * 0.55).toFixed(2)}) brightness(${(0.55 + 0.45 * light).toFixed(2)}) contrast(${(1 + 0.08 * (1 - light)).toFixed(2)})`;
+        const brightness = (0.55 + 0.45 * light) * (1 - (weatherLook.dark || 0) * 0.3);
+        const photoFilter = `saturate(${(1 - grey * 0.55).toFixed(2)}) brightness(${brightness.toFixed(2)}) contrast(${(1 + 0.08 * (1 - light)).toFixed(2)})`;
         sceneCard.style.setProperty('--photo-filter', photoFilter);
-        environment.grade(photoFilter);
-        sceneCard.style.setProperty('--tint', rgb(top));
-        sceneCard.style.setProperty('--tint-opacity', warm.toFixed(2));
+        sceneCard.style.setProperty('--tint', weatherLook.tint || rgb(top));
+        sceneCard.style.setProperty('--tint-opacity', (weatherLook.tintOpacity || warm).toFixed(2));
         sceneCard.style.setProperty('--night-opacity', ((1 - light) * 0.55).toFixed(2));
         sceneCard.style.setProperty('--glow-opacity', ((1 - light) * 0.6).toFixed(2));
-        sceneCard.classList.toggle('is-raining', weather.condition === 'Rain');
-        rain.set(weather.condition === 'Rain');
+        sceneCard.classList.toggle('has-weather', Boolean(weatherLook.fx));
+        sceneWeather.set(weatherLook.fx || null, weatherLook);
+        backdrop.setScene(hour, weather.condition);
+        map.fog = weatherLook.haze || 0;
 
         // Text that changes with the time of day: a clear night shows a moon
         const phase = phaseOf(hour);
@@ -1500,6 +2073,7 @@ function initializeHomePage() {
         cars: new Map(),        // car number -> { behind, target, slot, leader }
         phase: 0,               // laps the field has cruised
         flag: 'green',
+        fog: 0,                 // fog or dust, 0 to 1: the far road fades out sooner
         view: ['track', '1', '2'].includes(localStorage.getItem('mapView')) ? localStorage.getItem('mapView') : '1',
         camera: null,           // the camera last drawn with
         from: null,             // the camera being left when the view changes
@@ -1918,7 +2492,7 @@ function initializeHomePage() {
         context.globalCompositeOperation = 'destination-in';
         const fade = context.createLinearGradient(0, 0, 0, map.height);
         fade.addColorStop(0, 'rgba(0, 0, 0, 0)');
-        fade.addColorStop(0.1 + 0.32 * camera.follow, '#000');
+        fade.addColorStop(Math.min(0.85, 0.1 + 0.32 * camera.follow + map.fog * 0.35), '#000');
         fade.addColorStop(0.92, '#000');
         fade.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
         context.fillStyle = fade;
@@ -1968,6 +2542,7 @@ function initializeHomePage() {
         // How many laps each car is behind the leader. Cars are in race order, so each one
         // sits at least a little behind the car ahead; the map glides them there.
         map.flag = data.flag;
+        backdrop.setPace(data.flag === 'yellow' ? 0.5 : data.flag === 'checkered' ? 0.35 : 1);
         let previous = -Infinity;
         data.cars.forEach((car, index) => {
             const behind = Math.max(gapOf(car) / lapTime, previous + MAP_MIN_SPACING);
@@ -1980,6 +2555,7 @@ function initializeHomePage() {
                 map.cars.set(car.number, { behind, target: behind, leader: index === 0, slot: isPlayer(car) ? car.ai_or_player : 0 });
             }
         });
+        backdrop.setField(data.cars.map(car => ({ number: car.number, behind: map.cars.get(car.number).target, slot: map.cars.get(car.number).slot })));
 
         // Left: flag, lap, leader, fastest lap
         const flag = document.getElementById('pit-flag');
@@ -2191,7 +2767,8 @@ function initializeHomePage() {
         race.append(
             el('h3', 'brief-heading', 'Race'),
             briefRow('Track', `${data.track.short} · ${data.track.series}`),
-            briefRow('Weather', `${weather.condition}, ${weather.temperature}° · ${weather.surface}`, weather.surface === 'Wet' ? 'is-cyan' : ''),
+            briefRow('Weather', `${weather.condition}, ${weather.temperature}° · ${weather.surface}`, weather.extreme ? 'is-red' : weather.pace ? 'is-cyan' : ''),
+            ...(weather.pace ? [briefRow('Conditions', `+${weather.pace.toFixed(1)}s a lap · tires ×${weather.wear.toFixed(2)} · crashes ×${weather.crash.toFixed(1)}`, weather.extreme ? 'is-red' : 'is-yellow')] : []),
             briefRow('Lap', `${Math.min(data.lap, data.lap_count)} / ${data.lap_count} · ${lapsToGo} to go`),
             briefRow('Track time', `${document.getElementById('clock-time').dataset.time || '--:--'} · ${document.getElementById('clock-phase').textContent}`, 'is-yellow'),
             briefRow('Flag', flag),
@@ -2435,31 +3012,6 @@ function initializeHomePage() {
         }
     }
 
-    function exportStandings() {
-        if (!raceData || raceData.cars.length === 0) {
-            return;
-        }
-        const quote = value => `"${String(value).replace(/"/g, '""')}"`;
-        const rows = [['Position', 'Car #', 'Driver', 'To Leader', 'Total', 'Tire %', 'Fuel %']];
-        raceData.cars.forEach((car, index) => {
-            rows.push([
-                index + 1,
-                car.number,
-                car.name,
-                car.to_leader.toFixed(2),
-                car.total_race_time.toFixed(2),
-                car.tire_life.toFixed(2),
-                car.fuel_level.toFixed(2)
-            ]);
-        });
-        const csv = rows.map(row => row.map(quote).join(',')).join('\n');
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-        link.download = `standings-lap-${raceData.lap}.csv`;
-        link.click();
-        URL.revokeObjectURL(link.href);
-    }
-
     // ---- Wire up ----
 
     autoPlayButton.addEventListener('click', () => (autoPlaying ? stopAutoPlay() : startAutoPlay()));
@@ -2486,7 +3038,6 @@ function initializeHomePage() {
     document.getElementById('lap-button').addEventListener('click', manual(() => advanceLap(1)));
     document.getElementById('lapx10-button').addEventListener('click', manual(() => advanceLap(10)));
     document.getElementById('skip-button').addEventListener('click', manual(skipToFinalLap));
-    document.getElementById('export-button').addEventListener('click', exportStandings);
     document.getElementById('reset-button').addEventListener('click', manual(resetAndGoToSetup));
 
     // About swaps the menu buttons for the about text, inside the same window
@@ -2496,6 +3047,8 @@ function initializeHomePage() {
     function showAbout(open) {
         aboutPanel.hidden = !open;
         menuPanel.hidden = open;
+        // About has the name as its own heading, so the window's title steps aside
+        menuPanel.closest('.card').classList.toggle('is-about', open);
         aboutButton.setAttribute('aria-expanded', String(open));
         (open ? document.getElementById('about-back-button') : aboutButton).focus({ preventScroll: true });
     }
@@ -2533,13 +3086,27 @@ function initializeEndPage() {
 
     document.getElementById('reset-button-2').addEventListener('click', resetAndGoToSetup);
 
-    // Players keep the picture they chose; each AI driver always gets the same one
-    function pictureFor(car) {
-        if (isPlayer(car)) {
-            return localStorage.getItem(`player${car.ai_or_player}Picture`) || PROFILE_IMAGES[car.ai_or_player - 1];
-        }
-        return PROFILE_IMAGES[(car.number * 7) % PROFILE_IMAGES.length];
+    // Players keep the picture they chose. AI drivers get pictures nobody else has, in
+    // finishing order, so no two drivers on the podium share one by chance. (16 drivers and
+    // 12 pictures: further down the order, where no pictures show, some repeat.)
+    let pictures = new Map();
+    function assignPictures(cars) {
+        pictures = new Map();
+        const taken = new Set();
+        cars.filter(isPlayer).forEach(car => {
+            const picture = localStorage.getItem(`player${car.ai_or_player}Picture`) || PROFILE_IMAGES[car.ai_or_player - 1];
+            pictures.set(car.number, picture);
+            taken.add(picture);
+        });
+        cars.filter(car => !isPlayer(car)).forEach(car => {
+            const free = PROFILE_IMAGES.filter(picture => !taken.has(picture));
+            const pool = free.length ? free : PROFILE_IMAGES;
+            const picture = pool[(car.number * 7) % pool.length];
+            pictures.set(car.number, picture);
+            taken.add(picture);
+        });
     }
+    const pictureFor = car => pictures.get(car.number) || PROFILE_IMAGES[0];
 
     // Podium: second, first, third from left to right, like the real thing
     function renderPodium(cars, gapOf) {
@@ -2568,10 +3135,14 @@ function initializeEndPage() {
     getJSON('/api/race')
         .then(data => {
             if (data.track) {
-                environment.show(`/static/${data.track.photo}`);
+                backdrop.setTrack(data.track);
+                backdrop.setPace(0.35);
+                const leaderTime = data.cars.length ? data.cars[0].total_race_time : 0;
+                backdrop.setScene(((data.track.start_time + leaderTime / 60) / 60) % 24, data.track.weather.condition);
             }
             const context = { ...timingContext(data.cars), fastest: data.fastest_lap };
             fillStandings(data.cars, context);
+            assignPictures(data.cars);
             renderPodium(data.cars, context.gapOf);
 
             // The winner's words crossing the line

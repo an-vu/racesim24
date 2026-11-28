@@ -54,9 +54,8 @@
 
 ---
 
-## v1.7 - **Save/Load Feature**
-- Introduce game save and load functionality to preserve player progress.
-- ✅ Export the standings to CSV.
+## v1.7 - ~~**Save/Load Feature**~~ (dropped)
+- Dropped in November 2026: a race takes minutes, so saving it isn't needed. Save, Load, and Export to CSV were removed from the dashboard.
 
 ---
 

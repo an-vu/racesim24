@@ -86,7 +86,7 @@ def initialize_race():
 
     # Always start from a clean race, so pressing START twice can't stack a second field on top
     restart(race)
-    race.track = pick_race_day(track_id=track_id)
+    race.set_track(pick_race_day(track_id=track_id))
 
     cars = []
     # Load AI cars from CSV: car numbers and skill ratings. Each race gives the AI
@@ -118,6 +118,9 @@ def initialize_race():
     for car in cars:
         race.add_car(car)
     race.log_event(race.lap, "Green flag", "start")
+    weather = race.track["weather"]
+    if weather["extreme"]:
+        race.log_event(race.lap, f"{weather['condition']} warning: track {weather['surface'].lower()}", "weather")
 
     return jsonify({"status": "success"}), 200
 

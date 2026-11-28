@@ -4,10 +4,18 @@ import random
 from backend.car import FORCED_PIT_PENALTY
 from backend.car_ai import AI
 from backend.radio import CHANCE, messages_this_lap, radio_exchange, radio_line
+from backend.weather import CALM, EFFECTS
 
 CRASH_CHANCE_IN_1000 = 20  # rolls of 0-20 out of 0-1000: about 2% per lap, 5 or 6 crashes a race
 CAUTION_GAP_KEPT = 0.5  # a crash halves every gap in the field...
 CAUTION_MIN_GAP = 0.5  # ...but cars never end up closer than half a second
+# What drivers moan about on the radio, by the weather
+WEATHER_TALK = {
+    "Rain": "rain", "Downpour": "rain",
+    "Thunderstorm": "storm", "Typhoon": "storm", "Hail": "storm",
+    "Snow": "snow", "Blizzard": "snow",
+    "Fog": "fog", "Sandstorm": "sand", "Heatwave": "heat",
+}
 
 class Race:
     """
@@ -34,6 +42,7 @@ class Race:
         self.starting_gaps = [i * 0.2 for i in range(16)]
         self.events = [] # race feed: crashes, pit stops, penalties
         self.track = None # track and weather, picked when the race is set up
+        self.weather = CALM # what the weather does to the racing (see backend.weather)
         self.fastest_lap = None # the race's fastest lap: who, which lap, and the time
         self.radio_rng = random.Random() # team radio has its own dice, apart from the race's
         self.winner_quote = None # what the winner said crossing the line, for the podium
@@ -45,7 +54,7 @@ class Race:
         Args:
             lap (int): The lap it happened on.
             text (str): What happened, e.g. "CHA crashed".
-            kind (str): "start", "crash", "pit", "penalty", "strategy" or "radio".
+            kind (str): "start", "weather", "crash", "pit", "penalty", "strategy" or "radio".
             car (Car or AI, optional): The car involved, used to flag player cars.
             **extra: More fields for the event, e.g. a radio message's speaker and mood.
         """
@@ -58,6 +67,18 @@ class Race:
             **extra
         })
 
+    def set_track(self, track):
+        """
+        Sets the track and race-day weather, and lets the weather work on every car.
+
+        Args:
+            track (dict): From backend.tracks.pick_race_day.
+        """
+        self.track = track
+        self.weather = EFFECTS.get(track["weather"]["condition"], CALM) if track else CALM
+        for car in self.cars:
+            car.weather = self.weather
+
     def add_car(self, car):
         """
         Adds a car to the race.
@@ -67,6 +88,7 @@ class Race:
         """
 
         self.cars.append(car)
+        car.weather = self.weather
         random_number = random.choice(self.starting_gaps)
         car.set_starting_pos(random_number)
         self.starting_gaps.remove(random_number)
@@ -325,8 +347,10 @@ class Race:
         if 0 <= self.lap_count - lap < 10:
             line("final_laps", rng.choice(order_after))
         weather = (self.track or {}).get("weather", {})
-        if weather.get("condition") == "Rain":
-            line("rain", rng.choice(order_after))
+        moment = WEATHER_TALK.get(weather.get("condition"))
+        if moment:
+            speaker = rng.choice(order_after)
+            line(moment, speaker, rival=other(speaker))
         if self.track and "start_time" in self.track:
             # local time at the track: the start time plus the leader's time on track
             hour = (self.track["start_time"] + cars[order_after[0]].total_race_time / 60) / 60 % 24
@@ -462,8 +486,8 @@ class Race:
 
     def maybe_crash(self, lap=None):
         """
-        Rolls for a crash (about 2% chance per lap). A crash halves the gaps in the field and
-        drops the crashed car to last place, one second behind everyone else.
+        Rolls for a crash (about 2% chance per lap, more in bad weather). A crash halves the gaps
+        in the field and drops the crashed car to last place, one second behind everyone else.
 
         Args:
             lap (int, optional): The lap to log the crash under. Defaults to the current lap.
@@ -473,7 +497,7 @@ class Race:
 
         is_crash = random.randint(0,1000)
 
-        if is_crash <= CRASH_CHANCE_IN_1000:
+        if is_crash <= CRASH_CHANCE_IN_1000 * self.weather.crash:
 
             # Choose which car it happened to
             crashed_index = random.randint(0, len(self.cars) - 1)
@@ -505,6 +529,7 @@ def restart(race_instance):
     race_instance.lap_data = {} # init dictionary for lap data
     race_instance.events = []
     race_instance.track = None
+    race_instance.weather = CALM
     race_instance.fastest_lap = None
     race_instance.winner_quote = None
     race_instance.starting_gaps = [i * 0.2 for i in range(16)] # re init for reset
