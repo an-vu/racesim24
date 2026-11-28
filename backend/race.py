@@ -49,6 +49,7 @@ class Race:
             "lap": lap,
             "text": text,
             "kind": kind,
+            "car": car.number if car is not None else None,
             "player": car is not None and not isinstance(car, AI)
         })
 
@@ -187,6 +188,7 @@ class Race:
         Advances the race by one lap, updating the AI push levels and recalculating dirty air effects.
         """
         lap_run = self.lap
+        self.update_auto_strategy(lap_run)
         self.update_ai_push()
         self.advance_lap()
         self.record_fastest_lap(lap_run)
@@ -199,6 +201,23 @@ class Race:
         self.get_best_time()
         self.map_helper()
 
+
+    def update_auto_strategy(self, lap):
+        """
+        Lets the planner set the push level of every player car that has auto-strategy on,
+        and logs each change for the race feed.
+
+        Args:
+            lap (int): The lap about to be run.
+        """
+        laps_to_go = self.lap_count - self.lap + 1
+        for car in self.cars:
+            if isinstance(car, AI) or not car.auto_strategy:
+                continue
+            level = car.plan_push(laps_to_go)
+            if level != car.push_tire:
+                car.edit_push(level)
+                self.log_event(lap, f"{car.name} → push {level}", "strategy", car)
 
     def record_fastest_lap(self, lap):
         """

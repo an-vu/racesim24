@@ -775,6 +775,37 @@ p {
     outline: 2px solid #fff;
 }
 
+/* While auto-strategy drives, the picker shows the planner's choice and locks */
+.auto-tag {
+    display: none;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--timing-purple);
+    color: #fff;
+    font: 800 9.5px var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    vertical-align: 1px;
+}
+
+.strategy.is-auto .auto-tag {
+    display: inline-block;
+}
+
+.strategy.is-auto .segmented label {
+    cursor: default;
+}
+
+.strategy.is-auto .segmented label:hover span {
+    transform: none;
+    background: transparent;
+}
+
+.strategy.is-auto .segmented input:checked + span {
+    background: rgba(191, 90, 242, 0.35);
+}
+
 .strategy-ends {
     display: flex;
     justify-content: space-between;
@@ -847,7 +878,25 @@ p {
     --timing-purple: #bf5af2;
     --timing-green: #30d158;
     --timing-yellow: #ffd60a;
+    --timing-red: #ff453a;
+    --timing-orange: #ff9f0a;
+    --timing-blue: #0a84ff;
+    --timing-cyan: #64d2ff;
     --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* Data screens are dark, like pit-wall monitors, so the timing colors read clearly.
+   Controls (menu, widget, player cards, buttons) stay light glass. */
+.map-card,
+.standings-card,
+.log-card,
+.brief-card,
+.end-card {
+    background: var(--screen);
+}
+
+:root {
+    --screen: rgba(8, 10, 24, 0.58);
 }
 
 .map-card {
@@ -859,7 +908,7 @@ p {
     background:
         linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 100% 22px,
         linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 22px 100%,
-        rgba(8, 10, 24, 0.58);
+        var(--screen);
 }
 
 .pit-panel {
@@ -904,6 +953,12 @@ p {
 .is-purple { color: var(--timing-purple); }
 .is-green  { color: var(--timing-green); }
 .is-yellow { color: var(--timing-yellow); }
+.is-red    { color: var(--timing-red); }
+.is-blue   { color: var(--timing-cyan); }
+.is-cyan   { color: var(--timing-cyan); }
+.is-good   { color: var(--timing-green); }
+.is-warn   { color: var(--timing-yellow); }
+.is-bad    { color: var(--timing-red); }
 
 .pit-fastest {
     display: flex;
@@ -1203,19 +1258,352 @@ body.racing .track-flow {
 }
 
 .standings-table tr.player-row td {
-    background: var(--fill-selected);
+    background: rgba(255, 255, 255, 0.12);
     border-top-color: transparent;
-    color: var(--text);
     font-weight: 600;
 }
+
+.standings-table tr.player-1 td:first-child { box-shadow: inset 3px 0 0 var(--player-1); }
+.standings-table tr.player-2 td:first-child { box-shadow: inset 3px 0 0 var(--player-2); }
 
 .standings-table tr.player-row + tr td {
     border-top-color: transparent;
 }
 
-.standings-table td.is-low {
-    color: #ff9f97;
+
+
+/* ==========================================================================
+   Timing table: the standings read like a timing tower
+   ========================================================================== */
+
+.standings-table .timing {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Gap within a second of the car ahead */
+.standings-table .is-battle {
+    color: var(--timing-cyan);
+}
+
+/* Position, with places gained or lost */
+.pos-num {
+    display: inline-block;
+    min-width: 18px;
+    font: 700 13px var(--mono);
+}
+
+.standings-table td[data-place="1"] .pos-num { color: var(--timing-yellow); }
+.standings-table td[data-place="2"] .pos-num { color: #d1d1d6; }
+.standings-table td[data-place="3"] .pos-num { color: #e0a46e; }
+
+.pos-delta {
+    margin-left: 4px;
+    font: 700 11px var(--mono);
+}
+
+.pos-delta.is-up   { color: var(--timing-green); }
+.pos-delta.is-down { color: var(--timing-red); }
+
+/* Car number in its team color */
+.car-badge {
+    display: inline-block;
+    min-width: 28px;
+    padding: 1px 5px;
+    border: 1.5px solid var(--team);
+    border-radius: 6px;
+    color: var(--team);
+    font: 700 12px var(--mono);
+    text-align: center;
+}
+
+.team-bar {
+    display: inline-block;
+    width: 3px;
+    height: 14px;
+    margin-right: 8px;
+    border-radius: 2px;
+    background: var(--team);
+    vertical-align: -2px;
+}
+
+/* What happened to a car on the lap just run */
+.row-badge {
+    margin-left: 8px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font: 800 9.5px var(--mono);
+    letter-spacing: 0.06em;
+    vertical-align: 1px;
+}
+
+.badge-pit     { background: rgba(100, 210, 255, 0.18); color: var(--timing-cyan); }
+.badge-crash   { background: rgba(255, 69, 58, 0.2);    color: var(--timing-red); }
+.badge-penalty { background: rgba(255, 159, 10, 0.2);   color: var(--timing-orange); }
+
+/* ==========================================================================
+   Pause prompt, floating above the lap controls
+   ========================================================================== */
+
+.side-center {
+    position: relative;
+}
+
+.pause-toast {
+    position: absolute;
+    left: 50%;
+    bottom: 64px;
+    z-index: 3;
+    width: min(640px, calc(100% - 40px));
+    padding: 8px 8px 8px 14px;
+    background: rgba(40, 8, 12, 0.72);
+    transform: translateX(-50%);
+    animation: toast-in 0.3s var(--ease);
+}
+
+.pause-toast[hidden] {
+    display: none;
+}
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translate(-50%, 10px); }
+}
+
+.pause-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--timing-yellow);
+    color: #1c1c1e;
+    font: 900 13px var(--font);
+}
+
+.pause-text {
+    flex: 1;
+    min-width: 0;
+    margin: 0 6px;
+    font-size: 13px;
     font-weight: 600;
+}
+
+/* ==========================================================================
+   Right side tabs: Play, Log, Brief
+   ========================================================================== */
+
+.tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    padding: 4px;
+    border-radius: var(--pill);
+    background: var(--glass);
+    box-shadow: var(--shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+}
+
+.tab {
+    padding: 7px 0;
+    border: 0;
+    border-radius: var(--pill);
+    background: transparent;
+    color: var(--text-2);
+    font: 600 13px var(--font);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, transform 0.25s var(--ease);
+}
+
+.tab:hover {
+    color: var(--text);
+    transform: var(--grow-control);
+}
+
+.tab[aria-selected="true"] {
+    background: var(--fill-selected);
+    color: var(--text);
+}
+
+.tab:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.play-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.tab-panel[hidden] {
+    display: none;
+}
+
+.log-card,
+.brief-card {
+    display: flex;
+    flex-direction: column;
+    height: var(--panel-height, 640px);
+    padding: 20px;
+}
+
+/* Small All / Mine switch */
+.mini-switch {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--pill);
+    background: var(--recessed);
+}
+
+.mini-option {
+    padding: 3px 10px;
+    border: 0;
+    border-radius: var(--pill);
+    background: transparent;
+    color: var(--text-2);
+    font: 600 11.5px var(--font);
+    cursor: pointer;
+}
+
+.mini-option[aria-pressed="true"] {
+    background: var(--fill-selected);
+    color: var(--text);
+}
+
+/* Race log */
+.race-log {
+    flex: 1;
+    min-height: 0;
+    margin: 4px -8px 0;
+    padding: 0 8px;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-width: thin;
+}
+
+.log-item {
+    display: grid;
+    grid-template-columns: 38px 10px 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    font-size: 13px;
+    animation: feed-in 0.3s ease;
+}
+
+.log-item + .log-item {
+    margin-top: 2px;
+}
+
+.log-lap {
+    color: var(--text-3);
+    font: 600 11.5px var(--mono);
+}
+
+.log-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-3);
+}
+
+.kind-crash   .log-dot { background: var(--timing-red); box-shadow: 0 0 8px var(--timing-red); }
+.kind-pit     .log-dot { background: var(--timing-cyan); }
+.kind-penalty .log-dot { background: var(--timing-orange); }
+.kind-start   .log-dot { background: var(--timing-green); }
+.kind-strategy .log-dot { background: var(--timing-purple); }
+
+.kind-crash .log-text { color: #ffb3ad; }
+
+.log-item.is-player {
+    background: rgba(255, 255, 255, 0.08);
+    font-weight: 600;
+}
+
+.log-item.player-1 { box-shadow: inset 3px 0 0 var(--player-1); }
+.log-item.player-2 { box-shadow: inset 3px 0 0 var(--player-2); }
+
+.log-empty {
+    padding: 20px 0;
+    color: var(--text-3);
+    text-align: center;
+}
+
+/* Race brief */
+.race-brief {
+    flex: 1;
+    min-height: 0;
+    margin: 0 -8px;
+    padding: 0 8px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.brief-section + .brief-section {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+}
+
+.brief-heading {
+    margin-bottom: 6px;
+    color: var(--text-3);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.brief-player {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    font-size: 13px;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.brief-place {
+    padding: 2px 7px;
+    border-radius: 6px;
+    font: 800 12px var(--mono);
+}
+
+.player-1 .brief-place { background: var(--player-1); }
+.player-2 .brief-place { background: var(--player-2); }
+
+.brief-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.brief-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 3px 0;
+    font-size: 12.5px;
+}
+
+.brief-label {
+    flex: none;
+    color: var(--text-2);
+}
+
+.brief-value {
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
 }
 
 /* ==========================================================================

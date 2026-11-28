@@ -2,7 +2,7 @@
 
 ## Nov 28 Changelog
 
-Versions `racesim24x26.1128.004308` and `racesim24x26.1128.011330`. Releases are now named `racesim24x26.MMDD.HHMMSS`, with a matching git tag.
+Versions `racesim24x26.1128.004308`, `racesim24x26.1128.011330`, and `racesim24x26.1128.013328`. Releases are now named `racesim24x26.MMDD.HHMMSS`, with a matching git tag.
 
 ### Design:
   - Restyled: neutral frosted glass windows with a rim of light, and borderless capsule buttons that brighten where the pointer is.
@@ -16,6 +16,12 @@ Versions `racesim24x26.1128.004308` and `racesim24x26.1128.011330`. Releases are
   - **Track picker** on the setup page: four US ovals (Daytona, Indianapolis, Bristol, Martinsville), eight Formula 1 circuits (Monaco, Silverstone, Spa, Monza, Suzuka, Interlagos, Nürburgring, Austin), or Random. The choice is remembered for next time.
   - F1 circuit outlines come from the bacinger/f1-circuits dataset (MIT License, copy in `licenses/`).
   - **Scrolling text**: names and labels too long for their space scroll sideways, like song titles in Apple Music, instead of being cut off with "…".
+  - **Auto-pit**: when auto-play pauses for low tires or fuel, a prompt offers **Pit & continue** or **Continue**. The **Auto-pit** switch in the toolbar pits low cars by itself without pausing (remembered). No more warnings for a car that can reach the flag on what it has left.
+  - **Auto-strategy**: a toolbar switch that lets a planner pick each player car's push level every lap. It estimates the time to the flag at every level from tires, fuel, tire wear, and the stops each level would still need, and only switches when it gains at least 5 seconds. Each switch is logged. With Auto-pit, it averaged P3.6 over 60 simulated races, against P6.5 for the best fixed level. The strategy pickers lock and show AUTO while it drives.
+  - **Right side tabs**, under the panels: Play (the player cards), Log (every crash, pit stop, penalty, and strategy change, color-coded, with an All / Mine filter), and Brief (race status plus each player's stops, best and last lap, laps left on tires and fuel, and how many stops are still needed).
+  - **Timing table**: the standings read like a timing tower. Places gained or lost (▲ ▼), team-colored car badges and bars, gaps in cyan when within a second of the car ahead, a Last lap column in timing colors (it replaces Total, which stays in the CSV export), tire and fuel colored green to red, and PIT / CRASH / PEN badges on the lap they happen.
+  - Data screens (map, standings, log, brief, results) are dark like pit-wall monitors so the colors read clearly; controls stay light glass.
+  - The server now reports each car's stops, laps left on tires and fuel, and the car number on every race event. The full race log is sent, not just the last 30 events.
   - **Pit wall**: the map is now a dark timing screen. Left: LIVE light, flag (green, yellow after a crash, checkered), lap counter, leader, and the race's fastest lap. Center: the track, framed to its own shape and sized to the window's free height, with dashes flowing in the race direction, a gold leader, and pulsing player cars. Right: each player's position badge, gap, and last lap in timing colors (purple for the race's fastest lap, green for a personal best, yellow otherwise). Cars keep a little space between them so the whole field shows even on lap 1.
   - The server now tracks every car's last and best lap, the race's fastest lap, and the flag (`/api/race`).
   - The middle column can grow to 880px wide on big screens.

@@ -1,5 +1,6 @@
 """ Module providing the Car class """
 
+import math
 from collections import namedtuple
 
 # What each push level does to a car, every lap:
@@ -59,6 +60,8 @@ class Car:
         self.total_race_time = 0
         self.last_lap_time = 0
         self.best_lap_time = None   # fastest lap this car has driven
+        self.pit_stops = 0          # stops made, forced ones included
+        self.auto_strategy = False  # let the planner pick the push level (player cars)
         self.last_race_time = 0
         self.fast_lap_time = fast_lap_time
         self.current_laptime_standing = fast_lap_time
@@ -126,6 +129,7 @@ class Car:
         self.tire_life = 100
         self.fuel_level = 100
         self.total_race_time += PIT_STOP_TIME
+        self.pit_stops += 1
 
     def edit_push(self, push_level):
         """
@@ -156,6 +160,67 @@ class Car:
         self.total_race_time += FORCED_PIT_PENALTY
         return reason
 
+
+    def laps_left(self):
+        """
+        How many more laps the car can run at its current push level before the tires
+        or the fuel give out, and how long a full stint on fresh tires and fuel lasts.
+
+        Returns:
+            tuple: (laps left on these tires, laps left on this fuel, laps in a full stint)
+        """
+        wear = PUSH_LEVELS.get(self.push_tire, PUSH_LEVELS[3]).wear
+        laps = lambda amount, per_lap: max(0, int((amount - 1e-9) // per_lap))  # never quite to zero
+        tire_laps = laps(self.tire_life, wear)
+        fuel_laps = laps(self.fuel_level, FUEL_PER_LAP)
+        stint_laps = min(laps(100, wear), laps(100, FUEL_PER_LAP))
+        return tire_laps, fuel_laps, stint_laps
+
+    def time_to_finish(self, level, laps_to_go):
+        """
+        Estimates the time this car needs to finish the race at one push level: the laps
+        left on its current tires and fuel, then evenly split stints with a stop before each.
+
+        Args:
+            level (int): Push level, 1 to 5.
+            laps_to_go (int): Laps still to run, the coming one included.
+
+        Returns:
+            float: Estimated seconds to the flag.
+        """
+        push = PUSH_LEVELS[level]
+        on_board = min(int((self.tire_life - 1e-9) // push.wear), int((self.fuel_level - 1e-9) // FUEL_PER_LAP))
+        full_stint = min(int((100 - 1e-9) // push.wear), int((100 - 1e-9) // FUEL_PER_LAP))
+
+        def stint(start, laps):
+            # lap i of a stint costs start + i * falloff + pace
+            return laps * (start + push.pace) + push.falloff * laps * (laps + 1) / 2
+
+        if on_board >= laps_to_go:
+            return stint(self.current_laptime_standing, laps_to_go)
+
+        first = max(0, on_board)
+        rest = laps_to_go - first
+        stints = math.ceil(rest / full_stint)
+        laps, extra = divmod(rest, stints)
+        fresh = [laps + 1] * extra + [laps] * (stints - extra)
+        return (stint(self.current_laptime_standing, first) + stints * PIT_STOP_TIME
+                + sum(stint(self.fast_lap_time, length) for length in fresh))
+
+    def plan_push(self, laps_to_go, margin=5.0):
+        """
+        Picks the push level that should get the car to the flag soonest. Keeps the
+        current level unless another one is at least `margin` seconds faster, so it
+        doesn't flip back and forth (a 5 second margin raced best in simulations).
+
+        Returns:
+            int: The push level to drive at.
+        """
+        if laps_to_go <= 0:
+            return self.push_tire
+        times = {level: self.time_to_finish(level, laps_to_go) for level in PUSH_LEVELS}
+        best = min(times, key=times.get)
+        return best if times[self.push_tire] - times[best] > margin else self.push_tire
 
     def __str__(self):
         """

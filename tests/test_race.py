@@ -329,3 +329,44 @@ def test_fastest_lap_and_flags(race_state, mocker):
     assert race_state.flag() == "yellow"
     race_state.lap = race_state.lap_count + 1
     assert race_state.flag() == "checkered"
+
+def test_laps_left():
+    """Laps left on tires and fuel follow the push level's wear."""
+    race = Race()
+    car = Car("Solo", 2, 30.5, 20, -12, race, 1)
+    assert car.laps_left() == (45, 62, 45)      # push 3 wears 2.2% a lap
+    car.edit_push(5)
+    tires, fuel, stint = car.laps_left()
+    assert tires < 45 and stint < 45 and fuel == 62
+    car.tire_life = 10
+    car.pit_stop()
+    assert car.pit_stops == 1 and car.laps_left()[0] == stint
+
+def test_planner_attacks_when_tires_last_to_the_flag():
+    """With fresh tires that last to the flag, the planner pushes as hard as it can,
+    but a short sprint isn't worth switching for."""
+    race = Race()
+    car = Car("Solo", 2, 30.5, 20, -12, race, 1)
+    assert car.plan_push(28) == 5
+    assert car.plan_push(5) == 3
+
+def test_planner_conserves_to_save_a_stop():
+    """When harder pushing would need one more stop, the planner backs off."""
+    race = Race()
+    car = Car("Solo", 2, 30.5, 20, -12, race, 1)
+    car.tire_life = 60
+    car.fuel_level = 100
+    # 40 laps to go: push 1 (wear 1.55) makes it on these tires; push 5 (wear 3.2) would need a stop
+    assert car.plan_push(38) < 3
+
+def test_auto_strategy_logs_changes(race_state, mocker):
+    """Cars with auto-strategy get their push level set each lap, and each change is logged."""
+    mocker.patch.object(race_state, 'maybe_crash')
+    player = next(car for car in race_state.cars if not isinstance(car, AI))
+    player.auto_strategy = True
+    race_state.lap = race_state.lap_count - 27     # 28 laps to the flag on fresh tires
+
+    race_state.next_lap()
+
+    assert player.push_tire == 5
+    assert any(event["kind"] == "strategy" and event["car"] == player.number for event in race_state.events)

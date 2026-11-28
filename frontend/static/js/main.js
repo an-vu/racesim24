@@ -252,17 +252,16 @@ async function resetAndGoToSetup() {
 }
 
 /**
- * Creates one row per car in a standings table and returns a function that fills them.
- * Each column is { value: car => text, numeric: bool, low: car => bool }.
- * The position column is added in front automatically.
+ * Creates one row per car in a standings table and returns fill(cars, context).
+ * Each column is { numeric: bool, render: (cell, car, place, context) => void }.
  */
 function createStandings(tbody, columns, rowCount = 16) {
-    const rows = Array.from({ length: rowCount }, (_, index) => {
+    const rows = Array.from({ length: rowCount }, () => {
         const tr = document.createElement('tr');
-        const cells = [index + 1, ...columns.map(() => '--')].map((text, i) => {
+        const cells = columns.map(column => {
             const td = document.createElement('td');
-            td.textContent = text;
-            if (i > 0 && columns[i - 1].numeric) {
+            td.textContent = '--';
+            if (column.numeric) {
                 td.className = 'num';
             }
             tr.appendChild(td);
@@ -272,19 +271,142 @@ function createStandings(tbody, columns, rowCount = 16) {
         return { tr, cells };
     });
 
-    return function fill(cars) {
+    return function fill(cars, context = {}) {
         cars.forEach((car, index) => {
             const row = rows[index];
             if (!row) {
                 return;
             }
             row.tr.classList.toggle('player-row', isPlayer(car));
-            columns.forEach((column, i) => {
-                const cell = row.cells[i + 1];
-                cell.textContent = column.value(car);
-                cell.classList.toggle('is-low', Boolean(column.low && column.low(car)));
-            });
+            row.tr.classList.toggle('player-1', car.ai_or_player === 1);
+            row.tr.classList.toggle('player-2', car.ai_or_player === 2);
+            columns.forEach((column, i) => column.render(row.cells[i], car, index + 1, context));
         });
+    };
+}
+
+// Small DOM helper: el('span', 'class names', 'text')
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) {
+        node.className = className;
+    }
+    if (text !== undefined) {
+        node.textContent = text;
+    }
+    return node;
+}
+
+// Each AI car keeps one team color; the players use their own colors
+const TEAM_COLORS = ['#64d2ff', '#ff9f0a', '#30d158', '#bf5af2', '#ffd60a', '#ff375f', '#5e5ce6', '#66d4cf', '#ac8e68'];
+
+function teamColor(car) {
+    if (isPlayer(car)) {
+        return `var(--player-${car.ai_or_player})`;
+    }
+    return TEAM_COLORS[car.number % TEAM_COLORS.length];
+}
+
+// Timing-screen colors: purple for the race's fastest lap, green for a personal best
+function lapColor(car, fastest) {
+    if (!car.last_lap) {
+        return '';
+    }
+    if (fastest && fastest.number === car.number && Math.abs(fastest.time - car.last_lap) < 1e-9) {
+        return 'is-purple';
+    }
+    return Math.abs(car.best_lap - car.last_lap) < 1e-9 ? 'is-green' : 'is-yellow';
+}
+
+function healthClass(value, warn, bad) {
+    return value <= bad ? 'is-bad' : value <= warn ? 'is-warn' : 'is-good';
+}
+
+// Column renderers shared by the dashboard and the results page
+const COLUMNS = {
+    position: {
+        render(cell, car, place, context) {
+            const delta = context.deltas ? context.deltas.get(car.number) || 0 : 0;
+            const parts = [el('span', 'pos-num', place)];
+            if (delta) {
+                parts.push(el('span', delta > 0 ? 'pos-delta is-up' : 'pos-delta is-down', `${delta > 0 ? '▲' : '▼'}${Math.abs(delta)}`));
+            }
+            cell.replaceChildren(...parts);
+            cell.dataset.place = place <= 3 ? place : '';
+        }
+    },
+    car: {
+        render(cell, car) {
+            const badge = el('span', 'car-badge', car.number);
+            badge.style.setProperty('--team', teamColor(car));
+            cell.replaceChildren(badge);
+        }
+    },
+    driver: {
+        render(cell, car, place, context) {
+            const bar = el('span', 'team-bar');
+            bar.style.setProperty('--team', teamColor(car));
+            const parts = [bar, el('span', 'driver-name', car.name)];
+            (context.badges ? context.badges.get(car.number) || [] : []).forEach(kind => {
+                parts.push(el('span', `row-badge badge-${kind}`, { pit: 'PIT', crash: 'CRASH', penalty: 'PEN' }[kind]));
+            });
+            cell.replaceChildren(...parts);
+        }
+    },
+    gap: {
+        numeric: true,
+        render(cell, car, place, context) {
+            if (place === 1) {
+                cell.textContent = 'LEADER';
+                cell.className = 'num timing is-green';
+                return;
+            }
+            cell.textContent = `+${context.gapOf(car).toFixed(2)}`;
+            // Within a second of the car ahead: a battle
+            const battle = context.intervalOf && context.intervalOf(car) < 1;
+            cell.className = `num timing${battle ? ' is-battle' : ''}`;
+        }
+    },
+    lastLap: {
+        numeric: true,
+        render(cell, car, place, context) {
+            cell.textContent = car.last_lap ? car.last_lap.toFixed(3) : '--.---';
+            cell.className = `num timing ${lapColor(car, context.fastest)}`;
+        }
+    },
+    total: {
+        numeric: true,
+        render(cell, car) {
+            cell.textContent = car.total_race_time.toFixed(1);
+            cell.className = 'num timing';
+        }
+    },
+    tire: {
+        numeric: true,
+        render(cell, car) {
+            cell.textContent = `${car.tire_life.toFixed(0)}%`;
+            cell.className = `num timing ${healthClass(car.tire_life, 50, 25)}`;
+        }
+    },
+    fuel: {
+        numeric: true,
+        render(cell, car) {
+            cell.textContent = `${car.fuel_level.toFixed(0)}%`;
+            cell.className = `num timing ${healthClass(car.fuel_level, 40, 15)}`;
+        }
+    }
+};
+
+// Gap helpers built from total race time, right even before the first lap
+function timingContext(cars) {
+    const leaderTime = cars.length ? cars[0].total_race_time : 0;
+    const ahead = new Map(cars.map((car, index) => [car.number, index > 0 ? cars[index - 1] : null]));
+    return {
+        gapOf: car => car.total_race_time - leaderTime,
+        intervalOf: car => {
+            const previous = ahead.get(car.number);
+            return previous ? car.total_race_time - previous.total_race_time : Infinity;
+        }
     };
 }
 
@@ -394,13 +516,13 @@ function initializeHomePage() {
     const autoPlayButton = document.getElementById('autoplay-button');
 
     const fillStandings = createStandings(document.getElementById('standings-table-body'), [
-        { value: car => car.number },
-        { value: car => car.name },
-        { value: car => car.to_leader.toFixed(2), numeric: true },
-        { value: car => car.total_race_time.toFixed(1), numeric: true },
-        { value: car => `${car.tire_life.toFixed(0)}%`, numeric: true, low: car => car.tire_life <= LOW_TIRE },
-        { value: car => `${car.fuel_level.toFixed(0)}%`, numeric: true, low: car => car.fuel_level <= LOW_FUEL }
+        COLUMNS.position, COLUMNS.car, COLUMNS.driver, COLUMNS.gap, COLUMNS.lastLap, COLUMNS.tire, COLUMNS.fuel
     ]);
+
+    // Places gained or lost on the last lap (or laps) run, shown as arrows
+    const lastPlaces = new Map();
+    let deltas = new Map();
+    let deltasForLap = null;
 
     // One entry per player car card on the right
     const playerCards = PLAYER_NUMBERS.map((number, i) => {
@@ -413,6 +535,7 @@ function initializeHomePage() {
             fuelBar: document.getElementById(`player-car-${slot}-fuel-bar`),
             fuelText: document.getElementById(`player-car-${slot}-fuel`),
             radios: document.querySelectorAll(`input[name="strategy${slot}"]`),
+            strategy: document.getElementById(`player-car-${slot}-strategy`),
             pitButton: document.getElementById(`player-car-${slot}-pit`),
             avatar: document.getElementById(`player${slot}-profile`)
         };
@@ -429,13 +552,33 @@ function initializeHomePage() {
 
     function render(data) {
         title.textContent = `Lap ${Math.min(data.lap, data.lap_count)} of ${data.lap_count}`;
-        fillStandings(data.cars);
+
+        if (data.lap !== deltasForLap) {
+            deltas = new Map();
+            data.cars.forEach((car, index) => {
+                if (lastPlaces.has(car.number)) {
+                    deltas.set(car.number, lastPlaces.get(car.number) - (index + 1));
+                }
+                lastPlaces.set(car.number, index + 1);
+            });
+            deltasForLap = data.lap;
+        }
+
+        // Badges for what happened to each car on the lap just run
+        const badges = new Map();
+        (data.events || []).filter(event => event.car !== null && event.lap === data.lap - 1).forEach(event => {
+            badges.set(event.car, [...(badges.get(event.car) || []), event.kind]);
+        });
+
+        fillStandings(data.cars, { ...timingContext(data.cars), fastest: data.fastest_lap, deltas, badges });
         renderPlayerCards(data.cars);
         renderFeed(data.events || []);
         if (data.track) {
             renderTrack(data.track);
             renderMap(data);
         }
+        renderLog(data);
+        renderBrief(data);
     }
 
     // ---- Track and weather widget ----
@@ -590,17 +733,6 @@ function initializeHomePage() {
         return entry;
     }
 
-    // Timing-screen colors: purple for the race's fastest lap, green for a personal best
-    function lapColor(car, fastest) {
-        if (!car.last_lap) {
-            return '';
-        }
-        if (fastest && fastest.number === car.number && Math.abs(fastest.time - car.last_lap) < 1e-9) {
-            return 'is-purple';
-        }
-        return Math.abs(car.best_lap - car.last_lap) < 1e-9 ? 'is-green' : 'is-yellow';
-    }
-
     function renderMap(data) {
         if (!trackLength || data.cars.length === 0) {
             return;
@@ -677,7 +809,9 @@ function initializeHomePage() {
             setMeter(card.fuelBar, card.fuelText, car.fuel_level, LOW_FUEL);
             card.radios.forEach(radio => {
                 radio.checked = Number(radio.value) === car.push_tire;
+                radio.disabled = Boolean(car.auto_strategy);
             });
+            card.strategy.classList.toggle('is-auto', Boolean(car.auto_strategy));
         });
     }
 
@@ -730,6 +864,153 @@ function initializeHomePage() {
         }
     }
 
+    // ---- Right-side tabs: Play, Log, Brief ----
+
+    const rightSide = document.querySelector('.side-right');
+    const playPanel = document.getElementById('panel-play');
+    const tabs = [...document.querySelectorAll('.tab')];
+    let activeTab = 'play';
+
+    // Log and Brief take the same height as the two player cards
+    function measurePanels() {
+        if (!playPanel.hidden && playPanel.offsetHeight) {
+            rightSide.style.setProperty('--panel-height', `${playPanel.offsetHeight}px`);
+        }
+    }
+
+    function showTab(name) {
+        measurePanels();
+        activeTab = name;
+        localStorage.setItem('rightTab', name);
+        tabs.forEach(tab => {
+            const on = tab.dataset.tab === name;
+            tab.setAttribute('aria-selected', String(on));
+            document.getElementById(`panel-${tab.dataset.tab}`).hidden = !on;
+        });
+        refitMarquees();
+        if (raceData) {
+            renderLog(raceData, true);
+            renderBrief(raceData);
+        }
+    }
+
+    tabs.forEach(tab => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
+    window.addEventListener('resize', measurePanels);
+
+    // ---- Race log ----
+
+    const raceLog = document.getElementById('race-log');
+    const logOptions = [...document.querySelectorAll('.mini-option')];
+    let logFilter = 'all';
+    let loggedCount = -1;
+
+    logOptions.forEach(option => option.addEventListener('click', () => {
+        logFilter = option.dataset.filter;
+        logOptions.forEach(other => other.setAttribute('aria-pressed', String(other === option)));
+        if (raceData) {
+            renderLog(raceData, true);
+        }
+    }));
+
+    function renderLog(data, force = false) {
+        const events = data.events || [];
+        if (activeTab !== 'log' || (!force && events.length === loggedCount)) {
+            return;
+        }
+        loggedCount = events.length;
+        const slots = new Map(data.cars.map(car => [car.number, car.ai_or_player]));
+        const shown = events.filter(event => logFilter === 'all' || event.player).slice().reverse();
+
+        raceLog.replaceChildren(...shown.map(event => {
+            const item = el('li', `log-item kind-${event.kind}`);
+            if (event.player) {
+                item.classList.add('is-player', `player-${slots.get(event.car)}`);
+            }
+            item.append(el('span', 'log-lap', `L${event.lap}`), el('span', 'log-dot'), el('span', 'log-text', event.text));
+            return item;
+        }));
+        if (!shown.length) {
+            raceLog.append(el('li', 'log-empty', logFilter === 'all' ? 'Nothing yet.' : 'Nothing about your cars yet.'));
+        }
+    }
+
+    // ---- Race brief ----
+
+    const brief = document.getElementById('race-brief');
+
+    function briefRow(label, value, valueClass = '') {
+        const row = el('div', 'brief-row');
+        row.append(el('span', 'brief-label', label));
+        const cell = el('span', `brief-value ${valueClass}`);
+        (Array.isArray(value) ? value : [value]).forEach(part => cell.append(part));
+        row.append(cell);
+        return row;
+    }
+
+    function renderBrief(data) {
+        if (activeTab !== 'brief' || !data.track) {
+            return;
+        }
+        const lapsToGo = Math.max(0, data.lap_count - data.lap + 1);
+        const fastest = data.fastest_lap;
+        const events = data.events || [];
+        const weather = data.track.weather;
+        const flag = el('span', 'flag-chip', { green: 'Green', yellow: 'Yellow', checkered: 'Finish' }[data.flag] || data.flag);
+        flag.dataset.flag = data.flag;
+
+        const race = el('section', 'brief-section');
+        race.append(
+            el('h3', 'brief-heading', 'Race'),
+            briefRow('Track', `${data.track.short} · ${data.track.series}`),
+            briefRow('Weather', `${weather.condition}, ${weather.temperature}° · ${weather.surface}`, weather.surface === 'Wet' ? 'is-cyan' : ''),
+            briefRow('Lap', `${Math.min(data.lap, data.lap_count)} / ${data.lap_count} · ${lapsToGo} to go`),
+            briefRow('Flag', flag),
+            briefRow('Leader', data.cars[0].name),
+            briefRow('Fastest lap', fastest ? `${fastest.time.toFixed(3)} · ${fastest.name}` : '--', fastest ? 'is-purple' : ''),
+            briefRow('Crashes', String(events.filter(event => event.kind === 'crash').length), 'is-red'),
+            briefRow('Pit stops', String(events.filter(event => event.kind === 'pit' || event.kind === 'penalty').length), 'is-blue')
+        );
+
+        const sections = [race];
+        const { gapOf } = timingContext(data.cars);
+        data.cars
+            .map((car, index) => ({ car, place: index + 1 }))
+            .filter(({ car }) => isPlayer(car))
+            .sort((a, b) => a.car.ai_or_player - b.car.ai_or_player)
+            .forEach(({ car, place }) => {
+                const onBoard = Math.min(car.tire_laps, car.fuel_laps);
+                const stopsNeeded = onBoard >= lapsToGo ? 0 : Math.ceil((lapsToGo - onBoard) / Math.max(1, car.stint_laps));
+                const plan = stopsNeeded === 0
+                    ? ['Can finish without stopping', 'is-green']
+                    : [`Stop in ~${onBoard} laps · ${stopsNeeded} more stop${stopsNeeded > 1 ? 's' : ''}`, onBoard <= 3 ? 'is-red' : 'is-yellow'];
+
+                const section = el('section', `brief-section player-${car.ai_or_player}`);
+                const heading = el('h3', 'brief-heading brief-player');
+                heading.append(el('span', 'brief-place', `P${place}`), el('span', 'brief-name', car.name));
+                section.append(
+                    heading,
+                    briefRow('Gap', place === 1 ? 'Leader' : `+${gapOf(car).toFixed(2)}`, place === 1 ? 'is-green' : ''),
+                    briefRow('Stops made', String(car.stops), 'is-blue'),
+                    briefRow('Best lap', car.best_lap ? car.best_lap.toFixed(3) : '--', 'is-green'),
+                    briefRow('Last lap', car.last_lap ? car.last_lap.toFixed(3) : '--', lapColor(car, fastest)),
+                    briefRow('Push', `Level ${car.push_tire}`),
+                    briefRow('Tires', `${car.tire_life.toFixed(0)}% · ~${car.tire_laps} laps`, healthClass(car.tire_life, 50, 25)),
+                    briefRow('Fuel', `${car.fuel_level.toFixed(0)}% · ~${car.fuel_laps} laps`, healthClass(car.fuel_level, 40, 15)),
+                    briefRow('Plan', plan[0], plan[1])
+                );
+                sections.push(section);
+            });
+
+        const auto = el('section', 'brief-section');
+        auto.append(
+            briefRow('Auto-pit', autoPit ? 'On' : 'Off', autoPit ? 'is-green' : ''),
+            briefRow('Auto-strategy', autoStrategy ? 'On' : 'Off', autoStrategy ? 'is-green' : '')
+        );
+        sections.push(auto);
+
+        brief.replaceChildren(...sections);
+    }
+
     // ---- Server calls ----
 
     async function refresh() {
@@ -753,6 +1034,7 @@ function initializeHomePage() {
             return;
         }
         lapInFlight = true;
+        hidePause();
         try {
             await postJSON('/api/race/lap', { laps });
             pittedThisLap.clear();
@@ -773,6 +1055,7 @@ function initializeHomePage() {
         }
         pittedThisLap.add(card.number);
         feedAlert = '';
+        hidePause();
         try {
             await postJSON('/api/race/pit', { number: card.number });
             await refresh();
@@ -791,15 +1074,43 @@ function initializeHomePage() {
     }
 
     // ---- Auto-play ----
-    // Runs laps on a timer and pauses when a player car runs low on tires or fuel.
+    // Runs laps on a timer. When a player car runs low on tires or fuel it either
+    // pits by itself (Auto-pit on) or pauses with a prompt to pit and carry on.
 
     let autoPlaying = false;
     let autoPlayTimer = null;
+    let autoPit = localStorage.getItem('autoPit') === 'true';
+    let pendingLow = [];
+    const autoPitButton = document.getElementById('autopit-button');
+    const pauseToast = document.getElementById('pause-toast');
+
+    let autoStrategy = localStorage.getItem('autoStrategy') === 'true';
+    const autoStrategyButton = document.getElementById('autostrategy-button');
+
+    function showAutoStrategy() {
+        autoStrategyButton.setAttribute('aria-pressed', String(autoStrategy));
+        autoStrategyButton.textContent = autoStrategy ? 'Auto-strategy on' : 'Auto-strategy';
+    }
+
+    // The server holds the setting per car; bring it in line with the switch
+    async function syncAutoStrategy() {
+        const cars = raceData ? raceData.cars.filter(isPlayer) : [];
+        if (cars.some(car => Boolean(car.auto_strategy) !== autoStrategy)) {
+            await postJSON('/api/race/auto_strategy', { enabled: autoStrategy });
+            await refresh();
+        }
+    }
+
+    function showAutoPit() {
+        autoPitButton.setAttribute('aria-pressed', String(autoPit));
+        autoPitButton.textContent = autoPit ? 'Auto-pit on' : 'Auto-pit';
+    }
 
     function startAutoPlay() {
+        hidePause();
         autoPlaying = true;
         autoPlayButton.setAttribute('aria-pressed', 'true');
-        autoPlayButton.textContent = '❚❚ Pause';
+        autoPlayButton.textContent = '\u275A\u275A Pause';
         document.body.classList.add('racing');
         autoPlayStep();
     }
@@ -808,7 +1119,7 @@ function initializeHomePage() {
         autoPlaying = false;
         clearTimeout(autoPlayTimer);
         autoPlayButton.setAttribute('aria-pressed', 'false');
-        autoPlayButton.textContent = '▶ Auto Play';
+        autoPlayButton.textContent = '\u25B6 Auto Play';
         document.body.classList.remove('racing');
     }
 
@@ -820,34 +1131,62 @@ function initializeHomePage() {
         if (!autoPlaying) {
             return;
         }
-        const warning = lowLevelWarning();
-        if (warning) {
+        const low = lowCars();
+        if (low.length && autoPit) {
+            await pitCars(low);
+        } else if (low.length) {
             stopAutoPlay();
-            showFeedAlert(`Paused: ${warning}`);
+            showPause(low);
             return;
         }
         autoPlayTimer = setTimeout(autoPlayStep, AUTO_PLAY_DELAY_MS);
     }
 
-    // Warns once per stint when a player car's tires or fuel run low
-    function lowLevelWarning() {
-        const warnings = [];
-        playerCards.forEach(({ car }) => {
+    // Player cars that just ran low, once per stint. A car that can reach the
+    // flag on what it has left doesn't count.
+    function lowCars() {
+        const lapsToGo = raceData ? raceData.lap_count - raceData.lap + 1 : Infinity;
+        const low = [];
+        playerCards.forEach(card => {
+            const car = card.car;
             if (!car) {
                 return;
             }
+            const canFinish = Math.min(car.tire_laps, car.fuel_laps) >= lapsToGo;
             [['tire', car.tire_life, LOW_TIRE, 'tires'], ['fuel', car.fuel_level, LOW_FUEL, 'fuel']]
-                .forEach(([kind, value, low, label]) => {
+                .forEach(([kind, value, limit, label]) => {
                     const key = `${car.number}-${kind}`;
-                    if (value > low) {
+                    if (value > limit) {
                         warned.delete(key);
-                    } else if (!warned.has(key)) {
+                    } else if (!warned.has(key) && !canFinish) {
                         warned.add(key);
-                        warnings.push(`${car.name}'s ${label} at ${value.toFixed(0)}%`);
+                        low.push({ card, text: `${car.name}'s ${label} at ${value.toFixed(0)}%` });
                     }
                 });
         });
-        return warnings.join(', ');
+        return low;
+    }
+
+    async function pitCars(low) {
+        const cards = [...new Set(low.map(item => item.card))];
+        for (const card of cards) {
+            if (!pittedThisLap.has(card.number)) {
+                pittedThisLap.add(card.number);
+                await postJSON('/api/race/pit', { number: card.number });
+            }
+        }
+        await refresh();
+    }
+
+    function showPause(low) {
+        pendingLow = low;
+        document.getElementById('pause-text').textContent = low.map(item => item.text).join(' · ');
+        pauseToast.hidden = false;
+        document.getElementById('toast-pit-button').focus({ preventScroll: true });
+    }
+
+    function hidePause() {
+        pauseToast.hidden = true;
     }
 
     // Any manual lap control takes over from auto-play
@@ -911,6 +1250,26 @@ function initializeHomePage() {
     // ---- Wire up ----
 
     autoPlayButton.addEventListener('click', () => (autoPlaying ? stopAutoPlay() : startAutoPlay()));
+    autoStrategyButton.addEventListener('click', async () => {
+        autoStrategy = !autoStrategy;
+        localStorage.setItem('autoStrategy', String(autoStrategy));
+        showAutoStrategy();
+        await syncAutoStrategy();
+    });
+    autoPitButton.addEventListener('click', () => {
+        autoPit = !autoPit;
+        localStorage.setItem('autoPit', String(autoPit));
+        showAutoPit();
+        if (raceData) {
+            renderBrief(raceData);
+        }
+    });
+    document.getElementById('toast-pit-button').addEventListener('click', async () => {
+        hidePause();
+        await pitCars(pendingLow);
+        startAutoPlay();
+    });
+    document.getElementById('toast-continue-button').addEventListener('click', startAutoPlay);
     document.getElementById('lap-button').addEventListener('click', manual(() => advanceLap(1)));
     document.getElementById('lapx10-button').addEventListener('click', manual(() => advanceLap(10)));
     document.getElementById('skip-button').addEventListener('click', manual(skipToFinalLap));
@@ -938,7 +1297,17 @@ function initializeHomePage() {
     });
 
     startClock();
-    refresh();
+    showAutoPit();
+    showAutoStrategy();
+    measurePanels();
+    if (document.fonts) {
+        document.fonts.ready.then(measurePanels);
+    }
+    const savedTab = localStorage.getItem('rightTab');
+    if (savedTab && savedTab !== 'play' && document.getElementById(`panel-${savedTab}`)) {
+        showTab(savedTab);
+    }
+    refresh().then(syncAutoStrategy);
 }
 
 // ---------------------------------------------------------------------------
@@ -947,17 +1316,14 @@ function initializeHomePage() {
 
 function initializeEndPage() {
     const fillStandings = createStandings(document.getElementById('end-standings-table-body'), [
-        { value: car => car.number },
-        { value: car => car.name },
-        { value: car => car.to_leader.toFixed(2), numeric: true },
-        { value: car => car.total_race_time.toFixed(1), numeric: true }
+        COLUMNS.position, COLUMNS.car, COLUMNS.driver, COLUMNS.gap, COLUMNS.total
     ]);
 
     document.getElementById('reset-button-2').addEventListener('click', resetAndGoToSetup);
 
     getJSON('/api/race')
         .then(data => {
-            fillStandings(data.cars);
+            fillStandings(data.cars, { ...timingContext(data.cars), fastest: data.fastest_lap });
 
             const winner = data.cars[0];
             if (winner) {

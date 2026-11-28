@@ -120,6 +120,7 @@ def get_race_state():
     """Return the current state of the race using the actual race object."""
     cars_data = []
     for car in race.cars:
+        tire_laps, fuel_laps, stint_laps = car.laps_left()
         cars_data.append({
             "name": car.name,
             "number": car.number,
@@ -130,7 +131,12 @@ def get_race_state():
             "ai_or_player": car.ai_or_player,
             "push_tire": car.push_tire if not isinstance(car, AI) else None,
             "last_lap": car.last_lap_time or None,
-            "best_lap": car.best_lap_time
+            "best_lap": car.best_lap_time,
+            "stops": car.pit_stops,
+            "tire_laps": tire_laps,
+            "fuel_laps": fuel_laps,
+            "stint_laps": stint_laps,
+            "auto_strategy": car.auto_strategy
         })
 
     # Sort cars_data by 'total_race_time'
@@ -141,7 +147,7 @@ def get_race_state():
         "lap": race.lap,
         "lap_count": race.lap_count,
         "finished": race.is_finished(),
-        "events": race.events[-30:],
+        "events": race.events,
         "track": race.track,
         "fastest_lap": race.fastest_lap,
         "flag": race.flag(),
@@ -202,6 +208,29 @@ def update_push_level():
 
     car_to_push.edit_push(push_level)
     return jsonify({"message": f"Car {car_to_push.number} push level updated to {push_level}"})
+
+# API route to turn auto-strategy on or off for the player cars
+@app.route('/api/race/auto_strategy', methods=['POST'])
+def set_auto_strategy():
+    """
+    Turns auto-strategy on or off. Body: {"enabled": true}, and optionally {"number": 2}
+    for one car; without a number it applies to both player cars.
+    """
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data.get("enabled"), bool):
+        return jsonify({"error": "enabled must be true or false"}), 400
+
+    if "number" in data:
+        car, error = get_player_car(data)
+        if error:
+            return error
+        cars = [car]
+    else:
+        cars = [car for car in race.cars if not isinstance(car, AI)]
+
+    for car in cars:
+        car.auto_strategy = data["enabled"]
+    return jsonify({"message": f"Auto-strategy {'on' if data['enabled'] else 'off'}", "cars": [car.number for car in cars]})
 
 # API route to simulate a pit stop for non-AI cars
 @app.route('/api/race/pit', methods=['POST'])

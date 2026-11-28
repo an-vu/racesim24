@@ -9,11 +9,12 @@ It is built with Flask and plain JavaScript.
 ## How the Game Works
 
 1. Pick profile pictures and a track, then press **Start Race**. Each player gets a suggested name mixed from racing legends (shuffle for another, or type your own). The AI drivers get mixed legend names too.
-2. Press **Auto Play** to run the race, or **Advance Lap** to go one lap at a time. Auto-play pauses when a player car runs low on tires or fuel, so you can decide when to pit. **Advance Lap x10** and **Skip to Final Lap** move faster.
-3. Manage each car from its control card:
+2. Press **Auto Play** to run the race, or **Advance Lap** to go one lap at a time. Auto-play pauses when a player car runs low on tires or fuel and offers **Pit & continue**; turn on **Auto-pit** to have it pit for you without stopping, and **Auto-strategy** to have it pick the push level every lap. **Advance Lap x10** and **Skip to Final Lap** move faster.
+3. On the right, **Play** has the car controls, **Log** lists everything that has happened, and **Brief** sums up the race and each car's plan.
+4. Manage each car from its control card:
    - **Strategy** runs from 1 (conserve) to 5 (attack). Higher levels are faster per lap but wear the tires sooner, so they need more pit stops: about 4 stops at level 1 and 8 at level 5.
    - **Pit** refills fuel and fits new tires. It costs 40 seconds.
-4. After the final lap the results page shows the winner, where each player finished, and the full standings.
+5. After the final lap the results page shows the winner, where each player finished, and the full standings.
 
 Every strategy level can win. The trick is spreading your stops evenly so that the last stint ends at the flag.
 
@@ -80,6 +81,7 @@ The tests cover the race engine (`tests/test_race.py`) and the Flask routes (`te
 | POST | `/api/race/lap` | Advance one lap, or several with `{"laps": 10}` |
 | POST | `/api/race/strategy` | Set a player car's push level. Body: `{"number": 2, "push_level": 4}` |
 | POST | `/api/race/pit` | Pit a player car. Body: `{"number": 2}` |
+| POST | `/api/race/auto_strategy` | Let the planner pick push levels. Body: `{"enabled": true}`, optionally with `"number"` for one car |
 | POST | `/api/race/reset` | Clear the race |
 | GET | `/api/map` | Per-car lap times and positions |
 

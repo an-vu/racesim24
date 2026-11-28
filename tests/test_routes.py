@@ -134,7 +134,9 @@ def test_race_feed(client):
 
     events = client.get('/api/race').get_json()["events"]
     assert events[0]["text"] == "Green flag"
-    assert {"lap": 1, "text": "Ann pitted", "kind": "pit", "player": True} in events
+    assert {"lap": 1, "text": "Ann pitted", "kind": "pit", "car": 2, "player": True} in events
+    ann = next(car for car in client.get('/api/race').get_json()["cars"] if car["number"] == 2)
+    assert ann["stops"] == 1
 
 def test_race_has_track_and_weather(client):
     """Every race is set at a track, with race-day weather."""
@@ -183,3 +185,17 @@ def test_race_state_has_timing(client):
     data = client.get('/api/race').get_json()
     assert data["fastest_lap"]["time"] > 0
     assert all(car["last_lap"] > 0 and car["best_lap"] <= car["last_lap"] for car in data["cars"])
+
+def test_auto_strategy_route(client):
+    """Auto-strategy can be switched on for both player cars or for one."""
+    start(client)
+    assert client.post('/api/race/auto_strategy', json={"enabled": True}).status_code == 200
+    players = [car for car in client.get('/api/race').get_json()["cars"] if car["ai_or_player"] != 3]
+    assert all(car["auto_strategy"] for car in players)
+
+    assert client.post('/api/race/auto_strategy', json={"enabled": False, "number": 3}).status_code == 200
+    by_number = {car["number"]: car for car in client.get('/api/race').get_json()["cars"]}
+    assert by_number[2]["auto_strategy"] and not by_number[3]["auto_strategy"]
+
+    assert client.post('/api/race/auto_strategy', json={"enabled": "yes"}).status_code == 400
+    assert client.post('/api/race/auto_strategy', json={"enabled": True, "number": 11}).status_code == 404
