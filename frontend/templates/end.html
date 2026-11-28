@@ -1,37 +1,30 @@
 {% extends "base.html" %}
 
-{% block title %}Result - NASCAR Manager '24{% endblock %}
+{% block title %}Result - RaceSim 24{% endblock %}
+{% block page_id %}end-page{% endblock %}
 
 {% block content %}
-<body id="end-page">
-    <div class="card">
-        <label class="card-label">Finished!</label>
-        
-        <h3 id="winner">Winner: TBD</h3>
+<main class="stack">
+    <section class="card end-card">
+        <h2 class="card-title">Finished!</h2>
 
-        <br><p>Here are the standings:</p><br>
+        <p id="winner" class="winner">Winner: --</p>
+        <p id="player-finishes" class="player-finishes"></p>
 
-        <div class="container" style="display: flex; gap: 20px;">
-            <table class="standings-table" id="end-standings">
-                <thead>
-                    <tr>
-                        <th>Position</th>
-                        <th>Car #</th>
-                        <th>Driver</th>
-                        <th>To Leader</th>
-                        <th>Total</th>
-                    </tr>
-                </thead>
-                <tbody id="end-standings-table-body">
-                    <!-- Rows will be generated here by JavaScript -->
-                </tbody>
-            </table>
-        </div>
-        
-        <br>
-        <div>
-            <button id="reset-button-2" class="button secondary-button">New Game?</button>
-        </div>
-    </div>
-</body>
+        <table class="standings-table">
+            <thead>
+                <tr>
+                    <th>Pos</th>
+                    <th>Car</th>
+                    <th>Driver</th>
+                    <th class="num">To Leader</th>
+                    <th class="num">Total</th>
+                </tr>
+            </thead>
+            <tbody id="end-standings-table-body"></tbody>
+        </table>
+
+        <button id="reset-button-2" class="btn btn-primary">New Game</button>
+    </section>
+</main>
 {% endblock %}

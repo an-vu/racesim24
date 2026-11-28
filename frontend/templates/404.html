@@ -1,16 +1,15 @@
 {% extends "base.html" %}
 
 {% block title %}🐒{% endblock %}
+{% block page_id %}not-found-page{% endblock %}
 
 {% block content %}
-<body id="404-page">
-    <div class="card" style="text-align: center;">
-        <label class="card-label" style="display: block; margin-bottom: 20px;">Oops!</label>
-        <h1 class="title-404" style="font-size: 24px; margin: auto;">404 👉👈</h1>
-        <h2 class="message-404" style="font-size: 21px; margin: auto;">The race track is not here...</h2>
-        <h3 style="font-size: 18px; display: inline; margin-right: 5px;">Country roads, take me</h3>
-            <a href="{{ url_for('setup') }}" class="button secondary-button" style="font-size: 18px; text-decoration: none;">Home</a>
-        <h3 style="font-size: 18px; display: inline; margin-left: 5px;">...</h3>
-    </div>
-</body>
+<main class="stack">
+    <section class="card not-found-card">
+        <h2 class="card-title">Oops!</h2>
+        <p class="not-found-code">404 👉👈</p>
+        <p>The race track is not here...</p>
+        <p>Country roads, take me <a href="{{ url_for('setup') }}" class="btn btn-primary">Home</a></p>
+    </section>
+</main>
 {% endblock %}

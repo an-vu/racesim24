@@ -1,7 +1,12 @@
 """ Module that imports the Car and AI classed to run the races """
 
 import random
+from backend.car import FORCED_PIT_PENALTY
 from backend.car_ai import AI
+
+CRASH_CHANCE_IN_1000 = 20  # rolls of 0-20 out of 0-1000: about 2% per lap, 5 or 6 crashes a race
+CAUTION_GAP_KEPT = 0.5  # a crash halves every gap in the field...
+CAUTION_MIN_GAP = 0.5  # ...but cars never end up closer than half a second
 
 class Race:
     """
@@ -26,6 +31,24 @@ class Race:
         self.standings = [] # sorted list of cars
         self.lap_data = {} # init dictionary for lap data
         self.starting_gaps = [i * 0.2 for i in range(16)]
+        self.events = [] # race feed: crashes, pit stops, penalties
+
+    def log_event(self, lap, text, kind, car=None):
+        """
+        Records something that happened in the race, for the dashboard's race feed.
+
+        Args:
+            lap (int): The lap it happened on.
+            text (str): What happened, e.g. "CHA crashed".
+            kind (str): "start", "crash", "pit" or "penalty".
+            car (Car or AI, optional): The car involved, used to flag player cars.
+        """
+        self.events.append({
+            "lap": lap,
+            "text": text,
+            "kind": kind,
+            "player": car is not None and not isinstance(car, AI)
+        })
 
     def add_car(self, car):
         """
@@ -63,7 +86,8 @@ class Race:
 
         for i in range(1, len(sorted_cars)):
             car = sorted_cars[i]
-            gap_ahead = sorted_cars[i-1].total_race_time - car.total_race_time
+            # Seconds this car is behind the car directly ahead of it
+            gap_ahead = car.total_race_time - sorted_cars[i-1].total_race_time
             # If force_dirty_air is True, skip probability calculation and apply 100% dirty air
             if force_dirty_air:
                 seconds_of_dirty_air = 40  # Maximum dirty air penalty applied
@@ -72,12 +96,7 @@ class Race:
                 # print(f"Force Dirty air effect: {seconds_of_dirty_air} seconds applied to {car.name}")
             else:
                 if gap_ahead <= 0.4:
-                    # Still close but less intense dirty air effect
-                    odds_of_pass = (sorted_cars[i-1].defending + abs(car.passing)) / 2
-                    odds_no_pass = abs(int((3 - odds_of_pass) * 100))  # Smaller range for less intense effect
-                    seconds_of_dirty_air = int(random.randint(0, odds_no_pass) / 2) / 100
-                    updates_needed[car.number] = seconds_of_dirty_air
-                    # print(f"Moderate dirty air effect: {seconds_of_dirty_air} seconds applied to {car.name}")
+                    updates_needed[car.number] = random.uniform(0, self.max_dirty_air(car, sorted_cars[i-1]))
 
                 else:
                     updates_needed[car.number] = 0
@@ -90,6 +109,21 @@ class Race:
 
 
 
+    @staticmethod
+    def max_dirty_air(car, car_ahead):
+        """
+        The most time a car can lose in one lap stuck behind the car ahead.
+
+        A good passer loses less, a good defender ahead costs more, and pushing
+        harder than the car ahead helps get by.
+
+        Returns:
+            float: Seconds, between 0.05 and 0.8.
+        """
+        skill = car.passing + car_ahead.defending  # defending ratings are negative
+        push_edge = car.push_tire - car_ahead.push_tire
+        return min(0.8, max(0.05, 0.5 - 0.02 * skill - 0.08 * push_edge))
+
     def get_standings(self):
         """
         Returns the current race standings by sorting the cars based on their total race time.
@@ -100,30 +134,35 @@ class Race:
         self.cars.sort(key=lambda car: car.total_race_time)
         return self.cars
 
-    def update_ai_push(self): # needs work
+    def update_ai_push(self):
         """
         Adjusts the push level of AI-controlled cars based on their strategy and race conditions.
-        This method checks if AI cars should increase their push level based on available tire life 
-        or their proximity to other cars.
+        Each AI car runs the push level its strategy picked, and goes one level harder when it has
+        tire life to spare or another car is within 0.4 seconds ahead or behind.
         """
 
-        #meant to go before lap is run [avg_lap_time_for_strat, stops, laps_per_stint, push_avalible, init_push_level]
+        # Runs before the lap. strategy = [avg_lap_time_for_strat, stops, laps_per_stint, push_avalible, init_push_level]
         sorted_cars = sorted(self.cars, key=lambda car: car.total_race_time)
+        last_slot = len(sorted_cars) - 1
         for slot, car in enumerate(sorted_cars):
-            # Call check_pit_stop() for AI cars before updating push level
-            if isinstance(car, AI):
-                car.check_pit_stop()  # Check if the AI car needs to pit
-                if car.strategy[4] != 5:
-                    if car.strategy[3] > car.strategy[2]:
-                        car.edit_push(car.strategy[4] + 1)
-                    elif slot != 0:
-                        if car.total_race_time - sorted_cars[slot - 1].total_race_time < 0.4 and car.strategy[3] > 0:
-                            car.edit_push(car.strategy[4] + 1)
-                    elif slot != 3:
-                        if sorted_cars[slot + 1].total_race_time - car.total_race_time < 0.4 and car.strategy[3] > 0:
-                            car.edit_push(car.strategy[4] + 1)
-                    else:
-                        car.edit_push(car.strategy[4])
+            if not isinstance(car, AI):
+                continue
+
+            if car.check_pit_stop():  # Check if the AI car needs to pit
+                self.log_event(self.lap, f"{car.name} pitted", "pit", car)
+
+            base_push = car.strategy[4]
+            push_available = car.strategy[3]
+            push = base_push
+
+            # Step up one level when there are spare tires to burn or when racing wheel to wheel
+            if base_push < 5 and push_available > 0:
+                close_ahead = slot > 0 and car.total_race_time - sorted_cars[slot - 1].total_race_time < 0.4
+                close_behind = slot < last_slot and sorted_cars[slot + 1].total_race_time - car.total_race_time < 0.4
+                if push_available > car.strategy[2] or close_ahead or close_behind:
+                    push = base_push + 1
+
+            car.edit_push(push)
 
 
 
@@ -145,12 +184,15 @@ class Race:
         """
         Advances the race by one lap, updating the AI push levels and recalculating dirty air effects.
         """
+        lap_run = self.lap
         self.update_ai_push()
         self.advance_lap()
         self.calc_dirty_air()
         for car in self.cars:
-            car.force_pit()
-        self.maybe_crash()
+            reason = car.force_pit()
+            if reason:
+                self.log_event(lap_run, f"{car.name} {reason}, {FORCED_PIT_PENALTY}s penalty", "penalty", car)
+        self.maybe_crash(lap_run)
         self.get_best_time()
         self.map_helper()
 
@@ -163,6 +205,15 @@ class Race:
             bool: True if the current lap is greater than or equal to the total lap count, False otherwise.
         """
         return self.lap >= self.lap_count
+
+    def is_finished(self):
+        """
+        Checks whether every lap of the race has been run.
+
+        Returns:
+            bool: True once the final lap has been completed, False otherwise.
+        """
+        return self.lap > self.lap_count
 
     def map_helper(self):
         """
@@ -193,54 +244,47 @@ class Race:
 
     def crash(self):
         """
-        When a crash happens bring the cars closer together and move the crashed car to last.
+        When a crash happens the field closes up behind the caution: every gap to the car
+        ahead is cut in half, down to a minimum of half a second. The order stays the same.
         """
-
-        increment = 0.5
         standings = self.get_standings()
-        best_time = standings[0].total_race_time
-        current_time = best_time
+        new_times = [standings[0].total_race_time] if standings else []  # Leader keeps their time
 
-        # Update each car's time, starting from the leader
-        for i, car in enumerate(standings):
-            if i == 0:
-                # Leader keeps their best time
-                car.total_race_time = best_time
-            else:
-                # Each subsequent car is spaced by increment more than the previous
-                current_time += increment
-                car.total_race_time = current_time
+        for ahead, car in zip(standings, standings[1:]):
+            gap = car.total_race_time - ahead.total_race_time
+            new_times.append(new_times[-1] + max(CAUTION_MIN_GAP, gap * CAUTION_GAP_KEPT))
 
-    def maybe_crash(self):
+        for car, new_time in zip(standings, new_times):
+            car.total_race_time = new_time
+
+    def maybe_crash(self, lap=None):
         """
-        Makes a car crash?
+        Rolls for a crash (about 2% chance per lap). A crash halves the gaps in the field and
+        drops the crashed car to last place, one second behind everyone else.
+
+        Args:
+            lap (int, optional): The lap to log the crash under. Defaults to the current lap.
         """
+        if not self.cars:
+            return
+
         is_crash = random.randint(0,1000)
 
-        if is_crash <= 50: # 5% Chance of crash
+        if is_crash <= CRASH_CHANCE_IN_1000:
 
             # Choose which car it happened to
-            crashed_index = random.randint(0, 15)
+            crashed_index = random.randint(0, len(self.cars) - 1)
 
             crashed_car = self.cars[crashed_index]
-            print(f"CRASH! {crashed_car.name} crashed!")
+            self.log_event(self.lap if lap is None else lap, f"{crashed_car.name} crashed", "crash", crashed_car)
             # Call the crash method to reposition and tighten the pack
             self.crash()
 
-            # After crash() has recalibrated times, apply additional logic:
-            # Move the crashed car to last place
-            # First, sort by updated times
-            self.get_standings()
+            # Move the crashed car to last place, one second behind the rest of the field
+            other_times = [car.total_race_time for car in self.cars if car is not crashed_car]
+            crashed_car.total_race_time = max(other_times, default=crashed_car.total_race_time) + 1
 
-            # Ensure the crashed car is placed at the end
-            # Remove it from its current position and re-insert at the end
-            self.cars.remove(crashed_car)
-            self.cars.append(crashed_car)
-
-            # Add penalty to crashed car
-            crashed_car.total_race_time = self.cars[len(self.cars)-1].total_race_time + 1
-
-            # Re-sort after adjustments if needed
+            # Re-sort after adjustments
             self.get_standings()
 
 
@@ -256,6 +300,7 @@ def restart(race_instance):
     race_instance.cars = []
     race_instance.standings = []
     race_instance.lap_data = {} # init dictionary for lap data
+    race_instance.events = []
     race_instance.starting_gaps = [i * 0.2 for i in range(16)] # re init for reset
     print("Race has been reset.")
 

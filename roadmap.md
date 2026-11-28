@@ -1,4 +1,4 @@
-# Roadmap for NASCAR Manager '24
+# Roadmap for RaceSim 24
 
 ## v1.0 - **Public Release** ✅
 - Initial release with core gameplay functionality.
@@ -13,11 +13,18 @@
 
 ---
 
+## v1.1.1 - **Revival Fixes** ✅
+- Make the game playable from start to finish again (November 2026).
+- Fix dirty air, crashes, AI push levels, and the race running past the final lap.
+- Details in `changelog.md`.
+
+---
+
 ## v1.2 - **Frontend Cleanup**
 - Improve and finalize UI for:
   - `404.html`
-  - `about.html`
   - `end.html`
+- ✅ `about.html` was removed and folded into `home.html`.
 
 ---
 
@@ -29,13 +36,15 @@
 ## v1.4 - **Lap Controls**
 - Add advanced lap-switching options:
   - **Go Back** to previous laps.
-  - **Skip to Final Lap** button.
-  - **Advance Lap x10** button for faster progression.
+  - ✅ **Skip to Final Lap** button.
+  - ✅ **Advance Lap x10** button for faster progression.
 
 ---
 
 ## v1.5 - **Stability Update**
 - Refactor and optimize CI/CD pipelines.
+  - ✅ Tests run on GitHub Actions.
+  - Image build and deploy are not set up on GitHub.
 - Finalize Docker configurations for seamless deployment.
 
 ---
@@ -47,6 +56,7 @@
 
 ## v1.7 - **Save/Load Feature**
 - Introduce game save and load functionality to preserve player progress.
+- ✅ Export the standings to CSV.
 
 ---
 

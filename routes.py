@@ -2,17 +2,38 @@
 
 """ Module to run the flask api """
 
-import csv, random
-from flask import Flask, render_template, jsonify, request, send_from_directory
+import csv, os, random
+from flask import Flask, render_template, jsonify, redirect, request, send_from_directory, url_for
 from backend.car import Car
 from backend.car_ai import AI
 from backend.race import Race, restart
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+AI_CAR_INFO = os.path.join(BASE_DIR, "ai_car_info.csv")
+PLAYER_CAR_NUMBERS = (2, 3)
 
 app = Flask(__name__,  template_folder="frontend/templates", static_folder="frontend/static")
 
 # Initialize the actual race instance
 race = Race()
-list_car_numbers = [] # Define global variable to store non-AI car numbers
+
+def get_player_car(data):
+    """
+    Look up the player car named by the 'number' field of a request body.
+
+    Returns:
+        tuple: (car, None) when found, otherwise (None, error response).
+    """
+    try:
+        car_number = int(data.get('number'))
+    except (TypeError, ValueError):
+        return None, (jsonify({"error": "A car number is required"}), 400)
+
+    for car in race.cars:
+        if car.number == car_number and not isinstance(car, AI):
+            return car, None
+
+    return None, (jsonify({"error": f"Car {car_number} not found or is an AI car"}), 404)
 
 @app.route('/favicon.ico')
 def favicon():
@@ -21,11 +42,20 @@ def favicon():
 
 @app.route('/initialize_race', methods=['POST'])
 def initialize_race():
-    """ Function to start the race by adding AI cars and player cars """
+    """ Function to start a fresh race by adding AI cars and player cars """
+
+    data = request.get_json(silent=True) or {}
+    player1_name = (data.get("player1_name") or "").strip()
+    player2_name = (data.get("player2_name") or "").strip()
+    if not player1_name or not player2_name:
+        return jsonify({"status": "error", "message": "Both player names are required"}), 400
+
+    # Always start from a clean race, so pressing START twice can't stack a second field on top
+    restart(race)
 
     cars = []
     # Load AI cars from CSV
-    with open("ai_car_info.csv", mode="r", encoding="utf-8-sig") as file:
+    with open(AI_CAR_INFO, mode="r", encoding="utf-8-sig") as file:
         reader = csv.reader(file)
         next(reader)
         for row in reader:
@@ -41,22 +71,16 @@ def initialize_race():
             ai_car = AI(name, number, fast_lap_time, passing, defending, race, 3)
             cars.append(ai_car)
 
-    data = request.json
-    player1_name = data.get("player1_name")
-    player2_name = data.get("player2_name")
-
     # Create Car instances based on input
-    player_car_1 = Car(player1_name, 2, 30.5, 22.45, -10.65, race, 1)
-    player_car_2 = Car(player2_name, 3, 30.5, 22.45, -10.65, race, 2)
+    player_car_1 = Car(player1_name, PLAYER_CAR_NUMBERS[0], 30.5, 22.45, -10.65, race, 1)
+    player_car_2 = Car(player2_name, PLAYER_CAR_NUMBERS[1], 30.5, 22.45, -10.65, race, 2)
     cars.append(player_car_1)
     cars.append(player_car_2)
-    for car in cars:
-        print(car.name)
+
     # Add all cars to the race
     for car in cars:
         race.add_car(car)
-    global list_car_numbers
-    list_car_numbers = [car.number for car in race.cars if not isinstance(car, AI)]
+    race.log_event(race.lap, "Green flag", "start")
 
     return jsonify({"status": "success"}), 200
 
@@ -84,18 +108,43 @@ def get_race_state():
     return jsonify({
         "lap": race.lap,
         "lap_count": race.lap_count,
+        "finished": race.is_finished(),
+        "events": race.events[-30:],
         "cars": cars_data,
         "player_cars_data": player_cars_data
     })
 
-# API route to advance the race by one lap
+# API route to advance the race by one or more laps
 @app.route('/api/race/lap', methods=['POST'])
 def advance_lap():
-    """Advance the race by one lap using the actual race object."""
+    """
+    Advance the race using the actual race object.
+
+    Runs one lap by default. Send {"laps": n} to run up to n laps in one go.
+    The race never runs past its final lap.
+    """
+    if not race.cars:
+        return jsonify({"error": "Race has not been set up yet"}), 409
+
+    data = request.get_json(silent=True) or {}
     try:
-        race.race_end()
-        race.next_lap()  # This will trigger all cars to advance their race time
-        return jsonify({"message": "Lap advanced", "lap": race.lap})
+        laps = int(data.get("laps", 1))
+    except (TypeError, ValueError):
+        return jsonify({"error": "laps must be a whole number"}), 400
+    if laps < 1:
+        return jsonify({"error": "laps must be at least 1"}), 400
+
+    try:
+        laps_run = 0
+        while laps_run < laps and not race.is_finished():
+            race.next_lap()  # This will trigger all cars to advance their race time
+            laps_run += 1
+        return jsonify({
+            "message": "Lap advanced" if laps_run else "Race is already finished",
+            "lap": race.lap,
+            "laps_run": laps_run,
+            "finished": race.is_finished()
+        })
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -103,52 +152,41 @@ def advance_lap():
 @app.route('/api/race/strategy', methods=['POST'])
 def update_push_level():
     """Update the push level (aggressiveness) of a non-AI car."""
-    data = request.get_json()
-    car_number = int(data.get('number'))
-    push_level = int(data.get('push_level'))
+    data = request.get_json(silent=True) or {}
+    try:
+        push_level = int(data.get('push_level'))
+    except (TypeError, ValueError):
+        return jsonify({"error": "A push level is required"}), 400
 
     if not 1 <= push_level <= 5:
         return jsonify({"error": "Push level must be between 1 and 5"}), 400
 
-    # Find the car by number and ensure it is not an AI car
-    for carnum in list_car_numbers:
-        if carnum == car_number and not isinstance(carnum, AI):
-            try:
-                car_to_push = next(carnum for carnum in race.cars if carnum.number == car_number)
-                car_to_push.edit_push(push_level)
-                return jsonify({"message": f"Car {car_number} push level updated to {push_level}"})
-            except Exception as e:
-                return jsonify({"error": str(e)}), 500
+    car_to_push, error = get_player_car(data)
+    if error:
+        return error
 
-    return jsonify({"error": f"Car {car_number} not found or is an AI car"}), 404
+    car_to_push.edit_push(push_level)
+    return jsonify({"message": f"Car {car_to_push.number} push level updated to {push_level}"})
 
 # API route to simulate a pit stop for non-AI cars
 @app.route('/api/race/pit', methods=['POST'])
 def pit_stop():
     """Simulate a pit stop for a non-AI car."""
-    data = request.get_json()
-    car_number = int(data.get('number'))
+    data = request.get_json(silent=True) or {}
 
-    # Find the car by number and ensure it is not an AI car
-    for carnum in list_car_numbers:
-        if carnum == car_number and not isinstance(carnum, AI):
-            try:
-                # Find the car with this number
-                car_to_pit = next(carnum for carnum in race.cars if carnum.number == car_number)
+    car_to_pit, error = get_player_car(data)
+    if error:
+        return error
 
-                # Call pit_stop() for the correct car
-                car_to_pit.pit_stop()
-                return jsonify({"message": f"Car {car_number} pitted successfully"})
-            except Exception as e:
-                return jsonify({"error": str(e)}), 500
-
-    return jsonify({"error": f"Car {car_number} not found or is an AI car"}), 404
+    car_to_pit.pit_stop()
+    race.log_event(race.lap, f"{car_to_pit.name} pitted", "pit", car_to_pit)
+    return jsonify({"message": f"Car {car_to_pit.number} pitted successfully"})
 
 @app.route('/api/race/reset', methods=['POST'])
 def restart_race():
     """
     API route to restart the race. This will call the restart function with the race instance.
-    
+
     Returns:
         JSON response indicating success or failure of the restart operation.
     """
@@ -180,9 +218,11 @@ def setup():
 @app.route('/home')
 def home():
     """
-    Function to bring user to home.html when navigating to the home subdirectory webpage
+    Function to bring user to home.html when navigating to the home subdirectory webpage.
+    Sends the user back to setup when no race has been started yet.
     """
-    restart_race()
+    if not race.cars:
+        return redirect(url_for('setup'))
     return render_template('home.html')
 
 @app.route("/end", methods=['POST', 'GET'])
@@ -203,4 +243,10 @@ def page_not_found(error):
     return render_template('404.html'), 404
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5001, debug=True)
+    # Local-only and debugger off by default. Set HOST=0.0.0.0 to listen on every
+    # interface (the Dockerfile does) and FLASK_DEBUG=1 for the reloader and debugger.
+    app.run(
+        host=os.environ.get("HOST", "127.0.0.1"),
+        port=int(os.environ.get("PORT", "5001")),
+        debug=os.environ.get("FLASK_DEBUG") == "1"
+    )

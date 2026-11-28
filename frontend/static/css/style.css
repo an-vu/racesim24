@@ -1,522 +1,743 @@
-/* General Reset */
-* {
-    margin: 0;
-    padding: 0;
+/* ==========================================================================
+   RaceSim 24
+   One set of shared colors and sizes, one card, one button family.
+   ========================================================================== */
+
+:root {
+    --text: #fff;
+    --muted: rgba(255, 255, 255, 0.72);
+    --accent: #ff3b30;
+    --accent-hover: #ff5247;
+    --accent-ink: #b3123f;           /* text on white controls */
+
+    --glass: rgba(18, 8, 38, 0.24);
+    --glass-strong: rgba(255, 255, 255, 0.14);
+    --line: rgba(255, 255, 255, 0.14);
+    --edge: rgba(255, 255, 255, 0.36);
+
+    --radius: 22px;
+    --pill: 999px;
+    --gap: 16px;
+
+    --shadow:
+        inset 1px 1.5px 2px rgba(255, 255, 255, 0.55),
+        inset 1px -0.5px 2px rgba(255, 255, 255, 0.25),
+        0 10px 30px -12px rgba(0, 0, 0, 0.35);
+
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
 body {
-    background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
-    background-size: 400% 400%;
-	animation: gradient 15s ease infinite;
-    /* For solid background/wallpaper
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat; */
-    perspective: 1000px;
-    width: 100vw;
-    height: 100vh;
-    margin: 0; /* Remove default margin */
-    padding: 50px;
-    box-sizing: border-box;
-    display: flex; /* Enable flexbox layout for centering */
-    justify-content: center; /* Center vertically */
-    align-items: center; /* Center horizontally */
-    font-family: sans-serif;
-    color: white;
-    /*
-    text-align: center;
-    flex-direction: column;
-    gap: 20px;
-    */
+    margin: 0;
+    min-height: 100vh;
+    padding: 32px;
+    display: grid;
+    place-items: center;
+    overflow-x: hidden;
+    font: 15px/1.4 var(--font);
+    color: var(--text);
+    background: #2b1a4f;               /* shown only before the backdrop paints */
 }
 
-.row-container {
-    display: flex;
-    flex-direction: row; /* Stack the cards and button vertically */
-    align-items: center; /* Center the cards and button horizontally */
-    justify-content: space-evenly;
-    gap:20px;
-    width: 100%;
-    flex: 1;
+main {
+    position: relative;
+    z-index: 1;
 }
 
-.column-container {
-    display: flex;
-    flex-direction: column; /* Stack the cards and button vertically */
-    align-items: center; /* Center the cards and button horizontally */
-    justify-content: center;
-    gap:20px;
+h1,
+h2,
+h3,
+p {
+    margin: 0;
 }
 
-.home-container {
-    transform: scale(0.8); /* Scales the content to 90% */
-    transform-origin: center; /* The scaling originates from the center */
-}
-
-/* Side Styling */
-.side {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    height: 100%;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.5s;
-}
-
-.left-side {
-    transform: rotateY(45deg) translateX(-1000px);
-    animation: animate-left 1s forwards;
-    flex: 1;
-}
-
-.left-side .card {
-    width: 100%;
-    height: auto;
-}
-
-.center-side {
-    transform: rotateX(0deg) translateY(-1000px);
-    animation: animate-center 0.7s forwards;
-    flex: 2;
-}
-
-.center-side .card {
-    width: 100%;
-    height: auto;
-}
-
-.right-side {
-    transform: rotateY(-45deg) scale(0.9) translateX(1000px);
-    animation: animate-right 1s forwards;
-    flex: 1;
-}
-
-.right-side .card {
-    width: 100%;
-    height: auto;
+.muted {
+    color: var(--muted);
 }
 
 .small {
-    width: 150px;
-    height: 150px;
+    font-size: 12.5px;
 }
 
-/* Title and Text Styling */
-.main-title {
-    font-size: 2em;
-    font-weight: bold;
-    margin-bottom: 20px;
+/* ==========================================================================
+   Backdrop: slow color drift plus speed streaks.
+   Every animation only moves layers (transform), so the browser does not
+   repaint the page each frame. No images or downloads: the streaks are one
+   tiny inline SVG tile.
+   ========================================================================== */
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
 }
 
-.sub-title {
-    font-size: 1.2em;
-    color: #555;
-    margin-bottom: 15px;
-}
-
-.card-label {
+/* Colors: a strip three screens wide that glides back and forth */
+.backdrop::before {
+    content: "";
     position: absolute;
-    right: 15px;
-    top: 10px;
-    font-size: 26px;
-    color: white;
-    margin-bottom: 15px;
+    top: -10%;
+    left: 0;
+    width: 300%;
+    height: 120%;
+    background: linear-gradient(100deg, #e73c7e 0%, #ee7752 22%, #23a6d5 50%, #23d5ab 72%, #e73c7e 100%);
+    animation: drift 40s ease-in-out infinite alternate;
 }
 
-/* General card Styling */
-.card {
-    width: auto;
-    height: auto;
-    padding: 50px 20px 20px 20px; /* Top Right Bottom Left */
-    margin: 10px 0;
-    background: rgba(0, 0, 0, 0.15);
-    box-shadow: inset 1px 1.5px 2px #fff9, inset 1px -0.5px 2px #ffffff4d,
-        0 0.6021873017743928px 0.6021873017743928px -1.25px #0000002e,
-        0 2.288533303243457px 2.288533303243457px -2.5px #00000029,
-        0 10px 10px -3.75px #00000010;
-    -webkit-backdrop-filter: blur(40px);
-    backdrop-filter: blur(40px);
-    border-radius: 30px;
-    position: relative;
-    transition: background 0.4s, transform 0.4s ease, box-shadow 0.4s ease;
-    /*
-    background-color: #fff;
-    border: .1px solid #333;
-    */
-}
-
-.card:hover {
-    background: rgba(0, 0, 0, 0.05);
-    transform: scale(1.05); /* Slightly enlarges the card */
-    /* Adds a lifted shadow
-    box-shadow: 0 1px 4px #0000004d,
-        0 4px 8px #0000002e,
-        0 10px 20px -5px #00000029;
-    */    
-}
-
-/* Card Map Customization */
-.card-map {
-    padding: 20px; /* Override padding for .card-map */
-}
-
-/* Button Styling */
-.button {
-    border-radius: 50em;
-    font-size: 16px;
-    margin: 5px;
-    padding: 6px 12px;
-    text-decoration: none;
-    transition: background-color 0.25s,
-                box-shadow 300ms ease-in-out,
-                color 300ms ease-in-out,
-                background 0.4s,
-                transform 0.4s ease;
-    cursor: pointer;
-}
-
-.button:hover {
-    transform: scale(1.15);
-}
-
-.primary-button {
-    background-color: rgba(231, 62, 69);
-    border: .5px solid rgba(255, 59, 48);
-    color: rgba(255, 255, 255);
-}
-
-.primary-button:hover {
-    background-color: rgba(231, 62, 69);
-    color: rgba(255, 255, 255);
-    outline: 0;
-    box-shadow: 0 0 15px 15px rgba(255, 59, 48) inset;
-}
-
-.secondary-button {
-    background-color: rgba(255, 255, 255, 0.5);
-    border: 1px solid rgba(255, 59, 48);
-    color: rgba(255, 59, 48);
-}
-
-.secondary-button:hover {
-    background-color: rgba(255, 255, 255, 0.4);
-    color: rgba(255, 255, 255);
-    outline: 0;
-    box-shadow: 0 0 15px 15px rgba(255, 59, 48) inset;
-}
-
-.tertiary-button {
-    background-color: rgba(0, 0, 0, 0.05);
-    border: .5px solid rgba(0, 0, 0, 0);
-    color: rgba(255, 255, 255, 0.8);
-}
-
-.tertiary-button:hover {
-    background-color: rgba(0, 0, 0, 0.05);
-    color: rgba(255, 255, 255);
-    outline: 0;
-    box-shadow: 0 0 15px 15px rgb(0, 0, 0, 0.15) inset;
-}
-
-#lap-button, #start-button {
-    transform: scale(1.1); /* Visually scales the button */
-    transform-origin: center; /* Ensures scaling happens from the center */
-    display: inline-block; /* Makes the button behave consistently */
-    margin: 0 10px; /* Add horizontal spacing between buttons */
-}
-
-#lap-button:hover, #start-button:hover {
-    transform: scale(1.25); /* Visually scales the button */
-}
-
-/* Profile Picture Styling */
-.profile-picture {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    background-color: #ddd; /* Placeholder color for when no image is set */
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    border: 0.5px solid rgba(51, 51, 51, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    color: #555;
-    margin: 0 auto;
-    box-shadow: inset 1px 1.5px 2px #fff9, inset 1px -0.5px 2px #ffffff4d,
-      0 0.6021873017743928px 0.6021873017743928px -1.25px #0000002e,
-      0 2.288533303243457px 2.288533303243457px -2.5px #00000029,
-      0 10px 10px -3.75px #00000010;
-    transition: background-color 0.2s,
-      box-shadow 300ms ease-in-out,
-      color 300ms ease-in-out,
-      background 0.2s,
-      transform 0.2s ease;
-}
-
-.profile-picture:hover {
-    transform: scale(1.15);
-}
-
-/* Track Styling */
-.track {
-    position: relative;
-    aspect-ratio: 16/9; /* Maintain aspect ratio */
-    width: 80%; /* Adaptive width based on parent/container */
-    max-width: 600px; /* Optional: limit the maximum size */
-    margin: auto; /* Center the track horizontally */
-    border: 3px solid #555; /* Outline for the track */
-    border-radius: 50%; /* Circular shape */
-    background: transparent; /* Transparent or optional fill */
-    overflow: hidden; /* Hide any excess elements */
-}
-
-/* Car Styling */
-.track_cars {
-    position: absolute; /* Place cars dynamically */
-    width: 20px;
-    height: 20px;
-    background-color: blue; /* Default car color */
-    border-radius: 50%;
-    text-align: center;
-    color: white;
-    font-size: 12px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    transform-origin: center; /* Ensures proper rotation */
-}
-
-/* Car Wrapper for Positioning */
-.car-wrapper {
+/* Soft dark edges keep the cards in focus */
+.backdrop::after {
+    content: "";
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 100%;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(10, 4, 30, 0.35) 100%);
+}
+
+/* Streaks: two layers at different speeds for depth */
+.streaks {
+    position: absolute;
+    top: 0;
+    left: 0;
     height: 100%;
+    width: calc(100% + var(--tile));
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Cdefs%3E%3ClinearGradient id='s'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.8' stop-color='%23fff' stop-opacity='.9'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23s)'%3E%3Crect x='40' y='42' width='180' height='2'/%3E%3Crect x='380' y='96' width='240' height='2'/%3E%3Crect x='150' y='161' width='120' height='1.5'/%3E%3Crect x='455' y='214' width='200' height='2'/%3E%3Crect x='10' y='268' width='260' height='1.5'/%3E%3Crect x='330' y='322' width='150' height='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: var(--tile) calc(var(--tile) * 0.5625);
+    animation: streak var(--speed) linear infinite;
+    will-change: transform;
 }
 
-/* ==========================
-   Input Field Styling
-   ========================== */
-
-/* Floating Label Container */
-.floating-label {
-    position: relative; /* Required for positioning the label relative to the input field */
-    margin-top: 25px; /* Matches your current setup */
-    margin-bottom: 25px;
+.streaks-near {
+    --tile: 640px;
+    --speed: 3s;
+    opacity: 0.32;
 }
 
-/* Floating Label Styling */
-.floating-label label {
-    position: absolute;
-    top: 50%; /* Center the label vertically in the input */
-    left: 15px; /* Space the label from the left */
-    transform: translateY(-50%); /* Adjust vertical alignment */
+.streaks-far {
+    --tile: 1100px;
+    --speed: 9s;
+    opacity: 0.16;
+}
+
+/* While auto-play runs, the streaks speed up */
+body.racing .streaks-near {
+    --speed: 0.9s;
+    opacity: 0.45;
+}
+
+body.racing .streaks-far {
+    --speed: 3s;
+    opacity: 0.24;
+}
+
+@keyframes drift {
+    to { transform: translateX(-66.6667%); }
+}
+
+@keyframes streak {
+    to { transform: translateX(calc(var(--tile) * -1)); }
+}
+
+/* ==========================================================================
+   Card
+   ========================================================================== */
+
+.card {
+    position: relative;
+    padding: 20px;
+    border-radius: var(--radius);
+    background: var(--glass);
+    box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    backdrop-filter: blur(24px) saturate(140%);
+}
+
+.card-title {
+    margin-bottom: 14px;
+    text-align: left;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.card-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--gap);
+    margin-bottom: 10px;
+}
+
+.card-header .card-title {
+    margin-bottom: 0;
+    white-space: nowrap;
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 16px;
+    border: 1px solid var(--edge);
+    border-radius: var(--pill);
+    background: var(--glass-strong);
+    color: var(--text);
+    font: 500 14px/1.2 var(--font);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
+}
+
+.btn:hover {
+    background: rgba(255, 255, 255, 0.26);
+    transform: translateY(-1px);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn:focus-visible,
+.avatar-lg:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.btn-primary {
+    border-color: transparent;
+    background: var(--accent);
+    box-shadow: 0 6px 18px -6px rgba(255, 59, 48, 0.7);
+}
+
+.btn-primary:hover {
+    background: var(--accent-hover);
+}
+
+.btn-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--muted);
+}
+
+.btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text);
+}
+
+/* Pressed toggle, e.g. auto-play while running */
+.btn[aria-pressed="true"] {
+    border-color: transparent;
+    background: #fff;
+    color: var(--accent-ink);
+}
+
+.btn-lg {
+    padding: 10px 30px;
     font-size: 16px;
-    color: #ccc; /* Light gray color for the label */
-    pointer-events: none; /* Prevent the label from being interacted with */
-    transition: all 0.3s ease; /* Smooth transition for label movement */
 }
 
-/* Input Field Styling */
-.input-field {
-    width: 100%; /* Ensure it adapts to the container width */
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 30px;
-    outline: none; /* Remove default focus outline */
-    background: rgb(0, 0, 0, .1); /* Set to transparent background for seamless look */
-    font-size: 16px; /* Consistent text size */
-    color: white; /* Text color inside the input */
+.btn-block {
+    width: 100%;
+}
 
+.btn-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ==========================================================================
+   Shared layout
+   ========================================================================== */
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 22px;
+}
+
+.brand {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.2);
+}
+
+/* ==========================================================================
+   Setup page
+   ========================================================================== */
+
+.setup-card {
+    width: 250px;
+    text-align: center;
+}
+
+.avatar {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: 2px solid rgba(255, 255, 255, 0.65);
+    border-radius: 50%;
+    background: #ddd center / cover no-repeat;
+}
+
+.avatar-lg {
+    display: block;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.avatar-lg:hover {
+    transform: scale(1.06);
+}
+
+.floating-label {
+    position: relative;
+    margin-top: 22px;
+    text-align: left;
+}
+
+.input-field {
+    width: 100%;
+    padding: 11px 16px;
+    border: 1px solid var(--edge);
+    border-radius: var(--pill);
+    outline: none;
+    background: rgba(0, 0, 0, 0.1);
+    color: var(--text);
+    font: 15px var(--font);
+    transition: border-color 0.2s, background 0.2s;
 }
 
 .input-field:focus {
-    border-color: white; /* Add a focus effect to match the label */
-    background: rgb(255, 255, 255, .1);
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.input-field.invalid {
+    border-color: var(--accent);
+    animation: shake 0.3s;
+}
+
+.floating-label label {
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+    transition: all 0.2s ease;
 }
 
 .input-field:focus ~ label,
 .input-field:not(:placeholder-shown) ~ label {
-    top: -10px;
-    left: 10px;
-    font-size: 12px;
-    color: white;
+    top: -9px;
+    left: 14px;
+    font-size: 11.5px;
+    color: #fff;
 }
 
-/* ==========================
-   Table Styling: Standings Table
-   ========================== */
-
-/* General Table Styling */
-.standings-table {
-    width: 100%; /* Full width of the container */
-    text-align: left; /* Align text to the left */
-    border-collapse: separate; /* Allow independent borders for cells */
-    border-spacing: 0; /* Remove extra spacing between cells */
-    border-radius: 20px; /* Round the table corners */
-    background: rgba(0, 0, 0, 0); /* Transparent background */
-    color: rgba(255, 255, 255, 0.9); /* Text color */
-    overflow: visible; /* Allow hover effects to extend outside */
-    position: relative; /* Stacking context for z-index effects */
-    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow for table */
-    transition: background-color 0.25s, /* Smooth background changes */
-                box-shadow 300ms ease-in-out,
-                color 300ms ease-in-out,
-                transform 0.4s ease; /* Scale transition for hover */
+@keyframes shake {
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
 }
 
-/* Table Hover Effect */
-.standings-table:hover {
-    background: rgba(0, 0, 0, 0.05); /* Subtle background change on hover */
-}
+/* ==========================================================================
+   Dashboard
+   ========================================================================== */
 
-/* Zebra striping */
-.standings-table tbody tr:nth-child(odd) {
-    background-color: rgba(220, 220, 220, 0.01);
-}
-
-/* Cell Padding and Borders */
-.standings-table th, .standings-table td {
-    padding: 10px; /* Uniform padding inside cells */
-    border-bottom: 1px solid rgba(220, 220, 220, 0.2); /* Thin lines between rows */
-}
-
-/* Remove Bottom Border under Header Row and Last Row */
-.standings-table thead tr th {
-    border-bottom: none !important; /* No line under header row */
-}
-
-.standings-table tbody tr:last-child td {
-    border-bottom: none !important; /* No line under the last row */
-}
-
-/* Header Styling */
-.standings-table thead {
-    background-color: rgba(0, 0, 0, 0); /* Transparent header background */
-    color: white; /* Header text color */
-}
-
-/* Header Corner Radius */
-.standings-table thead th:first-child {
-    border-radius: 20px 0 0 0; /* Round top-left corner */
-}
-
-.standings-table thead th:last-child {
-    border-radius: 0 20px 0 0; /* Round top-right corner */
-}
-
-/* Body Row Styling */
-.standings-table tbody tr {
-    position: relative; /* Ensure hover effects stack properly */
-    overflow: visible; /* Allow borders and effects to extend outside */
-}
-
-/* Row Hover Effect */
-.standings-table tbody tr:hover {
-    background-color: rgba(0, 0, 0, 0.15); /* Hover effect color */
-    -webkit-backdrop-filter: blur(20px); /* Blur effect (Webkit) */
-    backdrop-filter: blur(20px); /* Blur effect (Standard) */
-    transform: scale(1.02); /* Slightly enlarge the row */
-    z-index: 1; /* Bring row above others */
-    border-radius: 10px; /* Rounded corners for the hover row */
-    clip-path: inset(0 round 10px); /* Applies border-radius to hover background */
-}
-
-/* Disable Header Hover */
-.standings-table thead tr:hover {
-    background-color: inherit; /* Prevent background change */
-    cursor: default; /* Disable pointer cursor on header */
-}
-
-/* Footer Styling*/
-.footer {
-    display: none;
-    /* display: flex; */
-    background: rgba(0, 0, 0, .05);
-    color: #333;
-    padding: 10px 20px;
-    position: fixed;
-    bottom: 0;
-    width: 100%;
-    justify-content: space-between;
+.dashboard {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 760px) 270px;
     align-items: center;
-    -webkit-backdrop-filter: blur(40px);
-    backdrop-filter: blur(40px);
-    border-radius: 30px;
-    box-shadow: inset 1px 1.5px 2px #fff9, inset 1px -0.5px 2px #ffffff4d,
-      0 0.6021873017743928px 0.6021873017743928px -1.25px #0000002e,
-      0 2.288533303243457px 2.288533303243457px -2.5px #00000029,
-      0 10px 10px -3.75px #00000010;
+    justify-content: center;
+    gap: 28px;
+    width: 100%;
+    max-width: 1400px;
+    perspective: 1600px;
 }
 
-.button, .footer-text {
-    flex: .3;
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Side columns lean in a little toward the standings */
+.side-left {
+    transform: rotateY(10deg);
+    transform-origin: right center;
+    animation: enter-left 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.side-right {
+    transform: rotateY(-10deg);
+    transform-origin: left center;
+    animation: enter-right 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.side-center {
+    animation: enter-down 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.side-left > .btn-ghost {
+    align-self: center;
+}
+
+@keyframes enter-left {
+    from { opacity: 0; transform: translateX(-60px) rotateY(30deg); }
+    to   { opacity: 1; transform: rotateY(10deg); }
+}
+
+@keyframes enter-right {
+    from { opacity: 0; transform: translateX(60px) rotateY(-30deg); }
+    to   { opacity: 1; transform: rotateY(-10deg); }
+}
+
+@keyframes enter-down {
+    from { opacity: 0; transform: translateY(-30px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.about-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
     text-align: center;
 }
 
-.footer-text {
-    flex-grow: 1;
+.about-panel[hidden] {
+    display: none;
+}
+
+.about-panel h3 {
+    margin-top: 4px;
+    font-size: 15px;
+}
+
+.about-panel ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Race feed, top right of the standings card */
+.race-feed {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.race-feed .is-player {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.race-feed.is-alert {
+    padding: 3px 12px;
+    border-radius: var(--pill);
+    background: var(--accent);
+    color: #fff;
+}
+
+.race-feed.is-fresh {
+    animation: feed-in 0.35s ease;
+}
+
+@keyframes feed-in {
+    from { opacity: 0; transform: translateY(-4px); }
+}
+
+.lap-controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+/* Player cards */
+.player-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.player-header .card-title {
+    min-width: 0;
+    margin-bottom: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.meter-row {
+    display: grid;
+    grid-template-columns: 34px 1fr 40px;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0;
+    font-size: 13px;
+}
+
+.meter {
+    height: 8px;
+    overflow: hidden;
+    border-radius: var(--pill);
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.meter-fill {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: #fff;
+    transition: width 0.35s ease, background 0.3s;
+}
+
+.meter-fill.is-low {
+    background: var(--accent);
+}
+
+.meter-value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.strategy {
+    margin: 14px 0;
+    padding: 0;
+    border: 0;
+}
+
+.strategy legend {
+    margin-bottom: 6px;
+    padding: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.segmented {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--pill);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.segmented label {
+    position: relative;
+    cursor: pointer;
+}
+
+.segmented input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.segmented span {
+    display: block;
+    padding: 5px 0;
+    border-radius: var(--pill);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    transition: background 0.2s, color 0.2s;
+}
+
+.segmented label:hover span {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.segmented input:checked + span {
+    background: #fff;
+    color: var(--accent-ink);
+}
+
+.segmented input:focus-visible + span {
+    outline: 2px solid #fff;
+}
+
+.strategy-ends {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+}
+
+/* ==========================================================================
+   Standings table (dashboard and results page)
+   ========================================================================== */
+
+.standings-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.standings-table th {
+    padding: 6px 10px;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.standings-table td {
+    padding: 6px 10px;
+    border-top: 1px solid var(--line);
+}
+
+.standings-table .num {
+    text-align: right;
+}
+
+.standings-table tbody tr {
+    transition: background 0.2s;
+}
+
+.standings-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* The two player cars stand out from the AI field */
+.standings-table tr.player-row {
+    background: rgba(255, 255, 255, 0.2);
+    font-weight: 600;
+}
+
+.standings-table tr.player-row td:first-child {
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.standings-table td.is-low {
+    color: #ffc2bd;
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   Results and 404 pages
+   ========================================================================== */
+
+.end-card {
+    width: min(560px, 100%);
+}
+
+.winner {
+    margin-bottom: 4px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.player-finishes {
+    margin-bottom: 14px;
+    color: var(--muted);
+}
+
+.end-card > .btn,
+.not-found-card .btn {
+    margin-top: 16px;
+}
+
+.end-card > .btn {
+    display: flex;
+    width: fit-content;
+    margin-inline: auto;
+}
+
+.not-found-card {
+    width: 340px;
     text-align: center;
 }
 
-/* ==========================
-   Animation & Display Styling
-   ========================== */
+.not-found-card p {
+    margin: 6px 0;
+}
 
-/* Gradient Animation for Background */
-@keyframes gradient {
-    0% {
-        background-position: 0% 50%;
+.not-found-card .not-found-code {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+/* ==========================================================================
+   Smaller screens: stack the dashboard
+   ========================================================================== */
+
+@media (max-width: 1100px) {
+    body {
+        padding: 16px;
     }
 
-    50% {
-        background-position: 100% 50%;
+    .dashboard {
+        grid-template-columns: minmax(0, 760px);
     }
 
-    100% {
-        background-position: 0% 50%;
+    .side-left,
+    .side-right {
+        transform: none;
+        animation-name: enter-down;
+    }
+
+    .side-right {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .side-right .player-card {
+        flex: 1 1 260px;
     }
 }
 
-/*  Animation for Side Cards */
-@keyframes animate-left {
-    100% {
-        transform: rotateY(45deg) translateX(0px);
+@media (max-height: 820px) {
+    .standings-table td {
+        padding-block: 4.5px;
     }
 }
 
-/*  Animation for Right Card */
-@keyframes animate-right {
-    100% {
-        transform: rotateY(-45deg) translateX(0px);
-    }
-}
-
-/*  Animation for Center Card */
-@keyframes animate-center {
-    100% {
-        transform: rotateX(0deg) scale(0.9) translateY(0px);
-    }
-}
-
-/* Media Query for Responsive Design */
-@media (min-width: 1600px) {
-    .side {
-        flex: unset !important;
-    }
-
-    .center-side {
-        width: 40% !important;
-    }
-
-    .left-side, .right-side {
-        width: 14% !important;
+/* Respect the "reduce motion" system setting */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
     }
 }

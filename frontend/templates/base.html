@@ -3,22 +3,18 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>{% block title %}NASCAR Manager '24{% endblock %}</title>
+        <title>{% block title %}RaceSim 24{% endblock %}</title>
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     </head>
-    <body>
-        <!-- Main content area -->
-        {% block content %}
-        <!-- Specific page content will go here -->
-        {% endblock %}
+    <body id="{% block page_id %}{% endblock %}">
+        <!-- Drifting colors and speed streaks behind everything (pure CSS) -->
+        <div class="backdrop" aria-hidden="true">
+            <div class="streaks streaks-far"></div>
+            <div class="streaks streaks-near"></div>
+        </div>
 
-        <!-- Footer (hidden in .css) -->
-        <footer class="footer">
-            <p>&copy; NASCAR Manager '24. All rights reserved.</p>
-        </footer>
+        {% block content %}{% endblock %}
 
-        {% block scripts %}
         <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-        {% endblock %}
     </body>
 </html>

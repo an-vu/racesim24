@@ -1,91 +1,110 @@
-# NASCAR Manager '24
+# RaceSim 24
 
-**NASCAR Manager '24** is a Flask-based race simulation platform using **real-world racer data**. Players step into the role of a race strategist, managing drivers, pit crews, and race-day strategies to lead their team to victory.
+**RaceSim 24** is a race strategy game that runs in your browser. Two players each manage a car through a 267-lap race against 14 AI drivers, deciding how hard to push and when to pit.
 
----
-
-## Features
-
-- **Race Simulation**: Advance laps, manage pit stops, and monitor car performance metrics like lap times, tire wear, and fuel levels.
-- **API Integration**: Interact with race data via RESTful API endpoints for customization and automation.
-- **Dynamic Dashboard**: View real-time race status and car metrics on a seamless, responsive web interface.
-- **Real-World Data**: Built on actual racer performance for an authentic experience.
+It is built with Flask and plain JavaScript.
 
 ---
 
-## Technologies Used
+## How the Game Works
 
-- **Backend**: Flask (Python)
-- **Frontend**: HTML5, JavaScript (Fetch API)
-- **Testing**: Pytest
-- **CI/CD**: GitLab CI pipelines
-- **Containerization**: Docker for deployment
+1. Enter a name for each player and pick profile pictures, then press **Start Race**.
+2. Press **Auto Play** to run the race, or **Advance Lap** to go one lap at a time. Auto-play pauses when a player car runs low on tires or fuel, so you can decide when to pit. **Advance Lap x10** and **Skip to Final Lap** move faster.
+3. Manage each car from its control card:
+   - **Strategy** runs from 1 (conserve) to 5 (attack). Higher levels are faster per lap but wear the tires sooner, so they need more pit stops: about 4 stops at level 1 and 8 at level 5.
+   - **Pit** refills fuel and fits new tires. It costs 40 seconds.
+4. After the final lap the results page shows the winner, where each player finished, and the full standings.
+
+Every strategy level can win. The trick is spreading your stops evenly so that the last stint ends at the flag.
+
+Things to watch for during a race:
+
+- **Tires and fuel** drop every lap. Running either one to zero forces a pit stop with an extra 80 second penalty.
+- **Dirty air** costs time when a car is within 0.4 seconds of the car ahead. Good passers, and cars pushing harder than the car ahead, lose less.
+- **Crashes** happen about 5 times a race. A crash halves every gap in the field and sends the crashed car to the back.
+- **The race feed** above the standings shows crashes, pit stops, and penalties as they happen.
+
+**Export to CSV** downloads the current standings, and **Reset Race** returns to the setup page.
 
 ---
 
 ## Getting Started
 
-### Prerequisites
-- Docker installed on your machine.
+### Run locally
 
-### Installation
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/an-vu/racesim24.git
-   cd racesim24
-   ```
+You need Python 3.9 or newer.
 
-2. Build and run the Docker image:
-   ```bash
-   docker build -t nascar-manager .
-   docker run -p 5000:5000 nascar-manager
-   ```
+```bash
+git clone https://github.com/an-vu/racesim24.git
+cd racesim24
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python routes.py
+```
 
-3. Access the application:
-   - Open `http://localhost:5000` in your browser.
+Then open `http://127.0.0.1:5001` in your browser.
 
----
+To turn on Flask's reloader and debugger while developing, start it with `FLASK_DEBUG=1 python routes.py`.
 
-## API Endpoints
+### Run with Docker
 
-- **GET `/api/race`**: Retrieve current race data.
-- **POST `/api/race/lap`**: Advance the race by one lap.
-- **POST `/api/race/pit`**: Request a pit stop for a specific car.
-- **POST `/api/race/reset`**: Reset the race simulation.
+```bash
+docker build -t racesim24 .
+docker run -p 5001:5001 racesim24
+```
 
----
-
-## Running the Application
-
-1. Start the application using Docker or a local Flask server:
-   ```bash
-   flask run
-   ```
-
-2. Access the web interface at `http://localhost:5000`.
+Then open `http://localhost:5001`.
 
 ---
 
 ## Testing
 
-Run unit tests using Pytest:
 ```bash
 pytest
 ```
 
----
-
-## Deployment
-
-To deploy with Docker:
-1. Build the Docker image:
-   ```bash
-   docker build -t nascar-manager .
-   ```
-
-2. Run the container:
-   ```bash
-   docker run -p 5000:5000 nascar-manager
-   ```
+The tests cover the race engine (`tests/test_race.py`) and the Flask routes (`tests/test_routes.py`). They also run on every push through GitHub Actions.
 
 ---
+
+## API Endpoints
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| POST | `/initialize_race` | Start a fresh race. Body: `{"player1_name": "...", "player2_name": "..."}` |
+| GET | `/api/race` | Current lap, standings, and car data |
+| POST | `/api/race/lap` | Advance one lap, or several with `{"laps": 10}` |
+| POST | `/api/race/strategy` | Set a player car's push level. Body: `{"number": 2, "push_level": 4}` |
+| POST | `/api/race/pit` | Pit a player car. Body: `{"number": 2}` |
+| POST | `/api/race/reset` | Clear the race |
+| GET | `/api/map` | Per-car lap times and positions |
+
+The player cars are always numbers 2 and 3.
+
+The server holds one race in memory, so it is meant for one game at a time, and a restart clears the race.
+
+---
+
+## Project Layout
+
+```
+routes.py            Flask app: pages and API routes
+ai_car_info.csv      The AI field: driver, car number, pace, passing, defending
+backend/
+  car.py             Car: lap times, tire wear, fuel, pit stops
+  car_ai.py          AI car: picks a strategy and decides when to pit
+  race.py            Race: laps, dirty air, crashes, standings
+frontend/
+  templates/         Pages: setup, home (the dashboard), end, 404
+  static/            CSS, JavaScript, and images
+tests/               Pytest suite
+```
+
+---
+
+## More
+
+- [changelog.md](changelog.md): what changed and when
+- [roadmap.md](roadmap.md): planned versions
+- [TODO.md](TODO.md): known gaps and unfinished features

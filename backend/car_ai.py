@@ -1,5 +1,6 @@
 """Module providing the AI car class based upon the Car class"""
 
+import math
 import random
 from backend import car
 
@@ -29,10 +30,11 @@ class AI(car.Car):
         """
 
         super().__init__(name, number, fast_lap_time, passing, defending, race_state, ai_or_player)
+        self.tire_life_threshold = 10  # Tire life (percent) below which the AI pits
+        self.fuel_threshold = 5  # Fuel level (percent) below which the AI pits
         self.strategy = self.choose_strat(race_state.lap_count)
         self.push_level = self.strategy[-1]  # Get the push level from the strategy
-        self.tire_life_threshold = 10  # Arbitrary tire wear threshold to trigger pit stop
-        self.fuel_threshold = 5  # Arbitrary fuel level threshold to trigger pit stop
+        self.push_tire = self.push_level  # Drive at the strategy's push level from lap one
 
 
     def calc_strat(self, laps_to_go, laps_able_to_go_on_tires, base_lap_time, tire_falloff, wear_percent, init_push_level):
@@ -79,12 +81,13 @@ class AI(car.Car):
             list: The selected strategy that balances lap time and pit stop frequency.
         """
 
-        conserve_strat = self.calc_strat(laps_to_go, 56, 30.8, 0.038, 1.78, 1)
-        light_strat = self.calc_strat(laps_to_go, 53, 30.65, 0.044, 1.89, 2)
-        standard_strat = self.calc_strat(laps_to_go, 50, 30.5, 0.05, 2, 3)
-        push_strat = self.calc_strat(laps_to_go, 47, 30.35, 0.056, 2.11, 4)
-        attack_strat = self.calc_strat(laps_to_go, 45, 30.2, 0.062, 2.22, 5)
-        strats = [conserve_strat, light_strat, standard_strat, push_strat, attack_strat]
+        # One candidate strategy per push level, using the same numbers the cars drive with
+        fuel_laps = math.floor((100 - self.fuel_threshold) / car.FUEL_PER_LAP)
+        strats = []
+        for push, level in car.PUSH_LEVELS.items():
+            tire_laps = math.floor((100 - self.tire_life_threshold) / level.wear)
+            laps_able = min(tire_laps, fuel_laps)
+            strats.append(self.calc_strat(laps_to_go, laps_able, 30.5 + level.pace, level.falloff, level.wear, push))
         strats.sort(key=lambda x: x[0])
         random_number = random.randint(1,100)
         if strats[1][0] - strats[0][0] < 2:
@@ -104,13 +107,14 @@ class AI(car.Car):
         """
         Checks whether the AI car needs to pit based on tire life and fuel levels.
         Calls the pit_stop() method if conditions are met.
+
+        Returns:
+            bool: True if the car pitted.
         """
-        tire_life = self.tire_life  # Method to get current tire life (out of 100)
-        fuel_level = self.fuel_level  # Method to get current fuel level (out of 100)
-        # Decide to pit based on tire life and fuel level
-        if tire_life < self.tire_life_threshold or fuel_level < self.fuel_threshold:
-            print(f"{self.name} (Car {self.number}) is entering the pit due to low tire life ({tire_life}%) or low fuel ({fuel_level}%)")
-            self.pit_stop()  # Trigger the pit stop
+        if self.tire_life < self.tire_life_threshold or self.fuel_level < self.fuel_threshold:
+            self.pit_stop()
+            return True
+        return False
 
     def race_lap(self):
         """

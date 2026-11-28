@@ -1,3 +1,79 @@
+# 2026
+
+## Nov 27 Changelog
+
+### TLDR:
+  - First update since early 2025. The game is playable from start to finish again.
+  - Opening the dashboard used to wipe the race that the setup page had just created, so the standings stayed empty.
+
+### Balance:
+  - Push levels rebalanced. Every level can now win: higher levels are faster but need more stops (4 stops at push 1, 8 at push 5). Before, push 3 was the only sensible choice.
+  - Crashes happen about 2% of laps (was 5%), and halve the gaps instead of wiping them. Strategy before the last crash now counts.
+  - Dirty air: good passers and cars pushing harder than the car ahead lose less time. Strong passers used to lose the most.
+  - The push level numbers live in one table, `PUSH_LEVELS` in `car.py`, used by both player and AI cars.
+
+### Fixed:
+**`routes.py`**:
+  - The race is now reset when START is pressed, not when `home.html` loads. Pressing START twice no longer fails either.
+  - `/home` sends you to setup when no race has been started.
+  - The race stops after the final lap. It used to keep counting past lap 267.
+  - Pit and strategy requests with a missing car number return a clear error.
+  - Runs on `127.0.0.1` with the debugger off by default. Set `FLASK_DEBUG=1` to turn it on.
+
+**`race.py`**:
+  - Dirty air now only affects cars within 0.4 seconds of the car ahead. It was hitting every car except the leader.
+  - A crashed car now drops to last place. It was only losing two positions.
+  - Crashes work with any number of cars.
+  - Rewrote `update_ai_push` so that every AI car is checked the same way.
+
+**`car_ai.py`**:
+  - AI cars now drive at the push level their strategy picked. They were all starting at level 3.
+
+**`main.js`**:
+  - Removed the "Learn more" button, which pointed at the removed About page. The GitHub button covers it.
+  - No more console error every lap from the switched-off map.
+  - Tire and fuel numbers refresh right after a pit stop.
+
+### New:
+  - **Auto Play**: runs the race lap by lap and pauses when a player car's tires drop to 15% or fuel to 10%.
+  - **Race feed**: crashes, pit stops, and penalties show at the top of the standings.
+  - New moving background: drifting colors plus speed streaks that speed up during auto-play. CSS only, no images.
+  - The two player cars are highlighted in the standings, on the dashboard and on the results page.
+  - The results page says where each player finished, e.g. "An finished P3 · Michael finished P10".
+  - The strategy radio buttons now show the car's current level. They used to start with none selected.
+  - **Advance Lap x10**, **Skip to Final Lap**, and **Export to CSV** buttons now work.
+  - `/api/race/lap` accepts `{"laps": n}` to run several laps in one request.
+  - **`tests/test_routes.py`**: tests for the Flask routes. More engine tests in `test_race.py`. 32 tests in total.
+  - **`TODO.md`** at root: known gaps and unfinished features.
+  - **`pytest.ini`**: plain `pytest` now works without setting `PYTHONPATH`.
+  - **`.github/workflows/tests.yml`**: runs the tests on GitHub. Replaces `.gitlab-ci.yml`, which stopped running when the project moved to GitHub.
+  - **`.dockerignore`**, and a tidier `Dockerfile`.
+
+### Design:
+  - Rebuilt the frontend on shared styles: one card style, one button family, and variables for colors and spacing. No inline styles left in the templates.
+  - Side columns lean in gently instead of 45°, and cards no longer grow on hover.
+  - Player cards show tire and fuel as bars, and strategy as a 1 to 5 switch.
+  - Standings: compact rows, whole-number percentages, and low tire or fuel shown in red.
+  - Card titles sit top left. Manage and About are one card, with the buttons in a column, and About opens inside it.
+  - Fixed every page opening a second `<body>` inside the base template.
+  - Removed the hidden footer, the setup hint line, and the switched-off map from the frontend. `/api/map` is still there.
+  - Stacks into one column on screens narrower than 1100px.
+
+### File Updates:
+  - `profile.psd` is no longer tracked. It stays on disk, and `.gitignore` skips `*.psd`.
+
+**Renamed**: the project is now **RaceSim 24** everywhere (was NASCAR Manager '24).
+
+**`README.md`**: Rewritten. Correct port (5001), local run steps, how the game works, full API list.
+
+**`roadmap.md`**: Updated to match what is done.
+
+### Known Issues:
+  - Save, Load, and the **<** **>** buttons still do nothing. See `TODO.md`.
+  - Map is still switched off.
+
+---
+
 # 2025
 
 ## Jan 18 Changelog

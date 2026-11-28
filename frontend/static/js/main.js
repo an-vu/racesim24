@@ -1,448 +1,506 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const bodyId = document.body.id;
+// RaceSim 24: one script for every page. The body id picks which page to set up.
 
-    if (bodyId === 'setup-page') {
-        initializeSetupPage();
-    } else if (bodyId === 'home-page') {
-        initializeHomePage();
-    } else if (bodyId === 'end-page') {
-        initializeEndPage();
+const PLAYER_NUMBERS = [2, 3];      // the two player cars, in player order
+const LOW_TIRE = 15;                // percent: warn and pause auto-play at or below this
+const LOW_FUEL = 10;                // percent
+const AUTO_PLAY_DELAY_MS = 350;     // pause between laps while auto-play runs
+const PROFILE_IMAGES = Array.from({ length: 12 }, (_, i) => `profile${i + 1}.png`);
+
+document.addEventListener('DOMContentLoaded', () => {
+    const pages = {
+        'setup-page': initializeSetupPage,
+        'home-page': initializeHomePage,
+        'end-page': initializeEndPage
+    };
+    const init = pages[document.body.id];
+    if (init) {
+        init();
     }
 });
 
-// Set Up Page (setup.html)
-function initializeSetupPage() {
-    console.log("Initializing setup.html");
+// ---------------------------------------------------------------------------
+// Shared helpers
+// ---------------------------------------------------------------------------
 
-    // Profile image logic
-    const profileImages = ["profile1.png", "profile2.png", "profile3.png", "profile4.png", "profile5.png", "profile6.png", "profile7.png", "profile8.png", "profile9.png", "profile10.png", "profile11.png", "profile12.png"];
-    const player1Picture = document.getElementById("player1-picture");
-    const player2Picture = document.getElementById("player2-picture");
+async function getJSON(url) {
+    const response = await fetch(url);
+    return response.json();
+}
 
-    let player1Index = Math.floor(Math.random() * profileImages.length);
-    let player2Index = Math.floor(Math.random() * profileImages.length);
+async function postJSON(url, body = {}) {
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    });
+    return response.json();
+}
 
-    if (player1Picture && player2Picture) {
-        player1Picture.style.backgroundImage = `url('/static/images/profiles/${profileImages[player1Index]}')`;
-        player2Picture.style.backgroundImage = `url('/static/images/profiles/${profileImages[player2Index]}')`;
+function profileUrl(image) {
+    return `url('/static/images/profiles/${image}')`;
+}
 
-        player1Picture.addEventListener("click", () => {
-            player1Index = (player1Index + 1) % profileImages.length;
-            player1Picture.style.backgroundImage = `url('/static/images/profiles/${profileImages[player1Index]}')`;
-        });
+function isPlayer(car) {
+    return car.ai_or_player !== 3;
+}
 
-        player2Picture.addEventListener("click", () => {
-            player2Index = (player2Index + 1) % profileImages.length;
-            player2Picture.style.backgroundImage = `url('/static/images/profiles/${profileImages[player2Index]}')`;
-        });
+async function resetAndGoToSetup() {
+    try {
+        await postJSON('/api/race/reset');
+    } finally {
+        window.location.href = '/';
     }
+}
 
-    // Start race logic
-    window.startRace = function () {
-        const player1Name = document.getElementById("player1-name").value;
-        const player2Name = document.getElementById("player2-name").value;
+/**
+ * Creates one row per car in a standings table and returns a function that fills them.
+ * Each column is { value: car => text, numeric: bool, low: car => bool }.
+ * The position column is added in front automatically.
+ */
+function createStandings(tbody, columns, rowCount = 16) {
+    const rows = Array.from({ length: rowCount }, (_, index) => {
+        const tr = document.createElement('tr');
+        const cells = [index + 1, ...columns.map(() => '--')].map((text, i) => {
+            const td = document.createElement('td');
+            td.textContent = text;
+            if (i > 0 && columns[i - 1].numeric) {
+                td.className = 'num';
+            }
+            tr.appendChild(td);
+            return td;
+        });
+        tbody.appendChild(tr);
+        return { tr, cells };
+    });
 
-        if (!player1Name || !player2Name) {
-            alert("Please enter names for both Player 1 and Player 2.");
+    return function fill(cars) {
+        cars.forEach((car, index) => {
+            const row = rows[index];
+            if (!row) {
+                return;
+            }
+            row.tr.classList.toggle('player-row', isPlayer(car));
+            columns.forEach((column, i) => {
+                const cell = row.cells[i + 1];
+                cell.textContent = column.value(car);
+                cell.classList.toggle('is-low', Boolean(column.low && column.low(car)));
+            });
+        });
+    };
+}
+
+// ---------------------------------------------------------------------------
+// Setup page (setup.html)
+// ---------------------------------------------------------------------------
+
+function initializeSetupPage() {
+    const players = [1, 2].map(n => ({
+        picture: document.getElementById(`player${n}-picture`),
+        name: document.getElementById(`player${n}-name`),
+        imageIndex: Math.floor(Math.random() * PROFILE_IMAGES.length)
+    }));
+
+    // Clicking a picture cycles through the profile images
+    players.forEach(player => {
+        player.picture.style.backgroundImage = profileUrl(PROFILE_IMAGES[player.imageIndex]);
+        player.picture.addEventListener('click', () => {
+            player.imageIndex = (player.imageIndex + 1) % PROFILE_IMAGES.length;
+            player.picture.style.backgroundImage = profileUrl(PROFILE_IMAGES[player.imageIndex]);
+        });
+        player.name.addEventListener('input', () => player.name.classList.remove('invalid'));
+        player.name.addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                startRace();
+            }
+        });
+    });
+
+    async function startRace() {
+        const missing = players.filter(player => !player.name.value.trim());
+        if (missing.length) {
+            missing.forEach(player => {
+                player.name.classList.remove('invalid');
+                void player.name.offsetWidth;  // restart the shake animation
+                player.name.classList.add('invalid');
+            });
+            missing[0].name.focus();
             return;
         }
 
-        localStorage.setItem("player1Name", player1Name);
-        localStorage.setItem("player1Picture", profileImages[player1Index]);
-        localStorage.setItem("player2Name", player2Name);
-        localStorage.setItem("player2Picture", profileImages[player2Index]);
-
-        const data = {
-            player1_name: player1Name,
-            player2_name: player2Name,
-        };
-
-        fetch("/initialize_race", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(data)
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.status === "success") {
-                window.location.href = "/home";
-            } else {
-                alert("Error initializing players.");
-            }
-        })
-        .catch(error => {
-            console.error("Error:", error);
+        players.forEach((player, i) => {
+            localStorage.setItem(`player${i + 1}Picture`, PROFILE_IMAGES[player.imageIndex]);
         });
-    };
-}
 
-// Home Page (home.html)
-function initializeHomePage() {
-    console.log("Initializing home.html");
-
-    // Initialize elements
-    const aboutButton = document.getElementById('about-button');
-    const clockButton = document.getElementById('clock-button');
-    const tableBody = document.getElementById("standings-table-body");
-    
-    // Flag to toggle between showing time and date on the clock button
-    let showDate = false;
-
-    // Array to store information about player-controlled cars (populated from game data)
-    let player_racer_array = [];
-    
-    // Object to track whether each player's car has entered a pit stop
-    let pitStops = {
-        player_car_1: false,
-        player_car_2: false
-    }
-
-    // Clock update function
-    function updateClock() {
-        const now = new Date();
-        clockButton.textContent = showDate 
-            ? now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).replace(',', '') 
-            : now.toLocaleTimeString();
-    }
-
-    // Toggle between time and date
-    clockButton.addEventListener('click', () => {
-        showDate = !showDate;
-        updateClock();
-    });
-
-    setInterval(updateClock, 1000);
-
-    // About button toggle
-    aboutButton.onclick = function () {
-        window.location.href = '/about';
-    };
-
-    // Initialize car standings
-    const carData = Array.from({ length: 16 }, (_, i) => ({
-        position: i + 1,
-        carNumber: '--',
-        driver: '--',
-        toLeader: '--',
-        totalTime: '--',
-        tire: '--',
-        fuel: '--'
-    }));
-
-    carData.forEach(car => {
-        const row = document.createElement("tr");
-        row.innerHTML = `
-            <td>${car.position}</td>
-            <td id="car-${car.position}-num">${car.carNumber}</td>
-            <td id="car-${car.position}-driver">${car.driver}</td>
-            <td id="car-${car.position}-to-leader">${car.toLeader}</td>
-            <td id="car-${car.position}-time-total">${car.totalTime}</td>
-            <td id="car-${car.position}-tire">${car.tire}</td>
-            <td id="car-${car.position}-fuel">${car.fuel}</td>
-        `;
-        tableBody.appendChild(row);
-    });
-
-    // Race control functions
-    async function fetchRaceData() {
         try {
-            const response = await fetch('/api/race');
-            const data = await response.json();
-            updatePlayerCars(data.cars);
-            updateMap()
+            const data = await postJSON('/initialize_race', {
+                player1_name: players[0].name.value.trim(),
+                player2_name: players[1].name.value.trim()
+            });
+            if (data.status === 'success') {
+                window.location.href = '/home';
+            } else {
+                alert(data.message || 'Error initializing players.');
+            }
         } catch (error) {
-            console.error('Error starting race:', error);
+            console.error('Error starting the race:', error);
+            alert('Could not start the race. Is the server still running?');
         }
     }
 
-    async function getRaceData() {
-        try {
-            const response = await fetch('/api/race');
-            const data = await response.json();
-            
-            if(data.lap == (data.lap_count+1)){
-                endRace();
-            } else {
-                updateRaceStandings(data);
-                updatePlayerCars(data.cars);
-                updatePlayerControlCenters();
-            }
+    document.getElementById('start-button').addEventListener('click', startRace);
+}
 
-            } catch (error) {
+// ---------------------------------------------------------------------------
+// Dashboard (home.html)
+// ---------------------------------------------------------------------------
+
+function initializeHomePage() {
+    const title = document.getElementById('standings-title');
+    const feed = document.getElementById('race-feed');
+    const autoPlayButton = document.getElementById('autoplay-button');
+
+    const fillStandings = createStandings(document.getElementById('standings-table-body'), [
+        { value: car => car.number },
+        { value: car => car.name },
+        { value: car => car.to_leader.toFixed(2), numeric: true },
+        { value: car => car.total_race_time.toFixed(1), numeric: true },
+        { value: car => `${car.tire_life.toFixed(0)}%`, numeric: true, low: car => car.tire_life <= LOW_TIRE },
+        { value: car => `${car.fuel_level.toFixed(0)}%`, numeric: true, low: car => car.fuel_level <= LOW_FUEL }
+    ]);
+
+    // One entry per player car card on the right
+    const playerCards = PLAYER_NUMBERS.map((number, i) => {
+        const slot = i + 1;
+        return {
+            number,
+            title: document.getElementById(`car-${slot}-title`),
+            tireBar: document.getElementById(`player-car-${slot}-tire-bar`),
+            tireText: document.getElementById(`player-car-${slot}-tire`),
+            fuelBar: document.getElementById(`player-car-${slot}-fuel-bar`),
+            fuelText: document.getElementById(`player-car-${slot}-fuel`),
+            radios: document.querySelectorAll(`input[name="strategy${slot}"]`),
+            pitButton: document.getElementById(`player-car-${slot}-pit`),
+            avatar: document.getElementById(`player${slot}-profile`)
+        };
+    });
+
+    let raceData = null;          // latest state from the server
+    let lapInFlight = false;      // stops double clicks from running laps twice
+    let feedAlert = '';           // a message that overrides the feed until the next lap
+    let lastFeedText = '';
+    const pittedThisLap = new Set();
+    const warned = new Set();     // low tire/fuel warnings already given this stint
+
+    // ---- Rendering ----
+
+    function render(data) {
+        title.textContent = `Lap ${Math.min(data.lap, data.lap_count)} of ${data.lap_count}`;
+        fillStandings(data.cars);
+        renderPlayerCards(data.cars);
+        renderFeed(data.events || []);
+    }
+
+    function renderPlayerCards(cars) {
+        playerCards.forEach(card => {
+            const car = cars.find(c => c.number === card.number);
+            if (!car) {
+                return;
+            }
+            card.car = car;
+            card.title.textContent = `#${car.number} ${car.name}`;
+            setMeter(card.tireBar, card.tireText, car.tire_life, LOW_TIRE);
+            setMeter(card.fuelBar, card.fuelText, car.fuel_level, LOW_FUEL);
+            card.radios.forEach(radio => {
+                radio.checked = Number(radio.value) === car.push_tire;
+            });
+        });
+    }
+
+    function setMeter(bar, text, value, low) {
+        const percent = Math.max(0, Math.min(100, value));
+        bar.style.width = `${percent}%`;
+        bar.classList.toggle('is-low', value <= low);
+        text.textContent = `${value.toFixed(0)}%`;
+    }
+
+    // Shows everything that happened on the most recent lap with news, e.g. "Lap 84: CHA crashed · An pitted"
+    function renderFeed(events) {
+        feed.replaceChildren();
+        feed.classList.toggle('is-alert', Boolean(feedAlert));
+
+        if (feedAlert) {
+            feed.textContent = feedAlert;
+        } else if (events.length) {
+            const lap = events[events.length - 1].lap;
+            feed.append(`Lap ${lap}: `);
+            events.filter(event => event.lap === lap).forEach((event, i) => {
+                if (i > 0) {
+                    feed.append(' · ');
+                }
+                const span = document.createElement('span');
+                span.textContent = event.text;
+                if (event.player) {
+                    span.className = 'is-player';
+                }
+                feed.append(span);
+            });
+        }
+
+        // Hovering the feed shows the recent history
+        feed.title = events.slice(-10).reverse().map(event => `Lap ${event.lap}: ${event.text}`).join('\n');
+
+        if (feed.textContent !== lastFeedText) {
+            lastFeedText = feed.textContent;
+            feed.classList.remove('is-fresh');
+            void feed.offsetWidth;  // restart the fade-in animation
+            feed.classList.add('is-fresh');
+        }
+    }
+
+    function showFeedAlert(message) {
+        feedAlert = message;
+        if (raceData) {
+            renderFeed(raceData.events || []);
+        }
+    }
+
+    // ---- Server calls ----
+
+    async function refresh() {
+        try {
+            const data = await getJSON('/api/race');
+            raceData = data;
+            if (data.finished) {
+                stopAutoPlay();
+                window.location.href = '/end';
+            } else {
+                render(data);
+            }
+        } catch (error) {
             console.error('Error fetching race data:', error);
         }
     }
 
-    async function advanceLap() {
+    // Runs one lap, or several at once; the server never runs past the final lap
+    async function advanceLap(laps = 1) {
+        if (lapInFlight) {
+            return;
+        }
+        lapInFlight = true;
         try {
-            await fetch('/api/race/lap', { method: 'POST' });
-            getRaceData();
-            updateMap();
-            pitStops['player_car_1'] = false;
-            pitStops['player_car_2'] = false;
+            await postJSON('/api/race/lap', { laps });
+            pittedThisLap.clear();
+            feedAlert = '';
+            await refresh();
         } catch (error) {
             console.error('Error advancing lap:', error);
+        } finally {
+            lapInFlight = false;
         }
     }
 
-    async function resetRace() {
+    async function pit(card) {
+        const name = card.car ? card.car.name : `Car #${card.number}`;
+        if (pittedThisLap.has(card.number)) {
+            showFeedAlert(`${name} already pitted this lap`);
+            return;
+        }
+        pittedThisLap.add(card.number);
+        feedAlert = '';
         try {
-            await fetch('/api/race/reset', { method: 'POST' });
-            window.location.href = "/";
+            await postJSON('/api/race/pit', { number: card.number });
+            await refresh();
         } catch (error) {
-            console.error('Error resetting race:', error);
+            console.error(`Error pitting car #${card.number}:`, error);
         }
     }
 
-    function handlePitStop(carIndex, carNumber) {
-        const carKey = carIndex === 0 ? 'player_car_1' : 'player_car_2';
-        // Check if the car is already set to pit
-        if (pitStops[carKey]) {
-            alert(`${carKey === 'player_car_1' ? 'Player Car 1' : 'Player Car 2'} is already set to pit after this lap.`);
-            return;  // If true, exit early
-        }
-        // Mark the car as in the pit stop
-        pitStops[carKey] = true;
-
-        fetch('/api/race/pit', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ number: carNumber })
-        })
-        .catch(error => console.error(`Error performing pit stop for Car #${carNumber}:`, error));
-    }
-
-    function handleStrategyChange(carNumber, strategyLevel) {
-        fetch('/api/race/strategy', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ number: carNumber, push_level: strategyLevel })
-        })
-        .then(getRaceData)
-        .catch(error => console.error(`Error updating strategy for Car #${carIndex + 1}:`, error));
-    }
-
-    function updatePlayerCars(cars) {
-        player_racer_array = cars.filter(car => car.ai_or_player !== 3);
-        car1 = player_racer_array.find(car => car.number === 2);
-        car2 = player_racer_array.find(car => car.number === 3);
-
-        if (car1) {
-            document.getElementById('car-1-title').textContent = `#${car1.number} ${car1.name}`;
-        }
-        if (car2) {
-            document.getElementById('car-2-title').textContent = `#${car2.number} ${car2.name}`;
+    async function setStrategy(card, level) {
+        try {
+            await postJSON('/api/race/strategy', { number: card.number, push_level: Number(level) });
+            await refresh();
+        } catch (error) {
+            console.error(`Error updating strategy for car #${card.number}:`, error);
         }
     }
 
-    function updateRaceStandings(data) {
-        document.getElementById('standings-title').textContent = `Standings - Lap: ${data.lap} of ${data.lap_count}`;
-        data.cars.forEach((car, index) => {
-            if (car) {
-                document.getElementById(`car-${index + 1}-num`).textContent = car.number;
-                document.getElementById(`car-${index + 1}-driver`).textContent = car.name;
-                document.getElementById(`car-${index + 1}-to-leader`).textContent = car.to_leader.toFixed(2);
-                document.getElementById(`car-${index + 1}-time-total`).textContent = car.total_race_time.toFixed(2);
-                document.getElementById(`car-${index + 1}-tire`).textContent = `${car.tire_life.toFixed(2)}%`;
-                document.getElementById(`car-${index + 1}-fuel`).textContent = `${car.fuel_level.toFixed(2)}%`;
+    // ---- Auto-play ----
+    // Runs laps on a timer and pauses when a player car runs low on tires or fuel.
+
+    let autoPlaying = false;
+    let autoPlayTimer = null;
+
+    function startAutoPlay() {
+        autoPlaying = true;
+        autoPlayButton.setAttribute('aria-pressed', 'true');
+        autoPlayButton.textContent = '❚❚ Pause';
+        document.body.classList.add('racing');
+        autoPlayStep();
+    }
+
+    function stopAutoPlay() {
+        autoPlaying = false;
+        clearTimeout(autoPlayTimer);
+        autoPlayButton.setAttribute('aria-pressed', 'false');
+        autoPlayButton.textContent = '▶ Auto Play';
+        document.body.classList.remove('racing');
+    }
+
+    async function autoPlayStep() {
+        if (!autoPlaying) {
+            return;
+        }
+        await advanceLap(1);
+        if (!autoPlaying) {
+            return;
+        }
+        const warning = lowLevelWarning();
+        if (warning) {
+            stopAutoPlay();
+            showFeedAlert(`Paused: ${warning}`);
+            return;
+        }
+        autoPlayTimer = setTimeout(autoPlayStep, AUTO_PLAY_DELAY_MS);
+    }
+
+    // Warns once per stint when a player car's tires or fuel run low
+    function lowLevelWarning() {
+        const warnings = [];
+        playerCards.forEach(({ car }) => {
+            if (!car) {
+                return;
             }
-        });
-    }
-
-    function updatePlayerControlCenters() {
-        car1 = player_racer_array.find(car => car.number === 2);
-        car2 = player_racer_array.find(car => car.number === 3);
-    
-        if (car1) {
-            document.getElementById('player-car-1-current-strategy').textContent = `Strategy Level: ${car1.push_tire}`;
-            document.getElementById('player-car-1-tire').textContent = `Tire %: ${car1.tire_life.toFixed(2)}%`;
-            document.getElementById('player-car-1-fuel').textContent = `Fuel %: ${car1.fuel_level.toFixed(2)}%`;
-        }
-        if (car2) {
-            document.getElementById('player-car-2-current-strategy').textContent = `Strategy Level: ${car2.push_tire}`;
-            document.getElementById('player-car-2-tire').textContent = `Tire %: ${car2.tire_life.toFixed(2)}%`;
-            document.getElementById('player-car-2-fuel').textContent = `Fuel %: ${car2.fuel_level.toFixed(2)}%`;
-        }
-    }
-
-    function updateMap() {
-        // Fetch the race map data from the Flask API
-        fetch('/api/map')
-            .then(response => response.json()) // Parse JSON response
-            .then(data => {
-                // Sort the cars based on their placement
-                const sortedCars = Object.entries(data)
-                    .sort((a, b) => a[1].place - b[1].place); // Sort by carData["place"]
-    
-                // Get track dimensions and calculate the oval radii
-                const track = document.querySelector(".track");
-                const trackWidth = track.offsetWidth;
-                const trackHeight = track.offsetHeight;
-    
-                const centerX = trackWidth / 2;
-                const centerY = trackHeight / 2;
-                const radiusX = trackWidth / 2.2; // Adjust for horizontal radius
-                const radiusY = trackHeight / 2.5; // Adjust for vertical radius
-                
-                // Use only 75% of the track
-                const startAngle = 1.5; // Starting angle (0 degrees)
-                const endAngle = 2 * Math.PI; // Ending angle (270 degrees)
-
-                carCount = sortedCars.length
-
-                // Update each car div based on its sorted position
-                sortedCars.forEach(([carNumber, carData], index) => {
-                    const carDiv = document.getElementById((index + 1).toString()); // Get the div by its rank ID
-                    if (carDiv) {
-                        // Calculate position on the oval based on index
-                        const angle = startAngle + (index / carCount) * (endAngle - startAngle);
-
-                        const x = centerX + radiusX * Math.cos(angle) - carDiv.offsetWidth / 2;
-                        const y = centerY + radiusY * Math.sin(angle) - carDiv.offsetHeight / 2;
-    
-                        // Set position and update text
-                        carDiv.style.left = `${x}px`;
-                        carDiv.style.top = `${y}px`;
-                        carDiv.textContent = carNumber; // Display car number
-    
-                        // Update color based on the place
-                        if (carData.place === 1) {
-                            carDiv.style.backgroundColor = 'gold'; // First place
-                        } else if (carData.place === 2) {
-                            carDiv.style.backgroundColor = 'silver'; // Second place
-                        } else if (carData.place === 3) {
-                            carDiv.style.backgroundColor = 'red'; // Third place
-                        } else {
-                            carDiv.style.backgroundColor = 'blue'; // Others
-                        }
+            [['tire', car.tire_life, LOW_TIRE, 'tires'], ['fuel', car.fuel_level, LOW_FUEL, 'fuel']]
+                .forEach(([kind, value, low, label]) => {
+                    const key = `${car.number}-${kind}`;
+                    if (value > low) {
+                        warned.delete(key);
+                    } else if (!warned.has(key)) {
+                        warned.add(key);
+                        warnings.push(`${car.name}'s ${label} at ${value.toFixed(0)}%`);
                     }
                 });
-            })
-            .catch(error => console.error('Error fetching race map data:', error));
+        });
+        return warnings.join(', ');
     }
 
-    async function endRace() {
-        try{
-            await fetch('/end', {method: 'POST'});
-            window.location.href = "/end";
-        } catch (error) {
-            console.error('Error ending the race', error);
+    // Any manual lap control takes over from auto-play
+    function manual(action) {
+        return () => {
+            stopAutoPlay();
+            action();
+        };
+    }
+
+    // ---- Other controls ----
+
+    function skipToFinalLap() {
+        if (raceData && raceData.lap < raceData.lap_count) {
+            advanceLap(raceData.lap_count - raceData.lap);
         }
     }
 
-    // Event Listeners for Pit and Strategy Buttons
-    document.getElementById('player-car-1-pit').addEventListener('click', () => handlePitStop(0, 2));
-    document.getElementById('player-car-2-pit').addEventListener('click', () => handlePitStop(1, 3));
-    document.querySelectorAll('input[name="strategy1"]').forEach(radio => 
-        radio.addEventListener('change', () => handleStrategyChange(2, radio.value)));
-    document.querySelectorAll('input[name="strategy2"]').forEach(radio => 
-        radio.addEventListener('change', () => handleStrategyChange(3, radio.value)));
+    function exportStandings() {
+        if (!raceData || raceData.cars.length === 0) {
+            return;
+        }
+        const quote = value => `"${String(value).replace(/"/g, '""')}"`;
+        const rows = [['Position', 'Car #', 'Driver', 'To Leader', 'Total', 'Tire %', 'Fuel %']];
+        raceData.cars.forEach((car, index) => {
+            rows.push([
+                index + 1,
+                car.number,
+                car.name,
+                car.to_leader.toFixed(2),
+                car.total_race_time.toFixed(2),
+                car.tire_life.toFixed(2),
+                car.fuel_level.toFixed(2)
+            ]);
+        });
+        const csv = rows.map(row => row.map(quote).join(',')).join('\n');
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+        link.download = `standings-lap-${raceData.lap}.csv`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+    }
 
-    // Lap Button & Reset Button
-    document.getElementById('lap-button').addEventListener('click', advanceLap);
-    document.getElementById('reset-button').addEventListener('click', resetRace);
+    function startClock() {
+        const clock = document.getElementById('clock-button');
+        let showDate = false;
+        const tick = () => {
+            const now = new Date();
+            clock.textContent = showDate
+                ? now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+                : now.toLocaleTimeString();
+        };
+        clock.addEventListener('click', () => {
+            showDate = !showDate;
+            tick();
+        });
+        tick();
+        setInterval(tick, 1000);
+    }
 
-    // Load player data from localStorage
-    const player1Data = { name: localStorage.getItem("player1Name") || "Player 1", car: 2 || "00", pic: localStorage.getItem("player1Picture") || "profile1.png" };
-    const player2Data = { name: localStorage.getItem("player2Name") || "Player 2", car: 3 || "00", pic: localStorage.getItem("player2Picture") || "profile2.png" };
+    // ---- Wire up ----
 
-    document.getElementById("car-1-title").textContent = `${player1Data.name} - Car #2`;
-    document.getElementById("car-2-title").textContent = `${player2Data.name} - Car #3`;
-    document.getElementById("player1-profile").style.backgroundImage = `url('/static/images/profiles/${player1Data.pic}')`;
-    document.getElementById("player2-profile").style.backgroundImage = `url('/static/images/profiles/${player2Data.pic}')`;
+    autoPlayButton.addEventListener('click', () => (autoPlaying ? stopAutoPlay() : startAutoPlay()));
+    document.getElementById('lap-button').addEventListener('click', manual(() => advanceLap(1)));
+    document.getElementById('lapx10-button').addEventListener('click', manual(() => advanceLap(10)));
+    document.getElementById('skip-button').addEventListener('click', manual(skipToFinalLap));
+    document.getElementById('export-button').addEventListener('click', exportStandings);
+    document.getElementById('reset-button').addEventListener('click', manual(resetAndGoToSetup));
 
-    // Start and fetch initial race data
-    fetchRaceData();
-    getRaceData();
-
-    let resizeTimeout;
-    window.addEventListener("resize", () => {
-        clearTimeout(resizeTimeout);
-        resizeTimeout = setTimeout(() => {
-            updateMap(); // Call updateMap after resizing is complete
-        }, 100); // Adjust debounce delay as needed
+    const aboutButton = document.getElementById('about-button');
+    const aboutPanel = document.getElementById('about-panel');
+    aboutButton.addEventListener('click', () => {
+        aboutPanel.hidden = !aboutPanel.hidden;
+        aboutButton.setAttribute('aria-expanded', String(!aboutPanel.hidden));
     });
 
-    // Go to Github button
-    document.getElementById('git-button').addEventListener('click', function () {
-        window.open('https://github.com/an-vu/racesim24', '_blank');
+    playerCards.forEach((card, i) => {
+        const image = localStorage.getItem(`player${i + 1}Picture`) || PROFILE_IMAGES[i];
+        card.avatar.style.backgroundImage = profileUrl(image);
+        card.pitButton.addEventListener('click', () => pit(card));
+        card.radios.forEach(radio => radio.addEventListener('change', () => setStrategy(card, radio.value)));
     });
+
+    startClock();
+    refresh();
 }
 
-// End Page (end.html)
+// ---------------------------------------------------------------------------
+// Results page (end.html)
+// ---------------------------------------------------------------------------
+
 function initializeEndPage() {
-    console.log("Initializing End Page...");
+    const fillStandings = createStandings(document.getElementById('end-standings-table-body'), [
+        { value: car => car.number },
+        { value: car => car.name },
+        { value: car => car.to_leader.toFixed(2), numeric: true },
+        { value: car => car.total_race_time.toFixed(1), numeric: true }
+    ]);
 
-    // Initialize car standings
-    const tableBody = document.getElementById("end-standings-table-body");
-    const carData = Array.from({ length: 16 }, (_, i) => ({
-        position: i + 1,
-        carNumber: '--',
-        driver: '--',
-        toLeader: '--',
-        totalTime: '--',
-    }));
+    document.getElementById('reset-button-2').addEventListener('click', resetAndGoToSetup);
 
-    carData.forEach(car => {
-        const row = document.createElement("tr");
-        row.innerHTML = `
-            <td>${car.position}</td>
-            <td id="car-${car.position}-num">${car.carNumber}</td>
-            <td id="car-${car.position}-driver">${car.driver}</td>
-            <td id="car-${car.position}-to-leader">${car.toLeader}</td>
-            <td id="car-${car.position}-time-total">${car.totalTime}</td>
-        `;
-        tableBody.appendChild(row);
-    });
+    getJSON('/api/race')
+        .then(data => {
+            fillStandings(data.cars);
 
-    // Reset race button logic
-    document.getElementById('reset-button-2').addEventListener('click', async () => {
-        try {
-            await fetch('/api/race/reset', { method: 'POST' });
-            window.location.href = "/";
-        } catch (error) {
-            console.error('Error resetting race:', error);
-        }
-    });
-
-    // Fetch and update race data
-    async function getRaceData() {
-        try {
-            const response = await fetch('/api/race');
-            const data = await response.json();
-            updateRaceStandings(data);
-            updateWinnerName(data);
-        } catch (error) {
-            console.error('Error fetching race data:', error);
-        }
-    }
-
-    function updateRaceStandings(data) {
-        data.cars.forEach((car, index) => {
-            if (car) {
-                document.getElementById(`car-${index + 1}-num`).textContent = car.number;
-                document.getElementById(`car-${index + 1}-driver`).textContent = car.name;
-                document.getElementById(`car-${index + 1}-to-leader`).textContent = car.to_leader.toFixed(2);
-                document.getElementById(`car-${index + 1}-time-total`).textContent = car.total_race_time.toFixed(2);
+            const winner = data.cars[0];
+            if (winner) {
+                document.getElementById('winner').textContent = isPlayer(winner)
+                    ? `Winner: ${winner.name}, good job!`
+                    : `Winner: ${winner.name}, better luck next time!`;
             }
-        });
-    }
 
-    function updateWinnerName(data) {
-        const winnerElement = document.getElementById('winner');
-        data.cars.forEach(car => {
-            if (car.to_leader === 0) {
-                if ([2, 3].includes(car.number)) {
-                    winnerElement.textContent = `Winner: ${car.name}, good job!`;
-                } else {
-                    winnerElement.textContent = `Winner: ${car.name}, better luck next time!`;
-                }
-            }
-        });
-    }
-
-    // Initial call to fetch and display data
-    getRaceData();
+            // e.g. "An finished P3 · Michael finished P10", in player order
+            document.getElementById('player-finishes').textContent = data.cars
+                .map((car, index) => ({ car, position: index + 1 }))
+                .filter(({ car }) => isPlayer(car))
+                .sort((a, b) => a.car.ai_or_player - b.car.ai_or_player)
+                .map(({ car, position }) => `${car.name} finished P${position}`)
+                .join(' · ');
+        })
+        .catch(error => console.error('Error fetching race data:', error));
 }

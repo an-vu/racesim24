@@ -1,0 +1,123 @@
+""" Module to run tests for the Flask routes """
+
+import pytest
+import routes
+
+PLAYERS = {"player1_name": "Ann", "player2_name": "Bo"}
+
+@pytest.fixture
+def client():
+    """Fixture that gives a test client with a freshly reset race."""
+    routes.restart(routes.race)
+    yield routes.app.test_client()
+    routes.restart(routes.race)
+
+def start(client):
+    """Start a race the same way the setup page does."""
+    response = client.post('/initialize_race', json=PLAYERS)
+    assert response.status_code == 200
+
+def test_setup_then_home_keeps_the_field(client):
+    """Loading the dashboard after setup must not wipe the cars."""
+    start(client)
+    assert client.get('/home').status_code == 200
+
+    data = client.get('/api/race').get_json()
+    assert len(data["cars"]) == 16
+    assert {car["name"] for car in data["cars"] if car["ai_or_player"] != 3} == {"Ann", "Bo"}
+
+def test_home_without_race_goes_to_setup(client):
+    """The dashboard sends the user to setup when there is no race."""
+    response = client.get('/home')
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith('/')
+
+def test_starting_twice_gives_one_field(client):
+    """Pressing START again replaces the race instead of failing."""
+    start(client)
+    start(client)
+    assert len(client.get('/api/race').get_json()["cars"]) == 16
+
+def test_start_needs_both_names(client):
+    """Setup is rejected when a player name is missing."""
+    response = client.post('/initialize_race', json={"player1_name": "Ann", "player2_name": " "})
+    assert response.status_code == 400
+    assert routes.race.cars == []
+
+def test_advance_one_lap(client):
+    """A plain POST advances exactly one lap."""
+    start(client)
+    data = client.post('/api/race/lap').get_json()
+    assert data["lap"] == 2
+    assert data["laps_run"] == 1
+
+def test_advance_many_laps(client):
+    """The laps field advances several laps in one request."""
+    start(client)
+    data = client.post('/api/race/lap', json={"laps": 10}).get_json()
+    assert data["lap"] == 11
+    assert data["laps_run"] == 10
+
+def test_race_stops_after_final_lap(client):
+    """The race cannot run past its lap count."""
+    start(client)
+    lap_count = routes.race.lap_count
+
+    data = client.post('/api/race/lap', json={"laps": lap_count + 50}).get_json()
+    assert data["laps_run"] == lap_count
+    assert data["finished"] is True
+
+    data = client.post('/api/race/lap').get_json()
+    assert data["laps_run"] == 0
+    assert routes.race.lap == lap_count + 1
+
+def test_advance_without_race(client):
+    """Advancing before setup is refused."""
+    assert client.post('/api/race/lap').status_code == 409
+
+def test_bad_lap_count(client):
+    """A lap count that is not a positive whole number is refused."""
+    start(client)
+    assert client.post('/api/race/lap', json={"laps": "lots"}).status_code == 400
+    assert client.post('/api/race/lap', json={"laps": 0}).status_code == 400
+
+def test_pit_stop_route(client):
+    """Players can pit their own cars, but not AI cars or missing cars."""
+    start(client)
+    client.post('/api/race/lap', json={"laps": 5})
+
+    assert client.post('/api/race/pit', json={"number": 2}).status_code == 200
+    car = next(car for car in routes.race.cars if car.number == 2)
+    assert car.tire_life == 100
+    assert car.fuel_level == 100
+
+    assert client.post('/api/race/pit', json={"number": 11}).status_code == 404
+    assert client.post('/api/race/pit', json={}).status_code == 400
+
+def test_strategy_route(client):
+    """Players can set a push level from 1 to 5 on their own cars."""
+    start(client)
+
+    assert client.post('/api/race/strategy', json={"number": 3, "push_level": 5}).status_code == 200
+    car = next(car for car in routes.race.cars if car.number == 3)
+    assert car.push_tire == 5
+
+    assert client.post('/api/race/strategy', json={"number": 3, "push_level": 9}).status_code == 400
+    assert client.post('/api/race/strategy', json={"number": 3}).status_code == 400
+    assert client.post('/api/race/strategy', json={"number": 11, "push_level": 2}).status_code == 404
+
+def test_pages(client):
+    """Every page renders, and removed or unknown pages give the 404 page."""
+    assert client.get('/').status_code == 200
+    assert client.get('/end').status_code == 200
+    assert client.get('/favicon.ico').status_code == 200
+    assert client.get('/about').status_code == 404
+
+def test_race_feed(client):
+    """The race state carries the race feed, starting with the green flag and logging player pit stops."""
+    start(client)
+    client.post('/api/race/pit', json={"number": 2})
+
+    events = client.get('/api/race').get_json()["events"]
+    assert events[0]["text"] == "Green flag"
+    assert {"lap": 1, "text": "Ann pitted", "kind": "pit", "player": True} in events

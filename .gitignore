@@ -2,3 +2,13 @@
 .pytest_cache
 __pycache__/
 *.pyc
+
+## ignore local environments
+.venv/
+venv/
+
+## ignore OS files
+.DS_Store
+
+## ignore design source files (kept locally, not in the repo)
+*.psd

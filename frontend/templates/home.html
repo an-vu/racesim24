@@ -1,166 +1,114 @@
 {% extends "base.html" %}
 
-{% block title %}Home - NASCAR Manager '24{% endblock %}
+{% block title %}Race - RaceSim 24{% endblock %}
+{% block page_id %}home-page{% endblock %}
 
 {% block content %}
-<body id="home-page">
-    <div class="side left-side">
-        <div class="card" style="text-align: center;">
-            <label class="card-label">Manage</label>
-            <button id="lapx10-button" class="button secondary-button" style="display: inline-block;">Advance Lap x10</button>
-            <button id="skip-button" class="button secondary-button" style="display: inline-block;">Skip to Final Lap</button>
-            <button id="save-button" class="button secondary-button" style="display: inline-block;">Save</button>
-            <button id="load-button" class="button secondary-button" style="display: inline-block;">Load</button>
-            <button id="export-button" class="button secondary-button" style="display: inline-block;">Export to CSV</button>
-            <button id="reset-button" class="button secondary-button" style="display: inline-block;">Reset Race</button>     
-        </div>
+<main class="dashboard">
+    <!-- Left: game menu -->
+    <aside class="side side-left">
+        <section class="card">
+            <h2 class="card-title">RaceSim 24</h2>
 
-        <div class="card" style="text-align: center; align-items: center;">
-            <label class="card-label">About</label>
+            <div class="btn-column">
+                <button id="lapx10-button" class="btn">Advance Lap x10</button>
+                <button id="skip-button" class="btn">Skip to Final Lap</button>
+                <button id="save-button" class="btn">Save</button>
+                <button id="load-button" class="btn">Load</button>
+                <button id="export-button" class="btn">Export to CSV</button>
+                <button id="reset-button" class="btn">Reset Race</button>
+                <button id="about-button" class="btn" aria-expanded="false" aria-controls="about-panel">About</button>
+            </div>
 
-            <!-- <p style="font-size: 21px; font-weight: 500; margin-bottom: 5px;"></p> -->
-            <p style="font-size: 16px; margin-bottom: 10px;">
-                NASCAR Manager '24 is a Flask-based race simulation platform using real-world racer data. 
-            </p>
-        
-            <h3>Credits</h3>
-            <ul style="list-style-type: none; padding: 0; margin: 10px 0;">
-                <li>Andrew Carlson</li>
-                <li>Grant Peters</li>
-                <li>Michael Sutton DePennes</li>
-                <li>An Vu</li>
-            </ul>
+            <!-- Shown and hidden by the About button -->
+            <div id="about-panel" class="about-panel" hidden>
+                <p>RaceSim 24 is a Flask-based race simulation platform using real-world racer data.</p>
 
-            <p style="font-size: 14px; color: #ccc; margin-top: 5px; margin-bottom: 10px;">Update January 18, 2025</p>
+                <h3>Credits</h3>
+                <ul>
+                    <li>Andrew Carlson</li>
+                    <li>Grant Peters</li>
+                    <li>Michael Sutton DePennes</li>
+                    <li>An Vu</li>
+                </ul>
 
-            <button id="git-button" class="button secondary-button">GitHub 🐙</button>
-            <button id="about-button" class="button secondary-button">Learn more</button>
-        </div>
+                <p class="muted small">Update November 27, 2026</p>
 
-        <div>
-            <button id="clock-button" class="button tertiary-button">⏳</button>
-        </div>
-    </div>
+                <a class="btn" href="https://github.com/an-vu/racesim24" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </section>
 
-    <div class="side center-side">
-        <!-- Map -->
-        <!-- <div class="card card-map">
-            <label class="card-label">Map</label>
-            <div id="track" class="track">
-                <div class="car-wrapper">
-                <!-- Predefined car divs for 16 positions along the oval
-                <div id="1" class="track_cars"></div>
-                <div id="2" class="track_cars"></div>
-                <div id="3" class="track_cars"></div>
-                <div id="4" class="track_cars"></div>
-                <div id="5" class="track_cars"></div>
-                <div id="6" class="track_cars"></div>
-                <div id="7" class="track_cars"></div>
-                <div id="8" class="track_cars"></div>
-                <div id="9" class="track_cars"></div>
-                <div id="10" class="track_cars"></div>
-                <div id="11" class="track_cars"></div>
-                <div id="12" class="track_cars"></div>
-                <div id="13" class="track_cars"></div>
-                <div id="14" class="track_cars"></div>
-                <div id="15" class="track_cars"></div>
-                <div id="16" class="track_cars"></div>
-                </div>    
-            </div>    
-        </div> -->
+        <button id="clock-button" class="btn btn-ghost" title="Click to switch between time and date">--:--</button>
+    </aside>
 
-        <br>
+    <!-- Center: standings and lap controls -->
+    <section class="side side-center">
+        <section class="card">
+            <header class="card-header">
+                <h2 id="standings-title" class="card-title">Lap 1 of 267</h2>
+                <p id="race-feed" class="race-feed" aria-live="polite"></p>
+            </header>
 
-        <!-- Standings Table -->
-        <div class="card">
-            <label id="standings-title" class="card-label">Standings - Lap: 1</label>
             <table class="standings-table">
                 <thead>
                     <tr>
-                        <th>Position</th>
-                        <th>Car #</th>
+                        <th>Pos</th>
+                        <th>Car</th>
                         <th>Driver</th>
-                        <th>To Leader</th>
-                        <th>Total</th>
-                        <th>Tire %</th>
-                        <th>Fuel %</th>
+                        <th class="num">To Leader</th>
+                        <th class="num">Total</th>
+                        <th class="num">Tire</th>
+                        <th class="num">Fuel</th>
                     </tr>
                 </thead>
-                <tbody id="standings-table-body">
-                    <!-- Rows will be generated here by JavaScript -->
-                </tbody>
+                <tbody id="standings-table-body"></tbody>
             </table>
+        </section>
+
+        <div class="lap-controls">
+            <button id="nav-prev-button" class="btn btn-ghost" aria-label="Previous lap">&lsaquo;</button>
+            <button id="autoplay-button" class="btn" aria-pressed="false">&#9654; Auto Play</button>
+            <button id="lap-button" class="btn btn-primary">Advance Lap</button>
+            <button id="nav-next-button" class="btn btn-ghost" aria-label="Next lap">&rsaquo;</button>
         </div>
+    </section>
 
-        <br>
+    <!-- Right: one control card per player car -->
+    <aside class="side side-right">
+        {% for slot, number in ((1, 2), (2, 3)) %}
+        <section class="card player-card" data-car="{{ number }}">
+            <header class="player-header">
+                <div id="player{{ slot }}-profile" class="avatar"></div>
+                <h2 id="car-{{ slot }}-title" class="card-title">#{{ number }}</h2>
+            </header>
 
-        <div>
-            <button id="nav-button" class="button tertiary-button"><</button>
-            <button id="lap-button" class="button primary-button">Advance Lap</button>
-            <button id="nav-button" class="button tertiary-button">></button>
-        </div>
-    </div>
-
-    <div class="side right-side">
-        <!-- Player Control Centers -->
-        <!-- Control Center for Car 1 -->
-        <div class="card">  
-            <label id="car-1-title" class="card-label">Car #1</label>
-
-            <div id="player1-profile" class="profile-picture" style="margin-bottom: 10px;"></div>
-
-            <p id="player-car-1-tire"><strong>Tire Level:</strong> 85%</p>
-            <p id="player-car-1-fuel"><strong>Fuel Level:</strong> 75%</p>
-            
-            <!-- Strategy Level -->
-            <div style="margin-top: 20px;">
-                <p id="player-car-1-current-strategy"><strong>Strategy Level:</strong></p>
-                <div style="display: flex; justify-content: space-between;">
-                    {% for i in range(1, 6) %}
-                        <label style="display: flex; flex-direction: column; align-items: center;">
-                            <input type="radio" name="strategy1" value="{{ i }}">
-                            <span>{{ i }}</span>
-                        </label>
-                    {% endfor %}
-                </div>
-                <div style="display: flex; justify-content: space-between; margin-top: 5px;">
-                    <span style="font-size: 0.9em; color: rgba(255, 255, 255, 0.7);">Conserve</span>
-                    <span style="font-size: 0.9em; color: rgba(255, 255, 255, 0.7);">Attack</span>
-                </div>
+            <div class="meter-row">
+                <span>Tire</span>
+                <div class="meter"><div id="player-car-{{ slot }}-tire-bar" class="meter-fill"></div></div>
+                <span id="player-car-{{ slot }}-tire" class="meter-value">--</span>
+            </div>
+            <div class="meter-row">
+                <span>Fuel</span>
+                <div class="meter"><div id="player-car-{{ slot }}-fuel-bar" class="meter-fill"></div></div>
+                <span id="player-car-{{ slot }}-fuel" class="meter-value">--</span>
             </div>
 
-            <button id="player-car-1-pit" class="button secondary-button" style="display: block; margin: 0 auto;">Pit</button>
-        </div>
-        
-        <!-- Control Center for Car 2 -->
-        <div class="card">  
-            <div id="player2-profile" class="profile-picture" style="margin-bottom: 10px;"></div>
-            
-            <label id="car-2-title" class="card-label">Car #2</label>
-            
-            <p id="player-car-2-tire"><strong>Tire Level:</strong> 85%</p>
-            <p id="player-car-2-fuel"><strong>Fuel Level:</strong> 75%</p>
-            
-            <!-- Strategy Level -->
-            <div style="margin-top: 20px;">
-                <p id="player-car-2-current-strategy"><strong>Strategy Level:</strong></p>
-                <div style="display: flex; justify-content: space-between;">
+            <fieldset class="strategy">
+                <legend>Strategy</legend>
+                <div class="segmented">
                     {% for i in range(1, 6) %}
-                        <label style="display: flex; flex-direction: column; align-items: center;">
-                            <input type="radio" name="strategy2" value="{{ i }}">
-                            <span>{{ i }}</span>
-                        </label>
+                    <label>
+                        <input type="radio" name="strategy{{ slot }}" value="{{ i }}">
+                        <span>{{ i }}</span>
+                    </label>
                     {% endfor %}
                 </div>
-                <div style="display: flex; justify-content: space-between; margin-top: 10px;">
-                    <span style="font-size: 0.9em; color: rgba(255, 255, 255, 0.7);">Conserve</span>
-                    <span style="font-size: 0.9em; color: rgba(255, 255, 255, 0.7);">Attack</span>
-                </div>
-            </div>
+                <div class="strategy-ends muted small"><span>Conserve</span><span>Attack</span></div>
+            </fieldset>
 
-            <button id="player-car-2-pit" class="button secondary-button" style="display: block; margin: 0 auto;">Pit</button> 
-        </div>
-
-    </div>
-</body>
+            <button id="player-car-{{ slot }}-pit" class="btn btn-block">Pit</button>
+        </section>
+        {% endfor %}
+    </aside>
+</main>
 {% endblock %}

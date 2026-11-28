@@ -1,5 +1,26 @@
 """ Module providing the Car class """
 
+from collections import namedtuple
+
+# What each push level does to a car, every lap:
+#   falloff: seconds added to the lap time per lap on the same tires (worn tires get slower)
+#   wear:    tire life lost per lap, in percent
+#   pace:    seconds added to (or taken off) every lap
+# Tuned so every level is competitive, each with its own pit rhythm:
+# push 1 makes 4 stops in a race and push 5 makes 8, and all five finish within a few seconds
+# of each other when the stops are spread evenly.
+PushLevel = namedtuple("PushLevel", ["falloff", "wear", "pace"])
+PUSH_LEVELS = {
+    1: PushLevel(falloff=0.020, wear=1.55, pace=0.25),
+    2: PushLevel(falloff=0.023, wear=1.85, pace=0.15),
+    3: PushLevel(falloff=0.026, wear=2.20, pace=0.00),
+    4: PushLevel(falloff=0.030, wear=2.65, pace=-0.15),
+    5: PushLevel(falloff=0.034, wear=3.20, pace=-0.32),
+}
+FUEL_PER_LAP = 1.6
+PIT_STOP_TIME = 40
+FORCED_PIT_PENALTY = 80
+
 class Car:
     """
     Car class representing a race car with attributes related to its performance, tire life, fuel, and race time.
@@ -62,19 +83,9 @@ class Car:
         of push levels to appropriate performance actions.
         """
 
-        # Define a dictionary to map push_tire values to the corresponding actions
-        actions = {
-            1: lambda: self.update_drive(0.038, 1.78, 0.3),
-            2: lambda: self.update_drive(0.044, 1.89, 0.15),
-            3: lambda: self.update_drive(0.05, 2, 0),
-            4: lambda: self.update_drive(0.056, 2.11, -0.15),
-            5: lambda: self.update_drive(0.062, 2.22, -0.3)
-        }
-
-        # Call the corresponding action based on the value of self.push_tire
-        action = actions.get(self.push_tire)
-        if action:
-            action()  # Execute the action
+        level = PUSH_LEVELS.get(self.push_tire)
+        if level:
+            self.update_drive(level.falloff, level.wear, level.pace)
 
     def update_drive(self, lap_time_increase, tire_decrease, race_time_adjustment):
         """
@@ -87,7 +98,7 @@ class Car:
         """
         self.current_laptime_standing += lap_time_increase
         self.tire_life -= tire_decrease
-        self.fuel_level -= 1.6  # Constant fuel level decrease
+        self.fuel_level -= FUEL_PER_LAP  # Constant fuel level decrease
         self.last_race_time = self.total_race_time
         self.total_race_time += self.current_laptime_standing + race_time_adjustment
         self.last_lap_time = self.total_race_time - self.last_race_time
@@ -111,7 +122,7 @@ class Car:
         self.current_laptime_standing = self.fast_lap_time
         self.tire_life = 100
         self.fuel_level = 100
-        self.total_race_time += 40
+        self.total_race_time += PIT_STOP_TIME
 
     def edit_push(self, push_level):
         """
@@ -126,12 +137,21 @@ class Car:
     def force_pit(self):
         """
         Checks for blown tire or no gas and forces a pit stop and applies a penalty.
+
+        Returns:
+            str or None: What went wrong ("blew a tire" or "ran out of fuel"), or None if nothing did.
         """
 
-        if min(self.tire_life, self.fuel_level) <= 0:
-            self.pit_stop()
-            self.total_race_time += 80
-            print(f"{self} Tire blown or ran out of fuel, penalty applied!")
+        if self.tire_life <= 0:
+            reason = "blew a tire"
+        elif self.fuel_level <= 0:
+            reason = "ran out of fuel"
+        else:
+            return None
+
+        self.pit_stop()
+        self.total_race_time += FORCED_PIT_PENALTY
+        return reason
 
 
     def __str__(self):

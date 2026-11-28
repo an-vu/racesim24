@@ -1,7 +1,7 @@
 """ Module to run tests for CI Pipeline """
 
 import pytest
-from backend.car import Car
+from backend.car import Car, PUSH_LEVELS
 from backend.car_ai import AI
 from backend.race import Race
 
@@ -46,10 +46,12 @@ def test_get_standings(race_state):
     assert race_times == sorted(race_times), "Cars are not sorted by total race time"
 
 def test_ai_push_update(race_state):
-    """Test if AI's push level updates correctly."""
+    """AI cars drive their strategy's push level, or one level harder."""
     race_state.update_ai_push()
-    ai_car = race_state.cars[2]  # HAM is an AI car
-    assert ai_car.push_tire >= 3  # Assuming the push level should increase
+    for car in race_state.cars:
+        if isinstance(car, AI):
+            base = car.strategy[4]
+            assert car.push_tire in (base, min(base + 1, 5))
 
 def test_pit_stop(race_state):
     """Test if pit stop resets the car's tire and fuel."""
@@ -142,18 +144,75 @@ def test_crash(race_state, mocker):
     assert times_after[0] == times_before[0], \
         "Leader's time should remain unchanged after crash."
 
-    # The code sets crashed_car total_race_time = self.cars[len(self.cars)-1].total_race_time + 1
-    # After reordering, this should still be correct:
-    # crashed_car_post should be at the end with 1 second more than the time of the (now second-to-last) car.
+    # The crashed car should sit exactly 1 second behind the (now second-to-last) car.
     second_to_last_car_time = times_after[-2]
-    assert crashed_car_post.total_race_time == second_to_last_car_time, \
+    assert crashed_car_post.total_race_time == pytest.approx(second_to_last_car_time + 1), \
         "Crashed car should have a 1-second penalty added to the next-to-last car's time."
 
 
-def test_force_pit(race_state):
+def test_crash_drops_car_to_last_in_full_field(mocker):
     """
-    Test if pit stop resets the car's tire and fuel.
+    In a full 16 car field, whichever car crashes ends up last, one second behind the pack.
     """
+    for crashed_index in (0, 7, 15):
+        race = Race()
+        for number in range(16):
+            race.add_car(Car(f"Car {number}", number, 30.5, 22.45, -10.65, race, 3))
+        crashed_car = race.get_standings()[crashed_index]
+
+        mocker.patch('random.randint', side_effect=[10, crashed_index])
+        race.maybe_crash()
+
+        standings = race.get_standings()
+        assert standings[-1] is crashed_car
+        assert crashed_car.total_race_time == pytest.approx(standings[-2].total_race_time + 1)
+
+def test_crash_with_small_field(race_state, mocker):
+    """
+    A crash never picks a car that is not in the race, whatever the field size.
+    """
+    spy = mocker.spy(race_state, 'crash')
+    mocker.patch('random.randint', side_effect=lambda low, high: 10 if high == 1000 else high)
+
+    race_state.maybe_crash()
+
+    assert spy.call_count == 1
+    assert len(race_state.cars) == 4
+
+def test_dirty_air_only_hits_close_cars(race_state):
+    """
+    Dirty air slows a car only when it is within 0.4 seconds of the car ahead.
+    """
+    standings = race_state.get_standings()
+    for position, car in enumerate(standings):
+        car.total_race_time = position * 10.0  # 10 seconds apart, nobody in dirty air
+
+    race_state.calc_dirty_air()
+
+    assert [car.total_race_time for car in standings] == [0.0, 10.0, 20.0, 30.0]
+
+def test_ai_drives_its_strategy(race_state):
+    """
+    AI cars start the race at the push level their strategy chose.
+    """
+    for car in race_state.cars:
+        if isinstance(car, AI):
+            assert car.push_tire == car.strategy[4]
+
+def test_is_finished(race_state):
+    """
+    The race is finished only after the final lap has been run.
+    """
+    race_state.lap = race_state.lap_count
+    assert not race_state.is_finished()
+    race_state.advance_lap()
+    assert race_state.is_finished()
+
+def test_force_pit(race_state, mocker):
+    """
+    Test if running out of fuel forces a pit stop with a time penalty.
+    """
+    mocker.patch.object(race_state, 'maybe_crash')  # a crash would re-space the field and hide the penalty
     car = race_state.cars[0]  # Use the first car (non-AI)
     car.fuel_level = 0
     pre_force_pit = car.total_race_time
@@ -163,3 +222,51 @@ def test_force_pit(race_state):
     assert car.tire_life == 100
     assert car.fuel_level == 100
     assert pre_force_pit + 80 <= post_force_pit
+
+def test_push_levels_are_ordered():
+    """Higher push levels are faster per lap but wear the tires sooner."""
+    paces = [PUSH_LEVELS[level].pace for level in range(1, 6)]
+    wears = [PUSH_LEVELS[level].wear for level in range(1, 6)]
+    assert paces == sorted(paces, reverse=True)
+    assert wears == sorted(wears)
+
+def test_dirty_air_rewards_passing_and_pushing():
+    """Better passers and harder pushing lose less time stuck behind another car."""
+    race = Race()
+    ahead = Car("Ahead", 1, 30.5, 20, -12, race, 3)
+    weak = Car("Weak", 2, 30.5, 16, -12, race, 3)
+    strong = Car("Strong", 3, 30.5, 26, -12, race, 3)
+    assert Race.max_dirty_air(strong, ahead) < Race.max_dirty_air(weak, ahead)
+
+    pushing = Car("Pushing", 4, 30.5, 20, -12, race, 3)
+    pushing.edit_push(5)
+    cruising = Car("Cruising", 5, 30.5, 20, -12, race, 3)
+    cruising.edit_push(1)
+    assert Race.max_dirty_air(pushing, ahead) < Race.max_dirty_air(cruising, ahead)
+
+def test_events_logged(race_state, mocker):
+    """Crashes and forced pit stops show up in the race feed."""
+    mocker.patch('random.randint', side_effect=lambda low, high: 10 if high == 1000 else 0)
+    player = next(car for car in race_state.cars if not isinstance(car, AI))
+    player.fuel_level = 0
+
+    race_state.next_lap()
+
+    kinds = {event["kind"] for event in race_state.events}
+    assert {"crash", "penalty"} <= kinds
+    penalty = next(event for event in race_state.events if event["kind"] == "penalty")
+    assert penalty["lap"] == 1
+    assert penalty["player"] is True
+    assert "ran out of fuel" in penalty["text"]
+
+def test_crash_halves_gaps():
+    """A caution halves each gap, never below half a second, and keeps the order."""
+    race = Race()
+    for number, time in [(1, 100.0), (2, 110.0), (3, 110.2), (4, 150.0)]:
+        car = Car(f"Car {number}", number, 30.5, 20, -12, race, 3)
+        car.total_race_time = time
+        race.cars.append(car)
+
+    race.crash()
+
+    assert [car.total_race_time for car in race.get_standings()] == pytest.approx([100.0, 105.0, 105.5, 125.4])
