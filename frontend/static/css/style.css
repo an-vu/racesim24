@@ -65,7 +65,7 @@ body {
     overflow-x: hidden;
     font: 15px/1.4 var(--font);
     color: var(--text);
-    background: #2b1a4f;               /* shown only before the backdrop paints */
+    background: #08080b;               /* shown only before the backdrop paints */
     -webkit-font-smoothing: antialiased;
 }
 
@@ -90,10 +90,10 @@ p {
 }
 
 /* ==========================================================================
-   Backdrop: slow color drift plus speed streaks.
-   Every animation only moves layers (transform), so the browser does not
-   repaint the page each frame. No images or downloads: the streaks are one
-   tiny inline SVG tile.
+   Backdrop: near-black graphite with film grain (Rick Owens), drifting
+   iridescent glows, a chrome horizon and twinkling sparkles (Y2K), and the
+   curved speed streaks. Everything moves by transform only, so the browser
+   doesn't repaint the page each frame. No images: the grain is a tiny inline SVG.
    ========================================================================== */
 
 .backdrop {
@@ -102,26 +102,69 @@ p {
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
+    background:
+        radial-gradient(ellipse 80% 60% at 50% 45%, #1c1c24 0%, #0c0c10 70%),
+        #08080b;
 }
 
-/* Colors: a strip three screens wide that glides back and forth */
-.backdrop::before {
-    content: "";
+/* Iridescent glows: soft pearl-colored lights drifting past each other. Soft-edged
+   gradients rather than blur filters, so they cost almost nothing to animate. */
+.holo {
     position: absolute;
+    width: 64vmax;
+    height: 64vmax;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--glow) 0%, transparent 66%);
+    opacity: 0.55;
+    will-change: transform;
+}
+
+.holo-1 {
+    --glow: rgba(196, 170, 255, 0.5);       /* lilac */
+    left: -16vmax;
+    top: -22vmax;
+    animation: holo-1 46s ease-in-out infinite alternate;
+}
+
+.holo-2 {
+    --glow: rgba(150, 205, 255, 0.45);      /* ice blue */
+    right: -20vmax;
+    bottom: -26vmax;
+    animation: holo-2 58s ease-in-out infinite alternate;
+}
+
+.holo-3 {
+    --glow: rgba(255, 176, 222, 0.38);      /* pink */
+    left: 30%;
+    top: 26%;
+    width: 40vmax;
+    height: 40vmax;
+    animation: holo-3 38s ease-in-out infinite alternate;
+}
+
+.holo-4 {
+    --glow: rgba(160, 255, 220, 0.3);       /* mint */
+    left: 58%;
     top: -10%;
-    left: 0;
-    width: 300%;
-    height: 120%;
-    background: linear-gradient(100deg, #e73c7e 0%, #ee7752 22%, #23a6d5 50%, #23d5ab 72%, #e73c7e 100%);
-    animation: drift 40s ease-in-out infinite alternate;
+    width: 36vmax;
+    height: 36vmax;
+    animation: holo-4 52s ease-in-out infinite alternate;
 }
 
-/* Soft dark edges keep the cards in focus */
-.backdrop::after {
-    content: "";
+@keyframes holo-1 { to { transform: translate(18vmax, 12vmax) scale(1.1); } }
+@keyframes holo-2 { to { transform: translate(-16vmax, -12vmax) scale(1.12); } }
+@keyframes holo-3 { to { transform: translate(-20vmax, 10vmax) scale(0.88); } }
+@keyframes holo-4 { to { transform: translate(-14vmax, 22vmax) scale(1.15); } }
+
+/* Chrome horizon where the streaks meet */
+.horizon {
     position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse at center, transparent 45%, rgba(10, 4, 30, 0.35) 100%);
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28) 25%, rgba(214, 226, 255, 0.7) 50%, rgba(255, 255, 255, 0.28) 75%, transparent);
+    box-shadow: 0 0 28px 3px rgba(190, 205, 255, 0.22);
 }
 
 /* Speed streaks, drawn by main.js along curves on the inside of a cylinder */
@@ -132,8 +175,40 @@ p {
     height: 100%;
 }
 
-@keyframes drift {
-    to { transform: translateX(-66.6667%); }
+/* Four-point Y2K sparkles that twinkle now and then */
+.sparkle {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 16px;
+    height: 16px;
+    background: linear-gradient(135deg, #fff, #cfdcff 60%, #f3d6ff);
+    clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+    opacity: 0;
+    animation: twinkle 5.5s ease-in-out infinite;
+    animation-delay: var(--d);
+}
+
+@keyframes twinkle {
+    0%, 70%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+    82%           { opacity: 0.95; transform: scale(var(--s, 1)) rotate(45deg); }
+}
+
+/* Film grain, laid over everything in the backdrop */
+.grain {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+    opacity: 0.09;
+}
+
+/* Soft dark edges keep the cards in focus */
+.backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.55) 100%);
 }
 
 /* ==========================================================================
@@ -350,7 +425,12 @@ p {
    ========================================================================== */
 
 .setup-card {
-    width: 260px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 250px;
+    aspect-ratio: 1;
+    padding: 20px;
     text-align: center;
 }
 
@@ -464,6 +544,139 @@ p {
     stroke-linejoin: round;
 }
 
+/* Setup screen: players and tracks on the left, the globe on the right */
+.setup-grid {
+    --globe-size: clamp(300px, min(32vw, 64vh), 520px);
+    display: grid;
+    grid-template-columns: minmax(0, 860px) auto;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+    width: 100%;
+}
+
+.setup-main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+}
+
+.setup-main .track-picker {
+    width: 100%;
+}
+
+/* The globe: a floating volume with a soft shadow beneath it */
+.globe-volume {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.globe-volume::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--globe-size) * 0.86);
+    left: 50%;
+    width: calc(var(--globe-size) * 0.55);
+    height: calc(var(--globe-size) * 0.08);
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0, 0, 0, 0.55), transparent 70%);
+    transform: translateX(-50%);
+}
+
+.globe-canvas {
+    width: var(--globe-size);
+    height: var(--globe-size);
+    animation: globe-float 7s ease-in-out infinite alternate;
+}
+
+@keyframes globe-float {
+    from { transform: translateY(4px); }
+    to   { transform: translateY(-4px); }
+}
+
+/* The ornament under the globe names the chosen track */
+.globe-ornament {
+    align-items: baseline;
+    gap: 8px;
+    max-width: var(--globe-size);
+    margin-top: calc(var(--globe-size) * -0.05);
+    padding: 9px 16px;
+}
+
+.globe-series {
+    flex: none;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--text-2);
+    font: 700 10px var(--font);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.globe-name {
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.globe-place {
+    flex: none;
+    color: var(--text-2);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* Setup screen spacing: everything fits on a laptop screen without scrolling */
+#setup-page .stack {
+    gap: 18px;
+}
+
+#setup-page .brand {
+    font-size: 34px;
+}
+
+@media (max-height: 840px) {
+    #setup-page .stack {
+        gap: 12px;
+    }
+
+    #setup-page .brand {
+        font-size: 26px;
+    }
+
+    #setup-page .setup-card {
+        width: 210px;
+        padding: 16px;
+    }
+
+    #setup-page .avatar-lg {
+        width: 76px;
+        height: 76px;
+    }
+
+    #setup-page .floating-label {
+        margin-top: 20px;
+    }
+
+    #setup-page .track-picker {
+        padding-block: 16px;
+    }
+
+    #setup-page .track-option svg {
+        height: 28px;
+        margin-bottom: 3px;
+    }
+
+    #setup-page .track-option {
+        padding: 7px 6px 6px;
+    }
+}
+
 /* Track picker */
 .track-picker {
     width: min(1000px, 100%);
@@ -481,7 +694,7 @@ p {
     align-items: center;
     gap: 2px;
     min-width: 0;
-    padding: 12px 8px 10px;
+    padding: 9px 6px 8px;
     border: 0;
     border-radius: 18px;
     background: var(--fill);
@@ -525,7 +738,7 @@ p {
 
 .track-option svg {
     width: 100%;
-    height: 48px;
+    height: 38px;
     margin-bottom: 6px;
     overflow: visible;
 }
@@ -890,41 +1103,19 @@ p {
     transition: opacity 1.2s ease;
 }
 
-.scene-credit {
-    position: absolute;
-    right: 12px;
-    bottom: 7px;
-    z-index: 1;
-    max-width: 70%;
-    overflow: hidden;
-    color: rgba(255, 255, 255, 0.55);
-    font-size: 9.5px;
-    text-decoration: none;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
 
-.scene-credit:hover {
-    color: #fff;
-    text-decoration: underline;
-}
-
-/* Rain: slanted streaks sliding down, only when it's wet */
+/* Rain: falling streaks and beads on the glass, drawn by main.js when it's wet */
 .scene-rain {
     position: absolute;
-    inset: -30%;
-    background: repeating-linear-gradient(105deg, transparent 0 11px, rgba(205, 225, 255, 0.32) 11px 12px);
+    inset: 0;
+    width: 100%;
+    height: 100%;
     opacity: 0;
     transition: opacity 0.8s;
 }
 
 .is-raining .scene-rain {
     opacity: 1;
-    animation: rain 0.45s linear infinite;
-}
-
-@keyframes rain {
-    to { transform: translate(-6px, 24px); }
 }
 
 /* Darker at the top and bottom so the text reads on any sky */
@@ -976,42 +1167,42 @@ p {
 .clock-phase[data-phase="Dusk"]   { background: rgba(191, 90, 242, 0.22); color: var(--timing-purple); }
 .clock-phase[data-phase="Night"]  { background: rgba(100, 210, 255, 0.18); color: var(--timing-cyan); }
 
-.clock-digits {
-    position: relative;
-    margin: 6px 0 8px;
-    font: 700 44px/1 var(--mono);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.04em;
+/* Seven-segment LED digits: lit segments glow amber, unlit ones stay faint */
+.clock-digits,
+.clock-race {
+    display: flex;
+    align-items: center;
+    gap: 3px;
     transform: skewX(-7deg);
-    transform-origin: left bottom;
+    filter: drop-shadow(0 0 6px rgba(255, 159, 10, 0.55));
 }
 
-/* Unlit segments behind the digits, like a real LED clock */
-.clock-ghost {
-    position: absolute;
-    left: 0;
-    top: 0;
-    color: rgba(255, 179, 64, 0.08);
+.clock-digits {
+    margin: 8px 0 10px;
 }
 
-.clock-time {
-    position: relative;
-    color: #ffb340;
-    text-shadow: 0 0 14px rgba(255, 159, 10, 0.55);
+.clock-digits .seg-digit { height: 46px; width: 25px; }
+.clock-digits .seg-colon { height: 46px; width: 9px; }
+.clock-race .seg-digit   { height: 17px; width: 9.3px; }
+.clock-race .seg-colon   { height: 17px; width: 3.4px; }
+.clock-race              { gap: 1.5px; }
+
+.seg-digit .on,
+.seg-colon rect {
+    fill: #ffb340;
 }
 
-.clock-colon {
+.seg-digit .off {
+    fill: rgba(255, 179, 64, 0.08);
+}
+
+/* The colon between hours and minutes blinks */
+.clock-digits .seg-colon {
     animation: colon 1s steps(2) infinite;
 }
 
 @keyframes colon {
     50% { opacity: 0.15; }
-}
-
-.clock-race {
-    color: var(--text);
-    font: 700 15px var(--mono);
-    font-variant-numeric: tabular-nums;
 }
 
 .widget-track {
@@ -1843,28 +2034,162 @@ body.racing .track-flow {
    ========================================================================== */
 
 .end-card {
-    width: min(560px, 100%);
+    width: min(1120px, 100%);
 }
 
-.winner {
-    margin-bottom: 4px;
-    font: 700 20px/1.25 var(--font-display);
+.end-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: 32px;
+}
+
+.end-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+}
+
+/* Podium: three glass steps, second / first / third */
+.podium {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: end;
+    gap: 12px;
+    width: 100%;
+    max-width: 460px;
+}
+
+.podium-spot {
+    --medal: #d1d1d6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    text-align: center;
+    animation: podium-rise 0.7s var(--ease) both;
+}
+
+.podium-spot.place-1 { --medal: #ffd60a; }
+.podium-spot.place-2 { --medal: #d1d1d6; }
+.podium-spot.place-3 { --medal: #e0a46e; }
+
+@keyframes podium-rise {
+    from { opacity: 0; transform: translateY(24px); }
+}
+
+.podium-avatar {
+    width: 76px;
+    height: 76px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    background: #ddd center / cover no-repeat;
+    box-shadow: 0 0 0 3px var(--medal), 0 10px 24px -8px rgba(0, 0, 0, 0.6);
+}
+
+.place-1 .podium-avatar {
+    width: 96px;
+    height: 96px;
+    box-shadow: 0 0 0 3px var(--medal), 0 0 28px rgba(255, 214, 10, 0.45), 0 12px 28px -8px rgba(0, 0, 0, 0.6);
+}
+
+.podium-name {
+    width: 100%;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.podium-car {
+    color: var(--text-2);
+    font: 600 11.5px var(--mono);
+}
+
+.is-player.player-1 .podium-car { color: var(--player-1); }
+.is-player.player-2 .podium-car { color: var(--player-2); }
+
+.podium-time {
+    margin: 2px 0 8px;
+    color: var(--timing-cyan);
+    font: 600 12px var(--mono);
+}
+
+.place-1 .podium-time { color: var(--timing-green); }
+
+.podium-block {
+    display: grid;
+    place-items: start center;
+    width: 100%;
+    padding-top: 10px;
+    border-radius: 16px 16px 6px 6px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 3px 0 var(--medal);
+}
+
+.place-1 .podium-block { height: 120px; }
+.place-2 .podium-block { height: 86px; }
+.place-3 .podium-block { height: 62px; }
+
+.podium-place {
+    color: var(--medal);
+    font: 800 34px/1 var(--font-display);
+    text-shadow: 0 0 18px var(--medal);
+}
+
+/* The winner's words */
+.winner-quote {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    margin: 0;
+    padding: 14px 18px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    animation: podium-rise 0.7s var(--ease) 0.8s both;
+}
+
+.winner-quote::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    background: inherit;
+    transform: translateX(-50%) rotate(45deg);
+    border-radius: 3px;
+}
+
+.winner-quote[hidden] {
+    display: none;
+}
+
+.winner-quote-text {
+    font: italic 600 16px/1.35 var(--font-display);
+}
+
+.winner-quote-by {
+    margin-top: 6px;
+    color: var(--timing-yellow);
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .player-finishes {
-    margin-bottom: 16px;
     color: var(--text-2);
-}
-
-.end-card > .btn,
-.not-found-card .btn {
-    margin-top: 16px;
+    text-align: center;
 }
 
 .end-card > .btn {
     display: flex;
     width: fit-content;
-    margin-inline: auto;
+    margin: 16px auto 0;
+}
+
+.not-found-card .btn {
+    margin-top: 16px;
 }
 
 .not-found-card {
@@ -1913,6 +2238,14 @@ body.racing .track-flow {
     }
 
     .map-card {
+        grid-template-columns: 1fr;
+    }
+
+    .setup-grid {
+        grid-template-columns: minmax(0, 860px);
+    }
+
+    .end-grid {
         grid-template-columns: 1fr;
     }
 }

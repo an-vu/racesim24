@@ -6,12 +6,13 @@ import random
 # "direction" says how cars travel along the path: "with" its drawing order, or "against" it
 # (the ovals are drawn clockwise and raced counterclockwise).
 # "start" is the point closest to the start/finish line; "short" is the name on the picker.
-# "photo" is a real photo of the place, with its photographer and license (see
-# licenses/track-photos.md).
+# "coords" is the track's latitude and longitude, for the globe on the setup page.
+# "photo" is a photo of the place (or, for the made-up tracks, of the kind of place).
 TRACKS = [
     {
         "id": "daytona",
-        "photo": {"file": "images/tracks/daytona.jpg", "credit": "Tim Trad", "license": "Unsplash", "url": "https://unsplash.com/photos/Ur5VN_92g-k"},
+        "coords": [29.185, -81.07],
+        "photo": "images/tracks/daytona.jpg",
         "short": "Daytona",
         "series": "Oval",
         "direction": "against",
@@ -24,7 +25,8 @@ TRACKS = [
     },
     {
         "id": "indianapolis",
-        "photo": {"file": "images/tracks/indianapolis.jpg", "credit": "Colin Redwood", "license": "Unsplash", "url": "https://unsplash.com/photos/Q9r_cmRqYEI"},
+        "coords": [39.795, -86.235],
+        "photo": "images/tracks/indianapolis.jpg",
         "short": "Indianapolis",
         "series": "Oval",
         "direction": "against",
@@ -38,7 +40,8 @@ TRACKS = [
     },
     {
         "id": "bristol",
-        "photo": {"file": "images/tracks/bristol.jpg", "credit": "Raniel Diaz", "license": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:World%27s_fastest_half_mile_-_bristol_motor_speedway_(4464218160).jpg"},
+        "coords": [36.516, -82.257],
+        "photo": "images/tracks/bristol.jpg",
         "short": "Bristol",
         "series": "Oval",
         "direction": "against",
@@ -51,7 +54,8 @@ TRACKS = [
     },
     {
         "id": "martinsville",
-        "photo": {"file": "images/tracks/martinsville.jpg", "credit": "GalaxyTrooper", "license": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Martinsville_Speedway,_September_2011_overview.JPG"},
+        "coords": [36.634, -79.851],
+        "photo": "images/tracks/martinsville.jpg",
         "short": "Martinsville",
         "series": "Oval",
         "direction": "against",
@@ -62,12 +66,13 @@ TRACKS = [
         "start": [200, 112],
         "temperature": (52, 80),
     },
-    # Formula 1 circuits. Outlines converted from the bacinger/f1-circuits dataset
-    # (MIT License, see licenses/f1-circuits-LICENSE.md), traced in race direction
-    # from the first point of the data, and turned to fit the wide map where that helps.
+    # Formula 1 circuits. Outlines converted from an open circuit dataset (its license is
+    # in licenses/), traced from the first point of the data, and turned to fit the wide
+    # map where that helps.
     {
         "id": "monaco",
-        "photo": {"file": "images/tracks/monaco.jpg", "credit": "Wyatt Simpson", "license": "Unsplash", "url": "https://unsplash.com/photos/y2xqsXa3ivQ"},
+        "coords": [43.735, 7.421],
+        "photo": "images/tracks/monaco.jpg",
         "short": "Monaco",
         "series": "Formula 1",
         "direction": "with",
@@ -79,7 +84,8 @@ TRACKS = [
     },
     {
         "id": "silverstone",
-        "photo": {"file": "images/tracks/silverstone.jpg", "credit": "Jeff Cooper", "license": "Unsplash", "url": "https://unsplash.com/photos/S9v4rGtr0JY"},
+        "coords": [52.079, -1.017],
+        "photo": "images/tracks/silverstone.jpg",
         "short": "Silverstone",
         "series": "Formula 1",
         "direction": "with",
@@ -91,7 +97,8 @@ TRACKS = [
     },
     {
         "id": "spa",
-        "photo": {"file": "images/tracks/spa.jpg", "credit": "Jo Raymaekers", "license": "Unsplash", "url": "https://unsplash.com/photos/uvNm--huV48"},
+        "coords": [50.437, 5.971],
+        "photo": "images/tracks/spa.jpg",
         "short": "Spa",
         "series": "Formula 1",
         "direction": "with",
@@ -103,7 +110,8 @@ TRACKS = [
     },
     {
         "id": "monza",
-        "photo": {"file": "images/tracks/monza.jpg", "credit": "Isaac Maffeis", "license": "Unsplash", "url": "https://unsplash.com/photos/DjV_RWqLOv0"},
+        "coords": [45.616, 9.281],
+        "photo": "images/tracks/monza.jpg",
         "short": "Monza",
         "series": "Formula 1",
         "direction": "with",
@@ -115,7 +123,8 @@ TRACKS = [
     },
     {
         "id": "suzuka",
-        "photo": {"file": "images/tracks/suzuka.jpg", "credit": "Patrick", "license": "Unsplash", "url": "https://unsplash.com/photos/4Zv17WgCWkQ"},
+        "coords": [34.843, 136.541],
+        "photo": "images/tracks/suzuka.jpg",
         "short": "Suzuka",
         "series": "Formula 1",
         "direction": "with",
@@ -127,7 +136,8 @@ TRACKS = [
     },
     {
         "id": "interlagos",
-        "photo": {"file": "images/tracks/interlagos.jpg", "credit": "Gabriela Testa", "license": "Unsplash", "url": "https://unsplash.com/photos/GY9ZVAiYPz4"},
+        "coords": [-23.704, -46.7],
+        "photo": "images/tracks/interlagos.jpg",
         "short": "Interlagos",
         "series": "Formula 1",
         "direction": "with",
@@ -139,7 +149,8 @@ TRACKS = [
     },
     {
         "id": "nurburgring",
-        "photo": {"file": "images/tracks/nurburgring.jpg", "credit": "Luca Hooijer", "license": "Unsplash", "url": "https://unsplash.com/photos/1jBZY43Jdb4"},
+        "coords": [50.336, 6.948],
+        "photo": "images/tracks/nurburgring.jpg",
         "short": "Nürburgring",
         "series": "Formula 1",
         "direction": "with",
@@ -151,7 +162,8 @@ TRACKS = [
     },
     {
         "id": "cota",
-        "photo": {"file": "images/tracks/cota.jpg", "credit": "Harlie Raethel", "license": "Unsplash", "url": "https://unsplash.com/photos/fjVnFfC1-BY"},
+        "coords": [30.133, -97.641],
+        "photo": "images/tracks/cota.jpg",
         "short": "Austin",
         "series": "Formula 1",
         "direction": "with",
@@ -160,6 +172,111 @@ TRACKS = [
         "outline": "M 58.2 94.7 L 76.3 131.1 L 81.6 140.3 L 86.1 146.9 L 87.9 149.0 L 88.6 149.7 L 89.7 150.0 L 90.8 149.9 L 91.9 149.2 L 92.6 148.5 L 92.9 147.5 L 95.1 126.6 L 96.2 116.9 L 96.9 114.2 L 97.8 111.9 L 99.1 109.4 L 100.7 107.2 L 103.0 104.6 L 105.6 102.7 L 108.1 101.1 L 111.3 99.7 L 114.4 99.1 L 118.4 98.7 L 140.0 96.1 L 148.9 95.0 L 151.0 94.2 L 153.1 93.0 L 154.9 92.1 L 156.7 90.5 L 158.2 89.1 L 162.4 84.9 L 164.3 83.8 L 166.7 82.6 L 169.3 82.2 L 171.3 82.1 L 176.0 82.4 L 179.8 82.3 L 182.2 81.8 L 183.9 80.9 L 185.8 79.6 L 187.2 77.5 L 189.6 74.1 L 191.0 71.8 L 192.8 69.5 L 194.5 67.9 L 196.3 66.5 L 198.5 65.3 L 200.6 64.3 L 203.6 63.5 L 206.8 62.8 L 210.0 62.6 L 213.4 62.7 L 216.0 63.2 L 218.0 64.1 L 219.6 64.9 L 221.8 66.9 L 234.8 82.1 L 236.1 83.5 L 237.8 84.3 L 239.3 84.3 L 243.5 83.9 L 248.8 82.6 L 252.9 81.0 L 257.5 78.6 L 260.7 77.1 L 263.3 76.5 L 265.8 76.6 L 267.6 76.9 L 269.8 78.0 L 272.1 79.9 L 273.6 81.9 L 274.4 84.3 L 274.8 85.8 L 275.0 87.6 L 275.1 89.5 L 275.7 91.3 L 276.9 92.5 L 278.2 93.2 L 311.0 100.4 L 313.2 100.7 L 314.7 100.6 L 316.0 100.2 L 343.2 87.2 L 367.1 75.8 L 376.5 71.0 L 380.9 67.8 L 381.6 66.8 L 381.8 65.6 L 381.3 64.7 L 380.8 63.7 L 379.9 62.9 L 378.8 62.5 L 377.1 62.2 L 340.6 57.5 L 315.5 53.4 L 288.3 48.0 L 256.4 40.2 L 236.7 34.7 L 218.7 29.3 L 166.3 11.6 L 160.3 10.0 L 159.4 10.1 L 158.7 10.9 L 158.4 11.7 L 158.7 13.0 L 160.2 18.2 L 164.3 39.0 L 165.5 49.4 L 165.3 50.7 L 164.2 52.3 L 162.9 53.2 L 161.2 53.5 L 160.0 53.3 L 157.7 52.6 L 148.9 47.5 L 148.2 46.6 L 147.7 45.5 L 147.4 44.3 L 147.2 42.7 L 147.8 36.7 L 147.9 34.3 L 147.5 31.8 L 144.3 22.8 L 143.7 21.6 L 142.9 20.7 L 141.9 20.0 L 136.2 16.7 L 134.9 16.2 L 134.0 16.3 L 132.9 16.8 L 132.1 17.8 L 131.9 19.3 L 134.2 44.5 L 134.8 55.4 L 134.0 58.0 L 132.8 60.3 L 131.6 62.1 L 130.2 63.7 L 127.2 66.7 L 123.6 69.8 L 121.7 70.8 L 119.0 71.3 L 116.2 71.4 L 104.8 71.3 L 102.7 70.9 L 100.7 70.1 L 97.4 68.2 L 94.3 66.2 L 91.6 63.7 L 88.8 60.7 L 86.5 57.4 L 85.2 54.9 L 84.9 51.9 L 81.2 31.7 L 77.7 17.1 L 77.1 15.5 L 76.0 14.3 L 74.5 13.2 L 73.0 12.6 L 70.6 12.2 L 67.8 11.8 L 65.3 11.7 L 23.3 10.7 L 20.7 11.1 L 19.3 12.1 L 18.3 13.2 L 18.2 14.4 L 18.6 15.7 L 19.1 17.1 L 30.5 40.3 L 58.2 94.7 Z",
         "start": [58.2, 94.7],
         "temperature": (62, 92),
+    },
+    {
+        "id": "singapore",
+        "coords": [1.291, 103.864],
+        "photo": "images/tracks/singapore.jpg",
+        "short": "Singapore",
+        "series": "Formula 1",
+        "direction": "against",
+        "name": "Marina Bay Street Circuit",
+        "location": "Singapore",
+        "outline": "M 335.2 87.7 L 329.6 130.2 L 328.7 135.6 L 327.5 138.1 L 325.4 140.0 L 316.0 148.4 L 314.4 149.7 L 313.0 150.0 L 311.3 149.8 L 307.7 148.6 L 291.1 143.2 L 265.9 133.4 L 262.8 131.7 L 261.1 129.9 L 259.9 127.6 L 259.5 123.7 L 260.3 120.1 L 260.9 118.0 L 260.5 116.8 L 257.0 115.5 L 253.2 114.5 L 234.4 108.2 L 181.2 90.9 L 174.8 88.4 L 170.6 85.9 L 166.5 82.3 L 151.9 60.4 L 145.6 51.2 L 144.5 49.7 L 142.6 48.9 L 140.1 48.7 L 137.9 49.4 L 136.4 50.2 L 130.1 59.9 L 126.2 67.3 L 115.2 89.9 L 92.9 135.5 L 92.1 136.4 L 91.2 137.1 L 89.6 137.7 L 87.9 137.6 L 86.1 137.0 L 85.3 136.5 L 83.8 133.1 L 82.4 129.3 L 81.8 125.4 L 80.5 123.1 L 73.9 114.3 L 70.8 109.3 L 68.9 106.1 L 67.9 103.5 L 67.8 97.6 L 68.7 95.1 L 69.7 93.2 L 71.4 91.3 L 71.2 89.7 L 69.3 88.4 L 65.8 86.0 L 63.0 83.0 L 59.7 79.1 L 57.3 75.5 L 56.8 72.8 L 57.2 69.4 L 57.8 66.5 L 62.5 61.9 L 81.5 42.3 L 106.0 17.0 L 110.4 12.4 L 113.9 10.6 L 115.2 10.0 L 119.2 10.3 L 122.0 13.2 L 125.4 17.3 L 137.9 40.1 L 139.3 41.4 L 140.6 41.4 L 142.4 39.4 L 152.9 27.9 L 166.2 14.8 L 168.5 12.8 L 170.3 12.6 L 172.9 14.7 L 174.3 16.1 L 215.4 57.4 L 222.6 62.6 L 227.8 65.1 L 295.4 87.5 L 298.2 87.7 L 302.1 87.0 L 305.5 85.8 L 308.2 82.9 L 309.6 79.9 L 311.1 72.2 L 311.8 61.4 L 310.3 43.3 L 309.6 39.3 L 309.3 36.1 L 309.7 32.4 L 310.9 27.8 L 314.6 17.9 L 317.5 14.3 L 320.5 12.6 L 322.6 12.9 L 324.3 13.9 L 325.7 16.8 L 326.4 18.5 L 327.0 20.2 L 328.5 22.3 L 332.3 25.6 L 335.6 27.6 L 340.3 28.4 L 342.4 30.0 L 343.2 32.0 L 343.2 34.8 L 339.0 57.9 L 335.2 87.7 Z",
+        "start": [335.2, 87.7],
+        "temperature": (78, 92),
+    },
+    {
+        "id": "lasvegas",
+        "coords": [36.115, -115.173],
+        "photo": "images/tracks/lasvegas.jpg",
+        "short": "Las Vegas",
+        "series": "Formula 1",
+        "direction": "with",
+        "name": "Las Vegas Strip Circuit",
+        "location": "Las Vegas, Nevada",
+        "outline": "M 234.9 134.3 L 238.9 129.9 L 239.7 128.9 L 240.3 127.9 L 240.5 126.7 L 240.0 125.6 L 239.2 125.0 L 237.7 124.4 L 236.3 124.2 L 234.9 124.2 L 233.6 124.6 L 230.8 126.3 L 228.2 128.9 L 227.2 129.5 L 225.1 130.0 L 223.9 130.0 L 221.8 129.3 L 220.6 128.6 L 219.5 127.7 L 217.7 125.2 L 217.0 123.2 L 216.5 61.7 L 216.8 60.8 L 217.6 60.3 L 230.2 60.5 L 234.0 60.5 L 236.0 60.1 L 236.8 59.4 L 239.1 57.2 L 240.1 55.8 L 240.9 54.2 L 241.4 52.9 L 241.7 51.1 L 242.0 49.1 L 241.9 47.8 L 241.2 47.4 L 239.4 47.2 L 238.7 46.8 L 238.2 45.9 L 238.0 44.6 L 238.1 43.6 L 239.9 40.6 L 240.2 39.7 L 240.9 38.3 L 240.6 36.8 L 239.2 35.9 L 236.5 35.6 L 216.4 35.1 L 209.0 34.0 L 206.5 32.8 L 203.8 30.0 L 201.5 25.4 L 197.9 17.0 L 195.7 14.6 L 193.3 13.0 L 190.9 12.1 L 187.1 10.9 L 182.8 10.0 L 182.2 10.1 L 181.7 10.6 L 181.2 12.0 L 180.8 13.0 L 176.4 21.7 L 173.6 26.9 L 172.2 29.5 L 170.7 32.0 L 168.1 36.4 L 165.5 42.4 L 164.1 46.9 L 162.6 52.1 L 161.6 55.8 L 160.8 59.5 L 160.2 63.2 L 159.6 68.7 L 159.4 71.9 L 159.2 75.7 L 159.3 86.0 L 159.4 91.9 L 159.4 96.3 L 158.5 119.7 L 158.3 131.7 L 158.3 137.6 L 158.0 144.8 L 158.4 145.4 L 159.0 145.6 L 160.3 145.6 L 161.3 146.0 L 163.5 148.2 L 165.4 149.3 L 168.0 149.8 L 179.1 150.0 L 193.6 149.8 L 205.6 149.9 L 211.5 149.8 L 216.3 149.1 L 221.3 148.2 L 222.6 147.6 L 223.6 146.9 L 224.5 146.1 L 234.9 134.3 Z",
+        "start": [234.9, 134.3],
+        "temperature": (45, 72),
+    },
+    {
+        "id": "baku",
+        "coords": [40.373, 49.853],
+        "photo": "images/tracks/baku.jpg",
+        "short": "Baku",
+        "series": "Formula 1",
+        "direction": "with",
+        "name": "Baku City Circuit",
+        "location": "Baku, Azerbaijan",
+        "outline": "M 358.1 80.5 L 385.1 81.3 L 386.7 80.9 L 388.1 79.9 L 388.9 78.6 L 389.4 76.5 L 389.4 61.0 L 389.6 44.0 L 390.0 26.5 L 389.3 25.3 L 388.0 24.5 L 362.5 23.0 L 331.5 21.0 L 288.1 20.4 L 250.6 20.1 L 247.2 20.4 L 245.2 23.4 L 243.6 56.8 L 242.6 58.6 L 233.1 58.6 L 214.5 58.0 L 201.0 59.4 L 193.2 60.4 L 189.1 62.4 L 187.6 65.7 L 187.3 70.5 L 185.9 72.1 L 183.0 73.1 L 155.7 79.1 L 136.5 83.4 L 128.5 85.0 L 125.8 85.6 L 123.9 84.8 L 123.2 82.2 L 125.8 56.5 L 126.2 52.4 L 125.1 51.4 L 122.9 51.1 L 121.1 48.5 L 119.5 46.6 L 115.6 45.1 L 113.5 43.7 L 112.8 42.3 L 113.3 39.8 L 113.9 34.7 L 113.4 31.9 L 111.1 31.1 L 100.7 30.1 L 91.2 29.7 L 69.5 29.7 L 52.8 31.5 L 48.4 32.5 L 44.7 35.3 L 35.8 45.5 L 25.0 57.9 L 23.6 60.6 L 11.5 91.0 L 10.0 93.7 L 10.0 95.6 L 32.7 125.3 L 36.8 130.2 L 41.3 135.9 L 44.5 139.4 L 46.8 139.9 L 50.2 137.9 L 57.4 132.5 L 65.3 126.5 L 72.8 120.8 L 74.5 119.9 L 105.5 110.3 L 109.9 108.8 L 113.8 105.3 L 123.2 91.6 L 125.4 88.7 L 128.4 87.0 L 133.4 85.9 L 173.7 76.9 L 180.9 75.5 L 185.1 75.1 L 196.9 75.2 L 222.1 76.0 L 246.4 76.6 L 270.4 77.4 L 289.0 78.0 L 330.8 79.4 L 358.1 80.5 Z",
+        "start": [358.1, 80.5],
+        "temperature": (60, 85),
+    },
+    {
+        "id": "zandvoort",
+        "coords": [52.389, 4.541],
+        "photo": "images/tracks/zandvoort.jpg",
+        "short": "Zandvoort",
+        "series": "Formula 1",
+        "direction": "with",
+        "name": "Circuit Zandvoort",
+        "location": "Zandvoort, Netherlands",
+        "outline": "M 137.9 74.0 L 156.3 29.5 L 163.3 13.1 L 164.9 11.3 L 167.1 10.3 L 169.4 10.0 L 171.6 10.5 L 173.6 11.8 L 175.0 13.6 L 175.8 15.8 L 175.9 18.2 L 173.8 22.9 L 168.0 37.1 L 166.1 43.7 L 165.3 50.6 L 165.8 57.1 L 165.1 59.7 L 163.7 61.5 L 160.8 63.8 L 157.8 65.1 L 149.2 68.4 L 147.0 70.0 L 146.4 72.5 L 146.4 74.7 L 147.2 76.9 L 148.9 78.5 L 151.0 79.4 L 154.1 79.3 L 169.7 74.3 L 177.0 73.0 L 183.2 72.7 L 188.8 73.2 L 194.0 74.0 L 197.7 75.2 L 203.8 76.5 L 209.5 77.0 L 213.5 76.1 L 218.3 74.9 L 224.1 72.0 L 230.8 67.5 L 235.4 65.4 L 239.5 64.2 L 244.9 63.6 L 249.2 63.7 L 266.9 64.8 L 271.0 65.7 L 274.8 67.6 L 277.5 69.9 L 279.3 72.4 L 281.0 75.2 L 281.8 78.4 L 282.1 81.9 L 281.8 85.2 L 280.8 88.7 L 278.7 92.4 L 270.5 103.5 L 267.5 108.5 L 260.7 123.2 L 257.4 124.3 L 253.4 124.8 L 249.5 124.6 L 245.0 123.8 L 240.3 122.2 L 235.2 119.8 L 230.2 116.2 L 227.1 112.8 L 226.5 110.7 L 227.0 108.5 L 228.9 105.7 L 231.7 103.9 L 235.8 102.4 L 242.7 101.3 L 249.3 99.7 L 255.4 97.3 L 258.8 95.0 L 260.1 92.1 L 260.2 89.0 L 259.1 85.9 L 256.3 83.1 L 253.8 82.3 L 240.7 80.7 L 227.5 80.7 L 213.5 82.4 L 201.6 85.4 L 194.2 87.7 L 186.1 90.7 L 178.4 94.0 L 172.1 97.7 L 169.8 98.7 L 168.1 98.4 L 166.6 96.3 L 164.9 93.1 L 162.7 91.7 L 159.7 91.6 L 156.9 93.0 L 155.4 95.0 L 154.7 97.2 L 155.4 101.7 L 161.7 138.8 L 161.9 141.3 L 161.2 143.8 L 160.0 145.9 L 159.0 147.3 L 156.3 149.1 L 153.4 149.8 L 141.2 150.0 L 138.7 149.9 L 135.1 149.3 L 131.3 148.1 L 128.2 146.7 L 124.1 143.4 L 121.4 139.9 L 119.6 136.8 L 118.3 132.7 L 117.9 129.0 L 118.2 123.1 L 119.4 118.9 L 137.0 76.2 L 137.9 74.0 Z",
+        "start": [137.9, 74.0],
+        "temperature": (55, 72),
+    },
+    # Made-up tracks, at real places
+    {
+        "id": "shuto",
+        "coords": [35.633, 139.788],
+        "photo": "images/tracks/shuto.jpg",
+        "short": "Shuto",
+        "series": "Street",
+        "direction": "with",
+        "name": "Shuto Night Run",
+        "location": "Tokyo, Japan",
+        "outline": "M 40 52 L 250 52 C 290 52 300 40 318 28 C 336 16 362 22 366 44 C 370 66 350 78 338 92 L 318 116 C 306 132 290 140 266 140 L 132 140 C 112 140 104 128 112 114 C 120 100 136 100 150 100 L 232 100 C 252 100 258 86 248 78 C 238 70 220 74 200 74 L 64 74 C 44 74 34 62 40 52 Z",
+        "start": [150, 52],
+        "temperature": (50, 82),
+    },
+    {
+        "id": "lofoten",
+        "coords": [68.234, 14.568],
+        "photo": "images/tracks/lofoten.jpg",
+        "short": "Lofoten",
+        "series": "Road course",
+        "direction": "with",
+        "name": "Lofoten Fjord Ring",
+        "location": "Lofoten, Norway",
+        "outline": "M 60 112 C 52 70 96 36 140 48 C 172 56 186 86 216 82 C 250 78 252 36 294 30 C 340 24 372 58 360 96 C 350 128 318 132 290 124 C 262 116 248 134 222 142 C 180 154 150 130 120 136 C 90 142 66 136 60 112 Z",
+        "start": [60, 112],
+        "temperature": (38, 62),
+    },
+    {
+        "id": "dunesea",
+        "coords": [31.08, -4.013],
+        "photo": "images/tracks/dunesea.jpg",
+        "short": "Dune Sea",
+        "series": "Oval",
+        "direction": "with",
+        "name": "Dune Sea Speedway",
+        "location": "Merzouga, Morocco",
+        "outline": "M 110 26 L 290 26 C 352 26 378 62 360 100 C 344 132 300 138 268 136 L 214 132 C 204 131 196 140 186 140 C 176 140 168 131 158 132 L 120 136 C 72 140 34 120 36 84 C 38 46 66 26 110 26 Z",
+        "start": [200, 26],
+        "temperature": (75, 105),
+    },
+    {
+        "id": "outback",
+        "coords": [-23.698, 133.881],
+        "photo": "images/tracks/outback.jpg",
+        "short": "Outback",
+        "series": "Figure 8",
+        "direction": "with",
+        "name": "Outback Thunderdome",
+        "location": "Alice Springs, Australia",
+        "outline": "M 200 82 C 236 38 300 22 340 40 C 372 56 372 112 338 126 C 296 144 238 122 200 82 C 162 42 104 20 62 36 C 28 50 28 110 62 126 C 104 144 166 122 200 82 Z",
+        "start": [200, 82],
+        "temperature": (70, 102),
     },
 ]
 
@@ -210,7 +327,7 @@ def pick_race_day(rng=random, track_id=None):
     coolest, warmest = track["temperature"]
     if condition == "Rain":
         warmest -= 8  # rainy days run cooler
-    high = rng.randint(coolest + 10, warmest)
+    high = rng.randint(min(coolest + 10, warmest), warmest)
     low = high - rng.randint(8, 14)
     temperature = rng.randint(low + 2, high)
 

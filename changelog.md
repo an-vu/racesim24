@@ -2,7 +2,7 @@
 
 ## Nov 28 Changelog
 
-Versions `racesim24x26.1128.004308`, `racesim24x26.1128.011330`, `racesim24x26.1128.013328`, and `racesim24x26.1128.020131`. Releases are now named `racesim24x26.MMDD.HHMMSS`, with a matching git tag.
+Versions `racesim24x26.1128.004308`, `racesim24x26.1128.011330`, `racesim24x26.1128.013328`, `racesim24x26.1128.020131`, and `racesim24x26.1128.023022`. Releases are now named `racesim24x26.MMDD.HHMMSS`, with a matching git tag.
 
 ### Design:
   - Restyled: neutral frosted glass windows with a rim of light, and borderless capsule buttons that brighten where the pointer is.
@@ -14,10 +14,16 @@ Versions `racesim24x26.1128.004308`, `racesim24x26.1128.011330`, `racesim24x26.1
   - **Track map** above the standings: the circuit's outline with every car placed by its time gap, the two players in their own colors, and a legend with the leader and both players.
   - **Legend names**: drivers get names mixing the first and last names of 50 racing legends (F1, NASCAR, IndyCar, rally, Le Mans, MotoGP, Japanese racing). Sometimes the mix lands on a real legend. A blank player name races under a suggested name, and a shuffle button rerolls it. The 14 AI drivers get fresh names every race. The list is in the new `backend/names.py`.
   - **Track picker** on the setup page: four US ovals (Daytona, Indianapolis, Bristol, Martinsville), eight Formula 1 circuits (Monaco, Silverstone, Spa, Monza, Suzuka, Interlagos, Nürburgring, Austin), or Random. The choice is remembered for next time.
-  - F1 circuit outlines come from the bacinger/f1-circuits dataset (MIT License, copy in `licenses/`).
   - **Scrolling text**: names and labels too long for their space scroll sideways, like song titles in Apple Music, instead of being cut off with "…".
   - **Auto-pit**: when auto-play pauses for low tires or fuel, a prompt offers **Pit & continue** or **Continue**. The **Auto-pit** switch in the toolbar pits low cars by itself without pausing (remembered). No more warnings for a car that can reach the flag on what it has left.
-  - **Track photos**: the weather widget shows a real photo of the track, graded live for the time of day (golden at sunset, dark blue with floodlights at night) and the weather (washed out under cloud, rain streaks when wet). The setup page's track tiles show the photos too. Ten are from Unsplash and two (Bristol, Martinsville) from Wikimedia Commons; credits are on the card and in `licenses/track-photos.md`.
+  - **Globe**, a floating volume: a planet with a deep ocean, pearl continents, light from the top left, a rim of light, an atmosphere glow, and a soft shadow beneath. Apple Maps-style pins on every track; the chosen one pulses red with a glass label, and a glass ornament underneath names it. Spins on Random, turns to face a chosen track. Land shapes in `frontend/static/data/globe-land.json`.
+  - **Setup layout**: players (two square widgets) and the track picker on the left, the globe fully visible on the right.
+  - **Rain** on the track photo is now real rain: falling streaks at different depths with a bit of wind, and water beads on the glass, some sliding down.
+  - **Podium** on the results page: first, second, and third on gold, silver, and bronze steps with their pictures, names, car numbers, and times, plus the winner's words crossing the line (more winner lines: Road Rash trash talk, main-character ego, GTA). The full timing table sits beside it.
+  - **8 more tracks (20 in total)**: Singapore, Las Vegas, Baku, and Zandvoort, plus four made-up ones: Shuto Night Run (Tokyo expressway), Lofoten Fjord Ring (Norway), Dune Sea Speedway (Sahara oval), and Outback Thunderdome (a figure-eight in the Australian outback).
+  - **LED race clock**: the clock's digits are now real seven-segment LED segments, lit amber over faint unlit ones, for both the track time and the race time.
+  - **New backdrop**: near-black graphite with film grain, slow iridescent glows (lilac, ice blue, pink, mint), a chrome horizon line, and twinkling Y2K sparkles. The curved perspective streaks stay, now silver. CSS only, transform animations, no blur filters.
+  - **Track photos**: the weather widget shows a real photo of the track, graded live for the time of day (golden at sunset, dark blue with floodlights at night) and the weather (washed out under cloud, rain streaks when wet). The setup page's track tiles show the photos too.
   - **Time of day**: every race gets a local start time (late morning to night). The track clock moves on with the race, so a late start runs through sunset into the night.
   - **Racing clock widget**: an amber LED clock showing the local time at the track, the day / sunset / night phase, and the elapsed race time. It replaces the small real-world clock.
   - **Team radio** (rated M: strong language): drivers get on the radio about crashes, blown tires, running dry, taking or losing the lead, fastest laps, big moves, pit stops, strategy calls, the final laps, rain, and the finish, plus random chatter, with nods to racing movies, GTA, and famous F1 radio moments. Drivers trade lines with each other on overtakes, close battles, crash blame, lead changes, and random beef, and your cars' race engineers talk pit stops and strategy. Each lap rolls how many calls it can carry (usually one or two, sometimes up to five on a crash lap); a full race has around 200 messages. Radio shows in the Log with the speaker in team color and a dot for the mood; the one-line feed sticks to race events. Lines live in the new `backend/radio.py`.

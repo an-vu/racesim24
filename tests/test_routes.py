@@ -144,7 +144,7 @@ def test_race_has_track_and_weather(client):
     track = client.get('/api/race').get_json()["track"]
 
     assert track["name"] and track["location"] and track["outline"].startswith("M")
-    assert track["series"] in {"Oval", "Formula 1"} and track["direction"] in {"with", "against"}
+    assert track["series"] and track["direction"] in {"with", "against"}
     weather = track["weather"]
     assert weather["condition"] in {"Sunny", "Partly Cloudy", "Cloudy", "Rain"}
     assert weather["low"] < weather["temperature"] <= weather["high"]

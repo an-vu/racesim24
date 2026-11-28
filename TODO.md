@@ -9,7 +9,7 @@ Known gaps as of November 27, 2026. Planned versions live in [roadmap.md](roadma
 
 ## Dashboard
 
-- [ ] More tracks. The F1 dataset in `licenses/` has 40 circuits; convert more the same way as the eight in `backend/tracks.py`. Le Mans (not an F1 track) would need outline data from elsewhere, e.g. OpenStreetMap.
+- [ ] More tracks: the open F1 circuit dataset has 40 circuits; 12 are in. Made-up tracks are just an SVG outline and a photo in `backend/tracks.py`.
 - [ ] The start/finish point on F1 circuits is the dataset's first point. Check it against the real line on each track.
 - [ ] Every track uses the same lap count and lap time. A race at Spa plays like one at Bristol.
 - [ ] Weather is for show. Rain could cut grip, slow laps, or raise the crash chance.

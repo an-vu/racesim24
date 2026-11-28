@@ -184,6 +184,26 @@ LINES = {
         ("cocky", "That's how it's done. Write it in the history books. Spell my name right."),
         ("funny", "First place! I'm crying. Don't look at me. Look at the trophy."),
         ("cocky", "Mission passed. Respect plus plus plus."),
+        # Road Rash trash talk
+        ("cocky", "Eat my dust, weekend warriors. Go home and practice on your lawnmowers."),
+        ("cocky", "Should've stayed home and watched me on TV like everybody else."),
+        ("cocky", "Y'all drive like my grandma. And my grandma's been dead since 2009."),
+        ("cocky", "Line up, losers. Kiss the bumper on your way out."),
+        # Main-character ego
+        ("cocky", "Greatest driver of all time. Of ALL time. Including the dead ones."),
+        ("cocky", "I don't even drive. The car just respects me."),
+        ("cocky", "I'd like to thank me. Me, myself, and also me."),
+        ("cocky", "Name a better driver. You can't. Exactly."),
+        ("cocky", "I'm not a racer. I'm a lifestyle."),
+        ("cocky", "I'm so fast I lapped my own shadow. Twice."),
+        ("funny", "First I won the race. Next I'm buying the track. Then the moon."),
+        ("funny", "I want to thank my tires, my fuel, and the voices in my head. Especially the voices."),
+        ("funny", "Pizza party at my place. Nobody's invited."),
+        ("cocky", "They said I couldn't do it. They were wrong. They're always wrong. I'm always right."),
+        # GTA energy
+        ("cocky", "Wasted? Nah. WINNING. Five-star wanted level and I don't care."),
+        ("funny", "Ah shit, here we go again. Another trophy. Where do I even put these?"),
+        ("cocky", "All you had to do was follow the damn leader. And the leader was me."),
     ],
     "finish_loss": [
         ("angry", "That's it? That's the race? I demand a rematch."),

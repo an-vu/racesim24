@@ -113,8 +113,8 @@ function startStreaks() {
             const [tx, ty] = project(streak, tail);
             const alpha = 0.45 * streak.depth;
             const gradient = ctx.createLinearGradient(tx, ty, hx, hy);
-            gradient.addColorStop(0, 'rgba(255, 255, 255, 0)');
-            gradient.addColorStop(1, `rgba(255, 255, 255, ${alpha})`);
+            gradient.addColorStop(0, 'rgba(225, 233, 255, 0)');
+            gradient.addColorStop(1, `rgba(225, 233, 255, ${alpha})`);
             ctx.strokeStyle = gradient;
             ctx.lineWidth = (0.6 + 1.4 * streak.depth) / Math.cos(Math.min(Math.abs(head), Math.abs(tail)));
 
@@ -156,6 +156,132 @@ function startStreaks() {
     } else {
         requestAnimationFrame(frame);
     }
+}
+
+// ---------------------------------------------------------------------------
+// Rain on the track photo: thin streaks falling at different depths with a bit
+// of wind, plus water beads on the glass, some sliding down. Runs only while it
+// rains, on a canvas the size of the card.
+// ---------------------------------------------------------------------------
+
+function createRain(canvas) {
+    const ctx = canvas.getContext('2d');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const WIND = 0.16;                       // sideways drift per unit of fall
+    let width = 0;
+    let height = 0;
+    let raining = false;
+    let running = false;
+    let last = 0;
+    let drops = [];
+    let beads = [];
+
+    function resize() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    const newDrop = anywhere => {
+        const depth = 0.3 + Math.random() * 0.7;
+        return {
+            x: Math.random() * (width + 40) - 20,
+            y: anywhere ? Math.random() * height : -20 - Math.random() * 40,
+            length: 6 + depth * 14,
+            speed: 260 + depth * 520,
+            depth
+        };
+    };
+
+    const newBead = () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 1 + Math.random() * 2.6,
+        slide: Math.random() < 0.35 ? 8 + Math.random() * 26 : 0
+    });
+
+    function seed() {
+        drops = Array.from({ length: 80 }, () => newDrop(true));
+        beads = Array.from({ length: 16 }, newBead);
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Falling streaks: nearer drops are longer, brighter and faster
+        ctx.lineCap = 'round';
+        drops.forEach(drop => {
+            ctx.strokeStyle = `rgba(214, 228, 255, ${(0.18 + 0.42 * drop.depth).toFixed(2)})`;
+            ctx.lineWidth = 0.5 + 0.9 * drop.depth;
+            ctx.beginPath();
+            ctx.moveTo(drop.x, drop.y);
+            ctx.lineTo(drop.x - drop.length * WIND, drop.y - drop.length);
+            ctx.stroke();
+        });
+
+        // Beads on the glass: a soft dark edge and a bright highlight
+        beads.forEach(bead => {
+            const shine = ctx.createRadialGradient(bead.x - bead.r * 0.35, bead.y - bead.r * 0.4, 0, bead.x, bead.y, bead.r);
+            shine.addColorStop(0, 'rgba(255, 255, 255, 0.75)');
+            shine.addColorStop(0.45, 'rgba(220, 232, 255, 0.18)');
+            shine.addColorStop(1, 'rgba(10, 20, 40, 0.35)');
+            ctx.fillStyle = shine;
+            ctx.beginPath();
+            ctx.arc(bead.x, bead.y, bead.r, 0, Math.PI * 2);
+            ctx.fill();
+        });
+    }
+
+    function frame(now) {
+        if (!raining) {
+            running = false;
+            ctx.clearRect(0, 0, width, height);
+            return;
+        }
+        const seconds = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        drops.forEach((drop, i) => {
+            drop.y += drop.speed * seconds;
+            drop.x += drop.speed * seconds * WIND;
+            if (drop.y - drop.length > height) {
+                drops[i] = newDrop(false);
+            }
+        });
+        beads.forEach((bead, i) => {
+            bead.y += bead.slide * seconds;
+            if (bead.y - bead.r > height || Math.random() < 0.002) {
+                beads[i] = newBead();          // beads run off or dry up, new ones land
+            }
+        });
+        draw();
+        requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('resize', () => {
+        resize();
+        seed();
+    });
+
+    return {
+        set(on) {
+            raining = on;
+            if (!on || running) {
+                return;
+            }
+            resize();
+            seed();
+            if (reduceMotion) {
+                draw();
+                return;
+            }
+            running = true;
+            last = performance.now();
+            requestAnimationFrame(frame);
+        }
+    };
 }
 
 // ---------------------------------------------------------------------------
@@ -216,6 +342,46 @@ window.addEventListener('resize', () => {
 });
 if (document.fonts) {
     document.fonts.ready.then(refitMarquees);
+}
+
+// ---------------------------------------------------------------------------
+// Seven-segment LED digits, drawn as shapes so they look like a real race clock.
+// Unlit segments stay faintly visible behind the lit ones.
+// ---------------------------------------------------------------------------
+
+const SEGMENT_DIGITS = {
+    '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc',
+    '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', ' ': ''
+};
+
+const SEGMENT_SHAPES = (() => {
+    const t = 4.4, half = t / 2, gap = 1;
+    const left = 2.7, right = 21.3, top = 2.7, mid = 22, bottom = 41.3;
+    const across = (y, x1, x2) => `${x1},${y} ${x1 + half},${y - half} ${x2 - half},${y - half} ${x2},${y} ${x2 - half},${y + half} ${x1 + half},${y + half}`;
+    const down = (x, y1, y2) => `${x},${y1} ${x + half},${y1 + half} ${x + half},${y2 - half} ${x},${y2} ${x - half},${y2 - half} ${x - half},${y1 + half}`;
+    return {
+        a: across(top, left + gap, right - gap),
+        b: down(right, top + gap, mid - gap),
+        c: down(right, mid + gap, bottom - gap),
+        d: across(bottom, left + gap, right - gap),
+        e: down(left, mid + gap, bottom - gap),
+        f: down(left, top + gap, mid - gap),
+        g: across(mid, left + gap, right - gap)
+    };
+})();
+
+// Builds the LED markup for a string of digits, colons and dashes
+function segmentDisplay(text) {
+    return [...text].map(char => {
+        if (char === ':') {
+            return '<svg class="seg-colon" viewBox="0 0 8 44"><rect x="2" y="12" width="4.4" height="4.4"/><rect x="2" y="27" width="4.4" height="4.4"/></svg>';
+        }
+        const lit = SEGMENT_DIGITS[char] || '';
+        const shapes = Object.entries(SEGMENT_SHAPES)
+            .map(([name, points]) => `<polygon class="${lit.includes(name) ? 'on' : 'off'}" points="${points}"/>`)
+            .join('');
+        return `<svg class="seg-digit" viewBox="0 0 24 44">${shapes}</svg>`;
+    }).join('');
 }
 
 // ---------------------------------------------------------------------------
@@ -412,6 +578,246 @@ function timingContext(cars) {
 }
 
 // ---------------------------------------------------------------------------
+// Globe on the setup page, a floating volume: a planet with
+// a deep ocean, soft pearl continents, light from the top left, a rim of light and
+// an atmosphere glow. It spins while the track is Random and turns to face a
+// chosen track, whose pin gets a glass label.
+//
+// Orthographic projection: a point at latitude p, longitude l, with the view
+// centred on (p0, l0), lands at
+//   x = R cos p sin(l - l0),   y = R (cos p0 sin p - sin p0 cos p cos(l - l0))
+// and faces us when sin p0 sin p + cos p0 cos p cos(l - l0) > 0. Points round
+// the back are pushed onto the edge, which closes continents along the horizon.
+// ---------------------------------------------------------------------------
+
+function createGlobe(canvas, markers) {
+    const ctx = canvas.getContext('2d');
+    const rad = Math.PI / 180;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let land = [];                           // rings of [sinLat, cosLat, lon] triples
+    let size = 0;
+    let view = { lat: 18, lon: -40 };        // where the globe is pointing now (degrees)
+    let target = null;                       // where it's turning to, or null to spin
+    let selected = null;
+    let last = performance.now();
+
+    fetch('/static/data/globe-land.json')
+        .then(response => response.json())
+        .then(rings => {
+            land = rings.map(flat => {
+                const ring = new Float32Array(flat.length / 2 * 3);
+                for (let i = 0, j = 0; i < flat.length; i += 2, j += 3) {
+                    const lat = flat[i + 1] * rad;
+                    ring[j] = Math.sin(lat);
+                    ring[j + 1] = Math.cos(lat);
+                    ring[j + 2] = flat[i] * rad;
+                }
+                return ring;
+            });
+        })
+        .catch(error => console.error('Globe map did not load:', error));
+
+    function resize() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        size = canvas.clientWidth;
+        canvas.width = Math.round(size * ratio);
+        canvas.height = Math.round(size * ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function draw(now) {
+        const c = size / 2;
+        const r = size * 0.4;
+        const lat0 = view.lat * rad;
+        const lon0 = view.lon * rad;
+        const sinLat0 = Math.sin(lat0);
+        const cosLat0 = Math.cos(lat0);
+        const lightX = c - r * 0.45;
+        const lightY = c - r * 0.5;
+        ctx.clearRect(0, 0, size, size);
+
+        // Atmosphere glow around the planet
+        const halo = ctx.createRadialGradient(c, c, r * 0.96, c, c, r * 1.22);
+        halo.addColorStop(0, 'rgba(120, 190, 255, 0.45)');
+        halo.addColorStop(0.35, 'rgba(120, 190, 255, 0.14)');
+        halo.addColorStop(1, 'rgba(120, 190, 255, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(c, c, r * 1.22, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(c, c, r, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Ocean: deep blue, lighter where the light falls
+        const ocean = ctx.createRadialGradient(lightX, lightY, r * 0.05, c, c, r * 1.05);
+        ocean.addColorStop(0, '#3f7fc9');
+        ocean.addColorStop(0.45, '#1c4c8f');
+        ocean.addColorStop(1, '#0a1f45');
+        ctx.fillStyle = ocean;
+        ctx.fillRect(c - r, c - r, r * 2, r * 2);
+
+        // Continents: soft pearl white
+        ctx.fillStyle = 'rgba(236, 244, 250, 0.94)';
+        ctx.beginPath();
+        land.forEach(ring => {
+            // Skip shapes entirely round the back: pushed onto the edge they'd fill the disc
+            let visible = false;
+            for (let j = 0; j < ring.length && !visible; j += 3) {
+                visible = sinLat0 * ring[j] + cosLat0 * ring[j + 1] * Math.cos(ring[j + 2] - lon0) > 0;
+            }
+            if (!visible) {
+                return;
+            }
+            let first = true;
+            for (let j = 0; j < ring.length; j += 3) {
+                const dLon = ring[j + 2] - lon0;
+                const cosD = Math.cos(dLon);
+                const facing = sinLat0 * ring[j] + cosLat0 * ring[j + 1] * cosD;
+                let x = ring[j + 1] * Math.sin(dLon);
+                let y = cosLat0 * ring[j] - sinLat0 * ring[j + 1] * cosD;
+                if (facing <= 0) {
+                    const length = Math.hypot(x, y) || 1;   // round the back: onto the edge
+                    x /= length;
+                    y /= length;
+                }
+                if (first) {
+                    ctx.moveTo(c + r * x, c - r * y);
+                    first = false;
+                } else {
+                    ctx.lineTo(c + r * x, c - r * y);
+                }
+            }
+            ctx.closePath();
+        });
+        ctx.fill();
+
+        // Shading: light from the top left, falling off into the night side
+        const shade = ctx.createRadialGradient(lightX, lightY, r * 0.1, c, c, r * 1.02);
+        shade.addColorStop(0, 'rgba(255, 255, 255, 0.1)');
+        shade.addColorStop(0.55, 'rgba(0, 10, 30, 0)');
+        shade.addColorStop(1, 'rgba(0, 8, 28, 0.62)');
+        ctx.fillStyle = shade;
+        ctx.fillRect(c - r, c - r, r * 2, r * 2);
+
+        // Specular highlight
+        const shine = ctx.createRadialGradient(lightX, lightY, 0, lightX, lightY, r * 0.55);
+        shine.addColorStop(0, 'rgba(255, 255, 255, 0.32)');
+        shine.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = shine;
+        ctx.fillRect(c - r, c - r, r * 2, r * 2);
+        ctx.restore();
+
+        // Rim of light, brightest at the top left
+        const rim = ctx.createLinearGradient(c - r, c - r, c + r, c + r);
+        rim.addColorStop(0, 'rgba(255, 255, 255, 0.75)');
+        rim.addColorStop(0.5, 'rgba(180, 215, 255, 0.18)');
+        rim.addColorStop(1, 'rgba(180, 215, 255, 0.4)');
+        ctx.strokeStyle = rim;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(c, c, r - 0.75, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Pins, Apple Maps style; the chosen one is red, pulses, and has a glass label
+        let label = null;
+        markers.forEach(marker => {
+            const lat = marker.lat * rad;
+            const dLon = marker.lon * rad - lon0;
+            const facing = sinLat0 * Math.sin(lat) + cosLat0 * Math.cos(lat) * Math.cos(dLon);
+            if (facing <= 0.05) {
+                return;
+            }
+            const x = c + r * Math.cos(lat) * Math.sin(dLon);
+            const y = c - r * (cosLat0 * Math.sin(lat) - sinLat0 * Math.cos(lat) * Math.cos(dLon));
+            const chosen = marker.id === selected;
+            if (chosen) {
+                for (const offset of [0, 0.5]) {
+                    const pulse = (now / 1700 + offset) % 1;
+                    ctx.strokeStyle = `rgba(255, 69, 58, ${0.8 * (1 - pulse)})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 8 + pulse * 22, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                label = { x, y, text: marker.short };
+            }
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            ctx.shadowBlur = 6;
+            ctx.shadowOffsetY = 1.5;
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(x, y, chosen ? 8.5 : 4.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowColor = 'transparent';
+            ctx.fillStyle = chosen ? '#ff453a' : '#ff9f0a';
+            ctx.beginPath();
+            ctx.arc(x, y, chosen ? 6.2 : 2.8, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        if (label) {
+            ctx.font = '600 12px -apple-system, "SF Pro Text", system-ui, sans-serif';
+            const width = ctx.measureText(label.text).width + 20;
+            const lx = Math.min(size - width - 4, Math.max(4, label.x - width / 2));
+            const ly = label.y - 40;
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = 'rgba(28, 30, 40, 0.82)';
+            ctx.beginPath();
+            ctx.roundRect(lx, ly, width, 24, 12);
+            ctx.fill();
+            ctx.shadowColor = 'transparent';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.fillStyle = '#fff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label.text, lx + width / 2, ly + 12.5);
+        }
+    }
+
+    function frame(now) {
+        const seconds = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        if (target) {
+            // Glide to face the chosen track, the short way round
+            const dLon = ((target.lon - view.lon + 540) % 360) - 180;
+            const ease = reduceMotion ? 1 : 1 - Math.pow(0.03, seconds);
+            view.lon += dLon * ease;
+            view.lat += (target.lat - view.lat) * ease;
+        } else if (!reduceMotion) {
+            view.lon = ((view.lon + 12 * seconds + 540) % 360) - 180;
+            view.lat += (18 - view.lat) * (1 - Math.pow(0.2, seconds));
+        }
+        draw(now);
+        requestAnimationFrame(frame);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    requestAnimationFrame(frame);
+
+    return {
+        spin() {
+            target = null;
+            selected = null;
+        },
+        focus(id) {
+            const marker = markers.find(m => m.id === id);
+            if (marker) {
+                selected = id;
+                // face the track, tilted a touch so it sits just below the middle
+                target = { lat: Math.max(-60, Math.min(60, marker.lat + 8)), lon: marker.lon };
+            }
+        }
+    };
+}
+
+// ---------------------------------------------------------------------------
 // Setup page (setup.html)
 // ---------------------------------------------------------------------------
 
@@ -465,8 +871,12 @@ function initializeSetupPage() {
         });
     });
 
-    // Track picker: one choice at a time, remembered for next time
+    // Track picker: one choice at a time, remembered for next time. The globe
+    // spins on Random and turns to show where a chosen track is.
     const trackOptions = [...document.querySelectorAll('.track-option')];
+    const globe = createGlobe(document.getElementById('globe'), trackOptions
+        .filter(option => option.dataset.lat)
+        .map(option => ({ id: option.dataset.track, short: option.dataset.short, lat: Number(option.dataset.lat), lon: Number(option.dataset.lon) })));
     let chosenTrack = localStorage.getItem('track') || 'random';
     function chooseTrack(id) {
         if (!trackOptions.some(option => option.dataset.track === id)) {
@@ -474,6 +884,18 @@ function initializeSetupPage() {
         }
         chosenTrack = id;
         trackOptions.forEach(option => option.setAttribute('aria-checked', String(option.dataset.track === id)));
+        const option = trackOptions.find(o => o.dataset.track === id);
+        if (id === 'random') {
+            globe.spin();
+            document.getElementById('globe-series').textContent = 'World';
+            setMarquee(document.getElementById('globe-name'), 'Random track');
+            document.getElementById('globe-place').textContent = 'Anywhere in the world';
+        } else {
+            globe.focus(id);
+            document.getElementById('globe-series').textContent = option.dataset.series;
+            setMarquee(document.getElementById('globe-name'), option.dataset.name);
+            document.getElementById('globe-place').textContent = option.dataset.place;
+        }
     }
     trackOptions.forEach(option => option.addEventListener('click', () => chooseTrack(option.dataset.track)));
     document.querySelectorAll('.track-option-place').forEach(place => setMarquee(place, place.textContent.trim()));
@@ -601,11 +1023,7 @@ function initializeHomePage() {
         document.getElementById('track-location').textContent = track.location;
         document.getElementById('weather-temp').textContent = `${weather.temperature}°`;
         document.getElementById('weather-range').textContent = `H:${weather.high}° L:${weather.low}°`;
-        const photo = document.getElementById('scene-photo');
-        photo.src = `/static/${track.photo.file}`;
-        const credit = document.getElementById('scene-credit');
-        credit.textContent = `Photo: ${track.photo.credit} · ${track.photo.license}`;
-        credit.href = track.photo.url;
+        document.getElementById('scene-photo').src = `/static/${track.photo}`;
         shownPhase = null;
 
         setUpMap(track);
@@ -624,6 +1042,7 @@ function initializeHomePage() {
     ];
     const GREY = { 'Sunny': 0, 'Partly Cloudy': 0.12, 'Cloudy': 0.45, 'Rain': 0.6 };
     const sceneCard = document.getElementById('weather-widget');
+    const rain = createRain(document.getElementById('scene-rain'));
     let shownPhase = null;
 
     const hexToRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
@@ -675,6 +1094,7 @@ function initializeHomePage() {
         sceneCard.style.setProperty('--night-opacity', ((1 - light) * 0.55).toFixed(2));
         sceneCard.style.setProperty('--glow-opacity', ((1 - light) * 0.6).toFixed(2));
         sceneCard.classList.toggle('is-raining', weather.condition === 'Rain');
+        rain.set(weather.condition === 'Rain');
 
         // Text that changes with the time of day: a clear night shows a moon
         const phase = phaseOf(hour);
@@ -699,13 +1119,19 @@ function initializeHomePage() {
         const clockTime = document.getElementById('clock-time');
         const hh = String(Math.floor(local / 60)).padStart(2, '0');
         const mm = String(local % 60).padStart(2, '0');
-        if (clockTime.dataset.time !== `${hh}${mm}`) {
-            clockTime.dataset.time = `${hh}${mm}`;
-            clockTime.replaceChildren(hh, el('span', 'clock-colon', ':'), mm);
+        if (clockTime.dataset.time !== `${hh}:${mm}`) {
+            clockTime.dataset.time = `${hh}:${mm}`;
+            clockTime.innerHTML = segmentDisplay(`${hh}:${mm}`);
+            clockTime.setAttribute('aria-label', `Track time ${hh}:${mm}`);
         }
         const race = Math.max(0, Math.floor(leaderTime));
-        document.getElementById('clock-race').textContent =
-            `${Math.floor(race / 3600)}:${String(Math.floor(race / 60) % 60).padStart(2, '0')}:${String(race % 60).padStart(2, '0')}`;
+        const raceText = `${Math.floor(race / 3600)}:${String(Math.floor(race / 60) % 60).padStart(2, '0')}:${String(race % 60).padStart(2, '0')}`;
+        const raceClock = document.getElementById('clock-race');
+        if (raceClock.dataset.time !== raceText) {
+            raceClock.dataset.time = raceText;
+            raceClock.innerHTML = segmentDisplay(raceText);
+            raceClock.setAttribute('aria-label', `Race time ${raceText}`);
+        }
     }
 
     // ---- Track map (pit wall) ----
@@ -1087,7 +1513,7 @@ function initializeHomePage() {
             briefRow('Track', `${data.track.short} · ${data.track.series}`),
             briefRow('Weather', `${weather.condition}, ${weather.temperature}° · ${weather.surface}`, weather.surface === 'Wet' ? 'is-cyan' : ''),
             briefRow('Lap', `${Math.min(data.lap, data.lap_count)} / ${data.lap_count} · ${lapsToGo} to go`),
-            briefRow('Track time', `${document.getElementById('clock-time').textContent} · ${document.getElementById('clock-phase').textContent}`, 'is-yellow'),
+            briefRow('Track time', `${document.getElementById('clock-time').dataset.time || '--:--'} · ${document.getElementById('clock-phase').textContent}`, 'is-yellow'),
             briefRow('Flag', flag),
             briefRow('Leader', data.cars[0].name),
             briefRow('Fastest lap', fastest ? `${fastest.time.toFixed(3)} · ${fastest.name}` : '--', fastest ? 'is-purple' : ''),
@@ -1427,15 +1853,50 @@ function initializeEndPage() {
 
     document.getElementById('reset-button-2').addEventListener('click', resetAndGoToSetup);
 
+    // Players keep the picture they chose; each AI driver always gets the same one
+    function pictureFor(car) {
+        if (isPlayer(car)) {
+            return localStorage.getItem(`player${car.ai_or_player}Picture`) || PROFILE_IMAGES[car.ai_or_player - 1];
+        }
+        return PROFILE_IMAGES[(car.number * 7) % PROFILE_IMAGES.length];
+    }
+
+    // Podium: second, first, third from left to right, like the real thing
+    function renderPodium(cars, gapOf) {
+        const podium = document.getElementById('podium');
+        const spots = [1, 0, 2].filter(index => cars[index]).map(index => {
+            const car = cars[index];
+            const place = index + 1;
+            const spot = el('div', `podium-spot place-${place}${isPlayer(car) ? ` is-player player-${car.ai_or_player}` : ''}`);
+            spot.style.animationDelay = `${[0.35, 0.15, 0.55][index]}s`;
+
+            const avatar = el('div', 'podium-avatar');
+            avatar.style.backgroundImage = profileUrl(pictureFor(car));
+            const name = el('p', 'podium-name');
+            const number = el('p', 'podium-car', `#${car.number}${isPlayer(car) ? ' · You' : ''}`);
+            const time = el('p', 'podium-time', place === 1 ? car.total_race_time.toFixed(1) : `+${gapOf(car).toFixed(2)}`);
+            const block = el('div', 'podium-block');
+            block.append(el('span', 'podium-place', place));
+
+            spot.append(avatar, name, number, time, block);
+            setTimeout(() => setMarquee(name, car.name), 0);
+            return spot;
+        });
+        podium.replaceChildren(...spots);
+    }
+
     getJSON('/api/race')
         .then(data => {
-            fillStandings(data.cars, { ...timingContext(data.cars), fastest: data.fastest_lap });
+            const context = { ...timingContext(data.cars), fastest: data.fastest_lap };
+            fillStandings(data.cars, context);
+            renderPodium(data.cars, context.gapOf);
 
+            // The winner's words crossing the line
             const winner = data.cars[0];
-            if (winner) {
-                document.getElementById('winner').textContent = isPlayer(winner)
-                    ? `Winner: ${winner.name}, good job!`
-                    : `Winner: ${winner.name}, better luck next time!`;
+            if (winner && data.winner_quote) {
+                document.getElementById('winner-quote-text').textContent = `“${data.winner_quote}”`;
+                document.getElementById('winner-quote-by').textContent = `${winner.name}, race winner`;
+                document.getElementById('winner-quote').hidden = false;
             }
 
             // e.g. "An finished P3 · Michael finished P10", in player order

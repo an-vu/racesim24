@@ -7,44 +7,62 @@
 <main class="stack">
     <h1 class="brand">RaceSim 24</h1>
 
-    <div class="row">
-        {% for n in (1, 2) %}
-        <section class="card setup-card">
-            <h2 class="card-title">Player {{ n }}</h2>
+    <div class="setup-grid">
+        <!-- Left: the two players, then the track picker -->
+        <div class="setup-main">
+            <div class="row">
+                {% for n in (1, 2) %}
+                <section class="card setup-card">
+                    <h2 class="card-title">Player {{ n }}</h2>
 
-            <button type="button" class="avatar avatar-lg" id="player{{ n }}-picture" title="Click to change picture" aria-label="Change Player {{ n }} picture"></button>
+                    <button type="button" class="avatar avatar-lg" id="player{{ n }}-picture" title="Click to change picture" aria-label="Change Player {{ n }} picture"></button>
 
-            <div class="floating-label">
-                <input type="text" id="player{{ n }}-name" class="input-field" placeholder="" maxlength="24" autocomplete="off">
-                <label for="player{{ n }}-name">Name</label>
-                <button type="button" class="shuffle-button" id="player{{ n }}-shuffle" title="Shuffle name" aria-label="Shuffle Player {{ n }} name">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-                </button>
+                    <div class="floating-label">
+                        <input type="text" id="player{{ n }}-name" class="input-field" placeholder="" maxlength="24" autocomplete="off">
+                        <label for="player{{ n }}-name">Name</label>
+                        <button type="button" class="shuffle-button" id="player{{ n }}-shuffle" title="Shuffle name" aria-label="Shuffle Player {{ n }} name">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                        </button>
+                    </div>
+                </section>
+                {% endfor %}
             </div>
-        </section>
-        {% endfor %}
-    </div>
 
-    <section class="card track-picker">
-        <h2 class="card-title">Track</h2>
-        <div class="track-options" role="radiogroup" aria-label="Track">
-            <button type="button" class="track-option" role="radio" aria-checked="true" data-track="random">
-                <svg viewBox="0 0 400 160" aria-hidden="true">
-                    <text x="200" y="80" class="track-option-random">?</text>
-                </svg>
-                <span class="track-option-name">Random</span>
-                <span class="track-option-place">Surprise me</span>
-            </button>
-            {% for track in tracks %}
-            <button type="button" class="track-option has-photo" role="radio" aria-checked="false" data-track="{{ track.id }}"
-                    style="--photo: url('{{ url_for('static', filename=track.photo.file) }}')">
-                <svg viewBox="0 0 400 160" aria-hidden="true"><path d="{{ track.outline }}"></path></svg>
-                <span class="track-option-name">{{ track.short }}</span>
-                <span class="track-option-place">{{ track.location }}</span>
-            </button>
-            {% endfor %}
+            <section class="card track-picker">
+                <h2 class="card-title">Track</h2>
+                <div class="track-options" role="radiogroup" aria-label="Track">
+                    <button type="button" class="track-option" role="radio" aria-checked="true" data-track="random">
+                        <svg viewBox="0 0 400 160" aria-hidden="true">
+                            <text x="200" y="80" class="track-option-random">?</text>
+                        </svg>
+                        <span class="track-option-name">Random</span>
+                        <span class="track-option-place">Surprise me</span>
+                    </button>
+                    {% for track in tracks %}
+                    <button type="button" class="track-option has-photo" role="radio" aria-checked="false" data-track="{{ track.id }}"
+                            data-lat="{{ track.coords[0] }}" data-lon="{{ track.coords[1] }}" data-name="{{ track.name }}"
+                            data-place="{{ track.location }}" data-short="{{ track.short }}" data-series="{{ track.series }}"
+                            style="--photo: url('{{ url_for('static', filename=track.photo) }}')">
+                        <svg viewBox="0 0 400 160" aria-hidden="true"><path d="{{ track.outline }}"></path></svg>
+                        <span class="track-option-name">{{ track.short }}</span>
+                        <span class="track-option-place">{{ track.location }}</span>
+                    </button>
+                    {% endfor %}
+                </div>
+            </section>
         </div>
-    </section>
+
+        <!-- Right: the globe, a floating volume. It spins on Random
+             and turns to face the chosen track; the ornament underneath names it. -->
+        <div class="globe-volume">
+            <canvas id="globe" class="globe-canvas" role="img" aria-label="Globe showing where the chosen track is"></canvas>
+            <div class="globe-ornament ornament">
+                <span id="globe-series" class="globe-series">World</span>
+                <span id="globe-name" class="globe-name">Random track</span>
+                <span id="globe-place" class="globe-place">Anywhere in the world</span>
+            </div>
+        </div>
+    </div>
 
     <button id="start-button" class="btn btn-primary btn-lg">Start Race</button>
 

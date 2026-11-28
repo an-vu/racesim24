@@ -150,6 +150,7 @@ def get_race_state():
         "events": race.events,
         "track": race.track,
         "fastest_lap": race.fastest_lap,
+        "winner_quote": race.winner_quote,
         "flag": race.flag(),
         "cars": cars_data,
         "player_cars_data": player_cars_data

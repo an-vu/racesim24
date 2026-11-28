@@ -36,6 +36,7 @@ class Race:
         self.track = None # track and weather, picked when the race is set up
         self.fastest_lap = None # the race's fastest lap: who, which lap, and the time
         self.radio_rng = random.Random() # team radio has its own dice, apart from the race's
+        self.winner_quote = None # what the winner said crossing the line, for the podium
 
     def log_event(self, lap, text, kind, car=None, **extra):
         """
@@ -342,7 +343,7 @@ class Race:
             if kind == "line":
                 mood, text = radio_line(situation, rng, name=name(speakers["a"]), **fields)
                 self.log_event(lap, text, "radio", cars[speakers["a"]], speaker=name(speakers["a"]), mood=mood)
-                return
+                return text
             for role, mood, text in radio_exchange(situation, rng, **fields):
                 if role == "eng":
                     car = cars[speakers["a"]]
@@ -365,7 +366,7 @@ class Race:
         # The finish always gets its say: the winner, then each player who didn't win
         if self.is_finished():
             winner = order_after[0]
-            say("line", "finish_win", {"a": winner}, {})
+            self.winner_quote = say("line", "finish_win", {"a": winner}, {})
             for number in order_after[1:]:
                 if not isinstance(cars[number], AI):
                     say("line", "finish_loss", {"a": number},
@@ -505,6 +506,7 @@ def restart(race_instance):
     race_instance.events = []
     race_instance.track = None
     race_instance.fastest_lap = None
+    race_instance.winner_quote = None
     race_instance.starting_gaps = [i * 0.2 for i in range(16)] # re init for reset
     print("Race has been reset.")
 

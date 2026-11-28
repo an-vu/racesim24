@@ -306,16 +306,16 @@ def test_tracks_are_complete():
     """Every track has what the picker and the map need."""
     from backend.tracks import TRACKS
 
-    assert len(TRACKS) == 12
-    assert len({track["id"] for track in TRACKS}) == 12
+    assert len(TRACKS) == 20
+    assert len({track["id"] for track in TRACKS}) == 20
     for track in TRACKS:
         assert track["short"] and track["name"] and track["location"]
-        assert track["series"] in {"Oval", "Formula 1"}
+        assert track["series"] in {"Oval", "Formula 1", "Street", "Road course", "Figure 8"}
         assert track["direction"] in {"with", "against"}
         assert track["outline"].startswith("M") and track["outline"].endswith("Z")
-        photo = track["photo"]
-        assert (pathlib.Path("frontend/static") / photo["file"]).is_file()
-        assert photo["credit"] and photo["license"] and photo["url"].startswith("https://")
+        lat, lon = track["coords"]
+        assert -90 <= lat <= 90 and -180 <= lon <= 180
+        assert (pathlib.Path("frontend/static") / track["photo"]).is_file()
         x, y = track["start"]
         assert 0 <= x <= 400 and 0 <= y <= 160
 
@@ -446,5 +446,6 @@ def test_radio_exchanges_and_finish():
         by_lap.setdefault(event["lap"], set()).add(event["speaker"])
     assert any(len(speakers) >= 2 for speakers in by_lap.values()), "no back-and-forth all race"
     final = [event for event in radio if event["lap"] == race.lap_count]
+    assert race.winner_quote and any(event["text"] == race.winner_quote for event in final)
     assert any(event["car"] == race.get_standings()[0].number for event in final)
     assert any(event["car"] == player.number for event in final) or race.get_standings()[0] is player

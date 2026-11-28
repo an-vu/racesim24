@@ -14,7 +14,7 @@ It is built with Flask and plain JavaScript.
 4. Manage each car from its control card:
    - **Strategy** runs from 1 (conserve) to 5 (attack). Higher levels are faster per lap but wear the tires sooner, so they need more pit stops: about 4 stops at level 1 and 8 at level 5.
    - **Pit** refills fuel and fits new tires. It costs 40 seconds.
-5. After the final lap the results page shows the winner, where each player finished, and the full standings.
+5. After the final lap the results page shows the podium, the winner's victory line, where each player finished, and the full standings.
 
 Every strategy level can win. The trick is spreading your stops evenly so that the last stint ends at the flag.
 
@@ -27,7 +27,7 @@ Things to watch for during a race:
 - **Team radio** in the Log tab: drivers react to what happens, angry, cocky, or just running their mouths. Rated M for strong language.
 - **The pit wall** above it shows the track with every car on it, the flag, the lap, the leader, the race's fastest lap (purple), and each player's last lap: green for a personal best, yellow otherwise.
 
-Each race runs at the track you pick, one of four US ovals or eight Formula 1 circuits (or Random), with its own weather, shown in the widget at the top left. The map above the standings shows every car on the track. Races start anywhere from late morning to night, and the track clock runs with the race, so you can race into the sunset. The weather and time of day are for show and do not change the racing yet.
+Each race runs at the track you pick (US ovals, Formula 1 circuits, and a few made-up tracks, 20 in all, or Random), with its own weather, shown in the widget at the top left. The map above the standings shows every car on the track. Races start anywhere from late morning to night, and the track clock runs with the race, so you can race into the sunset. The weather and time of day are for show and do not change the racing yet.
 
 **Export to CSV** downloads the current standings, and **Reset Race** returns to the setup page.
 
@@ -115,5 +115,3 @@ tests/               Pytest suite
 - [roadmap.md](roadmap.md): planned versions
 - [TODO.md](TODO.md): known gaps and unfinished features
 
-Formula 1 circuit outlines are converted from [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (MIT License, see [licenses/f1-circuits-LICENSE.md](licenses/f1-circuits-LICENSE.md)).
-Track photos are from Unsplash and Wikimedia Commons; photographers and licenses are listed in [licenses/track-photos.md](licenses/track-photos.md).

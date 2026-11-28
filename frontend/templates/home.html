@@ -13,7 +13,7 @@
             <div class="scene-tint" aria-hidden="true"></div>
             <div class="scene-night" aria-hidden="true"></div>
             <div class="scene-glow" aria-hidden="true"></div>
-            <div class="scene-rain" aria-hidden="true"></div>
+            <canvas id="scene-rain" class="scene-rain" aria-hidden="true"></canvas>
             <div class="scene-scrim" aria-hidden="true"></div>
 
             <div class="widget-content">
@@ -26,7 +26,6 @@
                 <p id="weather-condition" class="widget-condition">--</p>
                 <p id="weather-range" class="widget-range">--</p>
             </div>
-            <a id="scene-credit" class="scene-credit" target="_blank" rel="noopener"></a>
         </section>
 
         <!-- Racing clock: local time at the track and the elapsed race time -->
@@ -35,10 +34,7 @@
                 <span class="clock-label">Track time</span>
                 <span id="clock-phase" class="clock-phase">Day</span>
             </div>
-            <p class="clock-digits" aria-live="off">
-                <span class="clock-ghost" aria-hidden="true">88:88</span>
-                <span id="clock-time" class="clock-time">--<span class="clock-colon">:</span>--</span>
-            </p>
+            <p id="clock-time" class="clock-digits" aria-live="off"></p>
             <div class="clock-row">
                 <span class="clock-label">Race time</span>
                 <span id="clock-race" class="clock-race">0:00:00</span>

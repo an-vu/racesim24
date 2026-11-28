@@ -8,21 +8,33 @@
     <section class="card end-card">
         <h2 class="card-title">Finished!</h2>
 
-        <p id="winner" class="winner">Winner: --</p>
-        <p id="player-finishes" class="player-finishes"></p>
+        <div class="end-grid">
+            <!-- Left: the podium, the winner's words, and where each player finished -->
+            <div class="end-left">
+                <div id="podium" class="podium" aria-label="Podium"></div>
 
-        <table class="standings-table">
-            <thead>
-                <tr>
-                    <th>Pos</th>
-                    <th>Car</th>
-                    <th>Driver</th>
-                    <th class="num">To Leader</th>
-                    <th class="num">Total</th>
-                </tr>
-            </thead>
-            <tbody id="end-standings-table-body"></tbody>
-        </table>
+                <blockquote id="winner-quote" class="winner-quote" hidden>
+                    <p id="winner-quote-text" class="winner-quote-text"></p>
+                    <footer id="winner-quote-by" class="winner-quote-by"></footer>
+                </blockquote>
+
+                <p id="player-finishes" class="player-finishes"></p>
+            </div>
+
+            <!-- Right: the full standings -->
+            <table class="standings-table">
+                <thead>
+                    <tr>
+                        <th>Pos</th>
+                        <th>Car</th>
+                        <th>Driver</th>
+                        <th class="num">Gap</th>
+                        <th class="num">Total</th>
+                    </tr>
+                </thead>
+                <tbody id="end-standings-table-body"></tbody>
+            </table>
+        </div>
 
         <button id="reset-button-2" class="btn btn-primary">New Game</button>
     </section>
