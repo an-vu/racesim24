@@ -21,7 +21,9 @@
                 <p id="player-finishes" class="player-finishes"></p>
             </div>
 
-            <!-- Right: the full standings -->
+            <!-- Right: the full standings. The table sits in a block of its own: as a grid item
+                 itself, Safari spreads its columns evenly and leaves the names no room. -->
+            <div class="end-right">
             <table class="standings-table">
                 <thead>
                     <tr>
@@ -34,6 +36,7 @@
                 </thead>
                 <tbody id="end-standings-table-body"></tbody>
             </table>
+            </div>
         </div>
 
         <button id="reset-button-2" class="btn btn-primary">New Game</button>
