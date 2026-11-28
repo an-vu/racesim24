@@ -284,3 +284,48 @@ def test_every_track_and_condition_can_come_up():
     for day in days:
         weather = day["weather"]
         assert weather["low"] < weather["temperature"] <= weather["high"]
+
+def test_random_names_mix_legends():
+    """Names pair any legend's first name with any legend's last name, never repeating,
+    so a real legend's full name can come up too."""
+    import random
+    from backend.names import LEGENDS, FIRST_NAMES, LAST_NAMES, random_names
+
+    assert len(LEGENDS) == 50
+    names = random_names(2000, rng=random.Random(7))
+    assert len(set(names)) == 2000
+    valid = {f"{first} {last}" for first in FIRST_NAMES for last in LAST_NAMES}
+    assert set(names) <= valid
+    real = {f"{first} {last}" for first, last, _ in LEGENDS}
+    assert set(names) & real, "with 2000 names, some real legends should show up"
+
+def test_tracks_are_complete():
+    """Every track has what the picker and the map need."""
+    from backend.tracks import TRACKS
+
+    assert len(TRACKS) == 12
+    assert len({track["id"] for track in TRACKS}) == 12
+    for track in TRACKS:
+        assert track["short"] and track["name"] and track["location"]
+        assert track["series"] in {"Oval", "Formula 1"}
+        assert track["direction"] in {"with", "against"}
+        assert track["outline"].startswith("M") and track["outline"].endswith("Z")
+        x, y = track["start"]
+        assert 0 <= x <= 400 and 0 <= y <= 160
+
+def test_fastest_lap_and_flags(race_state, mocker):
+    """The race keeps its fastest lap, and shows a yellow flag on the lap after a crash."""
+    mocker.patch.object(race_state, 'maybe_crash')
+    assert race_state.fastest_lap is None
+    assert race_state.flag() == "green"
+
+    for _ in range(3):
+        race_state.next_lap()
+    fastest = race_state.fastest_lap
+    assert fastest["time"] == min(car.best_lap_time for car in race_state.cars)
+    assert all(car.best_lap_time <= car.last_lap_time for car in race_state.cars)
+
+    race_state.log_event(race_state.lap - 1, "Someone crashed", "crash")
+    assert race_state.flag() == "yellow"
+    race_state.lap = race_state.lap_count + 1
+    assert race_state.flag() == "checkered"

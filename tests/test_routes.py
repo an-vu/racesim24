@@ -38,11 +38,25 @@ def test_starting_twice_gives_one_field(client):
     start(client)
     assert len(client.get('/api/race').get_json()["cars"]) == 16
 
-def test_start_needs_both_names(client):
-    """Setup is rejected when a player name is missing."""
+def test_blank_names_get_legend_names(client):
+    """A blank player name gets a name mixed from the legends' first and last names."""
+    from backend.names import FIRST_NAMES, LAST_NAMES
+
     response = client.post('/initialize_race', json={"player1_name": "Ann", "player2_name": " "})
-    assert response.status_code == 400
-    assert routes.race.cars == []
+    assert response.status_code == 200
+    players = [car for car in routes.race.cars if car.ai_or_player != 3]
+    assert players[0].name == "Ann"
+    generated = players[1].name
+    assert any(generated == f"{first} {last}" for first in FIRST_NAMES for last in LAST_NAMES)
+
+def test_bots_get_unique_legend_names(client):
+    """The 14 AI drivers get different legend names, none of them a player's name."""
+    start(client)
+    names = [car.name for car in routes.race.cars]
+    ai_names = [car.name for car in routes.race.cars if car.ai_or_player == 3]
+    assert len(ai_names) == 14
+    assert len(set(names)) == 16
+    assert not set(ai_names) & {"Ann", "Bo"}
 
 def test_advance_one_lap(client):
     """A plain POST advances exactly one lap."""
@@ -128,6 +142,7 @@ def test_race_has_track_and_weather(client):
     track = client.get('/api/race').get_json()["track"]
 
     assert track["name"] and track["location"] and track["outline"].startswith("M")
+    assert track["series"] in {"Oval", "Formula 1"} and track["direction"] in {"with", "against"}
     weather = track["weather"]
     assert weather["condition"] in {"Sunny", "Partly Cloudy", "Cloudy", "Rain"}
     assert weather["low"] < weather["temperature"] <= weather["high"]
@@ -144,15 +159,27 @@ def test_players_can_pick_the_track(client):
         assert client.get('/api/race').get_json()["track"]["id"] == track_id
 
     assert client.post('/initialize_race', json={**PLAYERS, "track": "random"}).status_code == 200
-    assert client.post('/initialize_race', json={**PLAYERS, "track": "monza"}).status_code == 400
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "rainbow-road"}).status_code == 400
 
 def test_setup_page_lists_tracks(client):
     """The setup page offers every track."""
     page = client.get('/').get_data(as_text=True)
-    for name in ("Daytona", "Indianapolis", "Bristol", "Martinsville"):
+    for name in ("Daytona", "Indianapolis", "Bristol", "Martinsville", "Monaco", "Spa", "Suzuka", "Nürburgring"):
         assert name in page
 
 def test_about_shows_version(client):
     """The About panel shows the release name from the VERSION file."""
     start(client)
     assert routes.read_version() in client.get('/home').get_data(as_text=True)
+
+def test_race_state_has_timing(client):
+    """The race state carries lap times, the fastest lap, and the flag for the pit wall."""
+    start(client)
+    data = client.get('/api/race').get_json()
+    assert data["fastest_lap"] is None and data["flag"] == "green"
+    assert data["cars"][0]["last_lap"] is None
+
+    client.post('/api/race/lap', json={"laps": 3})
+    data = client.get('/api/race').get_json()
+    assert data["fastest_lap"]["time"] > 0
+    assert all(car["last_lap"] > 0 and car["best_lap"] <= car["last_lap"] for car in data["cars"])

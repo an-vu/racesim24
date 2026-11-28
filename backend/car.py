@@ -58,6 +58,7 @@ class Car:
         self.defending = defending
         self.total_race_time = 0
         self.last_lap_time = 0
+        self.best_lap_time = None   # fastest lap this car has driven
         self.last_race_time = 0
         self.fast_lap_time = fast_lap_time
         self.current_laptime_standing = fast_lap_time
@@ -102,6 +103,8 @@ class Car:
         self.last_race_time = self.total_race_time
         self.total_race_time += self.current_laptime_standing + race_time_adjustment
         self.last_lap_time = self.total_race_time - self.last_race_time
+        if self.best_lap_time is None or self.last_lap_time < self.best_lap_time:
+            self.best_lap_time = self.last_lap_time
 
     def update_time_for_dirty_air(self, dirty_air_update):
         """

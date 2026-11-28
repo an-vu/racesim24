@@ -2,19 +2,23 @@
 
 ## Nov 28 Changelog
 
-Version `racesim24x26.1128.004308`. Releases are now named `racesim24x26.MMDD.HHMMSS`, with a matching git tag.
+Versions `racesim24x26.1128.004308` and `racesim24x26.1128.011330`. Releases are now named `racesim24x26.MMDD.HHMMSS`, with a matching git tag.
 
 ### Design:
   - Restyled: neutral frosted glass windows with a rim of light, and borderless capsule buttons that brighten where the pointer is.
   - Hover makes things grow again, gently: windows a little, buttons, avatars, and picker segments a bit more, standings rows barely.
   - The lap controls are now an ornament, a glass toolbar floating over the bottom edge of the standings window.
   - Standings rows are rounded platters, the strategy switch is a segmented picker, and the name fields are recessed.
-  - Background streaks now run along a curved wall that bends toward you at the sides, like the angled windows, and flow outward from the center.
+  - Background streaks now run along a smoothly curved wall (drawn on a canvas), bending toward you at the sides like the angled windows, all travelling right to left in perspective.
   - **Track and weather widget** (top left), styled like the iOS Weather widget: track, location, temperature, conditions, and whether the track is dry or wet. Each race picks one of four tracks and its weather.
   - **Track map** above the standings: the circuit's outline with every car placed by its time gap, the two players in their own colors, and a legend with the leader and both players.
-  - Tracks: Daytona, Indianapolis, Bristol, and Martinsville, in the new `backend/tracks.py`.
-  - **Track picker** on the setup page: choose Daytona, Indianapolis, Bristol, Martinsville, or Random. The choice is remembered for next time.
-  - Map card redesigned: the leader and laps left on the left, the track in the middle, each player's place and gap on the right. Cars keep a little space between them so the whole field is visible even on lap 1.
+  - **Legend names**: drivers get names mixing the first and last names of 50 racing legends (F1, NASCAR, IndyCar, rally, Le Mans, MotoGP, Japanese racing). Sometimes the mix lands on a real legend. A blank player name races under a suggested name, and a shuffle button rerolls it. The 14 AI drivers get fresh names every race. The list is in the new `backend/names.py`.
+  - **Track picker** on the setup page: four US ovals (Daytona, Indianapolis, Bristol, Martinsville), eight Formula 1 circuits (Monaco, Silverstone, Spa, Monza, Suzuka, Interlagos, Nürburgring, Austin), or Random. The choice is remembered for next time.
+  - F1 circuit outlines come from the bacinger/f1-circuits dataset (MIT License, copy in `licenses/`).
+  - **Scrolling text**: names and labels too long for their space scroll sideways, like song titles in Apple Music, instead of being cut off with "…".
+  - **Pit wall**: the map is now a dark timing screen. Left: LIVE light, flag (green, yellow after a crash, checkered), lap counter, leader, and the race's fastest lap. Center: the track, framed to its own shape and sized to the window's free height, with dashes flowing in the race direction, a gold leader, and pulsing player cars. Right: each player's position badge, gap, and last lap in timing colors (purple for the race's fastest lap, green for a personal best, yellow otherwise). Cars keep a little space between them so the whole field shows even on lap 1.
+  - The server now tracks every car's last and best lap, the race's fastest lap, and the flag (`/api/race`).
+  - The middle column can grow to 880px wide on big screens.
   - About now replaces the menu buttons inside the RaceSim 24 window, with a Back button, so the window keeps its size.
   - Entrance animations now let go when they finish. Chrome was switching off the glass blur under them.
 

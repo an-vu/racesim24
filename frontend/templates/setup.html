@@ -15,8 +15,11 @@
             <button type="button" class="avatar avatar-lg" id="player{{ n }}-picture" title="Click to change picture" aria-label="Change Player {{ n }} picture"></button>
 
             <div class="floating-label">
-                <input type="text" id="player{{ n }}-name" class="input-field" placeholder=" " maxlength="20" autocomplete="off">
+                <input type="text" id="player{{ n }}-name" class="input-field" placeholder="" maxlength="24" autocomplete="off">
                 <label for="player{{ n }}-name">Name</label>
+                <button type="button" class="shuffle-button" id="player{{ n }}-shuffle" title="Shuffle name" aria-label="Shuffle Player {{ n }} name">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                </button>
             </div>
         </section>
         {% endfor %}
@@ -35,7 +38,7 @@
             {% for track in tracks %}
             <button type="button" class="track-option" role="radio" aria-checked="false" data-track="{{ track.id }}">
                 <svg viewBox="0 0 400 160" aria-hidden="true"><path d="{{ track.outline }}"></path></svg>
-                <span class="track-option-name">{{ track.name.split(' ')[0] }}</span>
+                <span class="track-option-name">{{ track.short }}</span>
                 <span class="track-option-place">{{ track.location }}</span>
             </button>
             {% endfor %}
@@ -43,5 +46,8 @@
     </section>
 
     <button id="start-button" class="btn btn-primary btn-lg">Start Race</button>
+
+    <!-- First and last names of racing legends, mixed into suggested driver names -->
+    <script id="legend-names" type="application/json">{{ {"first": first_names, "last": last_names} | tojson }}</script>
 </main>
 {% endblock %}

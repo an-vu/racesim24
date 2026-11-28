@@ -33,6 +33,7 @@ class Race:
         self.starting_gaps = [i * 0.2 for i in range(16)]
         self.events = [] # race feed: crashes, pit stops, penalties
         self.track = None # track and weather, picked when the race is set up
+        self.fastest_lap = None # the race's fastest lap: who, which lap, and the time
 
     def log_event(self, lap, text, kind, car=None):
         """
@@ -188,6 +189,7 @@ class Race:
         lap_run = self.lap
         self.update_ai_push()
         self.advance_lap()
+        self.record_fastest_lap(lap_run)
         self.calc_dirty_air()
         for car in self.cars:
             reason = car.force_pit()
@@ -197,6 +199,34 @@ class Race:
         self.get_best_time()
         self.map_helper()
 
+
+    def record_fastest_lap(self, lap):
+        """
+        Remembers the fastest lap of the race so far, for the purple time on the pit wall.
+
+        Args:
+            lap (int): The lap that was just run.
+        """
+        for car in self.cars:
+            if self.fastest_lap is None or car.last_lap_time < self.fastest_lap["time"]:
+                self.fastest_lap = {
+                    "name": car.name,
+                    "number": car.number,
+                    "time": car.last_lap_time,
+                    "lap": lap,
+                    "player": not isinstance(car, AI)
+                }
+
+    def flag(self):
+        """
+        The flag being shown: "checkered" once the race is over, "yellow" on the lap
+        after a crash, otherwise "green".
+        """
+        if self.is_finished():
+            return "checkered"
+        if any(event["kind"] == "crash" and event["lap"] == self.lap - 1 for event in self.events):
+            return "yellow"
+        return "green"
 
     def race_end(self):
         """
@@ -303,6 +333,7 @@ def restart(race_instance):
     race_instance.lap_data = {} # init dictionary for lap data
     race_instance.events = []
     race_instance.track = None
+    race_instance.fastest_lap = None
     race_instance.starting_gaps = [i * 0.2 for i in range(16)] # re init for reset
     print("Race has been reset.")
 

@@ -8,6 +8,7 @@ from backend.car import Car
 from backend.car_ai import AI
 from backend.race import Race, restart
 from backend.tracks import TRACKS, TRACK_IDS, pick_race_day
+from backend.names import FIRST_NAMES, LAST_NAMES, random_names
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 AI_CAR_INFO = os.path.join(BASE_DIR, "ai_car_info.csv")
@@ -62,8 +63,12 @@ def initialize_race():
     data = request.get_json(silent=True) or {}
     player1_name = (data.get("player1_name") or "").strip()
     player2_name = (data.get("player2_name") or "").strip()
-    if not player1_name or not player2_name:
-        return jsonify({"status": "error", "message": "Both player names are required"}), 400
+
+    # A blank name gets a made-up one, mixed from racing legends
+    if not player1_name:
+        player1_name = random_names(1, taken={player2_name})[0]
+    if not player2_name:
+        player2_name = random_names(1, taken={player1_name})[0]
 
     # The track the players picked, or None for a random one
     track_id = data.get("track") or None
@@ -77,22 +82,24 @@ def initialize_race():
     race.track = pick_race_day(track_id=track_id)
 
     cars = []
-    # Load AI cars from CSV
+    # Load AI cars from CSV: car numbers and skill ratings. Each race gives the AI
+    # drivers fresh names mixed from racing legends, instead of the CSV's name codes.
     with open(AI_CAR_INFO, mode="r", encoding="utf-8-sig") as file:
         reader = csv.reader(file)
         next(reader)
-        for row in reader:
-            # Map row values to specific variables based on expected column order
-            name = row[0]
-            number = int(row[1])
-            random_adjustment =  random.randint(1,30)/1000
-            fast_lap_time = float(row[2]) + random_adjustment
-            passing = float(row[3])
-            defending = float(row[4])
+        rows = list(reader)
+    ai_names = random_names(len(rows), taken={player1_name, player2_name})
+    for row, name in zip(rows, ai_names):
+        # Columns: name code (unused), number, fast lap time, passing, defending
+        number = int(row[1])
+        random_adjustment = random.randint(1, 30) / 1000
+        fast_lap_time = float(row[2]) + random_adjustment
+        passing = float(row[3])
+        defending = float(row[4])
 
-            # Create AI car and add it to the list
-            ai_car = AI(name, number, fast_lap_time, passing, defending, race, 3)
-            cars.append(ai_car)
+        # Create AI car and add it to the list
+        ai_car = AI(name, number, fast_lap_time, passing, defending, race, 3)
+        cars.append(ai_car)
 
     # Create Car instances based on input
     player_car_1 = Car(player1_name, PLAYER_CAR_NUMBERS[0], 30.5, 22.45, -10.65, race, 1)
@@ -121,7 +128,9 @@ def get_race_state():
             "tire_life": car.tire_life,
             "fuel_level": car.fuel_level,
             "ai_or_player": car.ai_or_player,
-            "push_tire": car.push_tire if not isinstance(car, AI) else None
+            "push_tire": car.push_tire if not isinstance(car, AI) else None,
+            "last_lap": car.last_lap_time or None,
+            "best_lap": car.best_lap_time
         })
 
     # Sort cars_data by 'total_race_time'
@@ -134,6 +143,8 @@ def get_race_state():
         "finished": race.is_finished(),
         "events": race.events[-30:],
         "track": race.track,
+        "fastest_lap": race.fastest_lap,
+        "flag": race.flag(),
         "cars": cars_data,
         "player_cars_data": player_cars_data
     })
@@ -237,7 +248,7 @@ def setup():
     """
     Function to bring user to setup.html when navigating to the root directory webpage
     """
-    return render_template('setup.html', tracks=TRACKS)
+    return render_template('setup.html', tracks=TRACKS, first_names=FIRST_NAMES, last_names=LAST_NAMES)
 
 @app.route('/home')
 def home():

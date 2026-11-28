@@ -55,20 +55,35 @@
 
     <!-- Center: track map, standings, and lap controls -->
     <section class="side side-center">
+        <!-- Pit wall: race status, the live track map, and the two player cars -->
         <section class="card map-card">
-            <div class="map-status">
-                <p class="map-label">Leader</p>
-                <p id="map-leader" class="map-value">--</p>
-                <p class="map-label">Laps left</p>
-                <p id="map-laps-left" class="map-value">--</p>
+            <div class="pit-panel pit-status">
+                <div class="pit-row">
+                    <span class="live"><span class="live-dot"></span>Live</span>
+                    <span id="pit-flag" class="flag-chip" data-flag="green">Green</span>
+                </div>
+                <p class="pit-lap"><span class="pit-label">Lap</span><span id="pit-lap">1</span><span class="pit-lap-total">/<span id="pit-lap-total">267</span></span></p>
+                <div>
+                    <p class="pit-label">Leader</p>
+                    <p id="map-leader" class="pit-value">--</p>
+                </div>
+                <div>
+                    <p class="pit-label">Fastest lap</p>
+                    <p class="pit-fastest"><span id="pit-fastest-time" class="lap-time is-purple">--.---</span><span id="pit-fastest-name" class="pit-sub">--</span></p>
+                </div>
             </div>
-            <svg id="track-map" class="track-map" viewBox="0 0 400 160" role="img" aria-label="Track map with every car's position">
-                <path id="track-outline" class="track-asphalt" d=""></path>
-                <path id="track-line" class="track-line" d=""></path>
-                <line id="track-start" class="track-start" x1="0" y1="0" x2="0" y2="0"></line>
-                <g id="track-cars"></g>
-            </svg>
-            <ul id="map-legend" class="map-legend"></ul>
+
+            <div class="track-stage">
+                <svg id="track-map" class="track-map" viewBox="0 0 400 160" role="img" aria-label="Track map with every car's position">
+                    <path id="track-glow" class="track-glow" d=""></path>
+                    <path id="track-outline" class="track-asphalt" d=""></path>
+                    <path id="track-line" class="track-flow" d=""></path>
+                    <line id="track-start" class="track-start" x1="0" y1="0" x2="0" y2="0"></line>
+                    <g id="track-cars"></g>
+                </svg>
+            </div>
+
+            <ul id="map-legend" class="pit-panel pit-players"></ul>
         </section>
 
         <section class="card standings-card">

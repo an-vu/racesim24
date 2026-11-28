@@ -29,6 +29,7 @@ document.addEventListener('pointermove', event => {
 }, { passive: true });
 
 document.addEventListener('DOMContentLoaded', () => {
+    startStreaks();
     const pages = {
         'setup-page': initializeSetupPage,
         'home-page': initializeHomePage,
@@ -39,6 +40,182 @@ document.addEventListener('DOMContentLoaded', () => {
         init();
     }
 });
+
+// ---------------------------------------------------------------------------
+// Background streaks
+// Streaks run along the inside wall of a cylinder around you, so they curve:
+// level through the middle, bending up (above) or down (below) toward the edges.
+// A point at angle a around the wall and height h lands on screen at
+//   x = center + F * tan(a),   y = middle + h * R / cos(a)
+// Every streak travels the same way, right to left, so it reads as speed. In
+// perspective they look slow in the middle and fast at the edges, like scenery
+// going past. They speed up while auto-play runs.
+// ---------------------------------------------------------------------------
+
+function startStreaks() {
+    const canvas = document.getElementById('streaks');
+    if (!canvas) {
+        return;
+    }
+    const ctx = canvas.getContext('2d');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const COUNT = 70;
+    const MAX_ANGLE = 1.25;                 // radians either side of center, past the screen edges
+    let width, height, centerX, centerY, focal, radius;
+
+    function resize() {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        centerX = width / 2;
+        centerY = height / 2;
+        focal = width * 0.32;
+        radius = height * 0.42;
+    }
+
+    // New streaks enter just past the right edge; at the start they're spread everywhere
+    function spawn(streak, anywhere) {
+        streak.height = (Math.random() * 2 - 1) * 1.15;
+        streak.depth = 0.35 + Math.random() * 0.65;     // dimmer, thinner, slower when far
+        streak.length = 0.06 + Math.random() * 0.12;
+        streak.angle = anywhere
+            ? (Math.random() * 2 - 1) * MAX_ANGLE
+            : MAX_ANGLE + Math.random() * 0.3;
+    }
+
+    function project(streak, angle) {
+        return [
+            centerX + focal * Math.tan(angle),
+            centerY + streak.height * radius / Math.cos(angle)
+        ];
+    }
+
+    const streaks = Array.from({ length: COUNT }, () => {
+        const streak = {};
+        spawn(streak, true);
+        return streak;
+    });
+
+    function draw() {
+        ctx.clearRect(0, 0, width, height);
+        ctx.lineCap = 'round';
+        streaks.forEach(streak => {
+            const head = streak.angle;                      // leading end, on the left
+            const tail = Math.min(MAX_ANGLE + 0.3, head + streak.length);
+            if (head > MAX_ANGLE) {
+                return;                                     // still off screen to the right
+            }
+            const [hx, hy] = project(streak, head);
+            const [tx, ty] = project(streak, tail);
+            const alpha = 0.45 * streak.depth;
+            const gradient = ctx.createLinearGradient(tx, ty, hx, hy);
+            gradient.addColorStop(0, 'rgba(255, 255, 255, 0)');
+            gradient.addColorStop(1, `rgba(255, 255, 255, ${alpha})`);
+            ctx.strokeStyle = gradient;
+            ctx.lineWidth = (0.6 + 1.4 * streak.depth) / Math.cos(Math.min(Math.abs(head), Math.abs(tail)));
+
+            ctx.beginPath();
+            for (let i = 0; i <= 6; i++) {
+                const [x, y] = project(streak, tail + (head - tail) * i / 6);
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            ctx.stroke();
+        });
+    }
+
+    let last = performance.now();
+    function frame(now) {
+        const seconds = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const speed = document.body.classList.contains('racing') ? 0.9 : 0.28;
+        streaks.forEach(streak => {
+            streak.angle -= speed * seconds * streak.depth;
+            if (streak.angle + streak.length < -MAX_ANGLE) {
+                spawn(streak, false);
+            }
+        });
+        draw();
+        requestAnimationFrame(frame);
+    }
+
+    resize();
+    window.addEventListener('resize', () => {
+        resize();
+        draw();
+    });
+    if (reduceMotion) {
+        draw();
+    } else {
+        requestAnimationFrame(frame);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Scrolling text, like long song titles in Apple Music: text that doesn't fit
+// pauses, glides left to show the rest, and loops. Text that fits stays still.
+// ---------------------------------------------------------------------------
+
+const MARQUEE_SPEED = 32;            // pixels per second
+
+function setMarquee(element, content) {
+    const nodes = typeof content === 'string' ? [document.createTextNode(content)] : content;
+    const text = nodes.map(node => node.textContent).join('');
+    if (element.dataset.marqueeText === text && element.querySelector('.marquee-track')) {
+        return;                      // unchanged, so a running scroll keeps going
+    }
+    element.dataset.marqueeText = text;
+    element.classList.add('marquee');
+
+    const item = document.createElement('span');
+    item.className = 'marquee-item';
+    item.append(...nodes);
+    const track = document.createElement('span');
+    track.className = 'marquee-track';
+    track.append(item);
+    element.replaceChildren(track);
+    fitMarquee(element);
+}
+
+function fitMarquee(element) {
+    const track = element.querySelector('.marquee-track');
+    if (!track) {
+        return;
+    }
+    const item = track.firstElementChild;
+    track.querySelectorAll('[data-clone]').forEach(clone => clone.remove());
+    element.classList.remove('is-scrolling');
+
+    if (item.scrollWidth > element.clientWidth + 1) {
+        element.classList.add('is-scrolling');          // adds the gap after the text
+        const clone = item.cloneNode(true);
+        clone.dataset.clone = '';
+        clone.setAttribute('aria-hidden', 'true');
+        track.append(clone);
+        const shift = item.offsetWidth;
+        element.style.setProperty('--marquee-shift', `${shift}px`);
+        element.style.setProperty('--marquee-duration', `${(shift / MARQUEE_SPEED / 0.75).toFixed(2)}s`);
+    }
+}
+
+function refitMarquees() {
+    document.querySelectorAll('.marquee').forEach(fitMarquee);
+}
+
+let marqueeResize;
+window.addEventListener('resize', () => {
+    clearTimeout(marqueeResize);
+    marqueeResize = setTimeout(refitMarquees, 150);
+});
+if (document.fonts) {
+    document.fonts.ready.then(refitMarquees);
+}
 
 // ---------------------------------------------------------------------------
 // Shared helpers
@@ -119,8 +296,33 @@ function initializeSetupPage() {
     const players = [1, 2].map(n => ({
         picture: document.getElementById(`player${n}-picture`),
         name: document.getElementById(`player${n}-name`),
+        shuffle: document.getElementById(`player${n}-shuffle`),
         imageIndex: Math.floor(Math.random() * PROFILE_IMAGES.length)
     }));
+
+    // Suggested names: a random legend's first name with a random legend's last name
+    // (sometimes they match, and you get the real legend). A blank field races under
+    // its suggestion; the shuffle button picks a new one.
+    const legends = JSON.parse(document.getElementById('legend-names').textContent);
+    const pick = list => list[Math.floor(Math.random() * list.length)];
+
+    function randomName(taken) {
+        for (;;) {
+            const name = `${pick(legends.first)} ${pick(legends.last)}`;
+            if (!taken.includes(name)) {
+                return name;
+            }
+        }
+    }
+
+    function nameOf(player) {
+        return player.name.value.trim() || player.name.placeholder;
+    }
+
+    function suggestName(player) {
+        const others = players.filter(other => other !== player).map(nameOf);
+        player.name.placeholder = randomName(others);
+    }
 
     // Clicking a picture cycles through the profile images
     players.forEach(player => {
@@ -129,7 +331,10 @@ function initializeSetupPage() {
             player.imageIndex = (player.imageIndex + 1) % PROFILE_IMAGES.length;
             player.picture.style.backgroundImage = profileUrl(PROFILE_IMAGES[player.imageIndex]);
         });
-        player.name.addEventListener('input', () => player.name.classList.remove('invalid'));
+        player.shuffle.addEventListener('click', () => {
+            player.name.value = '';
+            suggestName(player);
+        });
         player.name.addEventListener('keydown', event => {
             if (event.key === 'Enter') {
                 startRace();
@@ -148,20 +353,12 @@ function initializeSetupPage() {
         trackOptions.forEach(option => option.setAttribute('aria-checked', String(option.dataset.track === id)));
     }
     trackOptions.forEach(option => option.addEventListener('click', () => chooseTrack(option.dataset.track)));
+    document.querySelectorAll('.track-option-place').forEach(place => setMarquee(place, place.textContent.trim()));
     chooseTrack(chosenTrack);
 
-    async function startRace() {
-        const missing = players.filter(player => !player.name.value.trim());
-        if (missing.length) {
-            missing.forEach(player => {
-                player.name.classList.remove('invalid');
-                void player.name.offsetWidth;  // restart the shake animation
-                player.name.classList.add('invalid');
-            });
-            missing[0].name.focus();
-            return;
-        }
+    players.forEach(suggestName);
 
+    async function startRace() {
         players.forEach((player, i) => {
             localStorage.setItem(`player${i + 1}Picture`, PROFILE_IMAGES[player.imageIndex]);
         });
@@ -169,8 +366,8 @@ function initializeSetupPage() {
 
         try {
             const data = await postJSON('/initialize_race', {
-                player1_name: players[0].name.value.trim(),
-                player2_name: players[1].name.value.trim(),
+                player1_name: nameOf(players[0]),
+                player2_name: nameOf(players[1]),
                 track: chosenTrack
             });
             if (data.status === 'success') {
@@ -254,7 +451,7 @@ function initializeHomePage() {
         const weather = track.weather;
         const look = WEATHER[weather.condition] || WEATHER['Sunny'];
         document.getElementById('weather-widget').dataset.sky = look.sky;
-        document.getElementById('track-name').textContent = track.name;
+        setMarquee(document.getElementById('track-name'), track.name);
         document.getElementById('track-location').textContent = track.location;
         document.getElementById('weather-temp').textContent = `${weather.temperature}°`;
         document.getElementById('weather-icon').innerHTML = `<svg viewBox="0 0 24 24">${look.icon}</svg>`;
@@ -264,23 +461,37 @@ function initializeHomePage() {
         setUpMap(track);
     }
 
-    // ---- Track map ----
+    // ---- Track map (pit wall) ----
     // Every car sits on the outline by its time gap to the leader: the leader is at the
     // start/finish line and a car one second back is one second's worth of track behind.
+    // The view is fitted to each track's own shape, so thin and round tracks both fill it.
 
+    const SVG = 'http://www.w3.org/2000/svg';
+    const mapSvg = document.getElementById('track-map');
     const mapOutline = document.getElementById('track-outline');
-    const mapLine = document.getElementById('track-line');
+    const mapPaths = ['track-glow', 'track-outline', 'track-line'].map(id => document.getElementById(id));
     const mapStart = document.getElementById('track-start');
     const mapCars = document.getElementById('track-cars');
     const mapLegend = document.getElementById('map-legend');
-    const carDots = new Map();   // car number -> { group, x, y }
+    const carDots = new Map();   // car number -> { group, circles, label, x, y }
     let trackLength = 0;
     let startDistance = 0;
+    let travel = 1;              // +1: cars run against the path's drawing order, -1: with it
+    let unit = 1;                // one screen pixel, in the map's own units
+    let viewSize = 400;
 
     function setUpMap(track) {
-        mapOutline.setAttribute('d', track.outline);
-        mapLine.setAttribute('d', track.outline);
+        travel = track.direction === 'with' ? -1 : 1;
+        mapSvg.dataset.series = track.series;
+        mapSvg.dataset.travel = track.direction;
+        mapPaths.forEach(path => path.setAttribute('d', track.outline));
         trackLength = mapOutline.getTotalLength();
+
+        // Frame the view tightly around this track's outline
+        const box = mapOutline.getBBox();
+        const pad = Math.max(box.width, box.height) * 0.07;
+        mapSvg.setAttribute('viewBox', `${box.x - pad} ${box.y - pad} ${box.width + 2 * pad} ${box.height + 2 * pad}`);
+        viewSize = Math.max(box.width, box.height) + 2 * pad;
 
         // Find how far along the outline the start/finish line is
         const [sx, sy] = track.start;
@@ -293,38 +504,101 @@ function initializeHomePage() {
                 startDistance = d;
             }
         }
+        sizeMap();
+    }
 
-        // A short line across the track at the start/finish
+    // Keeps dots, labels and the start line the same size on screen whatever the track's scale
+    function sizeMap() {
+        if (!trackLength) {
+            return;
+        }
+        const view = mapSvg.viewBox.baseVal;
+        const box = mapSvg.getBoundingClientRect();
+        if (!box.width || !box.height) {
+            return;
+        }
+        unit = 1 / Math.min(box.width / view.width, box.height / view.height);
+
         const a = mapOutline.getPointAtLength(startDistance);
-        const b = mapOutline.getPointAtLength((startDistance + 1) % trackLength);
+        const b = mapOutline.getPointAtLength((startDistance + unit) % trackLength);
         const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-        const nx = -(b.y - a.y) / length * 9;
-        const ny = (b.x - a.x) / length * 9;
+        const nx = -(b.y - a.y) / length * 9 * unit;
+        const ny = (b.x - a.x) / length * 9 * unit;
         mapStart.setAttribute('x1', a.x - nx);
         mapStart.setAttribute('y1', a.y - ny);
         mapStart.setAttribute('x2', a.x + nx);
         mapStart.setAttribute('y2', a.y + ny);
+
+        carDots.forEach(sizeDot);
     }
+
+    function sizeDot(dot) {
+        const radius = (dot.player ? 7.5 : 3.5) * unit;
+        dot.circles.forEach(circle => circle.setAttribute('r', radius));
+        if (dot.label) {
+            dot.label.setAttribute('font-size', 9.5 * unit);
+        }
+    }
+
+    window.addEventListener('resize', () => requestAnimationFrame(sizeMap));
 
     function carDot(car) {
         if (carDots.has(car.number)) {
             return carDots.get(car.number);
         }
-        const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        const group = document.createElementNS(SVG, 'g');
         group.classList.add('map-car');
-        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        circle.setAttribute('r', isPlayer(car) ? 7 : 3.5);
-        group.appendChild(circle);
-        if (isPlayer(car)) {
+        const dot = { group, circles: [], label: null, player: isPlayer(car), x: null, y: null };
+        if (dot.player) {
             group.classList.add('is-player', `player-${car.ai_or_player}`);
-            const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-            label.textContent = car.number;
-            group.appendChild(label);
+            const pulse = document.createElementNS(SVG, 'circle');
+            pulse.classList.add('pulse');
+            dot.circles.push(pulse);
+            group.appendChild(pulse);
+        }
+        const circle = document.createElementNS(SVG, 'circle');
+        circle.classList.add('body');
+        dot.circles.push(circle);
+        group.appendChild(circle);
+        if (dot.player) {
+            dot.label = document.createElementNS(SVG, 'text');
+            dot.label.textContent = car.number;
+            group.appendChild(dot.label);
         }
         mapCars.appendChild(group);
-        const dot = { group, x: null, y: null };
         carDots.set(car.number, dot);
+        sizeDot(dot);
         return dot;
+    }
+
+    const legendEntries = new Map();   // car number -> the pit wall row's parts
+
+    function legendEntry(car) {
+        if (legendEntries.has(car.number)) {
+            return legendEntries.get(car.number);
+        }
+        const item = document.createElement('li');
+        item.className = `pit-player player-${car.ai_or_player}`;
+        const entry = {};
+        ['place', 'name', 'gap', 'time'].forEach(part => {
+            entry[part] = document.createElement('span');
+            entry[part].className = `pit-player-${part}`;
+        });
+        item.append(entry.place, entry.name, entry.gap, entry.time);
+        mapLegend.appendChild(item);
+        legendEntries.set(car.number, entry);
+        return entry;
+    }
+
+    // Timing-screen colors: purple for the race's fastest lap, green for a personal best
+    function lapColor(car, fastest) {
+        if (!car.last_lap) {
+            return '';
+        }
+        if (fastest && fastest.number === car.number && Math.abs(fastest.time - car.last_lap) < 1e-9) {
+            return 'is-purple';
+        }
+        return Math.abs(car.best_lap - car.last_lap) < 1e-9 ? 'is-green' : 'is-yellow';
     }
 
     function renderMap(data) {
@@ -340,14 +614,16 @@ function initializeHomePage() {
 
         // Cars are in race order, so each one sits at least a little behind the car ahead
         let previous = -Infinity;
-        data.cars.forEach(car => {
+        data.cars.forEach((car, index) => {
             const dot = carDot(car);
+            dot.group.classList.toggle('is-leader', index === 0);
             const behind = Math.max(gapOf(car) / lapTime, previous + MAP_MIN_SPACING);
             previous = behind;
-            const point = mapOutline.getPointAtLength((startDistance + (behind % 1) * trackLength) % trackLength);
+            const along = startDistance + travel * (behind % 1) * trackLength;
+            const point = mapOutline.getPointAtLength(((along % trackLength) + trackLength) % trackLength);
 
             // Glide to small moves; jump straight across for big ones, like being lapped
-            const far = dot.x !== null && Math.hypot(point.x - dot.x, point.y - dot.y) > 60;
+            const far = dot.x !== null && Math.hypot(point.x - dot.x, point.y - dot.y) > viewSize * 0.2;
             if (far) {
                 dot.group.style.transition = 'none';
             }
@@ -363,32 +639,30 @@ function initializeHomePage() {
         // Player cars draw on top of the field
         data.cars.filter(isPlayer).forEach(car => mapCars.appendChild(carDots.get(car.number).group));
 
-        // Left of the map: who leads and how many laps are left
-        document.getElementById('map-leader').textContent = data.cars[0].name;
-        document.getElementById('map-laps-left').textContent = Math.max(0, data.lap_count - data.lap + 1);
+        // Left: flag, lap, leader, fastest lap
+        const flag = document.getElementById('pit-flag');
+        flag.dataset.flag = data.flag;
+        flag.textContent = { green: 'Green', yellow: 'Yellow', checkered: 'Finish' }[data.flag] || data.flag;
+        document.getElementById('pit-lap').textContent = Math.min(data.lap, data.lap_count);
+        document.getElementById('pit-lap-total').textContent = data.lap_count;
+        setMarquee(document.getElementById('map-leader'), data.cars[0].name);
+        const fastest = data.fastest_lap;
+        document.getElementById('pit-fastest-time').textContent = fastest ? fastest.time.toFixed(3) : '--.---';
+        setMarquee(document.getElementById('pit-fastest-name'), fastest ? `${fastest.name} · L${fastest.lap}` : '--');
 
-        // Right of the map: each player's color, name, place, and gap to the leader
-        mapLegend.replaceChildren(...data.cars
+        // Right: each player's place, name, gap, and last lap in timing colors
+        data.cars
             .map((car, index) => ({ car, place: index + 1 }))
             .filter(({ car }) => isPlayer(car))
             .sort((a, b) => a.car.ai_or_player - b.car.ai_or_player)
-            .map(({ car, place }) => {
-                const item = document.createElement('li');
-                item.className = `player-${car.ai_or_player}`;
-                const dot = document.createElement('span');
-                dot.className = 'dot';
-                const name = document.createElement('span');
-                name.className = 'name';
-                name.textContent = car.name;
-                const position = document.createElement('span');
-                position.className = 'place';
-                position.textContent = `P${place}`;
-                const gap = document.createElement('span');
-                gap.className = 'gap';
-                gap.textContent = place === 1 ? 'Leading' : `+${gapOf(car).toFixed(2)}s`;
-                item.append(dot, name, position, gap);
-                return item;
-            }));
+            .forEach(({ car, place }) => {
+                const entry = legendEntry(car);
+                entry.place.textContent = `P${place}`;
+                setMarquee(entry.name, car.name);
+                entry.gap.textContent = place === 1 ? 'Leader' : `+${gapOf(car).toFixed(2)}`;
+                entry.time.textContent = car.last_lap ? car.last_lap.toFixed(3) : '--.---';
+                entry.time.className = `pit-player-time lap-time ${lapColor(car, fastest)}`;
+            });
     }
 
     function renderPlayerCards(cars) {
@@ -398,7 +672,7 @@ function initializeHomePage() {
                 return;
             }
             card.car = car;
-            card.title.textContent = `#${car.number} ${car.name}`;
+            setMarquee(card.title, `#${car.number} ${car.name}`);
             setMeter(card.tireBar, card.tireText, car.tire_life, LOW_TIRE);
             setMeter(card.fuelBar, card.fuelText, car.fuel_level, LOW_FUEL);
             card.radios.forEach(radio => {
@@ -416,32 +690,33 @@ function initializeHomePage() {
 
     // Shows everything that happened on the most recent lap with news, e.g. "Lap 84: CHA crashed · An pitted"
     function renderFeed(events) {
-        feed.replaceChildren();
         feed.classList.toggle('is-alert', Boolean(feedAlert));
 
+        const nodes = [];
         if (feedAlert) {
-            feed.textContent = feedAlert;
+            nodes.push(document.createTextNode(feedAlert));
         } else if (events.length) {
             const lap = events[events.length - 1].lap;
-            feed.append(`Lap ${lap}: `);
+            nodes.push(document.createTextNode(`Lap ${lap}: `));
             events.filter(event => event.lap === lap).forEach((event, i) => {
                 if (i > 0) {
-                    feed.append(' · ');
+                    nodes.push(document.createTextNode(' · '));
                 }
                 const span = document.createElement('span');
                 span.textContent = event.text;
                 if (event.player) {
                     span.className = 'is-player';
                 }
-                feed.append(span);
+                nodes.push(span);
             });
         }
+        setMarquee(feed, nodes);
 
         // Hovering the feed shows the recent history
         feed.title = events.slice(-10).reverse().map(event => `Lap ${event.lap}: ${event.text}`).join('\n');
 
-        if (feed.textContent !== lastFeedText) {
-            lastFeedText = feed.textContent;
+        if (feed.dataset.marqueeText !== lastFeedText) {
+            lastFeedText = feed.dataset.marqueeText;
             feed.classList.remove('is-fresh');
             void feed.offsetWidth;  // restart the fade-in animation
             feed.classList.add('is-fresh');
