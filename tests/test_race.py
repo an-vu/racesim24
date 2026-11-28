@@ -401,18 +401,20 @@ def test_weather_changes_the_racing(race_state):
     assert calm_race.events == []
 
 def test_random_names_mix_legends():
-    """Names pair any legend's first name with any legend's last name, never repeating,
-    so a real legend's full name can come up too."""
+    """Names pair any first name with any last name, from the racing legends and the pop
+    culture icons, never repeating, so a real full name can come up too."""
     import random
-    from backend.names import LEGENDS, FIRST_NAMES, LAST_NAMES, random_names
+    from backend.names import ICONS, LEGENDS, FIRST_NAMES, LAST_NAMES, random_names
 
     assert len(LEGENDS) == 50
+    assert len(FIRST_NAMES) - 50 >= 100 and len(LAST_NAMES) - 50 >= 100, "over 100 new names each"
+    assert len(FIRST_NAMES) == len(set(FIRST_NAMES)) and None not in FIRST_NAMES + LAST_NAMES
     names = random_names(2000, rng=random.Random(7))
     assert len(set(names)) == 2000
     valid = {f"{first} {last}" for first in FIRST_NAMES for last in LAST_NAMES}
     assert set(names) <= valid
-    real = {f"{first} {last}" for first, last, _ in LEGENDS}
-    assert set(names) & real, "with 2000 names, some real legends should show up"
+    real = {f"{first} {last}" for first, last, _ in LEGENDS + ICONS if first and last}
+    assert set(names) & real, "with 2000 names, some real full names should show up"
 
 def test_tracks_are_complete():
     """Every track has what the picker and the map need."""

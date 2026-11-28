@@ -2324,10 +2324,17 @@ function initializeHomePage() {
     const radarCanvas = document.getElementById('radar-canvas');
     const radarContext = radarCanvas.getContext('2d');
     const radarHeadline = document.getElementById('radar-headline');
+    const radarTitle = document.getElementById('radar-title');
+    const RADAR_LAYERS = {   // each map's title, with its glyph
+        precipitation: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2a5.8 5.8 0 0 1 5.8 5.8H2.2A5.8 5.8 0 0 1 8 2.2zM8 8v4.6a1.6 1.6 0 0 1-3.2 0"/></svg>Precipitation',
+        wind: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h8a2 2 0 1 0-2-2M2 10h11a2 2 0 1 1-2 2"/></svg>Wind',
+        visibility: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="1.9"/></svg>Visibility'
+    };
     const radarStrip = document.getElementById('radar-strip');
     const DRY = new Set(['Sunny', 'Partly Cloudy', 'Cloudy', 'Heatwave']);
     // was: the last condition seen; gone: the wet weather that just moved on, and the lap it did
-    const radar = { page: 'photo', autoFor: null, running: false, data: null, was: null, gone: null };
+    // layer: which map is showing (RADAR_LAYERS)
+    const radar = { page: 'photo', autoFor: null, running: false, data: null, was: null, gone: null, layer: 'precipitation' };
 
     function showWidgetPage(page) {
         radar.page = page;
@@ -2369,7 +2376,18 @@ function initializeHomePage() {
             radarHeadline.textContent = DRY.has(next.condition) && !DRY.has(now)
                 ? `Clearing in ~${laps} lap${laps > 1 ? 's' : ''}` : `${next.condition} in ~${laps} lap${laps > 1 ? 's' : ''}`;
         } else {
-            radarHeadline.textContent = DRY.has(now) ? 'No change expected' : `${now} for the rest of the race`;
+            radarHeadline.textContent = DRY.has(now) ? 'No change expected' : `${now} to the flag`;
+        }
+
+        // Which map it is, like the map layers in Apple Weather: dust shows on the wind map,
+        // fog on its own, everything else on precipitation
+        const scales = [RADAR_WEATHER[now], radar.gone && radar.gone.kind, next && RADAR_WEATHER[next.condition]]
+            .filter(Boolean).map(kind => kind[0]);
+        const layer = scales.includes('sand') ? 'wind'
+            : scales.length && scales.every(scale => scale === 'fog') ? 'visibility' : 'precipitation';
+        if (radar.layer !== layer) {
+            radar.layer = layer;
+            radarTitle.innerHTML = RADAR_LAYERS[layer];
         }
         // The forecast strip: now, then every 10 laps
         const cells = [0, 10, 20, 30, 40].filter(ahead => lapsRun + ahead <= data.lap_count).map(ahead => {
@@ -2438,7 +2456,9 @@ function initializeHomePage() {
     const RADAR_SCALES = {
         rain: RAIN_SCALE,
         snow: [[0.18, [160, 210, 255, 0]], [0.35, [160, 210, 255, 0.7]], [0.65, [220, 238, 255, 0.85]], [1, [255, 255, 255, 1]]],
-        sand: [[0.18, [210, 140, 70, 0]], [0.35, [210, 140, 70, 0.65]], [0.7, [235, 170, 90, 0.85]], [1, [250, 200, 130, 0.95]]],
+        // dust: pale sand where it's thin, through amber to rust where it's thick (no pure yellow,
+        // which turns olive over the dark map)
+        sand: [[0.16, [242, 196, 140, 0]], [0.3, [242, 196, 140, 0.3]], [0.52, [250, 160, 80, 0.5]], [0.76, [232, 112, 52, 0.66]], [1, [196, 76, 40, 0.78]]],
         fog: [[0.15, [200, 205, 215, 0]], [0.4, [200, 205, 215, 0.45]], [1, [230, 233, 240, 0.7]]]
     };
     const RADAR_WEATHER = {   // which scale, and how heavy at its heaviest (0..1)
@@ -2495,12 +2515,16 @@ function initializeHomePage() {
                 let bestValue = 0;
                 bands.forEach(band => {
                     const nx = x / width, ny = y / height;
-                    const dx = (nx - band.x) / band.reach;
-                    const dy = (ny - band.y) / (band.reach * 1.6);
+                    // Dust blows out in long plumes along the wind; rain and snow come in cells
+                    const dusty = band.scale === 'sand';
+                    const dx = (nx - band.x) / (band.reach * (dusty ? 1.3 : 1));
+                    const dy = (ny - band.y) / (band.reach * (dusty ? 1.1 : 1.6));
                     const shape = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy));
                     if (shape <= 0) return;
                     // Patchy at the edges, filling in toward the middle like a storm's core
-                    const texture = fbm(nx * 6 + band.seed - time * 0.05, ny * 6 + band.seed * 0.7) * 0.7 + shape * 0.3;
+                    const texture = (dusty
+                        ? fbm(nx * 2.2 + band.seed - time * 0.22, ny * 10 + band.seed * 0.7)
+                        : fbm(nx * 6 + band.seed - time * 0.05, ny * 6 + band.seed * 0.7)) * 0.7 + shape * 0.3;
                     const value = Math.min(1, shape * texture * 1.6) * band.heavy;
                     if (value > bestValue) {
                         bestValue = value;
@@ -2517,6 +2541,65 @@ function initializeHomePage() {
             }
         }
         fieldContext.putImageData(fieldImage, 0, 0);
+    }
+
+    // The wind map's streaks, like Apple Weather's: specks blown across the map, each leaving
+    // a fading trail. They follow a gently curling flow from the west, quicker in stronger
+    // wind and much quicker inside the dust, where they turn the color of sand.
+    const windTrails = document.createElement('canvas');
+    const windContext = windTrails.getContext('2d');
+    const WIND_SPECKS = 150;
+    // A speck starts anywhere on the map, part way through its life so they don't all start together
+    const spawnSpeck = (speck = {}) => Object.assign(speck, {
+        x: Math.random() * 1.1 - 0.1, y: Math.random(), life: 30 + Math.random() * 50, age: 0
+    });
+    const windSpecks = Array.from({ length: WIND_SPECKS }, () => {
+        const speck = spawnSpeck();
+        speck.age = Math.floor(Math.random() * speck.life);
+        return speck;
+    });
+
+    function dustAt(x, y) {
+        const fx = Math.min(field.width - 1, Math.max(0, Math.floor(x * field.width)));
+        const fy = Math.min(field.height - 1, Math.max(0, Math.floor(y * field.height)));
+        return fieldImage.data[(fy * field.width + fx) * 4 + 3] / 255;
+    }
+
+    function drawWind(ctx, w, h, time, mph) {
+        if (windTrails.width !== radarCanvas.width || windTrails.height !== radarCanvas.height) {
+            windTrails.width = radarCanvas.width;
+            windTrails.height = radarCanvas.height;
+        }
+        const sx = windTrails.width, sy = windTrails.height;
+        // The old trails fade a little every frame
+        windContext.globalCompositeOperation = 'destination-out';
+        windContext.fillStyle = 'rgba(0, 0, 0, 0.1)';
+        windContext.fillRect(0, 0, sx, sy);
+        windContext.globalCompositeOperation = 'source-over';
+        windContext.lineCap = 'round';
+        windContext.lineWidth = 1.3 * (sx / w);
+        const strength = Math.min(1.5, Math.max(0.6, mph / 30));
+        windSpecks.forEach(speck => {
+            if (speck.age > speck.life || speck.x > 1.02 || speck.y < -0.05 || speck.y > 1.05) {
+                spawnSpeck(speck);
+            }
+            const dust = dustAt(speck.x, speck.y);
+            const angle = (fbm(speck.x * 2.5 + 11, speck.y * 2.5 + time * 0.05) - 0.5) * 1.4;
+            const speed = (0.006 + 0.016 * dust) * strength;
+            const x0 = speck.x, y0 = speck.y;
+            speck.x += Math.cos(angle) * speed;
+            speck.y += Math.sin(angle) * speed * (w / h);
+            speck.age++;
+            const fade = Math.min(1, speck.age / 6, (speck.life - speck.age) / 8);
+            windContext.strokeStyle = dust > 0.15
+                ? `rgba(255, 240, 215, ${(0.55 + 0.45 * dust) * fade})`
+                : `rgba(255, 255, 255, ${0.45 * fade})`;
+            windContext.beginPath();
+            windContext.moveTo(x0 * sx, y0 * sy);
+            windContext.lineTo(speck.x * sx, speck.y * sy);
+            windContext.stroke();
+        });
+        ctx.drawImage(windTrails, 0, 0, w, h);
     }
 
     let lastRadarDraw = 0;
@@ -2583,6 +2666,9 @@ function initializeHomePage() {
             ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(field, 0, 0, w, h);
         }
+        if (radar.layer === 'wind') {
+            drawWind(ctx, w, h, time, track.weather.wind || 10);
+        }
 
         // Soft shade behind the title at the top and the forecast at the bottom
         const scrim = ctx.createLinearGradient(0, 0, 0, h);
@@ -2593,10 +2679,10 @@ function initializeHomePage() {
         ctx.fillStyle = scrim;
         ctx.fillRect(0, 0, w, h);
 
-        // The track's pin: its temperature in a bubble, like Apple Weather
+        // The track's pin: its temperature in a bubble, like Apple Weather (the wind on the wind map)
         const px = w * pin.x;
         const py = h * pin.y;
-        const label = `${track.weather.temperature}°`;
+        const label = radar.layer === 'wind' ? `${track.weather.wind ?? '--'} mph` : `${track.weather.temperature}°`;
         ctx.font = `700 12px ${mapFont}`;
         const bw = ctx.measureText(label).width + 16;
         const bh = 22;
