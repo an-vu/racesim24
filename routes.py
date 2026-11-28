@@ -28,10 +28,17 @@ def read_version():
     except OSError:
         return "dev"
 
+def short_build(version):
+    """The build shown after the name, matching the git tag: racesim24x26.1128.004512 -> x26.1128.004512."""
+    if not version.startswith("racesim24"):
+        return ""
+    return version[len("racesim24"):]
+
 @app.context_processor
 def inject_version():
-    """Makes {{ version }} available in every page."""
-    return {"version": read_version()}
+    """Makes {{ version }} and the short {{ build }} available in every page."""
+    version = read_version()
+    return {"version": version, "build": short_build(version)}
 
 def get_player_car(data):
     """

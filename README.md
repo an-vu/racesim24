@@ -27,7 +27,7 @@ Things to watch for during a race:
 - **Team radio** in the Log tab: drivers react to what happens, angry, cocky, or just running their mouths. Rated M for strong language.
 - **The pit wall** above it shows the track with every car on it, the flag, the lap, the leader, the race's fastest lap (purple), and each player's last lap: green for a personal best, yellow otherwise.
 
-Each race runs at the track you pick (US ovals, Formula 1 circuits, and a few made-up tracks, 20 in all, or Random), with its own weather, shown in the widget at the top left. The map above the standings shows every car on the track. Races start anywhere from late morning to night, and the track clock runs with the race, so you can race into the sunset. The weather and time of day are for show and do not change the racing yet.
+Each race runs at the track you pick (US ovals, Formula 1 circuits, and a few made-up tracks, 20 in all, or Random), with its own weather, shown in the widget at the top left. The 3D map above the standings shows every car on the track, either the whole circuit or riding behind one of your cars like GPS. You can also pick the track by spinning the globe on the setup page and clicking its pin. Races start anywhere from late morning to night, and the track clock runs with the race, so you can race into the sunset. The weather and time of day are for show and do not change the racing yet.
 
 **Export to CSV** downloads the current standings, and **Reset Race** returns to the setup page.
 

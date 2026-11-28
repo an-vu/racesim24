@@ -28,17 +28,22 @@
             </div>
         </section>
 
-        <!-- Racing clock: local time at the track and the elapsed race time -->
+        <!-- Racing clock: the local time at the track as an LED display, the sun's path
+             through the day with where it is now, and the elapsed race time -->
         <section id="race-clock" class="card clock-widget" aria-label="Race clock">
-            <div class="clock-row">
-                <span class="clock-label">Track time</span>
-                <span id="clock-phase" class="clock-phase">Day</span>
-            </div>
+            <p id="clock-phase" class="clock-phase" data-phase="Day">
+                <svg id="clock-phase-icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+                <span id="clock-phase-name">Day</span>
+            </p>
             <p id="clock-time" class="clock-digits" aria-live="off"></p>
-            <div class="clock-row">
-                <span class="clock-label">Race time</span>
-                <span id="clock-race" class="clock-race">0:00:00</span>
-            </div>
+            <svg class="sun-path" viewBox="0 0 240 44" aria-hidden="true">
+                <clipPath id="sun-sky"><rect x="0" y="0" width="240" height="24"/></clipPath>
+                <line class="sun-horizon" x1="0" y1="24" x2="240" y2="24"/>
+                <path id="sun-curve" class="sun-curve" d=""/>
+                <path id="sun-curve-day" class="sun-curve-day" d="" clip-path="url(#sun-sky)"/>
+                <circle id="sun-dot" class="sun-dot" r="4.5" cx="120" cy="6"/>
+            </svg>
+            <p class="clock-race"><span class="clock-race-label">Race</span><span id="clock-race">0:00:00</span></p>
         </section>
 
         <section class="card">
@@ -56,17 +61,16 @@
 
             <!-- Takes the place of the buttons when About is pressed -->
             <div id="about-panel" class="about-panel" hidden>
+                <p class="about-version">RaceSim 24<span class="brand-build">{{ build }}</span></p>
                 <p>RaceSim 24 is a Flask-based race simulation platform using real-world racer data.</p>
 
-                <h3>Credits</h3>
-                <ul>
+                <h3 class="about-credits-title">Credits</h3>
+                <ul class="about-credits">
                     <li>Andrew Carlson</li>
                     <li>Grant Peters</li>
                     <li>Michael Sutton DePennes</li>
                     <li>An Vu</li>
                 </ul>
-
-                <p class="muted small">{{ version }}</p>
 
                 <a class="btn" href="https://github.com/an-vu/racesim24" target="_blank" rel="noopener">GitHub</a>
                 <button id="about-back-button" class="btn btn-ghost">&lsaquo; Back</button>
@@ -95,14 +99,17 @@
                 </div>
             </div>
 
+            <!-- The track in 3D, drawn on a canvas: the whole circuit, or riding along behind a player's car -->
             <div class="track-stage">
-                <svg id="track-map" class="track-map" viewBox="0 0 400 160" role="img" aria-label="Track map with every car's position">
-                    <path id="track-glow" class="track-glow" d=""></path>
-                    <path id="track-outline" class="track-asphalt" d=""></path>
-                    <path id="track-line" class="track-flow" d=""></path>
-                    <line id="track-start" class="track-start" x1="0" y1="0" x2="0" y2="0"></line>
-                    <g id="track-cars"></g>
-                </svg>
+                <canvas id="track-map" class="track-map" role="img" aria-label="Track map with every car's position"></canvas>
+                <!-- The track's outline, only used to measure points along it -->
+                <svg class="track-source" aria-hidden="true" focusable="false"><path id="track-outline" d=""></path></svg>
+                <div class="mini-switch map-views" role="group" aria-label="Map view">
+                    <button class="mini-option" data-view="track" aria-pressed="false">Track</button>
+                    {% for slot, number in ((1, 2), (2, 3)) %}
+                    <button class="mini-option player-{{ slot }}" data-view="{{ slot }}" aria-pressed="false" title="Follow car #{{ number }}">#{{ number }}</button>
+                    {% endfor %}
+                </div>
             </div>
 
             <ul id="map-legend" class="pit-panel pit-players"></ul>

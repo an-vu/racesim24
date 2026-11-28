@@ -2,7 +2,7 @@
 
 ## Nov 28 Changelog
 
-Versions `racesim24x26.1128.004308`, `racesim24x26.1128.011330`, `racesim24x26.1128.013328`, `racesim24x26.1128.020131`, and `racesim24x26.1128.023022`. Releases are now named `racesim24x26.MMDD.HHMMSS`, with a matching git tag.
+Versions `racesim24x26.1128.004308`, `racesim24x26.1128.011330`, `racesim24x26.1128.013328`, `racesim24x26.1128.020131`, `racesim24x26.1128.023022`, and `racesim24x26.1128.031801`. Releases are now named `racesim24x26.MMDD.HHMMSS`, with a matching git tag.
 
 ### Design:
   - Restyled: neutral frosted glass windows with a rim of light, and borderless capsule buttons that brighten where the pointer is.
@@ -39,6 +39,11 @@ Versions `racesim24x26.1128.004308`, `racesim24x26.1128.011330`, `racesim24x26.1
   - Entrance animations now let go when they finish. Chrome was switching off the glass blur under them.
 
 ---
+  - **3D track map**: the pit wall map is now a tilted ground plane with a grid, fading out toward the horizon like Apple Maps navigation. **Track** shows the whole circuit, swaying gently; **#2** and **#3** ride behind that player's car, heading up like GPS, turning into corners as they come, with a navigation arrow on the road. Road, cars, and the chequered start/finish line all shrink into the distance. The whole field cruises round the lap (slower under yellow) and gaps glide to their new size after each lap. The view is remembered.
+  - **Environment backdrop**: the windows now float in front of the track you're racing at, its photo softly out of focus, dimmed, and drifting slowly, graded for the time of day during the race. On the setup page it follows your track pick, and Random cycles through every track. The color glows and sparkles are gone; the streaks stay.
+  - **Setup layout**: the title is a large left-aligned title above the players, with the build after the name, smaller and in a lighter shade, matching the release tag (**RaceSim 24** x26.1128.031801). About shows the name and build the same way, and the credits are now small. The players are two wide widgets lined up with the track picker, and Start Race sits under the globe.
+  - **Race clock**, redone the Apple way: one centered hero (bigger LED digits), the time of day above with a sun or moon, the sun's path through the day underneath with where it is now (as in Apple Weather), and the race time in quiet text.
+  - **Globe**: now a real planet, a satellite image of the Earth drawn with WebGL, with clear blue oceans, the sun glinting off the water, and a thin atmosphere, like the Earth in Apple Maps. Pins are white lights; the chosen track gets a red Apple Maps marker with a chequered flag. **Drag or scroll to spin it, pinch to zoom, hover a pin for its name, click a pin to pick that track.**
 
 ## Nov 27 Changelog
 

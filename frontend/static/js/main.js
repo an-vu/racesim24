@@ -29,7 +29,10 @@ document.addEventListener('pointermove', event => {
     }
 }, { passive: true });
 
+let environment = null;
+
 document.addEventListener('DOMContentLoaded', () => {
+    environment = createEnvironment();
     startStreaks();
     const pages = {
         'setup-page': initializeSetupPage,
@@ -41,6 +44,69 @@ document.addEventListener('DOMContentLoaded', () => {
         init();
     }
 });
+
+// ---------------------------------------------------------------------------
+// Environment
+// The windows float in a place: the track you're racing at, as a
+// photo behind everything. Each photo is drawn small once, which softens it for
+// free, and stretched to fill the screen; a new one fades in over the old one.
+// ---------------------------------------------------------------------------
+
+function createEnvironment() {
+    const holder = document.querySelector('.environment');
+    const layers = [...document.querySelectorAll('.environment-photo')];
+    const WIDTH = 480;                      // pixels across the photo is drawn at
+    let front = 0;
+    let wanted = null;
+    let image = null;
+
+    function paint(layer, photo) {
+        layer.width = WIDTH;
+        layer.height = Math.round(WIDTH * window.innerHeight / window.innerWidth);
+        const ctx = layer.getContext('2d');
+        // Cover the screen's shape, a little oversized so the soft edges stay off screen
+        const scale = Math.max(layer.width / photo.width, layer.height / photo.height) * 1.04;
+        const w = photo.width * scale;
+        const h = photo.height * scale;
+        ctx.filter = 'blur(1.5px)';
+        ctx.drawImage(photo, (layer.width - w) / 2, (layer.height - h) / 2, w, h);
+    }
+
+    function show(url) {
+        if (!holder || !url || url === wanted) {
+            return;
+        }
+        wanted = url;
+        const photo = new Image();
+        photo.onload = () => {
+            if (wanted !== url) {
+                return;                     // a newer one was asked for meanwhile
+            }
+            image = photo;
+            const back = layers[1 - front];
+            paint(back, photo);
+            back.classList.add('is-shown');
+            layers[front].classList.remove('is-shown');
+            front = 1 - front;
+        };
+        photo.src = url;
+    }
+
+    // Matches the light at the track: the dashboard passes the same grading as the track photo
+    function grade(filter) {
+        if (holder) {
+            holder.style.filter = filter;
+        }
+    }
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => image && paint(layers[front], image), 200);
+    });
+
+    return { show, grade };
+}
 
 // ---------------------------------------------------------------------------
 // Background streaks
@@ -578,220 +644,453 @@ function timingContext(cars) {
 }
 
 // ---------------------------------------------------------------------------
-// Globe on the setup page, a floating volume: a planet with
-// a deep ocean, soft pearl continents, light from the top left, a rim of light and
-// an atmosphere glow. It spins while the track is Random and turns to face a
-// chosen track, whose pin gets a glass label.
+// Globe on the setup page, the Earth floating as a
+// volume: a satellite image of the planet (NASA's Blue Marble) drawn with WebGL,
+// lit from the top left, the sun glinting off the oceans, a thin blue atmosphere.
+// Track pins and labels go on a canvas over it. It spins on Random and turns to
+// face a chosen track. Drag or scroll to spin it, pinch to zoom, click a pin to
+// pick that track. Without WebGL it falls back to drawn continents.
 //
 // Orthographic projection: a point at latitude p, longitude l, with the view
 // centred on (p0, l0), lands at
 //   x = R cos p sin(l - l0),   y = R (cos p0 sin p - sin p0 cos p cos(l - l0))
-// and faces us when sin p0 sin p + cos p0 cos p cos(l - l0) > 0. Points round
-// the back are pushed onto the edge, which closes continents along the horizon.
+// and faces us when sin p0 sin p + cos p0 cos p cos(l - l0) > 0. The WebGL
+// shader runs this backwards for every pixel to find which part of the map it shows.
 // ---------------------------------------------------------------------------
 
-function createGlobe(canvas, markers) {
+const EARTH_SHADER = `
+precision highp float;
+uniform sampler2D earth;
+uniform vec2 center;        // the planet's centre, in canvas pixels from the bottom left
+uniform float radius;       // in canvas pixels
+uniform vec2 tilt;          // sine and cosine of the latitude the view is centred on
+uniform float spin;         // the longitude in the middle, as a share of a turn
+void main() {
+    vec2 p = (gl_FragCoord.xy - center) / radius;
+    float d = length(p);
+    float cover = 1.0 - smoothstep(1.0 - 1.5 / radius, 1.0, d);
+    float halo = (1.0 - smoothstep(0.0, 0.1, d - 1.0)) * smoothstep(0.96, 1.0, d);
+    vec4 atmosphere = vec4(0.45, 0.72, 1.0, 1.0) * halo * halo * 0.55;
+    if (cover <= 0.0) {
+        gl_FragColor = atmosphere;
+        return;
+    }
+    // The point on the sphere under this pixel, turned back to the map
+    vec3 n = d < 1.0 ? vec3(p, sqrt(1.0 - d * d)) : vec3(p / d, 0.0);
+    float y = tilt.y * n.y + tilt.x * n.z;
+    float z = tilt.y * n.z - tilt.x * n.y;
+    float lat = asin(clamp(y, -1.0, 1.0));
+    float u = atan(n.x, z) / 6.2831853 + spin;
+#ifdef SEAMLESS
+    // Two ways of wrapping the longitude, with their seams in different places: use the
+    // one without a seam here, or the texture blurs into a line where it wraps round
+    float u1 = fract(u);
+    float u2 = fract(u + 0.5) - 0.5;
+    u = fwidth(u1) <= fwidth(u2) + 0.0001 ? u1 : u2;
+#endif
+    vec3 color = texture2D(earth, vec2(u, 0.5 - lat / 3.1415927)).rgb;
+
+    // Oceans: lift the deep navy to a clear blue, keeping the shallows
+    float ocean = smoothstep(0.04, 0.16, color.b - max(color.r, color.g));
+    float deep = 1.0 - smoothstep(0.12, 0.42, color.g);
+    color = mix(color, color * 1.08 + vec3(0.03, 0.16, 0.38) * deep, ocean * 0.9);
+    color = mix(vec3(dot(color, vec3(0.3, 0.59, 0.11))), color, 1.12);
+
+    // Light from the top left, soft so the far side never goes black,
+    // and the sun glinting off the water
+    vec3 light = normalize(vec3(-0.45, 0.5, 0.75));
+    color *= 0.42 + 0.72 * max(dot(n, light), 0.0);
+    vec3 glint = normalize(light + vec3(0.0, 0.0, 1.0));
+    color += vec3(1.0, 0.96, 0.88) * pow(max(dot(n, glint), 0.0), 70.0) * 0.55 * ocean;
+
+    // Haze thickening toward the edge
+    color = mix(color, vec3(0.55, 0.78, 1.0), pow(1.0 - n.z, 3.0) * 0.65);
+    gl_FragColor = vec4(color, 1.0) * cover + atmosphere * (1.0 - cover);
+}`;
+
+// The planet itself, drawn with WebGL. Returns null when WebGL isn't available.
+function createEarth(canvas) {
+    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
+    if (!gl) {
+        return null;
+    }
+    const compile = (type, source) => {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+            console.error('Globe shader:', gl.getShaderInfoLog(shader));
+        }
+        return shader;
+    };
+    const program = gl.createProgram();
+    gl.attachShader(program, compile(gl.VERTEX_SHADER, 'attribute vec2 corner; void main() { gl_Position = vec4(corner, 0.0, 1.0); }'));
+    const seamless = gl.getExtension('OES_standard_derivatives')
+        ? '#extension GL_OES_standard_derivatives : enable\n#define SEAMLESS\n' : '';
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, seamless + EARTH_SHADER));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        return null;
+    }
+    gl.useProgram(program);
+
+    // One rectangle over the whole canvas; the shader does the rest
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const corner = gl.getAttribLocation(program, 'corner');
+    gl.enableVertexAttribArray(corner);
+    gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+    const uniform = name => gl.getUniformLocation(program, name);
+    const where = { center: uniform('center'), radius: uniform('radius'), tilt: uniform('tilt'), spin: uniform('spin') };
+
+    const earth = { ready: false, draw };
+    const image = new Image();
+    image.onload = () => {
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        earth.ready = true;
+    };
+    image.src = '/static/images/earth.jpg';
+
+    // view: { lat, lon } in degrees; radius in CSS pixels
+    function draw(view, radius, ratio) {
+        const width = canvas.width;
+        const height = canvas.height;
+        gl.viewport(0, 0, width, height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        const lat = view.lat * Math.PI / 180;
+        gl.uniform2f(where.center, width / 2, height / 2);
+        gl.uniform1f(where.radius, radius * ratio);
+        gl.uniform2f(where.tilt, Math.sin(lat), Math.cos(lat));
+        gl.uniform1f(where.spin, (((view.lon / 360 + 0.5) % 1) + 1) % 1);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    return earth;
+}
+
+function createGlobe(canvas, earthCanvas, hit, markers, onPick) {
     const ctx = canvas.getContext('2d');
+    const earth = createEarth(earthCanvas);
     const rad = Math.PI / 180;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let land = [];                           // rings of [sinLat, cosLat, lon] triples
+    const PLANET = 0.4 / 1.3;                // the planet's radius as a share of the canvas, which leaves room to zoom
+    const font = getComputedStyle(document.body).fontFamily;
+    let land = [];                           // drawn continents, for when WebGL isn't there
     let size = 0;
+    let ratio = 1;
     let view = { lat: 18, lon: -40 };        // where the globe is pointing now (degrees)
-    let target = null;                       // where it's turning to, or null to spin
+    let zoom = 1;
+    let target = null;                       // where it's turning to, or null
+    let spinning = true;                     // Random: turning on its own
+    let velocity = 0;                        // degrees a second, after a flick
+    let restUntil = 0;                       // after you touch it, it stays put a while
     let selected = null;
+    let hovered = null;
+    let pins = [];                           // where each pin was drawn, for clicks
+    let drag = null;
     let last = performance.now();
 
-    fetch('/static/data/globe-land.json')
-        .then(response => response.json())
-        .then(rings => {
-            land = rings.map(flat => {
-                const ring = new Float32Array(flat.length / 2 * 3);
-                for (let i = 0, j = 0; i < flat.length; i += 2, j += 3) {
-                    const lat = flat[i + 1] * rad;
-                    ring[j] = Math.sin(lat);
-                    ring[j + 1] = Math.cos(lat);
-                    ring[j + 2] = flat[i] * rad;
-                }
-                return ring;
-            });
-        })
-        .catch(error => console.error('Globe map did not load:', error));
+    const wrap = lon => ((lon + 540) % 360) - 180;
+    const radius = () => size * PLANET * zoom;
 
-    function resize() {
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        size = canvas.clientWidth;
-        canvas.width = Math.round(size * ratio);
-        canvas.height = Math.round(size * ratio);
-        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (!earth) {
+        fetch('/static/data/globe-land.json')
+            .then(response => response.json())
+            .then(rings => {
+                land = rings.map(flat => {
+                    const ring = new Float32Array(flat.length / 2 * 3);
+                    for (let i = 0, j = 0; i < flat.length; i += 2, j += 3) {
+                        const lat = flat[i + 1] * rad;
+                        ring[j] = Math.sin(lat);
+                        ring[j + 1] = Math.cos(lat);
+                        ring[j + 2] = flat[i] * rad;
+                    }
+                    return ring;
+                });
+            })
+            .catch(error => console.error('Globe map did not load:', error));
     }
 
-    function draw(now) {
-        const c = size / 2;
-        const r = size * 0.4;
-        const lat0 = view.lat * rad;
-        const lon0 = view.lon * rad;
-        const sinLat0 = Math.sin(lat0);
-        const cosLat0 = Math.cos(lat0);
-        const lightX = c - r * 0.45;
-        const lightY = c - r * 0.5;
-        ctx.clearRect(0, 0, size, size);
+    function resize() {
+        ratio = Math.min(window.devicePixelRatio || 1, 2);
+        size = canvas.clientWidth;
+        [canvas, earthCanvas].forEach(layer => {
+            layer.width = Math.round(size * ratio);
+            layer.height = Math.round(size * ratio);
+        });
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        sizeHit();
+    }
 
-        // Atmosphere glow around the planet
-        const halo = ctx.createRadialGradient(c, c, r * 0.96, c, c, r * 1.22);
-        halo.addColorStop(0, 'rgba(120, 190, 255, 0.45)');
-        halo.addColorStop(0.35, 'rgba(120, 190, 255, 0.14)');
-        halo.addColorStop(1, 'rgba(120, 190, 255, 0)');
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(c, c, r * 1.22, 0, Math.PI * 2);
-        ctx.fill();
+    // The area you can grab is the planet itself
+    function sizeHit() {
+        const diameter = radius() * 2;
+        hit.style.width = hit.style.height = `${diameter}px`;
+    }
 
+    // Drawn continents, for when WebGL isn't there
+    function drawFlat(c, r, sinLat0, cosLat0, lon0) {
         ctx.save();
         ctx.beginPath();
         ctx.arc(c, c, r, 0, Math.PI * 2);
         ctx.clip();
-
-        // Ocean: deep blue, lighter where the light falls
-        const ocean = ctx.createRadialGradient(lightX, lightY, r * 0.05, c, c, r * 1.05);
-        ocean.addColorStop(0, '#3f7fc9');
-        ocean.addColorStop(0.45, '#1c4c8f');
-        ocean.addColorStop(1, '#0a1f45');
+        const ocean = ctx.createRadialGradient(c - r * 0.45, c - r * 0.5, r * 0.05, c, c, r * 1.05);
+        ocean.addColorStop(0, '#4aa3f0');
+        ocean.addColorStop(1, '#0b3f86');
         ctx.fillStyle = ocean;
         ctx.fillRect(c - r, c - r, r * 2, r * 2);
-
-        // Continents: soft pearl white
-        ctx.fillStyle = 'rgba(236, 244, 250, 0.94)';
+        ctx.fillStyle = '#a9c98a';
         ctx.beginPath();
         land.forEach(ring => {
-            // Skip shapes entirely round the back: pushed onto the edge they'd fill the disc
             let visible = false;
             for (let j = 0; j < ring.length && !visible; j += 3) {
                 visible = sinLat0 * ring[j] + cosLat0 * ring[j + 1] * Math.cos(ring[j + 2] - lon0) > 0;
             }
             if (!visible) {
-                return;
+                return;     // round the back: pushed onto the edge it would fill the disc
             }
-            let first = true;
             for (let j = 0; j < ring.length; j += 3) {
                 const dLon = ring[j + 2] - lon0;
                 const cosD = Math.cos(dLon);
-                const facing = sinLat0 * ring[j] + cosLat0 * ring[j + 1] * cosD;
                 let x = ring[j + 1] * Math.sin(dLon);
                 let y = cosLat0 * ring[j] - sinLat0 * ring[j + 1] * cosD;
-                if (facing <= 0) {
-                    const length = Math.hypot(x, y) || 1;   // round the back: onto the edge
+                if (sinLat0 * ring[j] + cosLat0 * ring[j + 1] * cosD <= 0) {
+                    const length = Math.hypot(x, y) || 1;
                     x /= length;
                     y /= length;
                 }
-                if (first) {
-                    ctx.moveTo(c + r * x, c - r * y);
-                    first = false;
-                } else {
-                    ctx.lineTo(c + r * x, c - r * y);
-                }
+                if (j === 0) ctx.moveTo(c + r * x, c - r * y); else ctx.lineTo(c + r * x, c - r * y);
             }
             ctx.closePath();
         });
         ctx.fill();
-
-        // Shading: light from the top left, falling off into the night side
-        const shade = ctx.createRadialGradient(lightX, lightY, r * 0.1, c, c, r * 1.02);
-        shade.addColorStop(0, 'rgba(255, 255, 255, 0.1)');
-        shade.addColorStop(0.55, 'rgba(0, 10, 30, 0)');
-        shade.addColorStop(1, 'rgba(0, 8, 28, 0.62)');
-        ctx.fillStyle = shade;
-        ctx.fillRect(c - r, c - r, r * 2, r * 2);
-
-        // Specular highlight
-        const shine = ctx.createRadialGradient(lightX, lightY, 0, lightX, lightY, r * 0.55);
-        shine.addColorStop(0, 'rgba(255, 255, 255, 0.32)');
-        shine.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        ctx.fillStyle = shine;
-        ctx.fillRect(c - r, c - r, r * 2, r * 2);
         ctx.restore();
+    }
 
-        // Rim of light, brightest at the top left
-        const rim = ctx.createLinearGradient(c - r, c - r, c + r, c + r);
-        rim.addColorStop(0, 'rgba(255, 255, 255, 0.75)');
-        rim.addColorStop(0.5, 'rgba(180, 215, 255, 0.18)');
-        rim.addColorStop(1, 'rgba(180, 215, 255, 0.4)');
-        ctx.strokeStyle = rim;
-        ctx.lineWidth = 1.5;
+    // A glass label beside a point
+    function label(x, y, text) {
+        ctx.font = `600 12px ${font}`;
+        const width = ctx.measureText(text).width + 20;
+        const lx = Math.min(size - width - 4, Math.max(4, x - width / 2));
+        const ly = y - 34;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = 'rgba(28, 30, 40, 0.8)';
         ctx.beginPath();
-        ctx.arc(c, c, r - 0.75, 0, Math.PI * 2);
+        ctx.roundRect(lx, ly, width, 24, 12);
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 1;
         ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, lx + width / 2, ly + 12.5);
+    }
 
-        // Pins, Apple Maps style; the chosen one is red, pulses, and has a glass label
-        let label = null;
-        markers.forEach(marker => {
-            const lat = marker.lat * rad;
-            const dLon = marker.lon * rad - lon0;
+    // The chosen track: an Apple Maps marker, a red balloon with a chequered flag in it,
+    // standing on the spot, which pulses
+    function marker(x, y, now) {
+        for (const offset of [0, 0.5]) {
+            const pulse = (now / 1700 + offset) % 1;
+            ctx.strokeStyle = `rgba(255, 69, 58, ${0.8 * (1 - pulse)})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(x, y, 5 + pulse * 20, (5 + pulse * 20) * 0.55, 0, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        const headY = y - 24;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 2;
+        ctx.fillStyle = '#ff453a';
+        ctx.beginPath();
+        ctx.arc(x, headY, 13, Math.PI * 0.72, Math.PI * 2.28);
+        ctx.lineTo(x, y - 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.shadowOffsetY = 0;
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Chequered flag
+        const cell = 3.4;
+        ctx.fillStyle = '#fff';
+        for (let row = 0; row < 3; row++) {
+            for (let column = 0; column < 3; column++) {
+                if ((row + column) % 2 === 0) {
+                    ctx.fillRect(x - cell * 1.5 + column * cell, headY - cell * 1.5 + row * cell, cell, cell);
+                }
+            }
+        }
+        ctx.beginPath();
+        ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        return headY - 6;
+    }
+
+    function draw(now) {
+        const c = size / 2;
+        const r = radius();
+        const lat0 = view.lat * rad;
+        const lon0 = view.lon * rad;
+        const sinLat0 = Math.sin(lat0);
+        const cosLat0 = Math.cos(lat0);
+        ctx.clearRect(0, 0, size, size);
+
+        if (earth && earth.ready) {
+            earth.draw(view, r, ratio);
+        } else if (!earth) {
+            drawFlat(c, r, sinLat0, cosLat0, lon0);
+        }
+
+        // Pins: small white lights, the hovered one bigger; the chosen one is a marker
+        pins = [];
+        let chosen = null;
+        markers.forEach(spot => {
+            const lat = spot.lat * rad;
+            const dLon = spot.lon * rad - lon0;
             const facing = sinLat0 * Math.sin(lat) + cosLat0 * Math.cos(lat) * Math.cos(dLon);
-            if (facing <= 0.05) {
+            if (facing <= 0.08) {
                 return;
             }
             const x = c + r * Math.cos(lat) * Math.sin(dLon);
             const y = c - r * (cosLat0 * Math.sin(lat) - sinLat0 * Math.cos(lat) * Math.cos(dLon));
-            const chosen = marker.id === selected;
-            if (chosen) {
-                for (const offset of [0, 0.5]) {
-                    const pulse = (now / 1700 + offset) % 1;
-                    ctx.strokeStyle = `rgba(255, 69, 58, ${0.8 * (1 - pulse)})`;
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.arc(x, y, 8 + pulse * 22, 0, Math.PI * 2);
-                    ctx.stroke();
-                }
-                label = { x, y, text: marker.short };
+            pins.push({ id: spot.id, x, y });
+            if (spot.id === selected) {
+                chosen = { x, y, spot };
+                return;
             }
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-            ctx.shadowBlur = 6;
-            ctx.shadowOffsetY = 1.5;
+            const big = spot.id === hovered;
+            ctx.globalAlpha = Math.min(1, facing * 3);
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+            ctx.shadowBlur = 5;
             ctx.fillStyle = '#fff';
             ctx.beginPath();
-            ctx.arc(x, y, chosen ? 8.5 : 4.6, 0, Math.PI * 2);
+            ctx.arc(x, y, big ? 6.5 : 4, 0, Math.PI * 2);
             ctx.fill();
             ctx.shadowColor = 'transparent';
-            ctx.fillStyle = chosen ? '#ff453a' : '#ff9f0a';
+            ctx.fillStyle = '#ff453a';
             ctx.beginPath();
-            ctx.arc(x, y, chosen ? 6.2 : 2.8, 0, Math.PI * 2);
+            ctx.arc(x, y, big ? 3.5 : 1.8, 0, Math.PI * 2);
             ctx.fill();
+            ctx.globalAlpha = 1;
+            if (big) {
+                label(x, y + 8, spot.short);
+            }
         });
-
-        if (label) {
-            ctx.font = '600 12px -apple-system, "SF Pro Text", system-ui, sans-serif';
-            const width = ctx.measureText(label.text).width + 20;
-            const lx = Math.min(size - width - 4, Math.max(4, label.x - width / 2));
-            const ly = label.y - 40;
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-            ctx.shadowBlur = 10;
-            ctx.fillStyle = 'rgba(28, 30, 40, 0.82)';
-            ctx.beginPath();
-            ctx.roundRect(lx, ly, width, 24, 12);
-            ctx.fill();
-            ctx.shadowColor = 'transparent';
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
-            ctx.lineWidth = 1;
-            ctx.stroke();
-            ctx.fillStyle = '#fff';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(label.text, lx + width / 2, ly + 12.5);
+        if (chosen) {
+            const top = marker(chosen.x, chosen.y, now);
+            label(chosen.x, top + 2, chosen.spot.short);
         }
     }
+
+    function pinAt(event) {
+        const box = canvas.getBoundingClientRect();
+        const x = event.clientX - box.left;
+        const y = event.clientY - box.top;
+        let best = null;
+        let bestDistance = 16;
+        pins.forEach(pin => {
+            // The chosen one's marker stands above its spot, so it can be clicked there too
+            const distance = Math.min(Math.hypot(pin.x - x, pin.y - y),
+                pin.id === selected ? Math.hypot(pin.x - x, pin.y - 24 - y) : Infinity);
+            if (distance < bestDistance) {
+                best = pin.id;
+                bestDistance = distance;
+            }
+        });
+        return best;
+    }
+
+    // Drag to spin, with a flick carrying on; a click without moving picks a pin
+    hit.addEventListener('pointerdown', event => {
+        hit.setPointerCapture(event.pointerId);
+        drag = { x: event.clientX, y: event.clientY, moved: 0, time: performance.now() };
+        target = null;
+        velocity = 0;
+        hit.classList.add('is-dragging');
+    });
+    hit.addEventListener('pointermove', event => {
+        if (!drag) {
+            hovered = pinAt(event);
+            hit.style.cursor = hovered ? 'pointer' : '';
+            return;
+        }
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        const now = performance.now();
+        const degrees = 1 / (radius() * rad);
+        view.lon = wrap(view.lon - dx * degrees);
+        view.lat = Math.max(-70, Math.min(70, view.lat + dy * degrees));
+        const seconds = Math.max(0.008, (now - drag.time) / 1000);
+        velocity = velocity * 0.5 + (-dx * degrees / seconds) * 0.5;
+        Object.assign(drag, { x: event.clientX, y: event.clientY, time: now, moved: drag.moved + Math.hypot(dx, dy) });
+        restUntil = now + 4000;
+    });
+    const release = event => {
+        if (!drag) {
+            return;
+        }
+        if (drag.moved < 5) {
+            velocity = 0;
+            const id = pinAt(event);
+            if (id) {
+                onPick(id);
+            }
+        } else if (performance.now() - drag.time > 120) {
+            velocity = 0;   // held still before letting go: no flick
+        }
+        drag = null;
+        restUntil = performance.now() + 4000;
+        hit.classList.remove('is-dragging');
+    };
+    hit.addEventListener('pointerup', release);
+    hit.addEventListener('pointercancel', release);
+    hit.addEventListener('pointerleave', () => {
+        if (!drag) {
+            hovered = null;
+        }
+    });
+
+    // Scroll spins it round; pinch (or ctrl + scroll) zooms
+    hit.addEventListener('wheel', event => {
+        event.preventDefault();
+        if (event.ctrlKey) {
+            zoom = Math.max(0.85, Math.min(1.45, zoom * Math.exp(-event.deltaY * 0.01)));
+            sizeHit();
+        } else {
+            target = null;
+            velocity = 0;
+            view.lon = wrap(view.lon + (event.deltaX + event.deltaY) * 0.35 / (radius() * rad));
+        }
+        restUntil = performance.now() + 4000;
+    }, { passive: false });
 
     function frame(now) {
         const seconds = Math.min(0.05, (now - last) / 1000);
         last = now;
-        if (target) {
-            // Glide to face the chosen track, the short way round
-            const dLon = ((target.lon - view.lon + 540) % 360) - 180;
-            const ease = reduceMotion ? 1 : 1 - Math.pow(0.03, seconds);
-            view.lon += dLon * ease;
-            view.lat += (target.lat - view.lat) * ease;
-        } else if (!reduceMotion) {
-            view.lon = ((view.lon + 12 * seconds + 540) % 360) - 180;
-            view.lat += (18 - view.lat) * (1 - Math.pow(0.2, seconds));
+        if (!drag) {
+            if (target) {
+                // Glide to face the chosen track, the short way round
+                const ease = reduceMotion ? 1 : 1 - Math.pow(0.03, seconds);
+                view.lon += (((target.lon - view.lon + 540) % 360) - 180) * ease;
+                view.lat += (target.lat - view.lat) * ease;
+            } else if (Math.abs(velocity) > 1) {
+                view.lon = wrap(view.lon + velocity * seconds);
+                velocity *= Math.pow(0.08, seconds);
+            } else if (spinning && now > restUntil && !reduceMotion) {
+                view.lon = wrap(view.lon + 12 * seconds);
+                view.lat += (18 - view.lat) * (1 - Math.pow(0.2, seconds));
+            }
         }
         draw(now);
         requestAnimationFrame(frame);
@@ -803,15 +1102,18 @@ function createGlobe(canvas, markers) {
 
     return {
         spin() {
+            spinning = true;
             target = null;
             selected = null;
         },
         focus(id) {
-            const marker = markers.find(m => m.id === id);
-            if (marker) {
+            const spot = markers.find(m => m.id === id);
+            if (spot) {
+                spinning = false;
                 selected = id;
+                velocity = 0;
                 // face the track, tilted a touch so it sits just below the middle
-                target = { lat: Math.max(-60, Math.min(60, marker.lat + 8)), lon: marker.lon };
+                target = { lat: Math.max(-60, Math.min(60, spot.lat + 8)), lon: spot.lon };
             }
         }
     };
@@ -874,10 +1176,21 @@ function initializeSetupPage() {
     // Track picker: one choice at a time, remembered for next time. The globe
     // spins on Random and turns to show where a chosen track is.
     const trackOptions = [...document.querySelectorAll('.track-option')];
-    const globe = createGlobe(document.getElementById('globe'), trackOptions
-        .filter(option => option.dataset.lat)
-        .map(option => ({ id: option.dataset.track, short: option.dataset.short, lat: Number(option.dataset.lat), lon: Number(option.dataset.lon) })));
+    const globe = createGlobe(document.getElementById('globe'), document.getElementById('globe-earth'),
+        document.getElementById('globe-hit'), trackOptions
+            .filter(option => option.dataset.lat)
+            .map(option => ({ id: option.dataset.track, short: option.dataset.short, lat: Number(option.dataset.lat), lon: Number(option.dataset.lon) })),
+        id => chooseTrack(id));
     let chosenTrack = localStorage.getItem('track') || 'random';
+    // On Random the environment cycles through every track
+    const photos = trackOptions.map(option => option.dataset.photo).filter(Boolean);
+    let environmentTimer = null;
+    let cycleIndex = Math.floor(Math.random() * photos.length);
+    function cycleEnvironment() {
+        cycleIndex = (cycleIndex + 1) % photos.length;
+        environment.show(photos[cycleIndex]);
+    }
+
     function chooseTrack(id) {
         if (!trackOptions.some(option => option.dataset.track === id)) {
             id = 'random';
@@ -885,13 +1198,17 @@ function initializeSetupPage() {
         chosenTrack = id;
         trackOptions.forEach(option => option.setAttribute('aria-checked', String(option.dataset.track === id)));
         const option = trackOptions.find(o => o.dataset.track === id);
+        clearInterval(environmentTimer);
         if (id === 'random') {
+            cycleEnvironment();
+            environmentTimer = setInterval(cycleEnvironment, 8000);
             globe.spin();
             document.getElementById('globe-series').textContent = 'World';
             setMarquee(document.getElementById('globe-name'), 'Random track');
             document.getElementById('globe-place').textContent = 'Anywhere in the world';
         } else {
             globe.focus(id);
+            environment.show(option.dataset.photo);
             document.getElementById('globe-series').textContent = option.dataset.series;
             setMarquee(document.getElementById('globe-name'), option.dataset.name);
             document.getElementById('globe-place').textContent = option.dataset.place;
@@ -1024,6 +1341,7 @@ function initializeHomePage() {
         document.getElementById('weather-temp').textContent = `${weather.temperature}°`;
         document.getElementById('weather-range').textContent = `H:${weather.high}° L:${weather.low}°`;
         document.getElementById('scene-photo').src = `/static/${track.photo}`;
+        environment.show(`/static/${track.photo}`);
         shownPhase = null;
 
         setUpMap(track);
@@ -1073,6 +1391,14 @@ function initializeHomePage() {
         return 'Dusk';
     }
 
+    // The sun's path across the clock: midnight at the edges, noon at the top,
+    // crossing the horizon at six in the morning and six in the evening
+    const sunPathPoint = hour => [hour / 24 * 240, 24 + 18 * Math.cos(hour / 24 * Math.PI * 2)];
+    const sunPath = Array.from({ length: 49 }, (_, i) => sunPathPoint(i / 2))
+        .map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+    document.getElementById('sun-curve').setAttribute('d', sunPath);
+    document.getElementById('sun-curve-day').setAttribute('d', sunPath);
+
     function renderScene(data) {
         const track = data.track;
         const weather = track.weather;
@@ -1087,8 +1413,9 @@ function initializeHomePage() {
         const phaseNow = phaseOf(hour);
         const [top] = skyAt(hour).map(color => mix(color, [107, 119, 133], grey * (0.4 + 0.6 * light)));
         const warm = phaseNow === 'Sunset' || phaseNow === 'Dawn' ? 0.5 : phaseNow === 'Dusk' ? 0.35 : 0.18;
-        sceneCard.style.setProperty('--photo-filter',
-            `saturate(${(1 - grey * 0.55).toFixed(2)}) brightness(${(0.55 + 0.45 * light).toFixed(2)}) contrast(${(1 + 0.08 * (1 - light)).toFixed(2)})`);
+        const photoFilter = `saturate(${(1 - grey * 0.55).toFixed(2)}) brightness(${(0.55 + 0.45 * light).toFixed(2)}) contrast(${(1 + 0.08 * (1 - light)).toFixed(2)})`;
+        sceneCard.style.setProperty('--photo-filter', photoFilter);
+        environment.grade(photoFilter);
         sceneCard.style.setProperty('--tint', rgb(top));
         sceneCard.style.setProperty('--tint-opacity', warm.toFixed(2));
         sceneCard.style.setProperty('--night-opacity', ((1 - light) * 0.55).toFixed(2));
@@ -1109,10 +1436,17 @@ function initializeHomePage() {
             const label = night && weather.condition === 'Sunny' ? 'Clear' : weather.condition;
             document.getElementById('weather-icon').innerHTML = `<svg viewBox="0 0 24 24">${icon}</svg>`;
             document.getElementById('weather-condition').textContent = `${label} · Track ${weather.surface.toLowerCase()}`;
-            const chip = document.getElementById('clock-phase');
-            chip.textContent = phase;
-            chip.dataset.phase = phase;
+            document.getElementById('clock-phase').dataset.phase = phase;
+            document.getElementById('clock-phase-name').textContent = phase;
+            document.getElementById('clock-phase-icon').innerHTML = night ? MOON : SUN;
+            document.getElementById('race-clock').toggleAttribute('data-dark', night);
         }
+
+        // The sun (or moon) on its path through the day
+        const [sunX, sunY] = sunPathPoint(hour);
+        const sunDot = document.getElementById('sun-dot');
+        sunDot.setAttribute('cx', sunX.toFixed(1));
+        sunDot.setAttribute('cy', sunY.toFixed(1));
 
         // Clock: local time with a blinking colon, then the race time
         const local = Math.floor(minutes) % (24 * 60);
@@ -1126,123 +1460,480 @@ function initializeHomePage() {
         }
         const race = Math.max(0, Math.floor(leaderTime));
         const raceText = `${Math.floor(race / 3600)}:${String(Math.floor(race / 60) % 60).padStart(2, '0')}:${String(race % 60).padStart(2, '0')}`;
-        const raceClock = document.getElementById('clock-race');
-        if (raceClock.dataset.time !== raceText) {
-            raceClock.dataset.time = raceText;
-            raceClock.innerHTML = segmentDisplay(raceText);
-            raceClock.setAttribute('aria-label', `Race time ${raceText}`);
-        }
+        document.getElementById('clock-race').textContent = raceText;
     }
 
     // ---- Track map (pit wall) ----
-    // Every car sits on the outline by its time gap to the leader: the leader is at the
-    // start/finish line and a car one second back is one second's worth of track behind.
-    // The view is fitted to each track's own shape, so thin and round tracks both fill it.
+    // The track in 3D, drawn on a canvas like a satnav: the ground is a tilted plane with a
+    // grid on it, fading out toward the horizon. "Track" shows the whole circuit; #2 and #3
+    // ride along behind that player's car, heading up, like GPS. Every car sits on the
+    // outline by its time gap to the leader, and the whole field cruises round the lap so
+    // the view keeps moving; after each lap the gaps glide to their new size.
 
-    const SVG = 'http://www.w3.org/2000/svg';
-    const mapSvg = document.getElementById('track-map');
+    const MAP_SAMPLES = 480;          // points measured along the outline
+    const MAP_LAP_SECONDS = 16;       // how long the field takes to cruise one lap on the map
+    const MAP_VIEWS = {               // tilt in degrees; sizes in pixels where the camera looks
+        track:  { tilt: 40, road: 3, glow: 14, dash: 2, car: 3.4, player: 6.5, line: 18, lineDepth: 3 },
+        follow: { tilt: 56, road: 8, glow: 30, dash: 3, car: 5, player: 8.5, line: 28, lineDepth: 7 }
+    };
+    const mapCanvas = document.getElementById('track-map');
+    const mapContext = mapCanvas.getContext('2d');
+    const glowLayer = document.createElement('canvas');   // the glow, drawn solid then laid on faintly
+    const glowContext = glowLayer.getContext('2d');
     const mapOutline = document.getElementById('track-outline');
-    const mapPaths = ['track-glow', 'track-outline', 'track-line'].map(id => document.getElementById(id));
-    const mapStart = document.getElementById('track-start');
-    const mapCars = document.getElementById('track-cars');
     const mapLegend = document.getElementById('map-legend');
-    const carDots = new Map();   // car number -> { group, circles, label, x, y }
-    let trackLength = 0;
-    let startDistance = 0;
-    let travel = 1;              // +1: cars run against the path's drawing order, -1: with it
-    let unit = 1;                // one screen pixel, in the map's own units
-    let viewSize = 400;
+    const mapViewButtons = [...document.querySelectorAll('.map-views .mini-option')];
+    const mapStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const rootStyle = getComputedStyle(document.documentElement);
+    const mapColors = {
+        1: rootStyle.getPropertyValue('--player-1').trim() || '#ff453a',
+        2: rootStyle.getPropertyValue('--player-2').trim() || '#0a84ff',
+        leader: rootStyle.getPropertyValue('--timing-yellow').trim() || '#ffd60a'
+    };
+    const mapFont = getComputedStyle(document.body).fontFamily;
+
+    const map = {
+        points: [],             // [x, y] at even steps along the outline
+        box: null,              // the outline's bounds
+        start: 0,               // the start/finish line, as a share of the outline
+        travel: 1,              // +1: cars run against the outline's drawing order, -1: with it
+        cars: new Map(),        // car number -> { behind, target, slot, leader }
+        phase: 0,               // laps the field has cruised
+        flag: 'green',
+        view: ['track', '1', '2'].includes(localStorage.getItem('mapView')) ? localStorage.getItem('mapView') : '1',
+        camera: null,           // the camera last drawn with
+        from: null,             // the camera being left when the view changes
+        blend: 1,               // 0..1 of the way from it to the new view
+        heading: null,          // the follow camera's smoothed heading
+        fit: null,              // the camera that frames the whole track
+        width: 0, height: 0, ratio: 1, depth: 600
+    };
 
     function setUpMap(track) {
-        travel = track.direction === 'with' ? -1 : 1;
-        mapSvg.dataset.series = track.series;
-        mapSvg.dataset.travel = track.direction;
-        mapPaths.forEach(path => path.setAttribute('d', track.outline));
-        trackLength = mapOutline.getTotalLength();
+        map.travel = track.direction === 'with' ? -1 : 1;
+        mapOutline.setAttribute('d', track.outline);
+        const length = mapOutline.getTotalLength();
+        map.points = Array.from({ length: MAP_SAMPLES + 1 }, (_, i) => {
+            const point = mapOutline.getPointAtLength(length * i / MAP_SAMPLES);
+            return [point.x, point.y];
+        });
+        const xs = map.points.map(point => point[0]);
+        const ys = map.points.map(point => point[1]);
+        const x = Math.min(...xs), y = Math.min(...ys);
+        const w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+        map.box = { x, y, w, h, cx: x + w / 2, cy: y + h / 2, size: Math.max(w, h) };
 
-        // Frame the view tightly around this track's outline
-        const box = mapOutline.getBBox();
-        const pad = Math.max(box.width, box.height) * 0.07;
-        mapSvg.setAttribute('viewBox', `${box.x - pad} ${box.y - pad} ${box.width + 2 * pad} ${box.height + 2 * pad}`);
-        viewSize = Math.max(box.width, box.height) + 2 * pad;
-
-        // Find how far along the outline the start/finish line is
+        // The start/finish line: the measured point closest to it
         const [sx, sy] = track.start;
         let best = Infinity;
-        for (let d = 0; d <= trackLength; d += trackLength / 400) {
-            const point = mapOutline.getPointAtLength(d);
-            const distance = (point.x - sx) ** 2 + (point.y - sy) ** 2;
+        map.points.forEach(([px, py], i) => {
+            const distance = (px - sx) ** 2 + (py - sy) ** 2;
             if (distance < best) {
                 best = distance;
-                startDistance = d;
+                map.start = i / MAP_SAMPLES;
             }
-        }
+        });
+        map.cars.clear();
+        map.phase = 0;
+        map.heading = null;
+        map.from = null;
+        map.blend = 1;
         sizeMap();
     }
 
-    // Keeps dots, labels and the start line the same size on screen whatever the track's scale
+    // A point on the outline, by share of the way along it
+    function pointAt(share) {
+        const t = (((share % 1) + 1) % 1) * MAP_SAMPLES;
+        const i = Math.min(Math.floor(t), MAP_SAMPLES - 1);
+        const a = map.points[i];
+        const b = map.points[i + 1];
+        return [a[0] + (b[0] - a[0]) * (t - i), a[1] + (b[1] - a[1]) * (t - i)];
+    }
+
+    // Where a car is when it's this many laps past the start/finish line
+    const onTrack = laps => pointAt(map.start - map.travel * laps);
+
+    // The way the cars are heading there, as an angle on the map
+    function headingAt(laps, ahead = 0.004) {
+        const [x0, y0] = onTrack(laps);
+        const [x1, y1] = onTrack(laps + ahead);
+        return Math.atan2(y1 - y0, x1 - x0);
+    }
+
+    // The way the road runs over the next stretch, averaged, so the view turns smoothly into corners
+    function roadAhead(laps) {
+        let x = 0, y = 0;
+        for (let step = 0; step < 8; step++) {
+            const angle = headingAt(laps + step * 0.0025);
+            const weight = 1 - step / 10;
+            x += Math.cos(angle) * weight;
+            y += Math.sin(angle) * weight;
+        }
+        return Math.atan2(y, x);
+    }
+
+    // The shortest turn from one angle to another
+    const turn = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+
     function sizeMap() {
-        if (!trackLength) {
+        const width = mapCanvas.clientWidth;
+        const height = mapCanvas.clientHeight;
+        if (!width || !height) {
             return;
         }
-        const view = mapSvg.viewBox.baseVal;
-        const box = mapSvg.getBoundingClientRect();
-        if (!box.width || !box.height) {
+        const ratio = window.devicePixelRatio || 1;
+        if (width !== map.width || height !== map.height || ratio !== map.ratio) {
+            Object.assign(map, { width, height, ratio });
+            mapCanvas.width = glowLayer.width = Math.round(width * ratio);
+            mapCanvas.height = glowLayer.height = Math.round(height * ratio);
+        }
+        map.depth = Math.max(width * 0.85, height * 2.2);
+        if (map.points.length) {
+            map.fit = fitTrack();
+        }
+    }
+
+    new ResizeObserver(sizeMap).observe(mapCanvas);
+
+    // Turns a point on the map into canvas pixels for a camera: the camera looks at (cx, cy),
+    // turns the map by angle, scales it to pixels, tilts it back, and puts the looked-at point
+    // at (ax, ay). Also gives the depth, and how much things shrink there (1 at the looked-at point).
+    function projector(camera) {
+        const cos = Math.cos(camera.angle);
+        const sin = Math.sin(camera.angle);
+        const lean = Math.sin(camera.tilt);
+        const rise = Math.cos(camera.tilt);
+        const depth = map.depth;
+        return (x, y) => {
+            const dx = (x - camera.cx) * camera.scale;
+            const dy = (y - camera.cy) * camera.scale;
+            const across = dx * cos - dy * sin;
+            const ahead = -(dx * sin + dy * cos);
+            const z = depth + ahead * lean;
+            const shrink = depth / z;
+            return [camera.ax + across * shrink, camera.ay - ahead * rise * shrink, z, shrink];
+        };
+    }
+
+    // The camera that frames the whole track, tilted back, centred in the canvas
+    function fitTrack() {
+        const camera = { cx: map.box.cx, cy: map.box.cy, angle: 0, tilt: MAP_VIEWS.track.tilt * Math.PI / 180,
+                         scale: Math.min(map.width / map.box.w, map.height / map.box.h), ax: 0, ay: 0, follow: 0 };
+        const bounds = () => {
+            const project = projector(camera);
+            const box = [Infinity, Infinity, -Infinity, -Infinity];
+            map.points.forEach(([x, y]) => {
+                const [px, py] = project(x, y);
+                box[0] = Math.min(box[0], px);
+                box[1] = Math.min(box[1], py);
+                box[2] = Math.max(box[2], px);
+                box[3] = Math.max(box[3], py);
+            });
+            return box;
+        };
+        for (let i = 0; i < 6; i++) {
+            const [left, top, right, bottom] = bounds();
+            camera.scale *= Math.min(map.width * 0.82 / (right - left), map.height * 0.8 / (bottom - top));
+        }
+        const [left, top, right, bottom] = bounds();
+        camera.ax = map.width / 2 - (left + right) / 2;
+        camera.ay = map.height * 0.53 - (top + bottom) / 2;
+        return camera;
+    }
+
+    // The whole track, swaying a little from side to side
+    function trackCamera(time) {
+        const sway = mapStill ? 0 : Math.sin(time * Math.PI * 2 / 30) * 0.1;
+        return { ...map.fit, angle: sway };
+    }
+
+    // Riding behind a player's car, looking a little up the road so the view turns into corners
+    function followCamera(slot, dt) {
+        const car = [...map.cars.values()].find(c => c.slot === slot);
+        if (!car) {
+            return null;
+        }
+        const laps = map.phase - car.behind;
+        const [cx, cy] = onTrack(laps);
+        const target = -Math.PI / 2 - roadAhead(laps);
+        map.heading = map.heading === null ? target : map.heading + turn(map.heading, target) * (1 - Math.exp(-dt / 0.35));
+        return { cx, cy, angle: map.heading, tilt: MAP_VIEWS.follow.tilt * Math.PI / 180,
+                 scale: map.width / (map.box.size * 0.62), ax: map.width / 2, ay: map.height * 0.72, follow: 1 };
+    }
+
+    function mixCameras(a, b, t) {
+        const lerp = (from, to) => from + (to - from) * t;
+        return {
+            cx: lerp(a.cx, b.cx), cy: lerp(a.cy, b.cy), angle: a.angle + turn(a.angle, b.angle) * t,
+            tilt: lerp(a.tilt, b.tilt), scale: Math.exp(lerp(Math.log(a.scale), Math.log(b.scale))),
+            ax: lerp(a.ax, b.ax), ay: lerp(a.ay, b.ay), follow: lerp(a.follow, b.follow)
+        };
+    }
+
+    // The view's camera, flying smoothly from the last one when the view changes
+    function currentCamera(time, dt) {
+        const target = (map.view !== 'track' && followCamera(Number(map.view), dt)) || trackCamera(time);
+        if (!map.from || map.blend >= 1) {
+            return target;
+        }
+        map.blend = Math.min(1, map.blend + dt / 1.1);
+        const t = map.blend * map.blend * (3 - 2 * map.blend);
+        return mixCameras(map.from, target, t);
+    }
+
+    function setMapView(view) {
+        if (map.camera && !mapStill) {
+            map.from = map.camera;
+            map.blend = 0;
+        }
+        map.view = view;
+        map.heading = null;
+        localStorage.setItem('mapView', view);
+        mapViewButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
+    }
+
+    mapViewButtons.forEach(button => button.addEventListener('click', () => setMapView(button.dataset.view)));
+    mapViewButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === map.view)));
+
+    // A straight line on the ground, cut where it would pass behind the camera
+    function groundLine(context, project, near, x0, y0, x1, y1) {
+        let a = project(x0, y0);
+        let b = project(x1, y1);
+        if (a[2] < near && b[2] < near) {
             return;
         }
-        unit = 1 / Math.min(box.width / view.width, box.height / view.height);
-
-        const a = mapOutline.getPointAtLength(startDistance);
-        const b = mapOutline.getPointAtLength((startDistance + unit) % trackLength);
-        const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-        const nx = -(b.y - a.y) / length * 9 * unit;
-        const ny = (b.x - a.x) / length * 9 * unit;
-        mapStart.setAttribute('x1', a.x - nx);
-        mapStart.setAttribute('y1', a.y - ny);
-        mapStart.setAttribute('x2', a.x + nx);
-        mapStart.setAttribute('y2', a.y + ny);
-
-        carDots.forEach(sizeDot);
+        if (a[2] < near || b[2] < near) {
+            const t = (near - a[2]) / (b[2] - a[2]);
+            const cut = project(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+            if (a[2] < near) a = cut; else b = cut;
+        }
+        context.moveTo(a[0], a[1]);
+        context.lineTo(b[0], b[1]);
     }
 
-    function sizeDot(dot) {
-        const radius = (dot.player ? 7.5 : 3.5) * unit;
-        dot.circles.forEach(circle => circle.setAttribute('r', radius));
-        if (dot.label) {
-            dot.label.setAttribute('font-size', 9.5 * unit);
+    // Strokes the outline so it narrows into the distance: segments are grouped by how far
+    // away they are, and each group gets its own width. With every > 1 it draws dashes.
+    function strokeOutline(context, projected, near, width, color, every = 1) {
+        const groups = new Map();
+        for (let i = 0; i < MAP_SAMPLES; i += every) {
+            const a = projected[i];
+            const b = projected[i + 1];
+            if (a[2] < near || b[2] < near) {
+                continue;   // only ever far below the canvas
+            }
+            const group = Math.round(Math.log((a[3] + b[3]) / 2) / Math.log(1.15));
+            if (!groups.has(group)) {
+                groups.set(group, []);
+            }
+            groups.get(group).push(a, b);
         }
+        context.strokeStyle = color;
+        context.lineCap = 'round';
+        context.lineJoin = 'round';
+        groups.forEach((segments, group) => {
+            context.lineWidth = Math.max(0.6, width * 1.15 ** group);
+            context.beginPath();
+            let last = null;
+            for (let j = 0; j < segments.length; j += 2) {
+                if (segments[j] !== last) {
+                    context.moveTo(segments[j][0], segments[j][1]);
+                }
+                context.lineTo(segments[j + 1][0], segments[j + 1][1]);
+                last = segments[j + 1];
+            }
+            context.stroke();
+        });
     }
 
-    window.addEventListener('resize', () => requestAnimationFrame(sizeMap));
-
-    function carDot(car) {
-        if (carDots.has(car.number)) {
-            return carDots.get(car.number);
-        }
-        const group = document.createElementNS(SVG, 'g');
-        group.classList.add('map-car');
-        const dot = { group, circles: [], label: null, player: isPlayer(car), x: null, y: null };
-        if (dot.player) {
-            group.classList.add('is-player', `player-${car.ai_or_player}`);
-            const pulse = document.createElementNS(SVG, 'circle');
-            pulse.classList.add('pulse');
-            dot.circles.push(pulse);
-            group.appendChild(pulse);
-        }
-        const circle = document.createElementNS(SVG, 'circle');
-        circle.classList.add('body');
-        dot.circles.push(circle);
-        group.appendChild(circle);
-        if (dot.player) {
-            dot.label = document.createElementNS(SVG, 'text');
-            dot.label.textContent = car.number;
-            group.appendChild(dot.label);
-        }
-        mapCars.appendChild(group);
-        carDots.set(car.number, dot);
-        sizeDot(dot);
-        return dot;
+    // A flat shape on the ground around a point, given in pixels across and ahead of a heading
+    function groundShape(context, project, x, y, heading, scale, shape) {
+        const fx = Math.cos(heading), fy = Math.sin(heading);
+        context.beginPath();
+        shape.forEach(([across, ahead], i) => {
+            const [px, py] = project(x + (-fy * across + fx * ahead) / scale, y + (fx * across + fy * ahead) / scale);
+            if (i === 0) context.moveTo(px, py); else context.lineTo(px, py);
+        });
+        context.closePath();
     }
+
+    function drawMap(time, dt) {
+        const context = mapContext;
+        context.setTransform(map.ratio, 0, 0, map.ratio, 0, 0);
+        context.clearRect(0, 0, map.width, map.height);
+        if (!map.points.length || !map.fit) {
+            return;
+        }
+
+        // The field cruises on round the lap (slower under yellow), and gaps glide to their new size
+        const pace = mapStill || map.flag === 'checkered' ? 0
+            : map.flag === 'yellow' ? 0.5
+            : document.body.classList.contains('racing') ? 1.6 : 1;
+        map.phase += dt * pace / MAP_LAP_SECONDS;
+        const glide = 1 - Math.exp(-dt / 0.45);
+        map.cars.forEach(car => { car.behind += (car.target - car.behind) * glide; });
+
+        const camera = map.camera = currentCamera(time, dt);
+        const project = projector(camera);
+        const near = map.depth * 0.12;
+        const look = key => MAP_VIEWS.track[key] + (MAP_VIEWS.follow[key] - MAP_VIEWS.track[key]) * camera.follow;
+
+        // The ground: a grid fixed to the map, so it slides and turns with the camera
+        const step = map.box.size / 9;
+        const reach = map.box.size * 1.5;
+        const left = Math.floor((map.box.cx - reach) / step) * step;
+        const top = Math.floor((map.box.cy - reach) / step) * step;
+        context.beginPath();
+        for (let x = left; x <= map.box.cx + reach; x += step) {
+            groundLine(context, project, near, x, top, x, map.box.cy + reach);
+        }
+        for (let y = top; y <= map.box.cy + reach; y += step) {
+            groundLine(context, project, near, left, y, map.box.cx + reach, y);
+        }
+        context.strokeStyle = 'rgba(160, 210, 255, 0.07)';
+        context.lineWidth = 1;
+        context.stroke();
+
+        // The track: a soft glow, the road, and dashes painted down the middle. The glow is drawn
+        // solid on its own layer, then laid on faintly, so its overlaps don't show.
+        const projected = map.points.map(([x, y]) => project(x, y));
+        glowContext.setTransform(map.ratio, 0, 0, map.ratio, 0, 0);
+        glowContext.clearRect(0, 0, map.width, map.height);
+        strokeOutline(glowContext, projected, near, look('glow'), '#78c8ff');
+        context.globalAlpha = 0.15;
+        context.drawImage(glowLayer, 0, 0, map.width, map.height);
+        context.globalAlpha = 1;
+        strokeOutline(context, projected, near, look('road'), '#f2f5fa');
+        strokeOutline(context, projected, near, look('dash'), '#64d2ff', 8);
+
+        // Start/finish: a white line across the road, chequered up close
+        const [startX, startY] = onTrack(0);
+        const startHeading = headingAt(0);
+        const half = look('line') / 2;
+        const deep = look('lineDepth');
+        if (project(startX, startY)[2] > near) {
+            groundShape(context, project, startX, startY, startHeading, camera.scale,
+                [[-half, 0], [half, 0], [half, deep], [-half, deep]]);
+            context.fillStyle = '#fff';
+            context.fill();
+            if (camera.follow > 0.2) {
+                context.globalAlpha = Math.min(1, (camera.follow - 0.2) * 1.5);
+                context.fillStyle = '#111';
+                const columns = 8;
+                const cell = (half * 2) / columns;
+                for (let row = 0; row < 2; row++) {
+                    for (let column = row % 2; column < columns; column += 2) {
+                        const x0 = -half + column * cell;
+                        groundShape(context, project, startX, startY, startHeading, camera.scale,
+                            [[x0, row * deep / 2], [x0 + cell, row * deep / 2], [x0 + cell, (row + 1) * deep / 2], [x0, (row + 1) * deep / 2]]);
+                        context.fill();
+                    }
+                }
+                context.globalAlpha = 1;
+            }
+        }
+
+        // The cars, far ones first, players on top
+        const following = map.view === 'track' ? 0 : Number(map.view);
+        const cars = [];
+        map.cars.forEach((car, number) => {
+            const laps = map.phase - car.behind;
+            const [x, y] = onTrack(laps);
+            const [px, py, z, shrink] = project(x, y);
+            if (z > near) {
+                cars.push({ car, number, laps, x, y, px, py, z, shrink });
+            }
+        });
+        cars.sort((a, b) => (a.car.slot ? 1 : 0) - (b.car.slot ? 1 : 0) || b.z - a.z);
+        const flatten = Math.cos(camera.tilt);
+
+        cars.forEach(({ car, number, laps, x, y, px, py, shrink }) => {
+            if (!car.slot) {
+                context.beginPath();
+                context.arc(px, py, look('car') * shrink, 0, Math.PI * 2);
+                context.fillStyle = car.leader ? mapColors.leader : '#fff';
+                context.fill();
+                context.lineWidth = car.leader ? 1.5 : 1;
+                context.strokeStyle = car.leader ? '#fff' : 'rgba(0, 0, 0, 0.45)';
+                context.stroke();
+                return;
+            }
+            const color = mapColors[car.slot];
+            const size = look('player');
+
+            // A ring rippling out across the ground
+            const ripple = mapStill ? 0.5 : (time % 1.8) / 1.8;
+            const ring = size * (1 + 1.6 * ripple) * shrink;
+            context.beginPath();
+            context.ellipse(px, py, ring, ring * shrink * flatten, 0, 0, Math.PI * 2);
+            context.fillStyle = color;
+            context.globalAlpha = 0.5 * (1 - ripple);
+            context.fill();
+            context.globalAlpha = 1;
+
+            if (car.slot === following && camera.follow > 0.5) {
+                // The followed car: a navigation arrow on the road, pointing the way it's going
+                const heading = headingAt(laps);
+                groundShape(context, project, x, y, heading, camera.scale,
+                    [[0, size * 2.1], [size * 1.4, -size * 1.3], [0, -size * 0.55], [-size * 1.4, -size * 1.3]]);
+                context.shadowColor = color;
+                context.shadowBlur = 16;
+                context.fillStyle = color;
+                context.fill();
+                context.shadowBlur = 0;
+                context.lineWidth = 2.5;
+                context.strokeStyle = '#fff';
+                context.stroke();
+                return;
+            }
+
+            context.beginPath();
+            context.arc(px, py, size * shrink, 0, Math.PI * 2);
+            context.fillStyle = color;
+            context.fill();
+            context.lineWidth = 2;
+            context.strokeStyle = '#fff';
+            context.stroke();
+
+            // Its number on a tag standing above it
+            const tag = Math.min(1.2, Math.max(0.8, shrink));
+            context.font = `800 ${10.5 * tag}px ${mapFont}`;
+            const label = `#${number}`;
+            const w = context.measureText(label).width + 12 * tag;
+            const h = 17 * tag;
+            const tagY = py - size * shrink - 6 * tag - h;
+            context.beginPath();
+            context.roundRect(px - w / 2, tagY, w, h, h / 2);
+            context.fillStyle = color;
+            context.fill();
+            context.lineWidth = 1.5;
+            context.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            context.stroke();
+            context.fillStyle = '#fff';
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+            context.fillText(label, px, tagY + h / 2 + 0.5);
+        });
+
+        // Fade the far ground out toward the horizon, more so the further the view tilts
+        context.globalCompositeOperation = 'destination-in';
+        const fade = context.createLinearGradient(0, 0, 0, map.height);
+        fade.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        fade.addColorStop(0.1 + 0.32 * camera.follow, '#000');
+        fade.addColorStop(0.92, '#000');
+        fade.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
+        context.fillStyle = fade;
+        context.fillRect(0, 0, map.width, map.height);
+        context.globalCompositeOperation = 'source-over';
+    }
+
+    let lastMapFrame = 0;
+    function mapFrame(now) {
+        const dt = lastMapFrame ? Math.min(0.1, (now - lastMapFrame) / 1000) : 0;
+        lastMapFrame = now;
+        drawMap(now / 1000, dt);
+        requestAnimationFrame(mapFrame);
+    }
+    requestAnimationFrame(mapFrame);
 
     const legendEntries = new Map();   // car number -> the pit wall row's parts
 
@@ -1264,7 +1955,7 @@ function initializeHomePage() {
     }
 
     function renderMap(data) {
-        if (!trackLength || data.cars.length === 0) {
+        if (!map.points.length || data.cars.length === 0) {
             return;
         }
         const lapsRun = data.lap - 1;
@@ -1274,32 +1965,21 @@ function initializeHomePage() {
         const leaderTime = data.cars[0].total_race_time;
         const gapOf = car => car.total_race_time - leaderTime;
 
-        // Cars are in race order, so each one sits at least a little behind the car ahead
+        // How many laps each car is behind the leader. Cars are in race order, so each one
+        // sits at least a little behind the car ahead; the map glides them there.
+        map.flag = data.flag;
         let previous = -Infinity;
         data.cars.forEach((car, index) => {
-            const dot = carDot(car);
-            dot.group.classList.toggle('is-leader', index === 0);
             const behind = Math.max(gapOf(car) / lapTime, previous + MAP_MIN_SPACING);
             previous = behind;
-            const along = startDistance + travel * (behind % 1) * trackLength;
-            const point = mapOutline.getPointAtLength(((along % trackLength) + trackLength) % trackLength);
-
-            // Glide to small moves; jump straight across for big ones, like being lapped
-            const far = dot.x !== null && Math.hypot(point.x - dot.x, point.y - dot.y) > viewSize * 0.2;
-            if (far) {
-                dot.group.style.transition = 'none';
+            const shown = map.cars.get(car.number);
+            if (shown) {
+                shown.target = behind;
+                shown.leader = index === 0;
+            } else {
+                map.cars.set(car.number, { behind, target: behind, leader: index === 0, slot: isPlayer(car) ? car.ai_or_player : 0 });
             }
-            dot.group.style.transform = `translate(${point.x}px, ${point.y}px)`;
-            if (far) {
-                void dot.group.getBoundingClientRect();
-                dot.group.style.transition = '';
-            }
-            dot.x = point.x;
-            dot.y = point.y;
         });
-
-        // Player cars draw on top of the field
-        data.cars.filter(isPlayer).forEach(car => mapCars.appendChild(carDots.get(car.number).group));
 
         // Left: flag, lap, leader, fastest lap
         const flag = document.getElementById('pit-flag');
@@ -1431,7 +2111,7 @@ function initializeHomePage() {
     // ---- Race log ----
 
     const raceLog = document.getElementById('race-log');
-    const logOptions = [...document.querySelectorAll('.mini-option')];
+    const logOptions = [...document.querySelectorAll('#panel-log .mini-option')];
     let logFilter = 'all';
     let loggedCount = -1;
 
@@ -1887,6 +2567,9 @@ function initializeEndPage() {
 
     getJSON('/api/race')
         .then(data => {
+            if (data.track) {
+                environment.show(`/static/${data.track.photo}`);
+            }
             const context = { ...timingContext(data.cars), fastest: data.fastest_lap };
             fillStandings(data.cars, context);
             renderPodium(data.cars, context.gapOf);

@@ -7,23 +7,15 @@
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     </head>
     <body id="{% block page_id %}{% endblock %}">
-        <!-- Backdrop: graphite, iridescent glows, chrome horizon, sparkles and grain (CSS),
-             with speed streaks on a curved wall (drawn in main.js) -->
+        <!-- Backdrop: the windows float in front of the track
+             you're racing at, a photo softly out of focus (main.js), with speed streaks on a
+             curved wall in front of it and a little film grain -->
         <div class="backdrop" aria-hidden="true">
-            <div class="holo holo-1"></div>
-            <div class="holo holo-2"></div>
-            <div class="holo holo-3"></div>
-            <div class="holo holo-4"></div>
-            <div class="horizon"></div>
+            <div class="environment">
+                <canvas class="environment-photo"></canvas>
+                <canvas class="environment-photo"></canvas>
+            </div>
             <canvas id="streaks" class="streaks-canvas"></canvas>
-            <i class="sparkle" style="--x: 8%; --y: 14%; --d: 0s; --s: 1"></i>
-            <i class="sparkle" style="--x: 88%; --y: 10%; --d: 1.4s; --s: 0.8"></i>
-            <i class="sparkle" style="--x: 22%; --y: 78%; --d: 2.6s; --s: 1.1"></i>
-            <i class="sparkle" style="--x: 76%; --y: 70%; --d: 0.7s; --s: 0.9"></i>
-            <i class="sparkle" style="--x: 52%; --y: 8%; --d: 3.4s; --s: 0.7"></i>
-            <i class="sparkle" style="--x: 94%; --y: 46%; --d: 2.1s; --s: 1.2"></i>
-            <i class="sparkle" style="--x: 4%; --y: 50%; --d: 4.2s; --s: 0.8"></i>
-            <i class="sparkle" style="--x: 64%; --y: 90%; --d: 1.1s; --s: 1"></i>
             <div class="grain"></div>
         </div>
 

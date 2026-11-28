@@ -5,18 +5,15 @@
 
 {% block content %}
 <main class="stack">
-    <h1 class="brand">RaceSim 24</h1>
-
     <div class="setup-grid">
-        <!-- Left: the two players, then the track picker -->
+        <!-- Left: the title, the two players side by side, then the track picker, edges lined up -->
         <div class="setup-main">
-            <div class="row">
+            <h1 class="brand">RaceSim 24<span class="brand-build">{{ build }}</span></h1>
+            <div class="players">
                 {% for n in (1, 2) %}
                 <section class="card setup-card">
-                    <h2 class="card-title">Player {{ n }}</h2>
-
                     <button type="button" class="avatar avatar-lg" id="player{{ n }}-picture" title="Click to change picture" aria-label="Change Player {{ n }} picture"></button>
-
+                    <h2 class="card-title">Player {{ n }}</h2>
                     <div class="floating-label">
                         <input type="text" id="player{{ n }}-name" class="input-field" placeholder="" maxlength="24" autocomplete="off">
                         <label for="player{{ n }}-name">Name</label>
@@ -42,6 +39,7 @@
                     <button type="button" class="track-option has-photo" role="radio" aria-checked="false" data-track="{{ track.id }}"
                             data-lat="{{ track.coords[0] }}" data-lon="{{ track.coords[1] }}" data-name="{{ track.name }}"
                             data-place="{{ track.location }}" data-short="{{ track.short }}" data-series="{{ track.series }}"
+                            data-photo="{{ url_for('static', filename=track.photo) }}"
                             style="--photo: url('{{ url_for('static', filename=track.photo) }}')">
                         <svg viewBox="0 0 400 160" aria-hidden="true"><path d="{{ track.outline }}"></path></svg>
                         <span class="track-option-name">{{ track.short }}</span>
@@ -52,19 +50,23 @@
             </section>
         </div>
 
-        <!-- Right: the globe, a floating volume. It spins on Random
-             and turns to face the chosen track; the ornament underneath names it. -->
+        <!-- Right: the globe, a floating volume. It spins on Random and
+             turns to face the chosen track; you can spin it and pick a track from it too.
+             The ornament names the track, then Start Race. -->
         <div class="globe-volume">
-            <canvas id="globe" class="globe-canvas" role="img" aria-label="Globe showing where the chosen track is"></canvas>
+            <div class="globe-stack">
+                <canvas id="globe-earth" class="globe-layer" aria-hidden="true"></canvas>
+                <canvas id="globe" class="globe-layer" role="img" aria-label="Globe showing where the chosen track is"></canvas>
+                <div id="globe-hit" class="globe-hit" title="Drag or scroll to spin, pinch to zoom, click a pin to pick that track"></div>
+            </div>
             <div class="globe-ornament ornament">
                 <span id="globe-series" class="globe-series">World</span>
                 <span id="globe-name" class="globe-name">Random track</span>
                 <span id="globe-place" class="globe-place">Anywhere in the world</span>
             </div>
+            <button id="start-button" class="btn btn-primary btn-lg">Start Race</button>
         </div>
     </div>
-
-    <button id="start-button" class="btn btn-primary btn-lg">Start Race</button>
 
     <!-- First and last names of racing legends, mixed into suggested driver names -->
     <script id="legend-names" type="application/json">{{ {"first": first_names, "last": last_names} | tojson }}</script>

@@ -170,9 +170,17 @@ def test_setup_page_lists_tracks(client):
         assert name in page
 
 def test_about_shows_version(client):
-    """The About panel shows the release name from the VERSION file."""
+    """The About panel and the setup title show the build from the VERSION file, matching the release tag."""
     start(client)
-    assert routes.read_version() in client.get('/home').get_data(as_text=True)
+    build = routes.short_build(routes.read_version())
+    assert build and routes.read_version().endswith(build)
+    assert build in client.get('/home').get_data(as_text=True)
+    assert build in client.get('/').get_data(as_text=True)
+
+def test_short_build():
+    """The build is the release name after "racesim24"; anything else shows no build."""
+    assert routes.short_build("racesim24x26.1128.004512") == "x26.1128.004512"
+    assert routes.short_build("dev") == ""
 
 def test_race_state_has_timing(client):
     """The race state carries lap times, the fastest lap, and the flag for the pit wall."""

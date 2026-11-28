@@ -90,10 +90,10 @@ p {
 }
 
 /* ==========================================================================
-   Backdrop: near-black graphite with film grain (Rick Owens), drifting
-   iridescent glows, a chrome horizon and twinkling sparkles (Y2K), and the
-   curved speed streaks. Everything moves by transform only, so the browser
-   doesn't repaint the page each frame. No images: the grain is a tiny inline SVG.
+   Backdrop: the windows float in front of the
+   track you're racing at: its photo, drawn small by main.js so it's softly out
+   of focus, dimmed, and drifting slowly. Speed streaks and film grain on top.
+   Everything moves by transform or opacity only, so nothing repaints each frame.
    ========================================================================== */
 
 .backdrop {
@@ -107,64 +107,36 @@ p {
         #08080b;
 }
 
-/* Iridescent glows: soft pearl-colored lights drifting past each other. Soft-edged
-   gradients rather than blur filters, so they cost almost nothing to animate. */
-.holo {
+.environment {
     position: absolute;
-    width: 64vmax;
-    height: 64vmax;
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--glow) 0%, transparent 66%);
-    opacity: 0.55;
-    will-change: transform;
+    inset: -5%;
+    animation: environment-drift 80s ease-in-out infinite alternate;
 }
 
-.holo-1 {
-    --glow: rgba(196, 170, 255, 0.5);       /* lilac */
-    left: -16vmax;
-    top: -22vmax;
-    animation: holo-1 46s ease-in-out infinite alternate;
-}
-
-.holo-2 {
-    --glow: rgba(150, 205, 255, 0.45);      /* ice blue */
-    right: -20vmax;
-    bottom: -26vmax;
-    animation: holo-2 58s ease-in-out infinite alternate;
-}
-
-.holo-3 {
-    --glow: rgba(255, 176, 222, 0.38);      /* pink */
-    left: 30%;
-    top: 26%;
-    width: 40vmax;
-    height: 40vmax;
-    animation: holo-3 38s ease-in-out infinite alternate;
-}
-
-.holo-4 {
-    --glow: rgba(160, 255, 220, 0.3);       /* mint */
-    left: 58%;
-    top: -10%;
-    width: 36vmax;
-    height: 36vmax;
-    animation: holo-4 52s ease-in-out infinite alternate;
-}
-
-@keyframes holo-1 { to { transform: translate(18vmax, 12vmax) scale(1.1); } }
-@keyframes holo-2 { to { transform: translate(-16vmax, -12vmax) scale(1.12); } }
-@keyframes holo-3 { to { transform: translate(-20vmax, 10vmax) scale(0.88); } }
-@keyframes holo-4 { to { transform: translate(-14vmax, 22vmax) scale(1.15); } }
-
-/* Chrome horizon where the streaks meet */
-.horizon {
+.environment-photo {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28) 25%, rgba(214, 226, 255, 0.7) 50%, rgba(255, 255, 255, 0.28) 75%, transparent);
-    box-shadow: 0 0 28px 3px rgba(190, 205, 255, 0.22);
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.6s ease;
+}
+
+.environment-photo.is-shown {
+    opacity: 1;
+}
+
+/* Dimmed so the glass and text stay easy to read */
+.environment::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(8, 10, 20, 0.38), rgba(8, 10, 20, 0.58));
+}
+
+@keyframes environment-drift {
+    from { transform: scale(1.02) translate(-1.2%, 0.6%); }
+    to   { transform: scale(1.1) translate(1.4%, -1%); }
 }
 
 /* Speed streaks, drawn by main.js along curves on the inside of a cylinder */
@@ -173,25 +145,6 @@ p {
     inset: 0;
     width: 100%;
     height: 100%;
-}
-
-/* Four-point Y2K sparkles that twinkle now and then */
-.sparkle {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    width: 16px;
-    height: 16px;
-    background: linear-gradient(135deg, #fff, #cfdcff 60%, #f3d6ff);
-    clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
-    opacity: 0;
-    animation: twinkle 5.5s ease-in-out infinite;
-    animation-delay: var(--d);
-}
-
-@keyframes twinkle {
-    0%, 70%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
-    82%           { opacity: 0.95; transform: scale(var(--s, 1)) rotate(45deg); }
 }
 
 /* Film grain, laid over everything in the backdrop */
@@ -414,24 +367,50 @@ p {
     gap: 24px;
 }
 
+/* The app's name as a large title, with the build after it in a lighter weight */
 .brand {
     font: 700 40px/1.1 var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     text-shadow: 0 2px 16px rgba(0, 0, 0, 0.18);
+}
+
+.brand-build {
+    margin-left: 0.08em;
+    color: rgba(255, 255, 255, 0.42);
+    font-size: 0.5em;
+    font-weight: 500;
+    letter-spacing: -0.01em;
 }
 
 /* ==========================================================================
    Setup page
    ========================================================================== */
 
+/* The two players side by side, as wide widgets spanning the track picker's width */
+.players {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    width: 100%;
+}
+
 .setup-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    width: 250px;
-    aspect-ratio: 1;
-    padding: 20px;
-    text-align: center;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 20px;
+    padding: 20px 22px;
+}
+
+.setup-card .avatar-lg {
+    grid-row: 1 / span 2;
+    margin: 0;
+}
+
+.setup-card .card-title {
+    align-self: end;
+    margin-bottom: 0;
 }
 
 .avatar {
@@ -546,7 +525,7 @@ p {
 
 /* Setup screen: players and tracks on the left, the globe on the right */
 .setup-grid {
-    --globe-size: clamp(300px, min(32vw, 64vh), 520px);
+    --globe-size: clamp(300px, min(32vw, 58vh), 500px);
     display: grid;
     grid-template-columns: minmax(0, 860px) auto;
     align-items: center;
@@ -565,6 +544,10 @@ p {
 
 .setup-main .track-picker {
     width: 100%;
+}
+
+.globe-volume #start-button {
+    margin-top: 18px;
 }
 
 /* The globe: a floating volume with a soft shadow beneath it */
@@ -587,10 +570,35 @@ p {
     transform: translateX(-50%);
 }
 
-.globe-canvas {
+/* The planet (WebGL) with the pins over it. The canvases are bigger than the space the
+   globe takes, so there's room to zoom in; only the planet itself catches the pointer. */
+.globe-stack {
+    position: relative;
     width: var(--globe-size);
     height: var(--globe-size);
     animation: globe-float 7s ease-in-out infinite alternate;
+}
+
+.globe-layer {
+    position: absolute;
+    inset: -15%;
+    width: 130%;
+    height: 130%;
+    pointer-events: none;
+}
+
+.globe-hit {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    cursor: grab;
+    touch-action: none;
+}
+
+.globe-hit.is-dragging {
+    cursor: grabbing;
 }
 
 @keyframes globe-float {
@@ -637,7 +645,9 @@ p {
 }
 
 #setup-page .brand {
-    font-size: 34px;
+    align-self: flex-start;
+    margin: 0 0 2px 4px;
+    font-size: 46px;
 }
 
 @media (max-height: 840px) {
@@ -646,12 +656,11 @@ p {
     }
 
     #setup-page .brand {
-        font-size: 26px;
+        font-size: 36px;
     }
 
     #setup-page .setup-card {
-        width: 210px;
-        padding: 16px;
+        padding: 14px 18px;
     }
 
     #setup-page .avatar-lg {
@@ -659,8 +668,8 @@ p {
         height: 76px;
     }
 
-    #setup-page .floating-label {
-        margin-top: 20px;
+    #setup-page .setup-card .floating-label {
+        margin-top: 18px;
     }
 
     #setup-page .track-picker {
@@ -738,7 +747,7 @@ p {
 
 .track-option svg {
     width: 100%;
-    height: 38px;
+    height: 44px;
     margin-bottom: 6px;
     overflow: visible;
 }
@@ -834,14 +843,35 @@ p {
     display: none;
 }
 
-.about-panel h3 {
-    margin-top: 4px;
-    font-size: 15px;
+/* The name and build, styled like the title on the setup page */
+.about-version {
+    font: 700 20px/1.2 var(--font-display);
+    letter-spacing: -0.02em;
 }
 
-.about-panel ul {
+/* The panel is narrow, so the build goes under the name */
+.about-version .brand-build {
+    display: block;
+    margin: 2px 0 0;
+    font-size: 12px;
+}
+
+/* Credits: small and quiet */
+.about-credits-title {
+    margin-top: 2px;
+    color: var(--text-3);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.about-credits {
     margin: 0;
     padding: 0;
+    color: var(--text-3);
+    font-size: 11px;
+    line-height: 1.45;
     list-style: none;
 }
 
@@ -1131,61 +1161,51 @@ p {
     text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
 }
 
-/* Racing clock: an amber LED display, Apple widget shape */
+/* Racing clock: one hero, the local time as an amber LED display, centred. Above it the
+   time of day, below it the sun's path through the day (as in Apple Weather) and the race time. */
 .clock-widget {
-    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 13px 16px 12px;
     border-radius: 24px;
     background: var(--screen);
+    text-align: center;
 }
 
-.clock-row {
+.clock-phase {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-}
-
-.clock-label {
-    color: var(--text-3);
-    font-size: 10.5px;
-    font-weight: 700;
+    gap: 5px;
+    color: var(--phase-color, var(--timing-yellow));
+    font: 700 10.5px var(--font);
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
-.clock-phase {
-    padding: 2px 8px;
-    border-radius: 6px;
-    font: 800 10.5px var(--mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+.clock-phase svg {
+    width: 13px;
+    height: 13px;
 }
 
-.clock-phase[data-phase="Day"]    { background: rgba(255, 214, 10, 0.18); color: var(--timing-yellow); }
-.clock-phase[data-phase="Dawn"]   { background: rgba(255, 159, 138, 0.2); color: #ff9f8a; }
-.clock-phase[data-phase="Sunset"] { background: rgba(255, 159, 10, 0.2);  color: var(--timing-orange); }
-.clock-phase[data-phase="Dusk"]   { background: rgba(191, 90, 242, 0.22); color: var(--timing-purple); }
-.clock-phase[data-phase="Night"]  { background: rgba(100, 210, 255, 0.18); color: var(--timing-cyan); }
+.clock-phase[data-phase="Dawn"]   { --phase-color: #ff9f8a; }
+.clock-phase[data-phase="Sunset"] { --phase-color: var(--timing-orange); }
+.clock-phase[data-phase="Dusk"]   { --phase-color: var(--timing-purple); }
+.clock-phase[data-phase="Night"]  { --phase-color: var(--timing-cyan); }
 
 /* Seven-segment LED digits: lit segments glow amber, unlit ones stay faint */
-.clock-digits,
-.clock-race {
+.clock-digits {
     display: flex;
     align-items: center;
-    gap: 3px;
-    transform: skewX(-7deg);
-    filter: drop-shadow(0 0 6px rgba(255, 159, 10, 0.55));
+    justify-content: center;
+    gap: 4px;
+    margin: 9px 0 6px;
+    transform: skewX(-6deg);
+    filter: drop-shadow(0 0 8px rgba(255, 159, 10, 0.45));
 }
 
-.clock-digits {
-    margin: 8px 0 10px;
-}
-
-.clock-digits .seg-digit { height: 46px; width: 25px; }
-.clock-digits .seg-colon { height: 46px; width: 9px; }
-.clock-race .seg-digit   { height: 17px; width: 9.3px; }
-.clock-race .seg-colon   { height: 17px; width: 3.4px; }
-.clock-race              { gap: 1.5px; }
+.clock-digits .seg-digit { height: 58px; width: 31.6px; }
+.clock-digits .seg-colon { height: 58px; width: 11px; }
 
 .seg-digit .on,
 .seg-colon rect {
@@ -1193,7 +1213,7 @@ p {
 }
 
 .seg-digit .off {
-    fill: rgba(255, 179, 64, 0.08);
+    fill: rgba(255, 179, 64, 0.07);
 }
 
 /* The colon between hours and minutes blinks */
@@ -1203,6 +1223,59 @@ p {
 
 @keyframes colon {
     50% { opacity: 0.15; }
+}
+
+/* The sun's path: a curve that peaks at noon, bright above the horizon, faint below */
+.sun-path {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.sun-horizon {
+    stroke: rgba(255, 255, 255, 0.16);
+    stroke-width: 1;
+}
+
+.sun-curve,
+.sun-curve-day {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.sun-curve     { stroke: rgba(255, 255, 255, 0.14); }
+.sun-curve-day { stroke: rgba(255, 214, 10, 0.55); }
+
+.sun-dot {
+    fill: #ffd60a;
+    stroke: rgba(8, 10, 24, 0.9);
+    stroke-width: 2;
+    filter: drop-shadow(0 0 5px rgba(255, 214, 10, 0.8));
+    transition: cx 0.6s var(--ease), cy 0.6s var(--ease);
+}
+
+.clock-widget[data-dark] .sun-dot {
+    fill: #f2f4ff;
+    filter: drop-shadow(0 0 5px rgba(200, 215, 255, 0.7));
+}
+
+.clock-race {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin-top: 6px;
+    color: var(--text);
+    font: 600 13px var(--mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.clock-race-label {
+    color: var(--text-3);
+    font: 700 10.5px var(--font);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
 
 .widget-track {
@@ -1280,10 +1353,6 @@ p {
     align-items: center;
     gap: 20px;
     padding: 14px 20px;
-    background:
-        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 100% 22px,
-        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 22px 100%,
-        var(--screen);
 }
 
 .pit-panel {
@@ -1407,113 +1476,42 @@ p {
     font-weight: 600;
 }
 
-/* The track: fills its space, sized to the window's free height */
+/* The track in 3D: a canvas filling its space, sized to the window's free height,
+   fading out at the sides. The view switch sits in its top corner. */
 .track-stage {
-    display: flex;
-    justify-content: center;
+    position: relative;
     min-width: 0;
 }
 
 .track-map {
+    display: block;
     width: 100%;
     height: clamp(130px, calc(100vh - 745px), 230px);
-    overflow: visible;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
 }
 
-.track-map path,
-.track-start,
-.map-car circle {
-    vector-effect: non-scaling-stroke;
+.track-source {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
 }
 
-.track-glow {
-    fill: none;
-    stroke: rgba(120, 200, 255, 0.14);
-    stroke-width: 16;
-    stroke-linejoin: round;
+.map-views {
+    position: absolute;
+    top: 0;
+    right: 0;
 }
 
-.track-asphalt {
-    fill: none;
-    stroke: rgba(255, 255, 255, 0.92);
-    stroke-width: 3;
-    stroke-linejoin: round;
+.map-views .mini-option {
+    padding: 2px 9px;
+    font-size: 11px;
 }
 
-/* Dashes flowing along the track in the race direction */
-.track-flow {
-    fill: none;
-    stroke: #64d2ff;
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-dasharray: 2 22;
-    animation: track-flow 1.2s linear infinite;
-}
-
-.track-map[data-travel="against"] .track-flow {
-    animation-direction: reverse;
-}
-
-body.racing .track-flow {
-    animation-duration: 0.45s;
-}
-
-@keyframes track-flow {
-    to { stroke-dashoffset: -24; }
-}
-
-.track-start {
-    stroke: #fff;
-    stroke-width: 3;
-    stroke-linecap: round;
-}
-
-.map-car {
-    transition: transform 0.3s var(--ease);
-}
-
-.map-car .body {
-    fill: #fff;
-    stroke: rgba(0, 0, 0, 0.45);
-    stroke-width: 1;
-}
-
-.map-car.is-leader .body {
-    fill: var(--timing-yellow);
-    stroke: #fff;
-    stroke-width: 1.5;
-}
-
-.map-car.is-player .body {
-    stroke: #fff;
-    stroke-width: 2;
-}
-
-.map-car.player-1 .body,
-.map-car.player-1 .pulse { fill: var(--player-1); }
-.map-car.player-2 .body,
-.map-car.player-2 .pulse { fill: var(--player-2); }
-
-/* A ring that keeps rippling out from each player's car */
-.map-car .pulse {
-    opacity: 0.6;
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: car-pulse 1.8s ease-out infinite;
-}
-
-@keyframes car-pulse {
-    to { opacity: 0; transform: scale(2.6); }
-}
-
-.map-car text {
-    fill: #fff;
-    font-family: var(--font);
-    font-weight: 800;
-    text-anchor: middle;
-    dominant-baseline: central;
-    pointer-events: none;
-}
+.map-views .player-1[aria-pressed="true"] { background: var(--player-1); color: #fff; }
+.map-views .player-2[aria-pressed="true"] { background: var(--player-2); color: #fff; }
 
 /* Player rows on the right */
 .pit-players {
@@ -2255,6 +2253,13 @@ body.racing .track-flow {
         padding-block: 20px;
     }
 
+    .clock-digits .seg-digit { height: 48px; width: 26px; }
+    .clock-digits .seg-colon { height: 48px; width: 9px; }
+
+    .clock-digits {
+        margin: 6px 0 4px;
+    }
+
     .standings-table td {
         padding-block: 3px;
     }
@@ -2269,6 +2274,12 @@ body.racing .track-flow {
 
     .widget-temp {
         font-size: 36px;
+    }
+}
+
+@media (max-height: 820px) {
+    .standings-table td {
+        padding-block: 2.5px;
     }
 }
 
