@@ -1025,8 +1025,184 @@ p {
     font-weight: 600;
 }
 
+/* Tire diagram: the car from above beside the tire, temperature, and fuel readouts */
+.tire-panel {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0 2px;
+}
+
+.tire-car {
+    display: block;
+    width: 88px;
+    height: auto;
+    overflow: visible;
+}
+
+.player-1 .tire-car { color: var(--player-1); }
+.player-2 .tire-car { color: var(--player-2); }
+
+.car-body {
+    fill: currentColor;
+    stroke: rgba(255, 255, 255, 0.35);
+    stroke-width: 0.8;
+}
+
+.car-wing {
+    fill: color-mix(in srgb, currentColor 70%, #000);
+    stroke: rgba(255, 255, 255, 0.3);
+    stroke-width: 0.6;
+}
+
+.car-cockpit {
+    fill: rgba(0, 0, 0, 0.6);
+}
+
+.tire-arm {
+    stroke: rgba(255, 255, 255, 0.35);
+    stroke-width: 1.2;
+}
+
+.tire {
+    --tire: var(--text-3);
+    color: var(--tire);
+}
+
+.tire.is-cold     { --tire: #64d2ff; }
+.tire.is-cool     { --tire: #66d4cf; }
+.tire.is-good     { --tire: var(--timing-green); }
+.tire.is-hot      { --tire: var(--timing-orange); }
+.tire.is-overheat { --tire: var(--timing-red); }
+
+.tire-shell {
+    fill: rgba(0, 0, 0, 0.55);
+    stroke: var(--tire);
+    stroke-width: 1.4;
+    transition: stroke 0.6s;
+}
+
+.tire-fill {
+    fill: var(--tire);
+    transition: width 0.35s ease, fill 0.6s;
+}
+
+.tire-info {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.tire-line {
+    display: grid;
+    grid-template-columns: 31px auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 5px;
+    font-size: 12.5px;
+}
+
+.tire-label {
+    color: var(--text-2);
+}
+
+.tire-value {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.tire-laps {
+    overflow: hidden;
+    color: var(--text-3);
+    font-size: 11px;
+    text-align: right;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.tire-temp.is-cold     { color: #64d2ff; }
+.tire-temp.is-cool     { color: #66d4cf; }
+.tire-temp.is-good     { color: var(--timing-green); }
+.tire-temp.is-hot      { color: var(--timing-orange); }
+.tire-temp.is-overheat { color: var(--timing-red); }
+
+.fuel-meter {
+    height: 4px;
+    margin-top: 1px;
+}
+
+/* Pit window: the laps left, with the window for the next stop and its ideal lap */
+.pit-window {
+    display: grid;
+    grid-template-columns: 50px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 12.5px;
+}
+
+.pit-window-label {
+    color: var(--text-2);
+}
+
+.pit-window-bar {
+    position: relative;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--fill);
+}
+
+.pit-window-open {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.22);
+    transition: left 0.35s ease, width 0.35s ease, background 0.3s;
+}
+
+.pit-window[data-state="open"] .pit-window-open   { background: rgba(48, 209, 88, 0.55); box-shadow: 0 0 8px rgba(48, 209, 88, 0.5); }
+.pit-window[data-state="urgent"] .pit-window-open { background: rgba(255, 69, 58, 0.7); box-shadow: 0 0 8px rgba(255, 69, 58, 0.6); }
+.pit-window[data-state="clear"] .pit-window-open  { background: rgba(48, 209, 88, 0.22); }
+
+.pit-window-ideal,
+.pit-window-later {
+    position: absolute;
+    width: 2px;
+    margin-left: -1px;
+    border-radius: 1px;
+}
+
+.pit-window-ideal {
+    top: -3px;
+    bottom: -3px;
+    background: #fff;
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+    transition: left 0.35s ease;
+}
+
+.pit-window-ideal[hidden] {
+    display: none;
+}
+
+.pit-window-later {
+    top: 1px;
+    bottom: 1px;
+    background: rgba(255, 255, 255, 0.4);
+}
+
+.pit-window-text {
+    color: var(--text-2);
+    font: 700 11.5px var(--mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.pit-window[data-state="open"] .pit-window-text   { color: var(--timing-green); }
+.pit-window[data-state="urgent"] .pit-window-text { color: var(--timing-red); }
+
 .strategy {
-    margin: 16px 0;
+    margin: 12px 0;
     padding: 0;
     border: 0;
 }
@@ -2416,6 +2592,23 @@ p {
 @media (max-height: 820px) {
     .standings-table td {
         padding-block: 2.5px;
+    }
+
+    /* Player cards: a little tighter so both fit with the tabs */
+    .side-right .player-card {
+        padding: 18px 20px;
+    }
+
+    .side-right .player-card .strategy {
+        margin: 8px 0;
+    }
+
+    .side-right .player-card .pit-window {
+        margin-top: 6px;
+    }
+
+    .side-right .player-card .tire-panel {
+        margin-top: 2px;
     }
 }
 

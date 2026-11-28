@@ -515,3 +515,29 @@ def test_radio_exchanges_and_finish():
     assert race.winner_quote and any(event["text"] == race.winner_quote for event in final)
     assert any(event["car"] == race.get_standings()[0].number for event in final)
     assert any(event["car"] == player.number for event in final) or race.get_standings()[0] is player
+
+def test_pit_window(race_state):
+    """The next stop's window sits between the earliest sensible lap and running out, the
+    ideal lap is inside it, and a stop costs the places of the cars less than a stop behind."""
+    from backend.car import PIT_STOP_TIME
+    race = Race()
+    cars = [Car(f"Car {n}", n, 30.5, 22.45, -10.65, race_state, 1) for n in range(4)]
+    for car in cars:
+        race.cars.append(car)
+    for i, car in enumerate(cars):
+        car.total_race_time = 1000 + i * 15          # 15 s apart
+        car.edit_push(3)
+    race.lap = 41
+
+    window = race.pit_window(cars[0])
+    assert window["stops"] >= 1
+    assert race.lap - 1 <= window["open"] <= window["ideal"] <= window["close"]
+    assert all(window["close"] < lap for lap in window["later"])
+    assert len(window["later"]) == window["stops"] - 1
+    # The two cars 15 s and 30 s behind would get by; the one 45 s behind wouldn't
+    assert window["place"] == 1 and window["place_if_stop"] == 3
+
+    # Near the end, with enough left on board: no stop
+    race.lap = race.lap_count - 5
+    assert race.pit_window(cars[0])["stops"] == 0
+    assert race.pit_window(cars[0])["open"] is None

@@ -158,6 +158,8 @@ def get_race_state():
             "fuel_laps": fuel_laps,
             "stint_laps": stint_laps,
             "auto_strategy": car.auto_strategy,
+            "tire_age": car.tire_age,
+            "pit_window": race.pit_window(car) if not isinstance(car, AI) else None,
             "sectors": car.last_sectors,
             "best_sectors": car.best_sectors
         })

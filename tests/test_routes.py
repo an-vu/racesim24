@@ -263,3 +263,14 @@ def test_sector_times(client):
         assert best["time"] == min(car["best_sectors"][i] for car in data["cars"])
         holder = next(car for car in data["cars"] if car["number"] == best["number"])
         assert holder["best_sectors"][i] == best["time"]
+
+def test_tire_age_counts_laps_on_the_tires(client):
+    """Each car counts the laps on its current tires, starting over at a pit stop."""
+    start(client)
+    client.post('/api/race/lap', json={"laps": 4})
+    ann = next(car for car in client.get('/api/race').get_json()["cars"] if car["number"] == 2)
+    assert ann["tire_age"] == 4
+    client.post('/api/race/pit', json={"number": 2})
+    client.post('/api/race/lap', json={"laps": 1})
+    ann = next(car for car in client.get('/api/race').get_json()["cars"] if car["number"] == 2)
+    assert ann["tire_age"] == 1

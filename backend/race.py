@@ -1,7 +1,8 @@
 """ Module that imports the Car and AI classed to run the races """
 
+import math
 import random
-from backend.car import FORCED_PIT_PENALTY
+from backend.car import FORCED_PIT_PENALTY, PIT_STOP_TIME
 from backend.car_ai import AI
 from backend.radio import CHANCE, messages_this_lap, radio_exchange, radio_line
 from backend.weather import CALM, EFFECTS
@@ -433,6 +434,40 @@ class Race:
                     "lap": lap,
                     "player": not isinstance(car, AI)
                 }
+
+    def pit_window(self, car):
+        """
+        When the car should make its next stop, at its current push level. The window opens
+        at the earliest lap that still needs no extra stop and closes when the tires or fuel
+        give out; the ideal lap splits what's left into even stints. Also how many places a
+        stop right now would cost: the cars less than a pit stop behind would get by.
+
+        Laps are race laps: the stop comes after that lap ("open" can be the lap just run,
+        meaning now).
+
+        Returns:
+            dict: stops still needed, open / ideal / close laps for the next one (None when
+                  no stop is needed), the laps of the stops after it, the car's place now,
+                  and its place if it stopped right now.
+        """
+        laps_to_go = max(0, self.lap_count - self.lap + 1)
+        tire_laps, fuel_laps, stint = car.laps_left()
+        on_board = min(tire_laps, fuel_laps)
+        others = [other.total_race_time for other in self.cars if other is not car]
+        place = 1 + sum(1 for time in others if time < car.total_race_time)
+        passed_by = sum(1 for time in others if car.total_race_time <= time < car.total_race_time + PIT_STOP_TIME)
+        window = {"stops": 0, "open": None, "ideal": None, "close": None, "later": [],
+                  "place": place, "place_if_stop": place + passed_by}
+        if on_board >= laps_to_go or stint <= 0:
+            return window
+        stops = math.ceil((laps_to_go - on_board) / stint)
+        earliest = max(0, laps_to_go - stops * stint)
+        ideal = min(on_board, max(earliest, round(laps_to_go / (stops + 1))))
+        later = [ideal + round(k * (laps_to_go - ideal) / stops) for k in range(1, stops)]
+        lap_after = lambda laps: self.lap - 1 + laps
+        window.update(stops=stops, open=lap_after(earliest), ideal=lap_after(ideal), close=lap_after(on_board),
+                      later=[lap_after(laps) for laps in later])
+        return window
 
     def record_sectors(self):
         """

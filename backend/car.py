@@ -62,6 +62,7 @@ class Car:
         self.total_race_time = 0
         self.last_lap_time = 0
         self.weather = CALM         # what the race-day weather does to this car (set by the race)
+        self.tire_age = 0           # laps run on the current set of tires
         self.last_sectors = None    # the last lap's three sector times
         self.best_sectors = [None, None, None]  # this car's best time in each sector
         self.best_lap_time = None   # fastest lap this car has driven
@@ -109,6 +110,7 @@ class Car:
         """
         self.current_laptime_standing += lap_time_increase
         self.tire_life -= tire_decrease
+        self.tire_age += 1
         self.fuel_level -= FUEL_PER_LAP  # Constant fuel level decrease
         self.last_race_time = self.total_race_time
         self.total_race_time += self.current_laptime_standing + race_time_adjustment
@@ -134,6 +136,7 @@ class Car:
 
         self.current_laptime_standing = self.fast_lap_time
         self.tire_life = 100
+        self.tire_age = 0
         self.fuel_level = 100
         self.total_race_time += PIT_STOP_TIME
         self.pit_stops += 1

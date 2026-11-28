@@ -1148,6 +1148,53 @@ function lapColor(car, fastest) {
     return Math.abs(car.best_lap - car.last_lap) < 1e-9 ? 'is-green' : 'is-yellow';
 }
 
+// ---------------------------------------------------------------------------
+// The tire diagram: a race car from above, nose to the right, in the player's
+// color, with four tires. Each tire's outline and fill take its temperature
+// color, and the fill shrinks as the tire wears, like a battery.
+// ---------------------------------------------------------------------------
+
+const TIRE_SPOTS = [   // front left, front right, rear left, rear right: x, y, width, height
+    [84, 2, 19, 12], [84, 42, 19, 12], [13, 0, 23, 15], [13, 41, 23, 15]
+];
+const TIRE_NAMES = ['Front left', 'Front right', 'Rear left', 'Rear right'];
+
+function createTireCar(svg) {
+    if (!svg) {
+        return { set() {} };
+    }
+    const NS = 'http://www.w3.org/2000/svg';
+    const make = (tag, attributes, parent = svg) => {
+        const node = document.createElementNS(NS, tag);
+        Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
+        parent.appendChild(node);
+        return node;
+    };
+    // Suspension arms out to each wheel, then the body over them
+    [[94, 14, 86, 24], [94, 42, 86, 32], [24, 15, 34, 23], [24, 41, 34, 33]].forEach(([x1, y1, x2, y2]) =>
+        make('line', { x1, y1, x2, y2, class: 'tire-arm' }));
+    make('rect', { x: 4, y: 11, width: 7, height: 34, rx: 2, class: 'car-wing' });
+    make('path', { d: 'M 11 22 L 40 17 L 92 23 L 111 25.6 Q 116 28 111 30.4 L 92 33 L 40 39 L 11 34 Z', class: 'car-body' });
+    make('ellipse', { cx: 52, cy: 28, rx: 21, ry: 11.5, class: 'car-body' });
+    make('rect', { x: 104, y: 7, width: 7, height: 42, rx: 2, class: 'car-wing' });
+    make('ellipse', { cx: 71, cy: 28, rx: 6.5, ry: 3.8, class: 'car-cockpit' });
+    const tires = TIRE_SPOTS.map(([x, y, width, height], i) => {
+        const group = make('g', { class: 'tire' });
+        const title = make('title', {}, group);
+        const shell = make('rect', { x, y, width, height, rx: 3.2, class: 'tire-shell' }, group);
+        const fill = make('rect', { x: x + 1.6, y: y + 1.6, width: width - 3.2, height: height - 3.2, rx: 2, class: 'tire-fill' }, group);
+        return { group, title, shell, fill, width: width - 3.2, name: TIRE_NAMES[i] };
+    });
+    return {
+        set(i, life, temp, color) {
+            const tire = tires[i];
+            tire.group.setAttribute('class', `tire ${color}`);
+            tire.fill.setAttribute('width', Math.max(0, tire.width * life / 100).toFixed(1));
+            tire.title.textContent = `${tire.name} · ${Math.round(life)}% · ${Math.round(temp)}°C`;
+        }
+    };
+}
+
 // The same colors for each sector: purple for the race's best in that sector, green for
 // the car's own best, yellow otherwise
 function sectorColor(car, i, raceBest) {
@@ -1924,13 +1971,25 @@ function initializeHomePage() {
         return {
             number,
             title: document.getElementById(`car-${slot}-title`),
-            tireBar: document.getElementById(`player-car-${slot}-tire-bar`),
+            tires: createTireCar(document.getElementById(`player-car-${slot}-tires`)),
             tireText: document.getElementById(`player-car-${slot}-tire`),
+            tireLaps: document.getElementById(`player-car-${slot}-tire-laps`),
+            tempText: document.getElementById(`player-car-${slot}-temp`),
+            tempState: document.getElementById(`player-car-${slot}-temp-state`),
             fuelBar: document.getElementById(`player-car-${slot}-fuel-bar`),
             fuelText: document.getElementById(`player-car-${slot}-fuel`),
+            fuelLaps: document.getElementById(`player-car-${slot}-fuel-laps`),
             radios: document.querySelectorAll(`input[name="strategy${slot}"]`),
             strategy: document.getElementById(`player-car-${slot}-strategy`),
             pitButton: document.getElementById(`player-car-${slot}-pit`),
+            window: (root => ({
+                root,
+                bar: root.querySelector('.pit-window-bar'),
+                open: root.querySelector('.pit-window-open'),
+                ideal: root.querySelector('.pit-window-ideal'),
+                text: root.querySelector('.pit-window-text'),
+                later: []
+            }))(document.getElementById(`player-car-${slot}-window`)),
             avatar: document.getElementById(`player${slot}-profile`)
         };
     });
@@ -2657,14 +2716,115 @@ function initializeHomePage() {
             }
             card.car = car;
             setMarquee(card.title, `#${car.number} ${car.name}`);
-            setMeter(card.tireBar, card.tireText, car.tire_life, LOW_TIRE);
+            renderTires(card, car);
+            renderPitWindow(card, car);
             setMeter(card.fuelBar, card.fuelText, car.fuel_level, LOW_FUEL);
+            card.fuelLaps.textContent = `~${car.fuel_laps} laps`;
             card.radios.forEach(radio => {
                 radio.checked = Number(radio.value) === car.push_tire;
                 radio.disabled = Boolean(car.auto_strategy);
             });
             card.strategy.classList.toggle('is-auto', Boolean(car.auto_strategy));
         });
+    }
+
+    // ---- Pit window ----
+    // A bar from now to the stop after next (or the flag): the window for the next stop
+    // shaded (green while it's open, red when the tires or fuel are about to give out), a
+    // white tick at the ideal lap, and a grey tick at the stop after it. The Pit button says
+    // what stopping right now would cost.
+
+    function renderPitWindow(card, car) {
+        const plan = car.pit_window;
+        if (!plan || !raceData) {
+            return;
+        }
+        const { root, bar, open, ideal, text } = card.window;
+        const run = raceData.lap - 1;                          // laps run so far
+        const end = plan.later && plan.later.length ? plan.later[0] : raceData.lap_count;
+        const share = lap => Math.max(0, Math.min(1, (lap - run) / Math.max(1, end - run)));
+        card.window.later.forEach(tick => tick.remove());
+        card.window.later = [];
+
+        if (!plan.stops) {
+            open.style.left = '0%';
+            open.style.width = '100%';
+            ideal.hidden = true;
+            text.textContent = 'No stop';
+            root.dataset.state = 'clear';
+            root.title = 'Enough tires and fuel to reach the flag';
+        } else {
+            open.style.left = `${share(plan.open) * 100}%`;
+            open.style.width = `${Math.max(1.5, (share(plan.close) - share(plan.open)) * 100)}%`;
+            ideal.hidden = false;
+            ideal.style.left = `${share(plan.ideal) * 100}%`;
+            plan.later.forEach(lap => {
+                const tick = el('span', 'pit-window-later');
+                tick.style.left = `${share(lap) * 100}%`;
+                bar.appendChild(tick);
+                card.window.later.push(tick);
+            });
+            const urgent = plan.close - run <= 2;
+            const isOpen = plan.open <= run;
+            text.textContent = plan.ideal <= run ? 'Box now' : `${isOpen ? 'Now' : `L${plan.open}`}–${plan.close}`;
+            root.dataset.state = urgent ? 'urgent' : isOpen ? 'open' : 'waiting';
+            root.title = `Next stop between lap ${Math.max(plan.open, run)} and lap ${plan.close}, ideally after lap ${plan.ideal}`
+                + (plan.later.length ? `; then after laps ${plan.later.join(', ')}` : '')
+                + ` · ${plan.stops} stop${plan.stops > 1 ? 's' : ''} to go`;
+        }
+
+        // What a stop right now would cost
+        const lost = plan.place_if_stop - plan.place;
+        card.pitButton.textContent = lost > 0 ? `Pit · −${lost} place${lost > 1 ? 's' : ''}` : 'Pit · no places lost';
+        card.pitButton.title = `Stopping now: P${plan.place} → about P${plan.place_if_stop}`;
+    }
+
+    // ---- Tire diagram ----
+    // Each tire's temperature comes from the air, the push level, the weather (a heatwave
+    // cooks them, snow and rain keep them cold), how worn it is, and fresh tires warming up
+    // over their first laps. The corners that work hardest run hotter and wear faster: the
+    // right side on an oval (they turn left all day), the fronts on a road course.
+
+    const TIRE_WEATHER = { 'Heatwave': 22, 'Sandstorm': 8, 'Sunny': 4, 'Partly Cloudy': 0, 'Cloudy': -4, 'Fog': -6,
+                           'Rain': -14, 'Thunderstorm': -14, 'Hail': -16, 'Downpour': -20, 'Typhoon': -22, 'Snow': -26, 'Blizzard': -34 };
+    const CORNER_WORK = {   // how hard each corner works: front left, front right, rear left, rear right
+        'Oval': [0.85, 1.18, 0.82, 1.15],
+        'Figure 8': [1, 1, 1, 1],
+        'road': [1.08, 1.12, 0.92, 0.88]
+    };
+    const TEMP_STATES = [   // degrees C up to which each state holds, and its color
+        [70, 'Cold', 'is-cold'], [82, 'Cool', 'is-cool'], [105, 'Ideal', 'is-good'],
+        [115, 'Hot', 'is-hot'], [Infinity, 'Too hot', 'is-overheat']
+    ];
+    const tempState = celsius => TEMP_STATES.find(([limit]) => celsius < limit);
+
+    function tireCorners(car, track) {
+        const work = CORNER_WORK[track.series] || CORNER_WORK.road;
+        const air = (track.weather.temperature - 32) * 5 / 9;
+        let base = 72 + (car.push_tire || 3) * 5 + (air - 20) * 0.5 + (TIRE_WEATHER[track.weather.condition] || 0);
+        base += (100 - car.tire_life) * 0.08;                  // worn tires run hotter
+        base -= car.tire_age <= 0 ? 22 : car.tire_age === 1 ? 9 : 0;   // fresh tires are cold
+        return work.map((factor, i) => ({
+            life: Math.max(0, Math.min(100, 100 - (100 - car.tire_life) * factor)),
+            temp: base + (factor - 1) * 40 + Math.sin(car.tire_age * 1.7 + i * 2.1) * 1.5
+        }));
+    }
+
+    function renderTires(card, car) {
+        const track = raceData && raceData.track;
+        if (!track) {
+            return;
+        }
+        const corners = tireCorners(car, track);
+        corners.forEach((corner, i) => card.tires.set(i, corner.life, corner.temp, tempState(corner.temp)[2]));
+        const average = corners.reduce((sum, corner) => sum + corner.temp, 0) / 4;
+        const [, label, color] = tempState(average);
+        card.tireText.textContent = `${car.tire_life.toFixed(0)}%`;
+        card.tireText.className = `tire-value ${car.tire_life <= LOW_TIRE ? 'is-bad' : ''}`;
+        card.tireLaps.textContent = `~${car.tire_laps} laps`;
+        card.tempText.textContent = `${Math.round(average)}°C`;
+        card.tempText.className = `tire-value tire-temp ${color}`;
+        card.tempState.textContent = label;
     }
 
     function setMeter(bar, text, value, low) {
