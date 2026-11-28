@@ -1996,6 +1996,14 @@ function initializeSetupPage() {
     const now = new Date();
     backdrop.setScene(now.getHours() + now.getMinutes() / 60, 'Partly Cloudy');
 
+    // The title is just the name; clicking it shows the build beside it, and again hides it
+    const brandButton = document.getElementById('brand-button');
+    brandButton.addEventListener('click', () => {
+        const shown = brandButton.parentElement.classList.toggle('shows-build');
+        brandButton.setAttribute('aria-expanded', String(shown));
+        brandButton.title = shown ? 'Hide the build' : 'Show the build';
+    });
+
     // The players start with two different pictures (clicking through to the same one is fine)
     const firstPicture = Math.floor(Math.random() * PROFILE_IMAGES.length);
     const secondPicture = (firstPicture + 1 + Math.floor(Math.random() * (PROFILE_IMAGES.length - 1))) % PROFILE_IMAGES.length;

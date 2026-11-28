@@ -369,11 +369,28 @@ p {
     gap: 24px;
 }
 
-/* The app's name as a large title, with the build after it in a lighter weight */
+/* The app's name as a large title. Clicking it shows the build after it, in a lighter weight. */
 .brand {
     font: 700 40px/1.1 var(--font-display);
     letter-spacing: -0.025em;
     text-shadow: 0 2px 16px rgba(0, 0, 0, 0.18);
+}
+
+.brand-button {
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-shadow: inherit;
+    cursor: pointer;
+}
+
+.brand-button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
 }
 
 .brand-build {
@@ -382,6 +399,22 @@ p {
     font-size: 0.5em;
     font-weight: 500;
     letter-spacing: -0.01em;
+}
+
+/* Out of sight until the title is clicked, then it slides out from behind the name */
+.brand .brand-build {
+    display: inline-block;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s 0.25s;
+}
+
+.brand.shows-build .brand-build {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
 }
 
 /* ==========================================================================

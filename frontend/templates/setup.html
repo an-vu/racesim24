@@ -8,7 +8,7 @@
     <div class="setup-grid">
         <!-- Left: the title, the two players side by side, then the track picker, edges lined up -->
         <div class="setup-main">
-            <h1 class="brand">RS24<span class="brand-build">{{ build }}</span></h1>
+            <h1 class="brand"><button type="button" id="brand-button" class="brand-button" aria-expanded="false" aria-controls="brand-build" title="Show the build">RS24</button><span id="brand-build" class="brand-build">{{ build }}</span></h1>
             <div class="players">
                 {% for n in (1, 2) %}
                 <section class="card setup-card">
