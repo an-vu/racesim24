@@ -34,7 +34,7 @@
             <div class="radar-page">
                 <canvas id="radar-canvas" class="radar-canvas" role="img" aria-label="Weather radar around the track"></canvas>
                 <div class="radar-info">
-                    <p class="radar-title">Radar</p>
+                    <p class="radar-title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2a5.8 5.8 0 0 1 5.8 5.8H2.2A5.8 5.8 0 0 1 8 2.2zM8 8v4.6a1.6 1.6 0 0 1-3.2 0"/></svg>Precipitation</p>
                     <p id="radar-headline" class="radar-headline">--</p>
                     <ol id="radar-strip" class="radar-strip" aria-label="Forecast"></ol>
                 </div>
@@ -198,9 +198,12 @@
         <div id="panel-play" class="tab-panel play-panel" role="tabpanel" aria-labelledby="tab-play">
             {% for slot, number in ((1, 2), (2, 3)) %}
             <section class="card player-card player-{{ slot }}" data-car="{{ number }}">
+                <!-- The picture, the car number big, and the name stacked beside it: first name
+                     small over the last name, the pair as tall as the number -->
                 <header class="player-header">
                     <div id="player{{ slot }}-profile" class="avatar"></div>
-                    <h2 id="car-{{ slot }}-title" class="card-title">#{{ number }}</h2>
+                    <span class="player-number">#{{ number }}</span>
+                    <h2 class="player-name"><span id="car-{{ slot }}-first" class="player-first"></span><span id="car-{{ slot }}-last" class="player-last"></span></h2>
                 </header>
 
                 <!-- The car from above: four tires colored by temperature, each filled by what's
@@ -241,9 +244,9 @@
         </div>
 
         <section id="panel-log" class="card tab-panel log-card" role="tabpanel" aria-labelledby="tab-log" hidden>
-            <header class="card-header">
+            <header class="log-header">
                 <h2 class="card-title">Race log</h2>
-                <div class="mini-switch" role="group" aria-label="Show">
+                <div class="mini-switch log-filter" role="group" aria-label="Show">
                     <button class="mini-option" data-filter="all" aria-pressed="true">All</button>
                     <button class="mini-option" data-filter="mine" aria-pressed="false">Mine</button>
                     <button class="mini-option" data-filter="control" aria-pressed="false">Control</button>

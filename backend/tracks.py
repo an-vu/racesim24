@@ -348,6 +348,7 @@ def pick_race_day(rng=random, track_id=None, lap_count=267):
     return {
         "id": track["id"],
         "short": track["short"],
+        "coords": track["coords"],
         "series": track["series"],
         "direction": track["direction"],
         "name": track["name"],

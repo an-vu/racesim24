@@ -17,7 +17,7 @@ SC_SQUEEZE = 0.45
 SC_MIN_GAP = 0.6
 # Race control's other notices, rolled each lap on the radio's dice (they don't change the race)
 TRACK_LIMITS_CHANCE = 0.012
-INCIDENT_CHANCE = 0.03
+INCIDENT_CHANCE = 0.015
 # Each lap splits into three sectors, roughly these shares of the lap. A car's sectors vary
 # a little lap to lap (more in bad weather), so sector bests move around like real timing.
 SECTOR_SHARES = (0.33, 0.35, 0.32)
@@ -677,7 +677,7 @@ class Race:
             self.control(lap, f"TRACK LIMITS · {self.tag(car)} · TURN {rng.randint(1, 16)} · LAP TIME DELETED", "limits", car)
         standings = sorted(self.cars, key=lambda car: car.total_race_time)
         close = [(ahead, car) for ahead, car in zip(standings, standings[1:])
-                 if car.total_race_time - ahead.total_race_time < 0.3]
+                 if car.total_race_time - ahead.total_race_time < 0.15]
         if close and rng.random() < INCIDENT_CHANCE:
             pair = rng.choice(close)
             self.control(lap, f"{self.tag(pair[0])} AND {self.tag(pair[1])} · INCIDENT NOTED", "noted")

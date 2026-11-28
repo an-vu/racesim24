@@ -537,6 +537,8 @@ p {
 }
 
 .setup-main {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -550,6 +552,13 @@ p {
 
 .globe-volume #start-button {
     margin-top: 18px;
+}
+
+/* The ornament and Start Race stay above the globe when it's zoomed in */
+.globe-volume .globe-ornament,
+.globe-volume #start-button {
+    position: relative;
+    z-index: 3;
 }
 
 /* The globe: a floating volume with a soft shadow beneath it */
@@ -572,10 +581,13 @@ p {
     transform: translateX(-50%);
 }
 
-/* The planet (WebGL) with the pins over it. The planet fills its space; the canvases reach
-   a little past it for the atmosphere and the pin labels. Only the planet catches the pointer. */
+/* The planet (WebGL) with the pins over it. The planet fills its space at first; the canvases
+   reach well past it so pinching can grow it, and it grows behind the windows (the track
+   picker, the location ornament, Start Race), like a floating volume. Only the planet itself
+   catches the pointer. */
 .globe-stack {
     position: relative;
+    z-index: 1;
     width: var(--globe-size);
     height: var(--globe-size);
     animation: globe-float 7s ease-in-out infinite alternate;
@@ -583,9 +595,9 @@ p {
 
 .globe-layer {
     position: absolute;
-    inset: -8%;
-    width: 116%;
-    height: 116%;
+    inset: -30%;
+    width: 160%;
+    height: 160%;
     pointer-events: none;
 }
 
@@ -609,7 +621,7 @@ p {
     position: absolute;
     top: calc(var(--globe-size) * 0.86 - 19px);
     left: calc(50% + var(--globe-size) * 0.37);
-    z-index: 2;
+    z-index: 3;
 }
 
 .globe-locate svg {
@@ -935,7 +947,13 @@ p {
     text-align: right;
 }
 
-/* Race control: uppercase notices with a flag in their color, like an F1 race control screen */
+/* Race control: uppercase notices with a flag in their color, like an F1 race control screen.
+   A long notice scrolls within its space instead of running into the status bar. */
+.standings-card .race-feed {
+    flex: 0 1 auto;
+    max-width: 38%;
+}
+
 .race-feed {
     --control: var(--timing-green);
     color: var(--text);
@@ -1029,13 +1047,21 @@ p {
 
 .status-bar {
     display: flex;
+    flex: 1 1 auto;
     align-items: center;
     gap: 14px;
     min-width: 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent);
     margin: 0;
     padding: 0;
     list-style: none;
     white-space: nowrap;
+}
+
+.status-item[hidden] {
+    display: none;
 }
 
 .status-item {
@@ -1065,21 +1091,6 @@ p {
 
 .status-item[data-item="togo"] svg { fill: var(--text-2); stroke: none; }
 
-@container (max-width: 880px) {
-    .status-item[data-item="humidity"] { display: none; }
-}
-
-@container (max-width: 780px) {
-    .status-item[data-item="wind"] { display: none; }
-}
-
-@container (max-width: 700px) {
-    .status-item[data-item="temp"] { display: none; }
-}
-
-@container (max-width: 600px) {
-    .status-item[data-item="finish"] { display: none; }
-}
 
 /* The race trace sits where the timing tower is, the same size */
 .center-body {
@@ -1121,6 +1132,40 @@ p {
     align-items: center;
     gap: 12px;
     margin-bottom: 16px;
+}
+
+.player-number {
+    flex: none;
+    font: 800 36px/1 var(--font-display);
+    letter-spacing: -0.03em;
+}
+
+.player-1 .player-number { color: var(--player-1); }
+.player-2 .player-number { color: var(--player-2); }
+
+.player-name {
+    display: grid;
+    min-width: 0;
+    margin: 0;
+    line-height: 1.05;
+}
+
+.player-first {
+    overflow: hidden;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.player-last {
+    display: block;
+    overflow: hidden;
+    font: 700 23px/1.1 var(--font-display);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .player-header .card-title {
@@ -1605,17 +1650,29 @@ p {
 }
 
 .radar-title {
-    color: var(--text-2);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: rgba(235, 235, 245, 0.7);
     font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
 }
 
+.radar-title svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+}
+
 .radar-headline {
-    margin-top: 2px;
-    font-size: 15px;
-    font-weight: 700;
+    margin-top: 3px;
+    font: 700 16px/1.2 var(--font-display);
+    letter-spacing: -0.01em;
 }
 
 .radar-strip {
@@ -1629,14 +1686,21 @@ p {
 .radar-cell {
     display: grid;
     justify-items: center;
-    gap: 3px;
-    color: var(--text-2);
-    font: 600 10px var(--mono);
+    gap: 4px;
+    color: rgba(235, 235, 245, 0.75);
+    font: 600 10.5px var(--font);
+    font-variant-numeric: tabular-nums;
+}
+
+.radar-cell:first-child {
+    color: #fff;
+    font-weight: 700;
 }
 
 .radar-cell svg {
     width: 20px;
     height: 20px;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
 }
 
 /* Page dots, bottom middle */
@@ -2147,6 +2211,15 @@ p {
 .standings-table td {
     padding: 4.5px 12px;
     border-top: 1px solid var(--line);
+    white-space: nowrap;           /* rows stay one line high */
+}
+
+/* The driver column takes the room the others leave, and a long name ends in "…" */
+.standings-table td.driver-cell {
+    width: 100%;
+    max-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .standings-table tbody tr:first-child td {
@@ -2373,6 +2446,24 @@ p {
     flex-direction: column;
     height: var(--panel-height, 640px);
     padding: 20px;
+}
+
+/* The log's title, with its All / Mine / Control filter across the window under it */
+.log-header {
+    margin-bottom: 10px;
+}
+
+.log-header .card-title {
+    margin-bottom: 8px;
+}
+
+.mini-switch.log-filter {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.mini-switch.log-filter .mini-option {
+    text-align: center;
 }
 
 /* Small All / Mine switch */
@@ -2860,8 +2951,12 @@ p {
         height: 42px;
     }
 
-    .side-right .player-card .card-title {
-        font-size: 19px;
+    .side-right .player-card .player-number {
+        font-size: 33px;
+    }
+
+    .side-right .player-card .player-last {
+        font-size: 20px;
     }
 }
 
