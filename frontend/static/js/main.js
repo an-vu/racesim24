@@ -11,6 +11,7 @@ const MAP_MIN_SPACING = 0.018;     // share of a lap: keeps close cars from hidi
 // Weather icons for the track widget, drawn inline so there is nothing to download
 const SUN = '<circle cx="12" cy="12" r="4.5" fill="#FFD60A"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="#FFD60A" stroke-width="1.8" stroke-linecap="round"/>';
 const CLOUD = '<path d="M7.5 19h9.5a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 10.2 4.4 4.4 0 0 0 7.5 19z" fill="#fff"/>';
+const MOON = '<path d="M15.5 3.5a8.5 8.5 0 1 0 5 15.4A7 7 0 0 1 15.5 3.5z" fill="#f2f4ff"/>';
 const WEATHER = {
     'Sunny': { sky: 'sunny', icon: SUN },
     'Partly Cloudy': { sky: 'partly', icon: '<g transform="translate(-3 -4) scale(.85)">' + SUN + '</g>' + CLOUD },
@@ -566,7 +567,8 @@ function initializeHomePage() {
 
         // Badges for what happened to each car on the lap just run
         const badges = new Map();
-        (data.events || []).filter(event => event.car !== null && event.lap === data.lap - 1).forEach(event => {
+        (data.events || []).filter(event => event.car !== null && event.lap === data.lap - 1
+            && ['pit', 'crash', 'penalty'].includes(event.kind)).forEach(event => {
             badges.set(event.car, [...(badges.get(event.car) || []), event.kind]);
         });
 
@@ -575,6 +577,7 @@ function initializeHomePage() {
         renderFeed(data.events || []);
         if (data.track) {
             renderTrack(data.track);
+            renderScene(data);
             renderMap(data);
         }
         renderLog(data);
@@ -597,11 +600,112 @@ function initializeHomePage() {
         setMarquee(document.getElementById('track-name'), track.name);
         document.getElementById('track-location').textContent = track.location;
         document.getElementById('weather-temp').textContent = `${weather.temperature}°`;
-        document.getElementById('weather-icon').innerHTML = `<svg viewBox="0 0 24 24">${look.icon}</svg>`;
-        document.getElementById('weather-condition').textContent = `${weather.condition} · Track ${weather.surface.toLowerCase()}`;
         document.getElementById('weather-range').textContent = `H:${weather.high}° L:${weather.low}°`;
+        const photo = document.getElementById('scene-photo');
+        photo.src = `/static/${track.photo.file}`;
+        const credit = document.getElementById('scene-credit');
+        credit.textContent = `Photo: ${track.photo.credit} · ${track.photo.license}`;
+        credit.href = track.photo.url;
+        shownPhase = null;
 
         setUpMap(track);
+    }
+
+    // ---- Track scene and race clock ----
+    // The race has a local start time; the clock at the track moves on with the
+    // leader's time on track, so a late start runs through sunset into the night.
+    // The track photo is graded to match: daylight, sunset, night with floodlights, rain.
+
+    const SKY = [   // hour, sky top, sky bottom
+        [0, '#070b1d', '#1b2340'], [5, '#0d1430', '#2b3553'], [6, '#3d3b6e', '#f4a582'],
+        [7, '#4a78c8', '#ffd6a5'], [9, '#2f80ed', '#9fd3f7'], [13, '#2b74d9', '#8ccaf3'],
+        [16.5, '#3567c4', '#a8c9e8'], [18, '#5b5ea6', '#f7b267'], [19.2, '#3b2c5e', '#f4845f'],
+        [20.2, '#1c1d3f', '#7a3e65'], [21.2, '#0a0f24', '#1d2445'], [24, '#070b1d', '#1b2340']
+    ];
+    const GREY = { 'Sunny': 0, 'Partly Cloudy': 0.12, 'Cloudy': 0.45, 'Rain': 0.6 };
+    const sceneCard = document.getElementById('weather-widget');
+    let shownPhase = null;
+
+    const hexToRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+    const mix = (from, to, amount) => from.map((value, i) => Math.round(value + (to[i] - value) * amount));
+    const rgb = color => `rgb(${color.join(',')})`;
+
+    function skyAt(hour) {
+        const next = SKY.findIndex(([h]) => h > hour);
+        const [h0, top0, bottom0] = SKY[next - 1];
+        const [h1, top1, bottom1] = SKY[next];
+        const t = (hour - h0) / (h1 - h0);
+        return [mix(hexToRgb(top0), hexToRgb(top1), t), mix(hexToRgb(bottom0), hexToRgb(bottom1), t)];
+    }
+
+    // 0 at night, 1 in full daylight
+    function daylight(hour) {
+        if (hour < 5 || hour >= 21) return 0;
+        if (hour < 7.5) return (hour - 5) / 2.5;
+        if (hour < 17) return 1;
+        return 1 - (hour - 17) / 4;
+    }
+
+    function phaseOf(hour) {
+        if (hour < 5 || hour >= 21) return 'Night';
+        if (hour < 7.5) return 'Dawn';
+        if (hour < 17) return 'Day';
+        if (hour < 20) return 'Sunset';
+        return 'Dusk';
+    }
+
+    function renderScene(data) {
+        const track = data.track;
+        const weather = track.weather;
+        const leaderTime = data.cars.length ? data.cars[0].total_race_time : 0;
+        const minutes = track.start_time + leaderTime / 60;
+        const hour = (minutes / 60) % 24;
+        const light = daylight(hour);
+        const grey = GREY[weather.condition] || 0;
+
+        // Grade the photo: darker and bluer toward night with floodlights, warm at sunset,
+        // washed out under cloud and rain
+        const phaseNow = phaseOf(hour);
+        const [top] = skyAt(hour).map(color => mix(color, [107, 119, 133], grey * (0.4 + 0.6 * light)));
+        const warm = phaseNow === 'Sunset' || phaseNow === 'Dawn' ? 0.5 : phaseNow === 'Dusk' ? 0.35 : 0.18;
+        sceneCard.style.setProperty('--photo-filter',
+            `saturate(${(1 - grey * 0.55).toFixed(2)}) brightness(${(0.55 + 0.45 * light).toFixed(2)}) contrast(${(1 + 0.08 * (1 - light)).toFixed(2)})`);
+        sceneCard.style.setProperty('--tint', rgb(top));
+        sceneCard.style.setProperty('--tint-opacity', warm.toFixed(2));
+        sceneCard.style.setProperty('--night-opacity', ((1 - light) * 0.55).toFixed(2));
+        sceneCard.style.setProperty('--glow-opacity', ((1 - light) * 0.6).toFixed(2));
+        sceneCard.classList.toggle('is-raining', weather.condition === 'Rain');
+
+        // Text that changes with the time of day: a clear night shows a moon
+        const phase = phaseOf(hour);
+        if (phase !== shownPhase) {
+            shownPhase = phase;
+            const night = light < 0.3;
+            const look = WEATHER[weather.condition] || WEATHER['Sunny'];
+            const icon = !night ? look.icon
+                : weather.condition === 'Sunny' ? MOON
+                : weather.condition === 'Partly Cloudy' ? '<g transform="translate(-3 -4) scale(.85)">' + MOON + '</g>' + CLOUD
+                : look.icon;
+            const label = night && weather.condition === 'Sunny' ? 'Clear' : weather.condition;
+            document.getElementById('weather-icon').innerHTML = `<svg viewBox="0 0 24 24">${icon}</svg>`;
+            document.getElementById('weather-condition').textContent = `${label} · Track ${weather.surface.toLowerCase()}`;
+            const chip = document.getElementById('clock-phase');
+            chip.textContent = phase;
+            chip.dataset.phase = phase;
+        }
+
+        // Clock: local time with a blinking colon, then the race time
+        const local = Math.floor(minutes) % (24 * 60);
+        const clockTime = document.getElementById('clock-time');
+        const hh = String(Math.floor(local / 60)).padStart(2, '0');
+        const mm = String(local % 60).padStart(2, '0');
+        if (clockTime.dataset.time !== `${hh}${mm}`) {
+            clockTime.dataset.time = `${hh}${mm}`;
+            clockTime.replaceChildren(hh, el('span', 'clock-colon', ':'), mm);
+        }
+        const race = Math.max(0, Math.floor(leaderTime));
+        document.getElementById('clock-race').textContent =
+            `${Math.floor(race / 3600)}:${String(Math.floor(race / 60) % 60).padStart(2, '0')}:${String(race % 60).padStart(2, '0')}`;
     }
 
     // ---- Track map (pit wall) ----
@@ -823,8 +927,9 @@ function initializeHomePage() {
     }
 
     // Shows everything that happened on the most recent lap with news, e.g. "Lap 84: CHA crashed · An pitted"
-    function renderFeed(events) {
+    function renderFeed(allEvents) {
         feed.classList.toggle('is-alert', Boolean(feedAlert));
+        const events = allEvents.filter(event => event.kind !== 'radio');   // radio lives in the Log
 
         const nodes = [];
         if (feedAlert) {
@@ -919,12 +1024,30 @@ function initializeHomePage() {
         }
         loggedCount = events.length;
         const slots = new Map(data.cars.map(car => [car.number, car.ai_or_player]));
-        const shown = events.filter(event => logFilter === 'all' || event.player).slice().reverse();
+        const carsByNumber = new Map(data.cars.map(car => [car.number, car]));
+        // Newest lap first, but within a lap in the order things were said, so conversations read top to bottom
+        const shown = events
+            .map((event, index) => ({ event, index }))
+            .filter(({ event }) => logFilter === 'all' || event.player)
+            .sort((a, b) => b.event.lap - a.event.lap || a.index - b.index)
+            .map(({ event }) => event);
 
         raceLog.replaceChildren(...shown.map(event => {
             const item = el('li', `log-item kind-${event.kind}`);
             if (event.player) {
                 item.classList.add('is-player', `player-${slots.get(event.car)}`);
+            }
+            if (event.kind === 'radio') {
+                item.classList.add(`mood-${event.mood}`);
+                const text = el('span', 'log-text');
+                const speaker = el('span', 'radio-speaker', event.speaker);
+                const car = carsByNumber.get(event.car);
+                if (car) {
+                    speaker.style.setProperty('--team', teamColor(car));
+                }
+                text.append(el('span', event.engineer ? 'radio-tag is-engineer' : 'radio-tag', event.engineer ? 'Eng' : 'Radio'), speaker, el('span', 'radio-quote', `“${event.text}”`));
+                item.append(el('span', 'log-lap', `L${event.lap}`), el('span', 'log-dot'), text);
+                return item;
             }
             item.append(el('span', 'log-lap', `L${event.lap}`), el('span', 'log-dot'), el('span', 'log-text', event.text));
             return item;
@@ -964,6 +1087,7 @@ function initializeHomePage() {
             briefRow('Track', `${data.track.short} · ${data.track.series}`),
             briefRow('Weather', `${weather.condition}, ${weather.temperature}° · ${weather.surface}`, weather.surface === 'Wet' ? 'is-cyan' : ''),
             briefRow('Lap', `${Math.min(data.lap, data.lap_count)} / ${data.lap_count} · ${lapsToGo} to go`),
+            briefRow('Track time', `${document.getElementById('clock-time').textContent} · ${document.getElementById('clock-phase').textContent}`, 'is-yellow'),
             briefRow('Flag', flag),
             briefRow('Leader', data.cars[0].name),
             briefRow('Fastest lap', fastest ? `${fastest.time.toFixed(3)} · ${fastest.name}` : '--', fastest ? 'is-purple' : ''),
@@ -1230,23 +1354,6 @@ function initializeHomePage() {
         URL.revokeObjectURL(link.href);
     }
 
-    function startClock() {
-        const clock = document.getElementById('clock-button');
-        let showDate = false;
-        const tick = () => {
-            const now = new Date();
-            clock.textContent = showDate
-                ? now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
-                : now.toLocaleTimeString();
-        };
-        clock.addEventListener('click', () => {
-            showDate = !showDate;
-            tick();
-        });
-        tick();
-        setInterval(tick, 1000);
-    }
-
     // ---- Wire up ----
 
     autoPlayButton.addEventListener('click', () => (autoPlaying ? stopAutoPlay() : startAutoPlay()));
@@ -1296,7 +1403,6 @@ function initializeHomePage() {
         card.radios.forEach(radio => radio.addEventListener('change', () => setStrategy(card, radio.value)));
     });
 
-    startClock();
     showAutoPit();
     showAutoStrategy();
     measurePanels();

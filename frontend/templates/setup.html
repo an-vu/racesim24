@@ -36,7 +36,8 @@
                 <span class="track-option-place">Surprise me</span>
             </button>
             {% for track in tracks %}
-            <button type="button" class="track-option" role="radio" aria-checked="false" data-track="{{ track.id }}">
+            <button type="button" class="track-option has-photo" role="radio" aria-checked="false" data-track="{{ track.id }}"
+                    style="--photo: url('{{ url_for('static', filename=track.photo.file) }}')">
                 <svg viewBox="0 0 400 160" aria-hidden="true"><path d="{{ track.outline }}"></path></svg>
                 <span class="track-option-name">{{ track.short }}</span>
                 <span class="track-option-place">{{ track.location }}</span>

@@ -1,3 +1,4 @@
+import pathlib
 """ Module to run tests for CI Pipeline """
 
 import pytest
@@ -280,6 +281,8 @@ def test_every_track_and_condition_can_come_up():
     days = [pick_race_day(rng) for _ in range(400)]
 
     assert {day["id"] for day in days} == {track["id"] for track in TRACKS}
+    starts = {day["start_time"] for day in days}
+    assert min(starts) >= 11 * 60 and max(starts) <= 21 * 60 and len(starts) >= 5
     assert {day["weather"]["condition"] for day in days} == {name for name, _ in CONDITIONS}
     for day in days:
         weather = day["weather"]
@@ -310,6 +313,9 @@ def test_tracks_are_complete():
         assert track["series"] in {"Oval", "Formula 1"}
         assert track["direction"] in {"with", "against"}
         assert track["outline"].startswith("M") and track["outline"].endswith("Z")
+        photo = track["photo"]
+        assert (pathlib.Path("frontend/static") / photo["file"]).is_file()
+        assert photo["credit"] and photo["license"] and photo["url"].startswith("https://")
         x, y = track["start"]
         assert 0 <= x <= 400 and 0 <= y <= 160
 
@@ -370,3 +376,75 @@ def test_auto_strategy_logs_changes(race_state, mocker):
 
     assert player.push_tire == 5
     assert any(event["kind"] == "strategy" and event["car"] == player.number for event in race_state.events)
+
+def test_radio_lines_fill_in():
+    """Every radio line and exchange fills in cleanly, with no leftover {placeholders}."""
+    import random
+    from backend.radio import CHANCE, EXCHANGES, LINES, radio_exchange, radio_line
+
+    moods = {"angry", "cocky", "funny", "calm"}
+    rng = random.Random(1)
+    for situation, lines in LINES.items():
+        for _ in range(len(lines) * 4):
+            mood, text = radio_line(situation, rng, name="Ann", rival="Bo", victim="Cy", places=4, place=7)
+            assert mood in moods
+            assert "{" not in text and "}" not in text
+    for situation, talks in EXCHANGES.items():
+        assert situation in CHANCE
+        for _ in range(len(talks) * 4):
+            for role, mood, text in radio_exchange(situation, rng, a="Ann", b="Bo"):
+                assert role in {"a", "b", "eng"} and mood in moods
+                assert "{" not in text and "}" not in text
+
+def test_crash_gets_on_the_radio(race_state, mocker):
+    """A driver who crashes always gets on the radio, and no lap goes over the limit."""
+    from backend.radio import MAX_PER_LAP
+
+    race_state.radio_rng.seed(3)
+    mocker.patch('random.randint', side_effect=lambda low, high: 10 if high == 1000 else 1)
+    crashed = race_state.get_standings()[1]
+
+    race_state.next_lap()
+
+    radio = [event for event in race_state.events if event["kind"] == "radio"]
+    assert any(event["car"] == crashed.number and event["speaker"] == crashed.name for event in radio)
+    assert len(radio) <= MAX_PER_LAP
+
+def test_radio_over_a_whole_race():
+    """Over a full race the radio stays busy, some laps get chatty, none floods."""
+    from collections import Counter
+    from backend.radio import MAX_PER_LAP
+
+    race = Race()
+    for number in range(16):
+        race.add_car(Car(f"Driver {number}", number, 30.5, 20, -12, race, 3))
+    race.radio_rng.seed(5)
+    for _ in range(race.lap_count):
+        race.next_lap()
+
+    radio = [event for event in race.events if event["kind"] == "radio"]
+    per_lap = Counter(event["lap"] for event in radio)
+    assert 40 <= len(radio) <= 800
+    # an exchange is one call of up to three lines; the last lap adds the finish
+    assert max(count for lap, count in per_lap.items() if lap != race.lap_count) <= MAX_PER_LAP * 3
+    assert any(count >= 3 for count in per_lap.values())
+
+def test_radio_exchanges_and_finish():
+    """Over a full race drivers trade lines with each other, and the finish gets its say."""
+    race = Race()
+    for number in range(14):
+        race.add_car(Car(f"Driver {number}", number, 30.5, 20, -12, race, 3))
+    player = Car("Ann", 99, 30.5, 20, -12, race, 1)
+    race.add_car(player)
+    race.radio_rng.seed(11)
+    for _ in range(race.lap_count):
+        race.next_lap()
+
+    radio = [event for event in race.events if event["kind"] == "radio"]
+    by_lap = {}
+    for event in radio:
+        by_lap.setdefault(event["lap"], set()).add(event["speaker"])
+    assert any(len(speakers) >= 2 for speakers in by_lap.values()), "no back-and-forth all race"
+    final = [event for event in radio if event["lap"] == race.lap_count]
+    assert any(event["car"] == race.get_standings()[0].number for event in final)
+    assert any(event["car"] == player.number for event in final) or race.get_standings()[0] is player

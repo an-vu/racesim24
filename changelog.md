@@ -2,7 +2,7 @@
 
 ## Nov 28 Changelog
 
-Versions `racesim24x26.1128.004308`, `racesim24x26.1128.011330`, and `racesim24x26.1128.013328`. Releases are now named `racesim24x26.MMDD.HHMMSS`, with a matching git tag.
+Versions `racesim24x26.1128.004308`, `racesim24x26.1128.011330`, `racesim24x26.1128.013328`, and `racesim24x26.1128.020131`. Releases are now named `racesim24x26.MMDD.HHMMSS`, with a matching git tag.
 
 ### Design:
   - Restyled: neutral frosted glass windows with a rim of light, and borderless capsule buttons that brighten where the pointer is.
@@ -17,6 +17,10 @@ Versions `racesim24x26.1128.004308`, `racesim24x26.1128.011330`, and `racesim24x
   - F1 circuit outlines come from the bacinger/f1-circuits dataset (MIT License, copy in `licenses/`).
   - **Scrolling text**: names and labels too long for their space scroll sideways, like song titles in Apple Music, instead of being cut off with "…".
   - **Auto-pit**: when auto-play pauses for low tires or fuel, a prompt offers **Pit & continue** or **Continue**. The **Auto-pit** switch in the toolbar pits low cars by itself without pausing (remembered). No more warnings for a car that can reach the flag on what it has left.
+  - **Track photos**: the weather widget shows a real photo of the track, graded live for the time of day (golden at sunset, dark blue with floodlights at night) and the weather (washed out under cloud, rain streaks when wet). The setup page's track tiles show the photos too. Ten are from Unsplash and two (Bristol, Martinsville) from Wikimedia Commons; credits are on the card and in `licenses/track-photos.md`.
+  - **Time of day**: every race gets a local start time (late morning to night). The track clock moves on with the race, so a late start runs through sunset into the night.
+  - **Racing clock widget**: an amber LED clock showing the local time at the track, the day / sunset / night phase, and the elapsed race time. It replaces the small real-world clock.
+  - **Team radio** (rated M: strong language): drivers get on the radio about crashes, blown tires, running dry, taking or losing the lead, fastest laps, big moves, pit stops, strategy calls, the final laps, rain, and the finish, plus random chatter, with nods to racing movies, GTA, and famous F1 radio moments. Drivers trade lines with each other on overtakes, close battles, crash blame, lead changes, and random beef, and your cars' race engineers talk pit stops and strategy. Each lap rolls how many calls it can carry (usually one or two, sometimes up to five on a crash lap); a full race has around 200 messages. Radio shows in the Log with the speaker in team color and a dot for the mood; the one-line feed sticks to race events. Lines live in the new `backend/radio.py`.
   - **Auto-strategy**: a toolbar switch that lets a planner pick each player car's push level every lap. It estimates the time to the flag at every level from tires, fuel, tire wear, and the stops each level would still need, and only switches when it gains at least 5 seconds. Each switch is logged. With Auto-pit, it averaged P3.6 over 60 simulated races, against P6.5 for the best fixed level. The strategy pickers lock and show AUTO while it drives.
   - **Right side tabs**, under the panels: Play (the player cards), Log (every crash, pit stop, penalty, and strategy change, color-coded, with an All / Mine filter), and Brief (race status plus each player's stops, best and last lap, laps left on tires and fuel, and how many stops are still needed).
   - **Timing table**: the standings read like a timing tower. Places gained or lost (▲ ▼), team-colored car badges and bars, gaps in cyan when within a second of the car ahead, a Last lap column in timing colors (it replaces Total, which stays in the CSV export), tire and fuel colored green to red, and PIT / CRASH / PEN badges on the lap they happen.

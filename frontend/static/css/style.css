@@ -496,6 +496,23 @@ p {
     background: var(--fill-hover);
 }
 
+/* Track tiles show the track's photo, darkened so the outline and names read */
+.track-option.has-photo {
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.7)),
+        var(--photo) center / cover;
+}
+
+.track-option.has-photo:hover {
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.6)),
+        var(--photo) center / cover;
+}
+
+.track-option.has-photo .track-option-place {
+    color: rgba(255, 255, 255, 0.75);
+}
+
 .track-option[aria-checked="true"] {
     background: var(--fill-selected);
     box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
@@ -574,11 +591,6 @@ p {
 
 .side-center {
     animation: enter-down 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-}
-
-.side-left > .btn-ghost {
-    align-self: center;
-    font-variant-numeric: tabular-nums;
 }
 
 @keyframes enter-left {
@@ -825,10 +837,182 @@ p {
     line-height: 1.25;
 }
 
-.widget[data-sky="sunny"]  { --sky: linear-gradient(165deg, #1b6fd8, #4ea4f2); }
-.widget[data-sky="partly"] { --sky: linear-gradient(165deg, #3a6ea8, #7fa7d1); }
-.widget[data-sky="cloudy"] { --sky: linear-gradient(165deg, #4e5c6b, #8794a2); }
-.widget[data-sky="rain"]   { --sky: linear-gradient(165deg, #27323f, #556372); }
+/* The track scene: a real photo, graded for time of day and weather */
+.scene-card {
+    overflow: hidden;
+    min-height: 168px;
+    background: #0b1020;
+}
+
+.scene-card::before {
+    z-index: 2;                      /* keep the rim of light on top of the photo */
+}
+
+.scene-photo,
+.scene-tint,
+.scene-night,
+.scene-glow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.scene-photo {
+    object-fit: cover;
+    filter: var(--photo-filter, none);
+    transition: filter 1.2s ease;
+}
+
+/* Sky color washed over the photo: golden at sunset, cool at night */
+.scene-tint {
+    background: var(--tint, transparent);
+    mix-blend-mode: soft-light;
+    opacity: var(--tint-opacity, 0);
+    transition: opacity 1.2s ease, background 1.2s ease;
+}
+
+/* Night: a deep blue shade over everything */
+.scene-night {
+    background: linear-gradient(180deg, #050a1f, #0c1638);
+    mix-blend-mode: multiply;
+    opacity: var(--night-opacity, 0);
+    transition: opacity 1.2s ease;
+}
+
+/* Floodlights: warm light falling from above at night */
+.scene-glow {
+    background:
+        radial-gradient(ellipse 45% 55% at 25% 0%, rgba(255, 220, 150, 0.55), transparent 70%),
+        radial-gradient(ellipse 45% 55% at 80% 0%, rgba(255, 220, 150, 0.45), transparent 70%);
+    mix-blend-mode: screen;
+    opacity: var(--glow-opacity, 0);
+    transition: opacity 1.2s ease;
+}
+
+.scene-credit {
+    position: absolute;
+    right: 12px;
+    bottom: 7px;
+    z-index: 1;
+    max-width: 70%;
+    overflow: hidden;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 9.5px;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.scene-credit:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+/* Rain: slanted streaks sliding down, only when it's wet */
+.scene-rain {
+    position: absolute;
+    inset: -30%;
+    background: repeating-linear-gradient(105deg, transparent 0 11px, rgba(205, 225, 255, 0.32) 11px 12px);
+    opacity: 0;
+    transition: opacity 0.8s;
+}
+
+.is-raining .scene-rain {
+    opacity: 1;
+    animation: rain 0.45s linear infinite;
+}
+
+@keyframes rain {
+    to { transform: translate(-6px, 24px); }
+}
+
+/* Darker at the top and bottom so the text reads on any sky */
+.scene-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0) 48%, rgba(0, 0, 0, 0.38));
+}
+
+.widget-content {
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* Racing clock: an amber LED display, Apple widget shape */
+.clock-widget {
+    padding: 14px 18px;
+    border-radius: 24px;
+    background: var(--screen);
+}
+
+.clock-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.clock-label {
+    color: var(--text-3);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.clock-phase {
+    padding: 2px 8px;
+    border-radius: 6px;
+    font: 800 10.5px var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.clock-phase[data-phase="Day"]    { background: rgba(255, 214, 10, 0.18); color: var(--timing-yellow); }
+.clock-phase[data-phase="Dawn"]   { background: rgba(255, 159, 138, 0.2); color: #ff9f8a; }
+.clock-phase[data-phase="Sunset"] { background: rgba(255, 159, 10, 0.2);  color: var(--timing-orange); }
+.clock-phase[data-phase="Dusk"]   { background: rgba(191, 90, 242, 0.22); color: var(--timing-purple); }
+.clock-phase[data-phase="Night"]  { background: rgba(100, 210, 255, 0.18); color: var(--timing-cyan); }
+
+.clock-digits {
+    position: relative;
+    margin: 6px 0 8px;
+    font: 700 44px/1 var(--mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    transform: skewX(-7deg);
+    transform-origin: left bottom;
+}
+
+/* Unlit segments behind the digits, like a real LED clock */
+.clock-ghost {
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: rgba(255, 179, 64, 0.08);
+}
+
+.clock-time {
+    position: relative;
+    color: #ffb340;
+    text-shadow: 0 0 14px rgba(255, 159, 10, 0.55);
+}
+
+.clock-colon {
+    animation: colon 1s steps(2) infinite;
+}
+
+@keyframes colon {
+    50% { opacity: 0.15; }
+}
+
+.clock-race {
+    color: var(--text);
+    font: 700 15px var(--mono);
+    font-variant-numeric: tabular-nums;
+}
 
 .widget-track {
     font-size: 13px;
@@ -1519,6 +1703,54 @@ body.racing .track-flow {
 .kind-strategy .log-dot { background: var(--timing-purple); }
 
 .kind-crash .log-text { color: #ffb3ad; }
+
+/* Team radio: speaker in team color, the quote in italics, the dot shows the mood */
+.kind-radio {
+    align-items: start;
+}
+
+.kind-radio .log-lap,
+.kind-radio .log-dot {
+    margin-top: 4px;
+}
+
+.mood-angry .log-dot { background: var(--timing-red); }
+.mood-cocky .log-dot { background: var(--timing-purple); }
+.mood-funny .log-dot { background: var(--timing-yellow); }
+.mood-calm  .log-dot { background: var(--timing-cyan); }
+
+.radio-tag {
+    margin-right: 6px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text-2);
+    font: 800 9px var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    vertical-align: 1px;
+}
+
+.radio-tag.is-engineer {
+    background: rgba(100, 210, 255, 0.2);
+    color: var(--timing-cyan);
+}
+
+.radio-speaker {
+    color: var(--team, var(--text));
+    font-weight: 700;
+}
+
+.radio-speaker::after {
+    content: ": ";
+    color: var(--text-3);
+}
+
+.radio-quote {
+    color: rgba(255, 255, 255, 0.86);
+    font-style: italic;
+    font-weight: 400;
+}
 
 .log-item.is-player {
     background: rgba(255, 255, 255, 0.08);

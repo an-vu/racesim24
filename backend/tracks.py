@@ -6,9 +6,12 @@ import random
 # "direction" says how cars travel along the path: "with" its drawing order, or "against" it
 # (the ovals are drawn clockwise and raced counterclockwise).
 # "start" is the point closest to the start/finish line; "short" is the name on the picker.
+# "photo" is a real photo of the place, with its photographer and license (see
+# licenses/track-photos.md).
 TRACKS = [
     {
         "id": "daytona",
+        "photo": {"file": "images/tracks/daytona.jpg", "credit": "Tim Trad", "license": "Unsplash", "url": "https://unsplash.com/photos/Ur5VN_92g-k"},
         "short": "Daytona",
         "series": "Oval",
         "direction": "against",
@@ -21,6 +24,7 @@ TRACKS = [
     },
     {
         "id": "indianapolis",
+        "photo": {"file": "images/tracks/indianapolis.jpg", "credit": "Colin Redwood", "license": "Unsplash", "url": "https://unsplash.com/photos/Q9r_cmRqYEI"},
         "short": "Indianapolis",
         "series": "Oval",
         "direction": "against",
@@ -34,6 +38,7 @@ TRACKS = [
     },
     {
         "id": "bristol",
+        "photo": {"file": "images/tracks/bristol.jpg", "credit": "Raniel Diaz", "license": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:World%27s_fastest_half_mile_-_bristol_motor_speedway_(4464218160).jpg"},
         "short": "Bristol",
         "series": "Oval",
         "direction": "against",
@@ -46,6 +51,7 @@ TRACKS = [
     },
     {
         "id": "martinsville",
+        "photo": {"file": "images/tracks/martinsville.jpg", "credit": "GalaxyTrooper", "license": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Martinsville_Speedway,_September_2011_overview.JPG"},
         "short": "Martinsville",
         "series": "Oval",
         "direction": "against",
@@ -61,6 +67,7 @@ TRACKS = [
     # from the first point of the data, and turned to fit the wide map where that helps.
     {
         "id": "monaco",
+        "photo": {"file": "images/tracks/monaco.jpg", "credit": "Wyatt Simpson", "license": "Unsplash", "url": "https://unsplash.com/photos/y2xqsXa3ivQ"},
         "short": "Monaco",
         "series": "Formula 1",
         "direction": "with",
@@ -72,6 +79,7 @@ TRACKS = [
     },
     {
         "id": "silverstone",
+        "photo": {"file": "images/tracks/silverstone.jpg", "credit": "Jeff Cooper", "license": "Unsplash", "url": "https://unsplash.com/photos/S9v4rGtr0JY"},
         "short": "Silverstone",
         "series": "Formula 1",
         "direction": "with",
@@ -83,6 +91,7 @@ TRACKS = [
     },
     {
         "id": "spa",
+        "photo": {"file": "images/tracks/spa.jpg", "credit": "Jo Raymaekers", "license": "Unsplash", "url": "https://unsplash.com/photos/uvNm--huV48"},
         "short": "Spa",
         "series": "Formula 1",
         "direction": "with",
@@ -94,6 +103,7 @@ TRACKS = [
     },
     {
         "id": "monza",
+        "photo": {"file": "images/tracks/monza.jpg", "credit": "Isaac Maffeis", "license": "Unsplash", "url": "https://unsplash.com/photos/DjV_RWqLOv0"},
         "short": "Monza",
         "series": "Formula 1",
         "direction": "with",
@@ -105,6 +115,7 @@ TRACKS = [
     },
     {
         "id": "suzuka",
+        "photo": {"file": "images/tracks/suzuka.jpg", "credit": "Patrick", "license": "Unsplash", "url": "https://unsplash.com/photos/4Zv17WgCWkQ"},
         "short": "Suzuka",
         "series": "Formula 1",
         "direction": "with",
@@ -116,6 +127,7 @@ TRACKS = [
     },
     {
         "id": "interlagos",
+        "photo": {"file": "images/tracks/interlagos.jpg", "credit": "Gabriela Testa", "license": "Unsplash", "url": "https://unsplash.com/photos/GY9ZVAiYPz4"},
         "short": "Interlagos",
         "series": "Formula 1",
         "direction": "with",
@@ -127,6 +139,7 @@ TRACKS = [
     },
     {
         "id": "nurburgring",
+        "photo": {"file": "images/tracks/nurburgring.jpg", "credit": "Luca Hooijer", "license": "Unsplash", "url": "https://unsplash.com/photos/1jBZY43Jdb4"},
         "short": "Nürburgring",
         "series": "Formula 1",
         "direction": "with",
@@ -138,6 +151,7 @@ TRACKS = [
     },
     {
         "id": "cota",
+        "photo": {"file": "images/tracks/cota.jpg", "credit": "Harlie Raethel", "license": "Unsplash", "url": "https://unsplash.com/photos/fjVnFfC1-BY"},
         "short": "Austin",
         "series": "Formula 1",
         "direction": "with",
@@ -158,6 +172,18 @@ CONDITIONS = [
 ]
 
 
+# Local start times (minutes after midnight) and how often each comes up. A race lasts
+# a bit over two hours, so the later starts run through sunset into the night.
+START_TIMES = [
+    (11 * 60, 1),
+    (13 * 60, 2),
+    (14 * 60 + 30, 2),
+    (16 * 60, 2),
+    (17 * 60 + 30, 2),
+    (19 * 60, 2),
+    (20 * 60 + 30, 1),
+]
+
 TRACK_IDS = {track["id"] for track in TRACKS}
 
 
@@ -170,9 +196,10 @@ def pick_race_day(rng=random, track_id=None):
         track_id (str, optional): The track the players chose. Any track at random if None.
 
     Returns:
-        dict: The track's id, name, location, outline and start point, plus a "weather"
-              dict with the condition, temperature, day's high and low (Fahrenheit),
-              and whether the track surface is dry or wet.
+        dict: The track's id, name, location, outline and start point, the local start
+              time ("start_time", minutes after midnight), plus a "weather" dict with the
+              condition, temperature, day's high and low (Fahrenheit), and whether the
+              track surface is dry or wet.
     """
     if track_id is None:
         track = rng.choice(TRACKS)
@@ -195,7 +222,9 @@ def pick_race_day(rng=random, track_id=None):
         "name": track["name"],
         "location": track["location"],
         "outline": track["outline"],
+        "photo": track["photo"],
         "start": track["start"],
+        "start_time": rng.choices([time for time, _ in START_TIMES], weights=[weight for _, weight in START_TIMES])[0],
         "weather": {
             "condition": condition,
             "temperature": temperature,

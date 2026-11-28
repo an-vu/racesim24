@@ -7,15 +7,42 @@
 <main class="dashboard">
     <!-- Left: track and weather widget, then the game menu -->
     <aside class="side side-left">
-        <section id="weather-widget" class="card widget" data-sky="sunny">
-            <p id="track-name" class="widget-track">--</p>
-            <p id="track-location" class="widget-location">--</p>
-            <div class="widget-main">
-                <span id="weather-temp" class="widget-temp">--</span>
-                <span id="weather-icon" class="widget-icon" aria-hidden="true"></span>
+        <!-- Track scene: a real photo of the track, graded for the weather and the time of day -->
+        <section id="weather-widget" class="card widget scene-card">
+            <img id="scene-photo" class="scene-photo" alt="" decoding="async">
+            <div class="scene-tint" aria-hidden="true"></div>
+            <div class="scene-night" aria-hidden="true"></div>
+            <div class="scene-glow" aria-hidden="true"></div>
+            <div class="scene-rain" aria-hidden="true"></div>
+            <div class="scene-scrim" aria-hidden="true"></div>
+
+            <div class="widget-content">
+                <p id="track-name" class="widget-track">--</p>
+                <p id="track-location" class="widget-location">--</p>
+                <div class="widget-main">
+                    <span id="weather-temp" class="widget-temp">--</span>
+                    <span id="weather-icon" class="widget-icon" aria-hidden="true"></span>
+                </div>
+                <p id="weather-condition" class="widget-condition">--</p>
+                <p id="weather-range" class="widget-range">--</p>
             </div>
-            <p id="weather-condition" class="widget-condition">--</p>
-            <p id="weather-range" class="widget-range">--</p>
+            <a id="scene-credit" class="scene-credit" target="_blank" rel="noopener"></a>
+        </section>
+
+        <!-- Racing clock: local time at the track and the elapsed race time -->
+        <section id="race-clock" class="card clock-widget" aria-label="Race clock">
+            <div class="clock-row">
+                <span class="clock-label">Track time</span>
+                <span id="clock-phase" class="clock-phase">Day</span>
+            </div>
+            <p class="clock-digits" aria-live="off">
+                <span class="clock-ghost" aria-hidden="true">88:88</span>
+                <span id="clock-time" class="clock-time">--<span class="clock-colon">:</span>--</span>
+            </p>
+            <div class="clock-row">
+                <span class="clock-label">Race time</span>
+                <span id="clock-race" class="clock-race">0:00:00</span>
+            </div>
         </section>
 
         <section class="card">
@@ -50,7 +77,6 @@
             </div>
         </section>
 
-        <button id="clock-button" class="btn btn-ghost" title="Click to switch between time and date">--:--</button>
     </aside>
 
     <!-- Center: track map, standings, and lap controls -->
