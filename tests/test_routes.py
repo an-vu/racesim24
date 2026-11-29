@@ -391,7 +391,7 @@ def test_players_bring_a_number_a_flag_and_an_age(client):
     assert (mine[1]["number"], mine[1]["flag"], mine[1]["age"]) == (77, "🇧🇷", 24)
     assert (mine[2]["number"], mine[2]["flag"], mine[2]["age"]) == (8, "🇯🇵", 31)
     page = client.get('/home').get_data(as_text=True)
-    assert 'data-car="77"' in page and '#77</span>' in page and 'data-car="8"' in page
+    assert 'data-car="77"' in page and '>77</span>' in page and 'data-car="8"' in page
 
     # a real driver's number, the other player's number, or nonsense: the player gets a free number instead
     mine = cars(player1_number=44, player2_number=44, player1_flag="hello", player1_age=7)
@@ -454,6 +454,13 @@ def test_leaderboard_remembers_finished_races(client, leaderboard_file):
     import json
     kept = json.load(open(leaderboard_file, encoding="utf-8"))
     assert kept["races"] == 2 and all(len(line["finishes"]) == line["races"] for line in kept["drivers"].values())
+    # the race's other figures are kept too: laps led, the fastest lap, places gained
+    assert sum(line["led"] for line in kept["drivers"].values()) > 0
+    assert sum(line["fastest"] for line in kept["drivers"].values()) <= 2
+    # and the all-time awards come from them: an MVP always, the rest when there's someone for them
+    titles = [award["title"] for award in board["awards"]]
+    assert titles[0] == "All-time MVP" and "Iron Man" in titles and "Lap Leader" in titles
+    assert all(award["who"] and award["detail"] and "flag" in award for award in board["awards"])
 
     # a record from before there were points still loads, scored from what was kept: a win as a win, the
     # other podium as a second or third, and the rest at the average of the places left over
@@ -513,7 +520,8 @@ def test_the_api_gives_real_lap_times(client):
             assert 0.9 * lap < car["best_lap"] < 1.6 * lap
             assert sum(car["sectors"]) == pytest.approx(car["last_lap"], abs=0.01)   # sectors are kept to thousandths
         assert 0.9 * lap < race["fastest_lap"]["time"] < 1.6 * lap
-        assert race["pit_loss"] == {"f1": 22, "nascar": 36, "sandbox": 30}[mode]     # each mode's real pit loss
+        loss = {"f1": 22, "nascar": 36, "sandbox": 30}[mode]                         # each mode's real pit loss,
+        assert race["pit_loss"] == round(loss * (0.6 if race["flag"] == "sc" else 1))   # less behind the safety car
         trace = client.get('/api/race/trace').get_json()["laps"]
         leader = min(race["cars"], key=lambda car: car["total_race_time"])
         assert trace[-1]["leader"] == pytest.approx(leader["total_race_time"], abs=0.05)   # the trace keeps hundredths
@@ -661,3 +669,64 @@ def test_what_is_said_has_a_time(client):
     after = [item for item in race["aftermath"] if item["kind"] != "stat"]
     assert after and all(finish <= item["at"] <= finish + 41 * 60 for item in after)
     assert all(item["sky"] and item["temp"] is not None for item in race["feed"])
+
+
+
+def test_posts_start_fights(client):
+    """Now and then a post starts a fight: three to five comments, each answering the one before, the poster or
+    somebody else hitting back, nobody answering themselves. On the finished screen they come one at a time."""
+    from backend.feed import ARGUE_LENGTH
+    fights = []
+    for _ in range(4):
+        assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1"}).status_code == 200
+        client.post('/api/race/lap', json={"laps": 60})
+        feed = client.get('/api/race').get_json()["feed"]
+        for at, item in enumerate(feed):
+            if item.get("thread") and not feed[at - 1].get("thread"):
+                thread = [item]
+                while at + len(thread) < len(feed) and feed[at + len(thread)].get("thread") == item["thread"]:
+                    thread.append(feed[at + len(thread)])
+                fights.append((feed[at - 1], thread))
+    assert len(fights) >= 4, "fights break out"
+    for post, comments in fights:
+        assert comments[0]["reply_to"] == post["handle"] == comments[0]["thread"]
+        assert len(comments) <= ARGUE_LENGTH[1]
+        for before, comment in zip(comments, comments[1:]):
+            assert comment["reply_to"] == before["handle"] != comment["handle"]
+            assert comment["text"].startswith("@" + before["handle"])
+    assert sum(len(comments) >= ARGUE_LENGTH[0] for _, comments in fights) >= len(fights) // 2
+    # after the flag: a fight comes a comment at a time, under the post that started it
+    seen = []
+    for _ in range(200):
+        item = client.post('/api/race/reaction').get_json()["item"]
+        if not item:
+            break
+        seen.append(item)
+    assert any(item.get("thread") for item in seen)
+
+
+def test_driver_cards(client):
+    """Anyone's card: a real driver's has a portrait with its credit and their real season, a film driver's what they
+    did on screen, a player's only their record in the game, kept by name across races; the game record is apart."""
+    real = client.get('/api/driver', query_string={"name": "Max Verstappen"}).get_json()
+    assert real["kind"] == "real" and (real["number"], real["flag"], real["country"], real["age"], real["team"]) == (1, "🇳🇱", "Netherlands", 27, "Red Bull")
+    assert real["portrait"]["url"].startswith("/static/images/drivers/") and real["portrait"]["author"] and real["portrait"]["license"]
+    assert ["Championship", "P1"] in real["season"] and real["career"] is None and real["screen"] is None
+    film = client.get('/api/driver', query_string={"name": "Lightning McQueen"}).get_json()
+    assert film["kind"] == "film" and film["number"] == 95 and film["team"] == "Rust-eze" and film["season"] is None
+    assert any("Piston Cup" in label for label, _ in film["screen"]) and film["portrait"] is None
+    # a player: what the setup page sends, and no real record
+    fresh = client.get('/api/driver', query_string={"name": "Ann", "number": "12", "age": "29", "flag": "🇻🇳", "team": "Apex Racing"}).get_json()
+    assert fresh["kind"] == "player" and (fresh["number"], fresh["age"], fresh["team"]) == (12, 29, "Apex Racing")
+    assert fresh["season"] is None and fresh["screen"] is None and fresh["career"] is None
+    assert client.get('/api/driver').status_code == 400
+    # after a race, the player's record carries on under the name, with the team they raced for
+    assert client.post('/initialize_race', json={**PLAYERS, "player1_team": "Apex Racing", "track": "monza", "laps": 10}).status_code == 200
+    client.post('/api/race/lap', json={"laps": 20})
+    card = client.get('/api/driver', query_string={"name": "Ann"}).get_json()
+    assert card["career"]["races"] == 1 and card["career"]["player"] and card["career"]["rank"] is None and card["team"] == "Apex Racing"
+    assert len(card["career"]["last"]) == 1
+    racer = next(car for car in client.get('/api/race').get_json()["cars"] if car["ai_or_player"] == 3)
+    assert client.get('/api/driver', query_string={"name": racer["name"]}).get_json()["career"]["races"] == 1
+    board = client.get('/api/leaderboard').get_json()
+    assert "Ann" not in {driver["name"] for driver in board["drivers"]}, "the players stay off the drivers' board"

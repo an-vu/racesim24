@@ -37,6 +37,11 @@
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
                         </button>
                     </div>
+                    <!-- The team, dealt with the name and typed over like it, and the player's card -->
+                    <div class="setup-team-row">
+                        <label class="setup-team" title="Team: click to change it"><span class="setup-team-word">Team</span><span class="setup-team-field"><input type="text" id="player{{ n }}-team" class="setup-team-input" maxlength="28" autocomplete="off" aria-label="Player {{ n }} team"><span class="setup-team-text" id="player{{ n }}-team-text" aria-hidden="true"></span></span></label>
+                        <button type="button" class="setup-card-button" id="player{{ n }}-card" title="Player card: your record in RS24" aria-label="Player {{ n }} card"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/></svg>Card</button>
+                    </div>
                 </section>
                 {% endfor %}
             </div>
@@ -77,6 +82,7 @@
                         <p id="home-board-note" class="board-note"></p>
                     </div>
                     <div class="home-board-scroll">
+                        <ul id="home-board-awards" class="end-awards board-awards" aria-label="All-time awards"></ul>
                         <table class="board-table">
                             <thead><tr><th>#</th><th>Driver</th><th class="num" title="Races">Races</th><th class="num" title="Wins">Wins</th><th class="num" title="Podiums">Pod</th><th class="num" title="Average finish">Avg</th><th class="num" title="Points in all">Pts</th><th class="num" title="Points a race: the number to beat">Per race</th></tr></thead>
                             <tbody id="home-board-body"></tbody>

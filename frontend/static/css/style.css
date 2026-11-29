@@ -460,15 +460,115 @@ p {
 .setup-card {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto auto;
+    grid-template-rows: auto auto auto;
     align-items: center;
     column-gap: 20px;
     padding: 20px 22px;
 }
 
 .setup-card .avatar-lg {
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
     margin: 0;
+}
+
+/* The team, and the button for the player's card */
+.setup-team-row {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.setup-team {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    color: var(--text-3);
+    font: 600 12px var(--font);
+    cursor: text;
+}
+
+/* The team scrolls like the names when it's too long; typing shows the field itself */
+.setup-team-field {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+}
+
+.setup-team-text {
+    position: absolute;
+    inset: 0 6px;
+    display: block;
+    line-height: 22px;
+    color: var(--text);
+    font: 600 13px var(--font);
+    pointer-events: none;            /* a click goes through to the field */
+}
+
+.setup-team-field:focus-within .setup-team-text {
+    visibility: hidden;
+}
+
+.setup-team-field:not(:focus-within) .setup-team-input,
+.setup-team-field:not(:focus-within) .setup-team-input::placeholder {
+    color: transparent;
+}
+
+.setup-team-input {
+    flex: 1;
+    min-width: 0;
+    padding: 3px 6px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text);
+    font: 600 13px var(--font);
+    transition: background 0.2s;
+}
+
+.setup-team-input::placeholder {
+    color: var(--text);
+    opacity: 1;
+}
+
+.setup-team-input:hover,
+.setup-team-input:focus {
+    background: var(--recessed);
+    outline: none;
+}
+
+.setup-card-button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px 4px 8px;
+    border: 0;
+    border-radius: var(--pill);
+    background: var(--recessed);
+    color: var(--text-2);
+    font: 600 12px var(--font);
+    cursor: pointer;
+    transition: color 0.2s, transform 0.25s var(--ease);
+}
+
+.setup-card-button svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+}
+
+.setup-card-button:hover {
+    color: var(--text);
+    transform: var(--grow-control);
 }
 
 .setup-card .card-title {
@@ -978,6 +1078,17 @@ p {
 .settings-card {
     position: absolute;
     inset: 0;
+}
+
+/* Settings and the leaderboard don't need the players: they grow up over the players' place
+   (--lift, set by the page), and the players step out of the way */
+.picker-stack .settings-card,
+.picker-stack .home-board-card {
+    top: calc(-1 * var(--lift, 0px));
+}
+
+.players.is-covered {
+    visibility: hidden;
 }
 
 .settings-card[hidden] {
@@ -1525,21 +1636,19 @@ p {
 }
 
 /* The car number, with the driver's flag and age small under it */
-.player-id {
-    flex: none;
-    display: grid;
-    gap: 3px;
-}
-
 .player-number {
+    flex: none;
+    margin-left: auto;
     font: 800 32px/1 var(--font-display);
     letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
 }
 
 .player-1 .player-number { color: var(--player-1); }
 .player-2 .player-number { color: var(--player-2); }
 
 .player-name {
+    flex: 1;
     display: grid;
     min-width: 0;
     margin: 0;
@@ -3735,11 +3844,18 @@ p {
 }
 
 .award-detail {
-    overflow: hidden;
     color: var(--text-2);
     font-size: 11.5px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.3;
+}
+
+/* The all-time awards over a leaderboard: as many to a row as fit */
+.board-awards {
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+}
+
+.board-awards[hidden] {
+    display: none;
 }
 
 /* The race in numbers: a label over each figure, three to a row */
@@ -4194,4 +4310,225 @@ p {
         animation: none !important;
         transition: none !important;
     }
+}
+
+/* ==========================================================================
+   The driver card (openDriverCard in main.js): over everything, on the clear glass
+   ========================================================================== */
+
+[data-driver] {
+    cursor: pointer;
+}
+
+.driver-card-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.4);
+    /* like a sheet: the page behind steps back, blurred and dimmed, so the card reads */
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    animation: driver-card-in 0.25s ease;
+}
+
+.driver-card-layer[hidden] {
+    display: none;
+}
+
+@keyframes driver-card-in {
+    from { opacity: 0; }
+}
+
+/* while a card is open, the page behind steps back */
+body.shows-driver-card > :not(.driver-card-layer) {
+    filter: blur(10px) brightness(0.75);
+    transition: filter 0.25s ease;
+}
+
+.driver-card {
+    position: relative;
+    width: min(620px, 100%);
+    background: rgba(26, 28, 42, 0.86);       /* a sheet: solid enough to read over anything */
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    padding: 22px 24px 18px;
+    animation: driver-card-rise 0.35s var(--ease);
+}
+
+.driver-card:hover {
+    transform: none;
+}
+
+@keyframes driver-card-rise {
+    from { transform: translateY(14px) scale(0.98); }
+}
+
+.driver-card-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--recessed);
+    color: var(--text-2);
+    font: 500 18px/1 var(--font);
+    cursor: pointer;
+}
+
+.driver-card-close:hover {
+    color: var(--text);
+}
+
+.driver-card-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 30px;
+}
+
+.driver-card-photo {
+    flex: none;
+    width: 96px;
+    height: 116px;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--recessed) center / cover no-repeat;
+}
+
+.driver-card-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 20%;
+}
+
+.driver-card-photo.is-avatar {
+    border-radius: 50%;
+    width: 96px;
+    height: 96px;
+}
+
+.driver-card-photo.is-initials {
+    display: grid;
+    place-items: center;
+    color: var(--text-2);
+    font: 800 34px var(--font-display);
+}
+
+.driver-card-who {
+    flex: 1;
+    min-width: 0;
+}
+
+.driver-card-name {
+    display: grid;
+    margin: 0;
+    line-height: 1.05;
+}
+
+.driver-card-first {
+    color: var(--text-2);
+    font: 600 14px var(--font);
+}
+
+.driver-card-last {
+    font: 800 28px var(--font-display);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+}
+
+.driver-card-meta {
+    margin-top: 6px;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.driver-card-series {
+    margin-top: 3px;
+    color: var(--text-3);
+    font-size: 12px;
+}
+
+.driver-card-number {
+    flex: none;
+    align-self: flex-start;
+    margin-top: 4px;
+    color: var(--text-2);
+    font: 800 40px/1 var(--font-display);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+}
+
+.driver-card-records {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.driver-card-section {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--recessed);
+}
+
+.driver-card-section h3 {
+    margin: 0 0 8px;
+    color: var(--timing-yellow);
+    font: 700 10px var(--font);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.driver-card-section.is-game h3 {
+    color: var(--timing-cyan, #64d2ff);
+}
+
+.driver-record {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+}
+
+.driver-record-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12.5px;
+}
+
+.driver-record dt {
+    flex: none;
+    color: var(--text-2);
+}
+
+.driver-record dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.driver-card-empty {
+    color: var(--text-2);
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+
+.driver-card-credit {
+    margin-top: 12px;
+    color: var(--text-3);
+    font-size: 10.5px;
+}
+
+.driver-card-credit a {
+    color: inherit;
 }

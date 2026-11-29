@@ -464,7 +464,13 @@ def test_feed_follows_the_race():
     # the drivers answer too, when a post names them
     drivers = {car.name for car in race.cars}
     from_drivers = [(at, item) for at, item in replies if item["group"] == "driver"]
-    assert all(item["who"] in drivers and (surname(item["who"]) in feed[at - 1]["text"]) for at, item in from_drivers)
+    def thread_start(at):
+        while feed[at].get("reply_to"):
+            at -= 1
+        return feed[at]
+    # a driver answers a post that named them, or joins a fight under one
+    assert all(item["who"] in drivers and (surname(item["who"]) in feed[at - 1]["text"] or surname(item["who"]) in thread_start(at)["text"])
+               for at, item in from_drivers)
     # (whether one turns up in a given race is down to the dice, so ask until one does)
     named = next(car for car in race.cars if car.ai_or_player == 3)
     for _ in range(300):

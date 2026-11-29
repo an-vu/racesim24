@@ -234,12 +234,12 @@
         <div id="panel-play" class="tab-panel play-panel" role="tabpanel" aria-labelledby="tab-play">
             {% for slot, number, name in players %}
             <section class="card player-card player-{{ slot }}" data-car="{{ number }}">
-                <!-- The picture, the car number big with the flag and age under it, and the name
-                     stacked beside them: first name small over the last name -->
+                <!-- The picture, the name (first name small over the last name), and the car
+                     number big at the end. Clicking the name opens the driver card. -->
                 <header class="player-header">
                     <div id="player{{ slot }}-profile" class="avatar"></div>
-                    <span class="player-id"><span class="player-number">#{{ number }}</span><span id="car-{{ slot }}-who" class="player-who"></span></span>
-                    <h2 class="player-name"><span id="car-{{ slot }}-first" class="player-first"></span><span id="car-{{ slot }}-last" class="player-last"></span></h2>
+                    <h2 class="player-name" id="car-{{ slot }}-name"><span id="car-{{ slot }}-first" class="player-first"></span><span id="car-{{ slot }}-last" class="player-last"></span></h2>
+                    <span class="player-number">{{ number }}</span>
                 </header>
 
                 <!-- The car from above: four tires colored by temperature, each filled by what's

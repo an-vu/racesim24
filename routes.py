@@ -10,7 +10,7 @@ from backend.race import Race, restart
 from backend.tracks import TRACKS, TRACK_BY_ID, TRACK_IDS, pick_race_day
 from backend.modes import (ENDURANCE_START, ENGINE_LAP, MODES, SANDBOX_CHOICES, SANDBOX_LAPS, lap_seconds, race_laps, rules,
                            setup_modes)
-from backend.drivers import FICTIONAL, FICTION_CHANCE, REAL_NUMBERS, flag_and_age, headline, profile_of
+from backend.drivers import FICTIONAL, FICTION_CHANCE, PORTRAITS, REAL_NUMBERS, SCREEN, flag_and_age, headline, profile_of
 from backend import leaderboard
 from backend.names import F1_DRIVERS, FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, random_names, surname
 
@@ -168,7 +168,7 @@ def initialize_race():
     # Each player's car number, flag and age, as picked on the setup page. A number has to be
     # free: two digits at most, not a real driver's, and not the other player's. Anything
     # missing or taken falls back (the numbers to 2 and 3, as they always were).
-    numbers, flags, ages = [], [], []
+    numbers, flags, ages, teams = [], [], [], []
     for slot, fallback in enumerate(PLAYER_CAR_NUMBERS, start=1):
         number = data.get(f"player{slot}_number")
         free = isinstance(number, int) and not isinstance(number, bool) and 0 <= number <= 99 \
@@ -180,6 +180,8 @@ def initialize_race():
         flags.append(flag if isinstance(flag, str) and FLAG_EMOJI.fullmatch(flag) else None)
         age = data.get(f"player{slot}_age")
         ages.append(age if isinstance(age, int) and not isinstance(age, bool) and 16 <= age <= 80 else None)
+        team = data.get(f"player{slot}_team")
+        teams.append(team.strip()[:28] if isinstance(team, str) and team.strip() else None)
 
     cars = []
     for name, number, lap_time, passing, defending in ai_field(mode, numbers):
@@ -190,8 +192,8 @@ def initialize_race():
     # Create Car instances based on input
     player_car_1 = Car(player1_name, numbers[0], 30.5, 22.45, -10.65, race, 1)
     player_car_2 = Car(player2_name, numbers[1], 30.5, 22.45, -10.65, race, 2)
-    for car, flag, age in zip((player_car_1, player_car_2), flags, ages):
-        car.flag, car.age = flag, age
+    for car, flag, age, team in zip((player_car_1, player_car_2), flags, ages, teams):
+        car.flag, car.age, car.team = flag, age, team
     cars.append(player_car_1)
     cars.append(player_car_2)
 
@@ -222,6 +224,7 @@ def get_race_state():
             "about": headline(car.name),
             "flag": getattr(car, "flag", None),
             "age": getattr(car, "age", None),
+            "team": team_of(car),
             "number": car.number,
             "to_leader": real(car.to_leader),
             "total_race_time": real(car.total_race_time),
@@ -295,8 +298,79 @@ def record_result():
     race.recorded = True
     order = sorted(race.cars, key=lambda car: car.total_race_time)
     series = lambda name: (profile_of(name) or {}).get("series") or (FICTIONAL.get(name) or {}).get("from")
-    leaderboard.record([(car.name, series(car.name)) if series(car.name) else None for car in order],
-                       app.config.get("LEADERBOARD_PATH"))
+    grid = race.grid()
+    fastest = (race.fastest_lap or {}).get("number")
+    figures = lambda car, place: {"led": race.laps_led.get(car.number, 0), "fastest": car.number == fastest,
+                                  "gained": max(0, grid.get(car.number, place) - place)}
+    leaderboard.record([(car.name, series(car.name), figures(car, place)) if series(car.name) else None
+                        for place, car in enumerate(order, start=1)], app.config.get("LEADERBOARD_PATH"))
+    # the players have a record of their own, by name, for their cards
+    leaderboard.record_players([(place, car.name, {**figures(car, place), "number": car.number, "flag": getattr(car, "flag", None),
+                                                   "age": getattr(car, "age", None), "team": getattr(car, "team", None)})
+                                for place, car in enumerate(order, start=1) if not isinstance(car, AI)],
+                               app.config.get("LEADERBOARD_PATH"))
+
+
+def team_of(car):
+    """Who a car races for: a real driver's team, a film driver's, or the one a player picked (None if not)."""
+    profile = profile_of(car.name) or FICTIONAL.get(car.name) or {}
+    return profile.get("team") or getattr(car, "team", None)
+
+
+def season_rows(profile):
+    """A real driver's season as (label, value) rows for their card."""
+    count = lambda value: f"{value:,}" if isinstance(value, int) else f"{value:g}"
+    if profile["series"] == "Formula 1":
+        keys = (("Championship", f"P{profile['rank']}"), ("Points", count(profile["points"])), ("Wins", count(profile["wins"])),
+                ("Podiums", count(profile["podiums"])), ("Poles", count(profile["poles"])), ("Starts", count(profile["starts"])),
+                ("Average start", count(profile["avg_start"])), ("Average finish", count(profile["avg_finish"])),
+                ("Fastest laps", count(profile["fastest_laps"])), ("Retirements", count(profile["dnfs"])))
+    else:
+        keys = (("Championship", f"P{profile['rank']}"), ("Wins", count(profile["wins"])), ("Top fives", count(profile["top5"])),
+                ("Top tens", count(profile["top10"])), ("Poles", count(profile["poles"])), ("Laps led", count(profile["laps_led"])),
+                ("Starts", count(profile["starts"])), ("Average start", count(profile["avg_start"])),
+                ("Average finish", count(profile["avg_finish"])), ("Driver rating", count(profile["driver_rating"])))
+    return [list(row) for row in keys]
+
+
+@app.route('/api/driver', methods=['GET'])
+def driver_card():
+    """
+    Everything on someone's driver card: who they are (number, flag, country, age, team), a
+    portrait with its credit, and two records kept apart: the real one (a real driver's 2024
+    season, or what a film driver did on screen) and their record in this game. A player has
+    only the game's. ?name= says whose; for a player, number, flag, age and team can be sent
+    too (the setup page's, before the race), and win over what was kept.
+    """
+    name = (request.args.get("name") or "").strip()
+    if not name:
+        return jsonify({"error": "A name is required"}), 400
+    profile, film = profile_of(name), FICTIONAL.get(name)
+    car = next((car for car in race.cars if car.name == name), None)
+    career = leaderboard.career(name, app.config.get("LEADERBOARD_PATH"))
+    kept = (leaderboard.load(app.config.get("LEADERBOARD_PATH")).get("players") or {}).get(name, {})
+    flag, age = flag_and_age(name)
+    card = {"name": name, "kind": "real" if profile else "film" if film else "player", "flag": flag, "age": age,
+            "number": (profile or film or {}).get("number"), "country": (profile or film or {}).get("country"),
+            "team": (profile or film or {}).get("team"), "hometown": (profile or film or {}).get("hometown"),
+            "series": profile["series"] if profile else film["from"] if film else None,
+            "season": season_rows(profile) if profile else None, "season_year": profile["season"] if profile else None,
+            "screen": [list(row) for row in SCREEN.get(name, [])] or None, "career": career, "portrait": None}
+    if not profile and not film:
+        # a player: what the race has, else what was kept, else nothing; what the page sends wins
+        for key in ("number", "flag", "age", "team"):
+            card[key] = getattr(car, key, None) if car is not None else kept.get(key)
+        for key, cast in (("number", int), ("age", int), ("flag", str), ("team", str)):
+            value = request.args.get(key)
+            if value:
+                try:
+                    card[key] = cast(value)[:28] if cast is str else cast(value)
+                except ValueError:
+                    pass
+    portrait = PORTRAITS.get(name)
+    if portrait:
+        card["portrait"] = {**portrait, "url": url_for('static', filename=portrait["file"])}
+    return jsonify(card)
 
 
 @app.route('/api/race/reaction', methods=['POST'])
@@ -316,6 +390,8 @@ def get_leaderboard():
     board = leaderboard.standings(app.config.get("LEADERBOARD_PATH"))
     for driver in board["drivers"]:
         driver["flag"] = flag_and_age(driver["name"])[0]
+    for award in board["awards"]:
+        award["flag"] = flag_and_age(award["who"])[0]
     return jsonify(board)
 
 

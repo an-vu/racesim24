@@ -1265,6 +1265,169 @@ function el(tag, className, text) {
     return node;
 }
 
+// ---------------------------------------------------------------------------
+// The driver card: anyone's, opened by clicking a name that carries data-driver. Who they
+// are (number, name, country, age, team) with a portrait, then two records kept apart: the
+// real one (a real driver's 2024 season, or what a film driver did on screen) and their
+// record in RS24. A player has only the RS24 one.
+// ---------------------------------------------------------------------------
+
+const countryOfFlag = flag => {
+    if (!flag) return '';
+    const code = [...flag].map(letter => String.fromCharCode(letter.codePointAt(0) - 0x1F1E6 + 65)).join('');
+    try {
+        return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || '';
+    } catch (error) {
+        return '';
+    }
+};
+
+let driverLayer = null;
+let driverCardOpener = null;
+
+function closeDriverCard() {
+    if (!driverLayer || driverLayer.hidden) return;
+    driverLayer.hidden = true;
+    document.body.classList.remove('shows-driver-card');
+    if (driverCardOpener && document.contains(driverCardOpener)) driverCardOpener.focus({ preventScroll: true });
+}
+
+function recordList(rows) {
+    const list = el('dl', 'driver-record');
+    rows.forEach(([label, value]) => {
+        const row = el('div', 'driver-record-row');
+        row.append(el('dt', '', label), el('dd', '', value));
+        list.append(row);
+    });
+    return list;
+}
+
+function driverCardBody(card, extra) {
+    const body = el('article', 'card driver-card');
+    body.setAttribute('role', 'dialog');
+    body.setAttribute('aria-modal', 'true');
+    body.setAttribute('aria-label', `${card.name}'s driver card`);
+    const close = el('button', 'driver-card-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close');
+    close.addEventListener('click', closeDriverCard);
+
+    // the portrait: the real photo, the player's own picture, or initials
+    const photo = el('div', 'driver-card-photo');
+    if (card.portrait) {
+        const image = el('img');
+        image.src = card.portrait.url;
+        image.alt = `${card.name}`;
+        photo.append(image);
+    } else if (extra.picture) {
+        photo.classList.add('is-avatar');
+        photo.style.backgroundImage = profileUrl(extra.picture);
+    } else {
+        photo.classList.add('is-initials');
+        photo.textContent = card.name.split(/\s+/).map(word => word[0]).join('').slice(0, 2).toUpperCase();
+    }
+
+    const words = card.name.trim().split(/\s+/);
+    const last = words.length > 1 ? words.pop() : words[0];
+    const name = el('h2', 'driver-card-name');
+    name.append(el('span', 'driver-card-first', words.length && words[0] !== last ? words.join(' ') : ''), el('span', 'driver-card-last', last));
+    const country = card.country || countryOfFlag(card.flag);
+    const meta = [card.flag && country ? `${card.flag} ${country}` : card.flag || country, card.age ? `Age ${card.age}` : '', card.team || '']
+        .filter(Boolean).join(' · ');
+    const who = el('div', 'driver-card-who');
+    who.append(name, el('p', 'driver-card-meta', meta || 'Racing for nobody yet'));
+    if (card.series || card.hometown) {
+        who.append(el('p', 'driver-card-series', [card.series, card.hometown].filter(Boolean).join(' · ')));
+    }
+    const head = el('header', 'driver-card-head');
+    head.append(photo, who, el('span', 'driver-card-number', card.number ?? ''));
+
+    // the two records, apart
+    const records = el('div', 'driver-card-records');
+    if (card.season) {
+        const real = el('section', 'driver-card-section');
+        real.append(el('h3', '', `Real record · ${card.season_year} season`), recordList(card.season));
+        records.append(real);
+    } else if (card.screen) {
+        const screen = el('section', 'driver-card-section');
+        screen.append(el('h3', '', 'On screen'), recordList(card.screen));
+        records.append(screen);
+    }
+    const game = el('section', 'driver-card-section is-game');
+    game.append(el('h3', '', 'In RS24'));
+    const career = card.career;
+    if (career) {
+        const rows = [['Races', career.races], ['Wins', career.wins], ['Podiums', career.podiums],
+            ['Average finish', `P${career.average}`], ['Best finish', `P${career.best}`], ['Points a race', career.per_race]];
+        if (career.rank) rows.push(['Leaderboard', `#${career.rank} of ${career.of}`]);
+        rows.push(['Laps led', career.led.toLocaleString('en-US')], ['Fastest laps', career.fastest], ['Places gained', career.gained]);
+        if (career.last && career.last.length) rows.push(['Lately', career.last.map(place => `P${place}`).join(' ')]);
+        game.append(recordList(rows.map(([label, value]) => [label, String(value)])));
+    } else {
+        game.append(el('p', 'driver-card-empty', 'No finished races yet. Every race finished adds to this.'));
+    }
+    records.append(game);
+
+    body.append(close, head, records);
+    if (card.portrait) {
+        // the photographer and the licence, as Wikimedia Commons asks
+        const credit = el('p', 'driver-card-credit', 'Photo: ');
+        const source = el('a', '', card.portrait.author);
+        source.href = card.portrait.source;
+        source.target = '_blank';
+        source.rel = 'noopener';
+        credit.append(source, ` · ${card.portrait.license} · Wikimedia Commons`);
+        body.append(credit);
+    }
+    return body;
+}
+
+async function openDriverCard(name, extra = {}, opener = null) {
+    if (!driverLayer) {
+        driverLayer = el('div', 'driver-card-layer');
+        driverLayer.hidden = true;
+        driverLayer.addEventListener('click', event => {
+            if (event.target === driverLayer) closeDriverCard();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeDriverCard();
+        });
+        document.body.append(driverLayer);
+    }
+    driverCardOpener = opener;
+    const query = new URLSearchParams({ name });
+    ['number', 'flag', 'age', 'team'].forEach(key => {
+        if (extra[key] !== undefined && extra[key] !== null && extra[key] !== '') query.set(key, extra[key]);
+    });
+    try {
+        const card = await getJSON(`/api/driver?${query}`);
+        if (card.error) return;
+        driverLayer.replaceChildren(driverCardBody(card, extra));
+        driverLayer.hidden = false;
+        document.body.classList.add('shows-driver-card');
+        driverLayer.querySelector('.driver-card-close').focus({ preventScroll: true });
+    } catch (error) {
+        console.error(`Couldn't open ${name}'s card:`, error);   // a server from before the cards: nothing opens
+    }
+}
+
+// A name that opens a driver card: data-driver, and for a player their own picture
+function linkDriver(element, car) {
+    if (!element || !car) return element;
+    element.dataset.driver = car.name;
+    if (car.ai_or_player && car.ai_or_player !== 3) {
+        element.dataset.picture = localStorage.getItem(`player${car.ai_or_player}Picture`) || PROFILE_IMAGES[car.ai_or_player - 1];
+    }
+    return element;
+}
+
+// Any name with data-driver opens that driver's card (data-picture: a player's own picture)
+document.addEventListener('click', event => {
+    const target = event.target.closest('[data-driver]');
+    if (!target || event.target.closest('a, input')) return;
+    openDriverCard(target.dataset.driver, { picture: target.dataset.picture }, target);
+});
+
 // Each AI car keeps one team color; the players use their own colors
 const TEAM_COLORS = ['#64d2ff', '#ff9f0a', '#30d158', '#bf5af2', '#ffd60a', '#ff375f', '#5e5ce6', '#66d4cf', '#ac8e68'];
 
@@ -1399,6 +1562,7 @@ const COLUMNS = {
                 parts.push(el('span', `row-badge badge-${kind}`, { pit: 'PIT', crash: 'CRASH', penalty: 'PEN' }[kind]));
             });
             cell.className = 'driver-cell';
+            linkDriver(cell, car);
             // a real driver's name shows who they drive for and their season when pointed at
             cell.title = [car.name, car.age && `age ${car.age}`, car.about].filter(Boolean).join(' · ');
             const line = el('span', 'driver-line');
@@ -2085,7 +2249,21 @@ function createGlobe(canvas, earthCanvas, hit, markers, onPick) {
 // ---- Leaderboard: every AI driver over every race finished on this machine ----
 // On the finished board (with the race just run: its drivers lit, the players' scores set in
 // among them) and on the home screen (no race: just the standings).
-function renderBoard(board, data, ids = { note: 'board-note', body: 'board-body' }) {
+function renderBoard(board, data, ids = { note: 'board-note', body: 'board-body', awards: 'board-awards' }) {
+    // the all-time awards, like a race's on the Stats tab (a page from an older server has no place for them)
+    const awards = document.getElementById(ids.awards);
+    if (awards) {
+        awards.hidden = !(board.awards || []).length;
+        awards.replaceChildren(...(board.awards || []).map(award => {
+            const card = el('li');
+            if (award.flag) card.dataset.driver = award.who;          // a driver, not "Cup Series drivers"
+            const who = `${award.flag ? `${award.flag} ` : ''}${award.who}`;
+            card.title = `${award.title}: ${award.who}, ${award.detail}`;
+            card.append(el('p', 'award-title', award.title), scrollingName('award-who', who), el('p', 'award-detail', award.detail));
+            return card;
+        }));
+        fitNames(awards);
+    }
     const here = new Set(data ? data.cars.map(car => car.name) : []);
     const best = board.drivers[0];
     // The number to beat: the most points a race anyone has averaged. What each player
@@ -2114,6 +2292,7 @@ function renderBoard(board, data, ids = { note: 'board-note', body: 'board-body'
                 moved === null ? 'new' : moved > 0 ? `▲${moved}` : moved < 0 ? `▼${-moved}` : '·'));
         }
         const name = el('td');
+        name.dataset.driver = driver.name;
         name.append(scrollingName('board-name', `${driver.flag ? `${driver.flag} ` : ''}${driver.name}`));
         row.append(rank, name,
             el('td', 'num', driver.races), el('td', 'num', driver.wins), el('td', 'num', driver.podiums),
@@ -2122,7 +2301,7 @@ function renderBoard(board, data, ids = { note: 'board-note', body: 'board-body'
     });
     scored.forEach(({ car, points }) => {
         const place = data.cars.indexOf(car) + 1;
-        const row = el('tr', `is-you player-${car.ai_or_player}`);
+        const row = linkDriver(el('tr', `is-you player-${car.ai_or_player}`), car);
         row.title = `${car.name}: this race only`;
         row.append(el('td', '', '·'), el('td', '', `${car.flag ? `${car.flag} ` : ''}${car.name} · this race`), el('td', 'num', 1),
             el('td', 'num', place === 1 ? 1 : 0), el('td', 'num', place <= 3 ? 1 : 0), el('td', 'num', place.toFixed(1)),
@@ -2149,6 +2328,9 @@ function initializeSetupPage() {
         numberText: document.getElementById(`player${n}-number`),
         ageText: document.getElementById(`player${n}-age`),
         flagText: document.getElementById(`player${n}-flag`),
+        teamText: document.getElementById(`player${n}-team`),
+        teamShown: document.getElementById(`player${n}-team-text`),
+        cardButton: document.getElementById(`player${n}-card`),
         imageIndex: n === 1 ? firstPicture : secondPicture
     }));
 
@@ -2188,6 +2370,20 @@ function initializeSetupPage() {
         + 'SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ '
         + 'UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW').split(' ');
     const flagOf = code => String.fromCodePoint(...[...code].map(letter => 0x1F1E6 + letter.charCodeAt(0) - 65));
+    // a team, made up from racing talk
+    const TEAM_WORDS = ['Late Brake', 'Redline', 'Apex', 'Full Lock', 'Slipstream', 'Heel-Toe', 'Lift-Off', 'Blue Flag',
+        'Pit Wall', 'Night Shift', 'Overcut', 'Undercut', 'Dirty Air', 'Box Box', 'Flat Out', 'Sideways', 'Last Lap',
+        'Green Flag', 'Tire Smoke', 'Backmarker', 'Kerb Hopper', 'Rev Limiter', 'Turbo Lag', 'Short Shift', 'Rumble Strip',
+        'Fuel Saving', 'Push Mode', 'Two Tires', 'Track Limits', 'Chicane', 'Parc Fermé', 'Burnout', 'Rolling Start'];
+    const TEAM_KINDS = ['Racing', 'Motorsport', 'Autosport', 'Racing Team', 'Garage', 'Speed Shop', 'Works', 'GP', 'Competition'];
+    const randomTeam = () => `${pick(TEAM_WORDS)} ${pick(TEAM_KINDS)}`;
+    const teamOf = player => (player.teamText ? player.teamText.value.trim() || player.teamText.placeholder : '');
+    // what the field shows when it isn't being typed in: the team, scrolling if it's long
+    const showTeam = player => {
+        if (!player.teamShown) return;
+        setMarquee(player.teamShown, teamOf(player));
+        fitMarquee(player.teamShown);
+    };
     function rollDriver(player) {
         const taken = players.filter(other => other !== player).map(other => other.number);
         do {
@@ -2198,6 +2394,11 @@ function initializeSetupPage() {
         player.numberText.value = player.number;
         player.ageText.value = player.age;
         player.flagText.textContent = player.flag;
+        if (player.teamText) {
+            player.teamText.value = '';
+            player.teamText.placeholder = randomTeam();
+            showTeam(player);
+        }
     }
 
     // The number and the age can be typed over, like the name. A number has to be free (0 to
@@ -2242,6 +2443,14 @@ function initializeSetupPage() {
             player.flag = flagOf(pick(COUNTRIES));
             player.flagText.textContent = player.flag;
         });
+        player.teamText?.addEventListener('keydown', event => {
+            if (event.key === 'Enter') player.teamText.blur();
+        });
+        player.teamText?.addEventListener('blur', () => showTeam(player));
+        // the player's card: their record in RS24 under this name, with what's set here
+        player.cardButton?.addEventListener('click', () => openDriverCard(nameOf(player), {
+            number: player.number, age: player.age, flag: player.flag, team: teamOf(player), picture: PROFILE_IMAGES[player.imageIndex]
+        }, player.cardButton));
         player.name.addEventListener('keydown', event => {
             if (event.key === 'Enter') {
                 startRace();
@@ -2368,7 +2577,14 @@ function initializeSetupPage() {
     const covering = () => [settingsButton, boardButton].some(button => button && button.getAttribute('aria-pressed') === 'true');
     function cover() {
         settingsButton.closest('.mode-switch').classList.toggle('shows-settings', covering());   // the mode isn't lit meanwhile
-        document.getElementById('picker-stack').classList.toggle('shows-settings', covering());
+        const stack = document.getElementById('picker-stack');
+        stack.classList.toggle('shows-settings', covering());
+        // they don't need the players: the open card grows up over the players' place, and nothing else moves
+        const playersBox = document.querySelector('.players');
+        if (playersBox) {
+            stack.style.setProperty('--lift', covering() ? `${playersBox.offsetHeight + parseFloat(getComputedStyle(stack.parentElement).rowGap || 0)}px` : '0px');
+            playersBox.classList.toggle('is-covered', covering());
+        }
     }
     function showSettings(on) {
         if (on) showHomeBoard(false);
@@ -2384,7 +2600,7 @@ function initializeSetupPage() {
         cover();
         if (on) {
             getJSON('/api/leaderboard')
-                .then(board => renderBoard(board, null, { note: 'home-board-note', body: 'home-board-body' }))
+                .then(board => renderBoard(board, null, { note: 'home-board-note', body: 'home-board-body', awards: 'home-board-awards' }))
                 .catch(() => { document.getElementById('home-board-note').textContent = "Couldn't load the leaderboard."; });
         }
     }
@@ -2422,7 +2638,8 @@ function initializeSetupPage() {
                 player1_name: nameOf(players[0]),
                 player2_name: nameOf(players[1]),
                 ...Object.fromEntries(players.flatMap((player, i) => [
-                    [`player${i + 1}_number`, player.number], [`player${i + 1}_age`, player.age], [`player${i + 1}_flag`, player.flag]])),
+                    [`player${i + 1}_number`, player.number], [`player${i + 1}_age`, player.age], [`player${i + 1}_flag`, player.flag],
+                    [`player${i + 1}_team`, teamOf(player)]])),
                 track: chosenTrack,
                 mode: chosenMode,
                 laps: sandboxLaps()            // only Sandbox goes by it
@@ -2466,6 +2683,7 @@ function initializeHomePage() {
         return {
             number: Number(section.dataset.car),
             who: document.getElementById(`car-${slot}-who`),
+            nameBox: document.getElementById(`car-${slot}-name`),
             first: document.getElementById(`car-${slot}-first`),
             last: document.getElementById(`car-${slot}-last`),
             tires: createTireCar(document.getElementById(`player-car-${slot}-tires`)),
@@ -2530,6 +2748,7 @@ function initializeHomePage() {
         renderReadouts(data);
         renderBroadcast(data.feed || []);
         renderFeed(data.events || []);
+        markNew(data);
         if (data.track) {
             renderTrack(data.track);
             renderScene(data);
@@ -2645,9 +2864,10 @@ function initializeHomePage() {
         if (feedCard) {
             feedCard.hidden = !feed;
             leftStack.classList.toggle('shows-feed', feed);
-            feedCount = -1;
+            feedCount = -1;                         // drawn afresh now that it can be measured
             if (raceData) {
                 renderBroadcast(raceData.feed || []);
+                markNew(raceData);
             }
         }
     }
@@ -2710,7 +2930,9 @@ function initializeHomePage() {
         }
         row.dataset.state = fight.state;
         row.title = `${side === 'ahead' ? 'Ahead' : 'Behind'}: car ${fight.number}`;
-        row.append(scrollingName('battle-rival', fight.name), el('span', 'battle-gap', `${fight.gap < 100 ? fight.gap.toFixed(1) : Math.round(fight.gap)}s`),
+        const rival = scrollingName('battle-rival', fight.name);
+        rival.dataset.driver = fight.name;
+        row.append(rival, el('span', 'battle-gap', `${fight.gap < 100 ? fight.gap.toFixed(1) : Math.round(fight.gap)}s`),
             el('span', 'battle-note', BATTLE_NOTES[fight.state](fight)));
         return row;
     }
@@ -2724,7 +2946,8 @@ function initializeHomePage() {
         battleList.replaceChildren(...battles.map(car => {
             const block = el('div', `battle-car player-${car.slot}`);
             const head = el('p', 'battle-head');
-            head.append(el('span', 'battle-place', `P${car.position}`), scrollingName('battle-name', car.name));
+            head.append(el('span', 'battle-place', `P${car.position}`),
+                linkDriver(scrollingName('battle-name', car.name), { name: car.name, ai_or_player: car.slot }));
             block.append(head, battleRow('ahead', car.ahead), battleRow('behind', car.behind));
             return block;
         }));
@@ -4071,7 +4294,8 @@ function initializeHomePage() {
             const words = car.name.trim().split(/\s+/);
             const last = words.length > 1 ? words.pop() : words[0];
             card.first.textContent = words.length && words[0] !== last ? words.join(' ') : '';
-            card.who.textContent = [car.flag, car.age].filter(Boolean).join(' ');
+            if (card.who) card.who.textContent = [car.flag, car.age].filter(Boolean).join(' ');   // a page from before
+            if (card.nameBox) card.nameBox.dataset.driver = car.name;                             // opens the driver card
             fitName(card.last, last);
             renderTires(card, car);
             renderPitWindow(card, car);
@@ -4314,6 +4538,31 @@ function initializeHomePage() {
         }
     }
 
+    // A blinking red dot on the Feed and Radio tabs when something new came in while you were
+    // looking elsewhere, like the finished board's Feed tab. For the Radio, only what's about
+    // your cars and race control's notices count, not every driver's chatter.
+    const tabDot = tab => {
+        if (!tab) return null;
+        const dot = el('span', 'tab-new');
+        dot.hidden = true;
+        dot.setAttribute('aria-label', 'New');
+        tab.append(dot);
+        return dot;
+    };
+    const feedDot = tabDot(sideTabs.find(tab => tab.dataset.side === 'feed'));
+    const radioDot = tabDot(document.getElementById('tab-log'));
+    let feedSeen = null;
+    let radioSeen = null;
+    function markNew(data) {
+        if (!data) return;
+        const posts = (data.feed || []).length;
+        const notices = (data.events || []).filter(event => event.player || event.kind === 'control').length;
+        if (feedSeen === null || (feedCard && !feedCard.hidden)) feedSeen = posts;
+        if (radioSeen === null || activeTab === 'log') radioSeen = notices;
+        if (feedDot) feedDot.hidden = posts <= feedSeen;
+        if (radioDot) radioDot.hidden = notices <= radioSeen;
+    }
+
     function showTab(name) {
         measurePanels();
         activeTab = name;
@@ -4327,6 +4576,7 @@ function initializeHomePage() {
         if (raceData) {
             renderLog(raceData, true);
             renderBrief(raceData);
+            markNew(raceData);
         }
     }
 
@@ -4470,7 +4720,7 @@ function initializeHomePage() {
 
                 const section = el('section', `brief-section player-${car.ai_or_player}`);
                 const heading = el('h3', 'brief-heading brief-player');
-                heading.append(el('span', 'brief-place', `P${place}`), scrollingName('brief-name', car.name));
+                heading.append(el('span', 'brief-place', `P${place}`), linkDriver(scrollingName('brief-name', car.name), car));
                 section.append(
                     heading,
                     briefRow('Gap', place === 1 ? 'Leader' : `+${gapText(gapOf(car))}`, place === 1 ? 'is-green' : ''),
@@ -5007,6 +5257,7 @@ function initializeHomePage() {
     playerCards.forEach((card, i) => {
         const image = localStorage.getItem(`player${i + 1}Picture`) || PROFILE_IMAGES[i];
         card.avatar.style.backgroundImage = profileUrl(image);
+        if (card.nameBox) card.nameBox.dataset.picture = image;
         card.pitButton.addEventListener('click', () => pit(card));
         card.radios.forEach(radio => radio.addEventListener('change', () => setStrategy(card, radio.value)));
         if (card.compoundSwitch) {
@@ -5074,7 +5325,7 @@ function initializeEndPage() {
         const spots = [1, 0, 2].filter(index => cars[index]).map(index => {
             const car = cars[index];
             const place = index + 1;
-            const spot = el('div', `podium-spot place-${place}${isPlayer(car) ? ` is-player player-${car.ai_or_player}` : ''}`);
+            const spot = linkDriver(el('div', `podium-spot place-${place}${isPlayer(car) ? ` is-player player-${car.ai_or_player}` : ''}`), car);
             spot.style.animationDelay = `${[0.35, 0.15, 0.55][index]}s`;
 
             const avatar = el('div', 'podium-avatar');
@@ -5242,7 +5493,9 @@ function initializeEndPage() {
                     }
                     storyNow = newest([item, { at: storyNow }]);
                     const row = storyRow(item);
-                    let after = item.reply_to ? postBy(item.reply_to) || [...list.children].find(other => other.dataset.handle === item.reply_to) : null;
+                    // under the post that started it (a fight goes on under its first post), else whoever it answers
+                    let after = item.reply_to ? postBy(item.thread || item.reply_to) || postBy(item.reply_to)
+                        || [...list.children].find(other => other.dataset.handle === item.reply_to) : null;
                     if (after) {
                         // under the post it answers, and under any answers already there
                         while (after.nextElementSibling && after.nextElementSibling.classList.contains('is-reply')) {
@@ -5273,6 +5526,7 @@ function initializeEndPage() {
         if (awards) {
             awards.replaceChildren(...(data.awards || []).map(award => {
                 const card = el('li', award.slot ? `player-${award.slot}` : '');
+                linkDriver(card, data.cars.find(car => car.name === award.who));
                 card.title = `${award.title}: ${award.who}, ${award.detail}`;
                 card.append(el('p', 'award-title', award.title), scrollingName('award-who', award.who), el('p', 'award-detail', award.detail));
                 return card;

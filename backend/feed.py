@@ -1645,6 +1645,97 @@ DRIVER_REPLIES = [
     "@{to} hundred percent. Finally somebody gets it.",
     "@{to} we'll talk about it in the motorhome.",
 ]
+# Arguments: now and then a post starts a fight in the replies, three to five comments of back
+# and forth: somebody calls it a bad take, the poster hits back, somebody else piles in, and
+# it ends with a block or a promise to settle it at the flag. Rated R, about the race.
+# Fields: {to} the handle being answered, {leader}, {rival} and {track}.
+ARGUE_CHANCE = 0.22           # how often a post starts a fight
+ARGUE_LENGTH = (3, 5)         # comments in a fight: from, to
+# Who gets into fights: the regulars, some loud celebrities, and the brands with no fear
+ARGUERS = ["fan1", "fan2", "fan3", "fan4", "fan5", "fan6", "fan7", "fan8", "rick", "vern", "tires", "lotf", "mom",
+           "marshal", "ye", "snoop", "ramsay", "statham", "samuel", "ludacris", "rogan", "steiner", "dalejr", "wendys",
+           "duo", "khaled", "ferrell", "jackblack"]
+ARGUMENT = {
+    # the first comment: that post is wrong
+    "open": [
+        "@{to} this is the worst take I've read all year and I've read my own posts",
+        "@{to} absolutely not. {rival} is going to eat {leader} alive",
+        "@{to} who let you cook. turn the stove off",
+        "@{to} you watch one race a year and it shows",
+        "@{to} bro {leader} hasn't done shit yet. relax",
+        "@{to} hell no. {leader} gets passed before the next stop. bookmark it",
+        "@{to} nah you're tripping. it's the tires. it's always the damn tires",
+        "@{to} this is engagement bait and I'm taking it",
+        "@{to} wrong. wrong. wrong. and also, somehow, wrong",
+        "@{to} I'm begging you to watch the actual race and not the highlights",
+        "@{to} posted this like {track} is your living room. it isn't",
+        "@{to} imagine typing this and hitting send. couldn't be me",
+        "@{to} absolute nonsense. {rival} is faster and everybody with eyes knows it",
+        "@{to} respectfully, what the fuck are you talking about",
+    ],
+    # hitting back at whoever argued
+    "back": [
+        "@{to} I've been watching since before you could spell {track}",
+        "@{to} says the account with 11 followers",
+        "@{to} cry about it",
+        "@{to} imagine being this confident and this wrong",
+        "@{to} screenshot taken. see you at the flag, clown",
+        "@{to} I'd explain it to you but I left my crayons in Lot F",
+        "@{to} {rival} fan detected. opinion rejected",
+        "@{to} name three corners at {track}. I'll wait",
+        "@{to} ok and? my point still stands, dumbass",
+        "@{to} who hurt you",
+        "@{to} go back to your sim rig, champ",
+        "@{to} you said the same shit about {rival} last week",
+        "@{to} the audacity. the absolute fucking audacity",
+        "@{to} you're arguing with me while {leader} is out there proving me right",
+        "@{to} I don't argue with people who think a pit stop is a snack break",
+        "@{to} bold of you to show up here after last week's prediction",
+        "@{to} keep typing. every reply makes me more right",
+        "@{to} sit down. the grown-ups are talking about tire degradation",
+        "@{to} you couldn't find the pit lane with a map and a police escort",
+        "@{to} buddy I have forgotten more about {track} than you will ever learn",
+        "@{to} lmao ok. enjoy being wrong in public",
+        "@{to} that's crazy because nobody asked",
+    ],
+    # somebody else piles in
+    "pile": [
+        "@{to} not you getting cooked in the replies again",
+        "@{to} he's right though and you know it",
+        "@{to} both of you are wrong and {rival} is about to prove it",
+        "@{to} I came here for the racing but I'm staying for this",
+        "@{to} the ratio is coming and it's beautiful",
+        "@{to} someone get this man a fire extinguisher",
+        "@{to} this thread is better than the race and the race is good",
+        "@{to} he's never going to admit it. he never admits it",
+        "@{to} grabbing popcorn. continue",
+        "@{to} I've read this whole thread and I'm dumber for it. thanks",
+        "@{to} you two should just race each other in the parking lot",
+        "@{to} as a neutral party: you're getting destroyed",
+    ],
+    # the last word
+    "end": [
+        "@{to} whatever. we'll see at the flag",
+        "@{to} blocked",
+        "@{to} muting this thread and going back to the race like an adult",
+        "@{to} fine. FINE. {leader} is good. happy now?",
+        "@{to} this conversation is over. {rival} in five laps. remember I said it",
+        "@{to} ok I was wrong. I'm never speaking again",
+        "@{to} agree to disagree, you absolute muppet",
+        "@{to} I'm logging off. this app is a war zone",
+        "@{to} see you in the comments next race. same time. same idiot",
+        "@{to} not reading all that. congrats or sorry that happened",
+    ],
+    # a driver the post named, jumping in
+    "driver": [
+        "@{to} you two done? I'm trying to race",
+        "@{to} I can read this from the car. stop",
+        "@{to} keep my name out of your mouth",
+        "@{to} love the passion. hate the takes",
+        "@{to} I'll settle this on track, thanks",
+        "@{to} my engineer just read me this whole thread. on the radio. mid-corner",
+    ],
+}
 DRIVER_REPLY_SHARE = 0.35  # of the replies to a post that names a driver, how many are that driver's
 REPLY_CHANCE = 0.3        # a post draws a reply this often, and that reply another, half as often
 

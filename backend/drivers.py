@@ -10,6 +10,14 @@ import os
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "driver_profiles.json"), encoding="utf-8") as _file:
     PROFILES = json.load(_file)
 
+# Each real driver's portrait, from Wikimedia Commons, with who took it and under what licence:
+# built by tools/fetch_driver_portraits.py. The driver cards show the credit with the photo.
+try:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "driver_portraits.json"), encoding="utf-8") as _file:
+        PORTRAITS = json.load(_file)
+except OSError:
+    PORTRAITS = {}
+
 
 # A few drivers who never existed, from the films and the manga. Now and then one or two of
 # them turn up in a Sandbox field (never in NASCAR or Formula 1, which keep to their own).
@@ -38,6 +46,30 @@ FICTIONAL = {
                         "ratings": (30.502, 23.5, -9.5)},
 }
 FICTION_CHANCE = 0.4          # how often a Sandbox field has any of them in it
+
+# What the film drivers did on screen, for their cards (they have no real season)
+SCREEN = {
+    "Dominic Toretto": [("Films", "The Fast and the Furious (2001) to Fast X (2023)"), ("Car", "1970 Dodge Charger R/T"),
+                        ("Known for", "Ruling the Los Angeles street racing scene"), ("Rule", "A quarter mile at a time")],
+    "Brian O'Conner": [("Films", "The Fast and the Furious (2001) to Furious 7 (2015)"),
+                       ("Cars", "Toyota Supra; Nissan Skyline GT-R R34 in 2 Fast 2 Furious"),
+                       ("Known for", "Undercover cop turned street racer"), ("Debt", "Still owes Dom a ten-second car")],
+    "Han Lue": [("Films", "Tokyo Drift (2006) and the Fast & Furious films around it"), ("Car", "Mazda RX-7 VeilSide"),
+                ("Known for", "Teaching Sean Boswell to drift in Tokyo"), ("Style", "One hand on the wheel, the other in a snack bag")],
+    "Lightning McQueen": [("Films", "Cars (2006), Cars 2 (2011), Cars 3 (2017)"), ("Car", "#95 Rust-eze stock car"),
+                          ("Piston Cup", "Tied for the title as a rookie in Cars; four-time champion by Cars 2"),
+                          ("Also raced", "The World Grand Prix, in Cars 2")],
+    "Ricky Bobby": [("Film", "Talladega Nights: The Ballad of Ricky Bobby (2006)"), ("Car", "#26 Wonder Bread Chevrolet"),
+                    ("Known for", "NASCAR's biggest star, a crash, and a comeback against Jean Girard"),
+                    ("Motto", "If you ain't first, you're last")],
+    "Cole Trickle": [("Film", "Days of Thunder (1990)"), ("Car", "#46 City Chevrolet"),
+                     ("Big win", "The Daytona 500, in the film's finale, after coming back from a crash"),
+                     ("Crew chief", "Harry Hogge")],
+    "Takumi Fujiwara": [("Series", "Initial D (manga from 1995, anime from 1998)"), ("Car", "Toyota Sprinter Trueno AE86"),
+                        ("Known for", "The downhill ace of Mount Akina, then Project D's downhill driver"),
+                        ("Training", "Delivering tofu with a cup of water that mustn't spill")],
+}
+
 
 # The flag of each driver's country, as an emoji
 FLAGS = {"United States": "🇺🇸", "Netherlands": "🇳🇱", "United Kingdom": "🇬🇧", "Monaco": "🇲🇨", "Australia": "🇦🇺",

@@ -11,7 +11,7 @@ from backend.drivers import profile_of
 from backend.radio_team import ODD_CHANCE, ODD_EVENTS, ROLE_NAMES, TEAM_ROLES
 from backend.feed import (BOOTH, BOOTH_LINES, BOOTH_PER_LAP, FEED_CHANCE, POSTERS, POSTS, POSTS_PER_LAP, PRE_RACE,
                           AFTER_BOOTH, AFTER_POSTS, AFTERMATH, DRIVER_REPLIES, DRIVER_REPLY_SHARE, LATE_BOOTH, LATE_POSTS,
-                          LATE_REPLY_CHANCE, REPLIES, REPLY_CHANCE)
+                          LATE_REPLY_CHANCE, REPLIES, REPLY_CHANCE, ARGUE_CHANCE, ARGUE_LENGTH, ARGUERS, ARGUMENT)
 from backend.radio import _pick
 from backend.radio import (CHANCE, TRACK_LINES, WEATHER_TALK, WEATHER_WORDS, messages_this_lap, radio_exchange,
                            radio_line, weather_change, winner_line)
@@ -117,6 +117,7 @@ class Race:
         self.safety_car = 0 # laps the safety car is still out for
         self.under_review = [] # incidents race control is looking at: (lap to answer, cars)
         self.reset_clock()
+        self.fight_queue = [] # the rest of an argument on the finished screen, still to come one comment at a time
 
     def reset_clock(self):
         """The clock for what's said goes back to the build-up before the start."""
@@ -694,7 +695,7 @@ class Race:
         if not self.aftermath or not self.after_fields:
             return None
         rng = self.radio_rng
-        fields = {**self.after_fields, "leader": self.after_fields["winner"]}
+        fields = {**self.after_fields, "leader": self.after_fields["winner"], "rival": self.after_fields["second"]}
         unsaid = lambda pool, key: [item for item in pool if not self.feed_said[("late", key(item))]]
 
         def use(key):
@@ -738,10 +739,17 @@ class Race:
             name, handle, group = POSTERS[who]
             return {"kind": "social", "who": name, "handle": handle, "group": group, "text": text.format(**fields)}
 
-        # an answer now and then, otherwise something new; when there's nothing new left, one last answer
-        item = (answer() if rng.random() < LATE_REPLY_CHANCE else None) or fresh() or answer()
-        if item is None:
-            return None
+        # a fight going on under a post comes first, a comment at a time; otherwise an answer now
+        # and then, or something new; when there's nothing new left, one last answer
+        if self.fight_queue:
+            item = self.fight_queue.pop(0)
+        else:
+            item = (answer() if rng.random() < LATE_REPLY_CHANCE else None) or fresh() or answer()
+            if item is None:
+                return None
+            if item["kind"] == "social" and not item.get("reply_to") and rng.random() < 2 * ARGUE_CHANCE:
+                voice = next((key for key, account in POSTERS.items() if account[1] == item["handle"]), None)
+                self.fight_queue = self.fight(voice, item["handle"], item["group"], item["text"], fields, after=True)
         item["late"] = True
         last = self.talk_last if self.talk_last is not None else self.leader_clock()
         self.talk_window = (last, last + 2 * self.clock_rng.uniform(*LATE_TALK))
@@ -789,7 +797,11 @@ class Race:
                               **self.said_when()})
             if "{laps}" in text:
                 self.feed[-1]["laps"] = True
-            self.reply(who, handle, group, lap, fields, REPLY_CHANCE)
+            if rng.random() < ARGUE_CHANCE:
+                for comment in self.fight(who, handle, group, self.feed[-1]["text"], fields):
+                    self.feed.append({"lap": lap, **comment, **self.said_when()})
+            else:
+                self.reply(who, handle, group, lap, fields, REPLY_CHANCE)
         return True
 
     def reply(self, to, handle, group, lap, fields, chance):
@@ -826,6 +838,68 @@ class Race:
                           "reposts": int(likes * rng.uniform(0, 0.1)), "reply_to": handle, **self.said_when()})
         # a driver is answered the way a celebrity is
         self.reply(who, own_handle, "star" if own_group == "driver" else own_group, lap, fields, chance / 2)
+
+    def fight(self, poster, handle, group, text, fields, after=False):
+        """
+        An argument under a post: three to five comments of back and forth (feed.ARGUMENT).
+        Somebody says the post is wrong; the poster hits back if it's a person or a brand
+        (a station or the timing screen doesn't), or somebody else does; then they go at it,
+        somebody piles in (sometimes a driver the post named), and someone gets the last word.
+
+        Args:
+            poster (str): The post's account, a key of feed.POSTERS.
+            handle (str), group (str): Its handle and kind.
+            text (str): What the post said, to find the drivers it named.
+            fields (dict): The race in words, for the lines.
+            after (bool): For the finished screen: there, each line is used once, counted
+                apart from the race's.
+
+        Returns:
+            list of dict: The comments in order, each with who said it and who it answers.
+        """
+        rng = self.radio_rng
+        account = lambda key: {"who": POSTERS[key][0], "voice": key, "handle": POSTERS[key][1], "group": POSTERS[key][2]}
+        named = [car for car in self.cars if surname(car.name) in text]
+        fighters = [key for key in ARGUERS if POSTERS[key][1] != handle]
+        if len(fighters) < 3:
+            return []
+        first = account(rng.choice(fighters))
+        second = account(poster) if poster in POSTERS and group in ("fan", "star", "brand") \
+            else account(rng.choice([key for key in fighters if key != first["voice"]]))
+        length = rng.randint(*ARGUE_LENGTH)
+        comments, answering = [], handle
+        for turn in range(length):
+            if turn == 0:
+                speaker, kind = first, "open"
+            elif length >= 4 and turn == length - 2 and rng.random() < 0.6:
+                # somebody piles in before the last word: now and then the driver the post named
+                if named and rng.random() < 0.4:
+                    car = rng.choice(named)
+                    speaker, kind = {"who": car.name, "voice": f"car:{car.number}", "group": "driver",
+                                     "handle": f"{surname(car.name).replace(' ', '')}{car.number}"}, "driver"
+                else:
+                    speaker = account(rng.choice([key for key in fighters if key not in (first["voice"], second["voice"])]))
+                    kind = "pile"
+            else:
+                speaker = second if turn % 2 else first
+                kind = "end" if turn == length - 1 and rng.random() < 0.6 else "back"
+            if speaker["handle"] == answering:
+                speaker = first if speaker is second else second
+            if after:
+                unsaid = [line for line in ARGUMENT[kind] if not self.feed_said[("late-argue", line)]]
+                line = rng.choice(unsaid) if unsaid else None
+                if line:
+                    self.feed_said[("late-argue", line)] += 1
+            else:
+                line = _pick(ARGUMENT[kind], rng, self.feed_said, lambda line: ("argue", line))
+            if not line:
+                break
+            low, high = LIKES[speaker["group"]]
+            likes = int(low * (high / low) ** rng.random() / 3) + 1
+            comments.append({"kind": "social", **speaker, "text": line.format(**{**fields, "to": answering}), "likes": likes,
+                             "reposts": int(likes * rng.uniform(0, 0.12)), "reply_to": answering, "thread": handle})
+            answering = speaker["handle"]
+        return comments
 
     def broadcast(self, lap, order_before, fastest_before, events_before):
         """
@@ -1616,6 +1690,7 @@ def restart(race_instance):
     race_instance.set_rules({})   # also clears the stages and their points
     race_instance.under_review = []
     race_instance.reset_clock()
+    race_instance.fight_queue = []
     race_instance.starting_gaps = [i * 0.2 for i in range(16)] # re init for reset
     print("Race has been reset.")
 
