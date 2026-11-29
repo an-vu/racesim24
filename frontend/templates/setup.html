@@ -24,7 +24,7 @@
                 {% for n in (1, 2) %}
                 <section class="card setup-card">
                     <button type="button" class="avatar avatar-lg" id="player{{ n }}-picture" title="Click to change picture" aria-label="Change Player {{ n }} picture"></button>
-                    <h2 class="card-title">Player {{ n }}</h2>
+                    <h2 class="card-title">Player {{ n }}<span class="setup-who" title="Shuffle rolls a new number, name, age and country"><b id="player{{ n }}-number">#--</b><span id="player{{ n }}-age"></span><span id="player{{ n }}-flag" class="setup-flag"></span></span></h2>
                     <div class="floating-label">
                         <input type="text" id="player{{ n }}-name" class="input-field" placeholder="" maxlength="24" autocomplete="off">
                         <label for="player{{ n }}-name">Name</label>
@@ -109,6 +109,8 @@
     <!-- First and last names of racing legends, mixed into the names suggested for the players -->
     <!-- The race modes: each one's tracks, and the laps and lap length at each -->
     <script id="race-modes" type="application/json">{{ modes | tojson }}</script>
+    <!-- Car numbers that belong to real drivers, so the players' random numbers avoid them -->
+    <script id="real-numbers" type="application/json">{{ real_numbers | tojson }}</script>
     <script id="legend-names" type="application/json">{{ {"first": first_names, "last": last_names} | tojson }}</script>
 </main>
 {% endblock %}

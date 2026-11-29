@@ -157,7 +157,7 @@
                 <svg class="track-source" aria-hidden="true" focusable="false"><path id="track-outline" d=""></path></svg>
                 <div class="mini-switch map-views" role="group" aria-label="Map view">
                     <button class="mini-option" data-view="track" aria-pressed="false">Track</button>
-                    {% for slot, number in ((1, 2), (2, 3)) %}
+                    {% for slot, number in players %}
                     <button class="mini-option player-{{ slot }}" data-view="{{ slot }}" aria-pressed="false" title="Follow car #{{ number }}">#{{ number }}</button>
                     {% endfor %}
                 </div>
@@ -232,13 +232,13 @@
     <!-- Right: the player controls, the radio (the race log), and the race brief, with tabs underneath -->
     <aside class="side side-right">
         <div id="panel-play" class="tab-panel play-panel" role="tabpanel" aria-labelledby="tab-play">
-            {% for slot, number in ((1, 2), (2, 3)) %}
+            {% for slot, number in players %}
             <section class="card player-card player-{{ slot }}" data-car="{{ number }}">
-                <!-- The picture, the car number big, and the name stacked beside it: first name
-                     small over the last name, the pair as tall as the number -->
+                <!-- The picture, the car number big with the flag and age under it, and the name
+                     stacked beside them: first name small over the last name -->
                 <header class="player-header">
                     <div id="player{{ slot }}-profile" class="avatar"></div>
-                    <span class="player-number">#{{ number }}</span>
+                    <span class="player-id"><span class="player-number">#{{ number }}</span><span id="car-{{ slot }}-who" class="player-who"></span></span>
                     <h2 class="player-name"><span id="car-{{ slot }}-first" class="player-first"></span><span id="car-{{ slot }}-last" class="player-last"></span></h2>
                 </header>
 

@@ -11,6 +11,21 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "driver_profi
     PROFILES = json.load(_file)
 
 
+# The flag of each real driver's country, as an emoji
+FLAGS = {"United States": "🇺🇸", "Netherlands": "🇳🇱", "United Kingdom": "🇬🇧", "Monaco": "🇲🇨", "Australia": "🇦🇺",
+         "Spain": "🇪🇸", "Mexico": "🇲🇽", "France": "🇫🇷", "Germany": "🇩🇪", "Japan": "🇯🇵", "Canada": "🇨🇦"}
+# Car numbers that belong to a real driver, so a player can't have them
+REAL_NUMBERS = {profile["number"] for profile in PROFILES.values()}
+
+
+def flag_and_age(name):
+    """A real driver's flag and how old they were in the season their figures are from; (None, None) for a player."""
+    profile = PROFILES.get(name)
+    if not profile:
+        return None, None
+    return FLAGS.get(profile["country"]), profile["season"] - int(profile["born"][:4])
+
+
 def profile_of(name):
     """A driver's profile, or None for someone made up (a player)."""
     return PROFILES.get(name)

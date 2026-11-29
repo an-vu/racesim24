@@ -1,6 +1,5 @@
 // RS24: one script for every page. The body id picks which page to set up.
 
-const PLAYER_NUMBERS = [2, 3];      // the two player cars, in player order
 const LOW_TIRE = 15;                // percent: warn and pause auto-play at or below this
 const LOW_FUEL = 10;                // percent
 const AUTO_PLAY_DELAY_MS = 350;     // pause between laps while auto-play runs
@@ -1323,12 +1322,15 @@ const COLUMNS = {
             const bar = el('span', 'team-bar');
             bar.style.setProperty('--team', teamColor(car));
             const parts = [bar, el('span', 'driver-name', car.name)];
+            if (car.flag) {
+                parts.splice(1, 0, el('span', 'driver-flag', car.flag));
+            }
             (context.badges ? context.badges.get(car.number) || [] : []).forEach(kind => {
                 parts.push(el('span', `row-badge badge-${kind}`, { pit: 'PIT', crash: 'CRASH', penalty: 'PEN' }[kind]));
             });
             cell.className = 'driver-cell';
             // a real driver's name shows who they drive for and their season when pointed at
-            cell.title = car.about ? `${car.name} · ${car.about}` : car.name;
+            cell.title = [car.name, car.age && `age ${car.age}`, car.about].filter(Boolean).join(' · ');
             cell.replaceChildren(...parts);
         }
     },
@@ -2012,6 +2014,9 @@ function initializeSetupPage() {
         picture: document.getElementById(`player${n}-picture`),
         name: document.getElementById(`player${n}-name`),
         shuffle: document.getElementById(`player${n}-shuffle`),
+        numberText: document.getElementById(`player${n}-number`),
+        ageText: document.getElementById(`player${n}-age`),
+        flagText: document.getElementById(`player${n}-flag`),
         imageIndex: n === 1 ? firstPicture : secondPicture
     }));
 
@@ -2039,6 +2044,30 @@ function initializeSetupPage() {
         player.name.placeholder = randomName(others);
     }
 
+    // Each player also gets a car number (one no real driver has, and not the other
+    // player's), an age and a country: any flag there is an emoji for. The shuffle button
+    // rolls all of them again with the name.
+    const realNumbers = new Set(JSON.parse(document.getElementById('real-numbers').textContent));
+    const COUNTRIES = ('AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ '
+        + 'CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR '
+        + 'GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP '
+        + 'KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ '
+        + 'NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW '
+        + 'SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ '
+        + 'UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW').split(' ');
+    const flagOf = code => String.fromCodePoint(...[...code].map(letter => 0x1F1E6 + letter.charCodeAt(0) - 65));
+    function rollDriver(player) {
+        const taken = players.filter(other => other !== player).map(other => other.number);
+        do {
+            player.number = Math.floor(Math.random() * 100);
+        } while (realNumbers.has(player.number) || taken.includes(player.number));
+        player.age = 18 + Math.floor(Math.random() * 28);          // 18 to 45
+        player.flag = flagOf(pick(COUNTRIES));
+        player.numberText.textContent = `#${player.number}`;
+        player.ageText.textContent = player.age;
+        player.flagText.textContent = player.flag;
+    }
+
     // Clicking a picture cycles through the profile images
     players.forEach(player => {
         player.picture.style.backgroundImage = profileUrl(PROFILE_IMAGES[player.imageIndex]);
@@ -2049,6 +2078,7 @@ function initializeSetupPage() {
         player.shuffle.addEventListener('click', () => {
             player.name.value = '';
             suggestName(player);
+            rollDriver(player);
         });
         player.name.addEventListener('keydown', event => {
             if (event.key === 'Enter') {
@@ -2170,6 +2200,7 @@ function initializeSetupPage() {
     const settingsButton = document.getElementById('settings-button');
     function showSettings(on) {
         settingsButton.setAttribute('aria-pressed', String(on));
+        settingsButton.closest('.mode-switch').classList.toggle('shows-settings', on);   // the mode isn't lit meanwhile
         document.getElementById('settings-card').hidden = !on;
         document.getElementById('picker-stack').classList.toggle('shows-settings', on);
     }
@@ -2188,6 +2219,7 @@ function initializeSetupPage() {
     });
 
     players.forEach(suggestName);
+    players.forEach(rollDriver);
 
     async function startRace() {
         players.forEach((player, i) => {
@@ -2200,6 +2232,8 @@ function initializeSetupPage() {
             const data = await postJSON('/initialize_race', {
                 player1_name: nameOf(players[0]),
                 player2_name: nameOf(players[1]),
+                ...Object.fromEntries(players.flatMap((player, i) => [
+                    [`player${i + 1}_number`, player.number], [`player${i + 1}_age`, player.age], [`player${i + 1}_flag`, player.flag]])),
                 track: chosenTrack,
                 mode: chosenMode
             });
@@ -2237,10 +2271,11 @@ function initializeHomePage() {
     let deltasForLap = null;
 
     // One entry per player car card on the right
-    const playerCards = PLAYER_NUMBERS.map((number, i) => {
+    const playerCards = [...document.querySelectorAll('.player-card')].map((section, i) => {
         const slot = i + 1;
         return {
-            number,
+            number: Number(section.dataset.car),
+            who: document.getElementById(`car-${slot}-who`),
             first: document.getElementById(`car-${slot}-first`),
             last: document.getElementById(`car-${slot}-last`),
             tires: createTireCar(document.getElementById(`player-car-${slot}-tires`)),
@@ -3812,6 +3847,7 @@ function initializeHomePage() {
             const words = car.name.trim().split(/\s+/);
             const last = words.length > 1 ? words.pop() : words[0];
             card.first.textContent = words.length && words[0] !== last ? words.join(' ') : '';
+            card.who.textContent = [car.flag, car.age].filter(Boolean).join(' ');
             fitName(card.last, last);
             renderTires(card, car);
             renderPitWindow(card, car);

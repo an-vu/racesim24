@@ -360,3 +360,30 @@ def test_drivers_have_real_profiles(client):
     assert all((car["about"] is None) == (car["ai_or_player"] != 3) for car in cars)
     # the numbers on the cars are the ones in the profiles
     assert {car["number"] for car in cars if car["ai_or_player"] == 3} == {PROFILES[name]["number"] for name in F1_DRIVERS.values()}
+
+def test_players_bring_a_number_a_flag_and_an_age(client):
+    """Each player races under the car number, flag and age picked on the setup page; a number that's taken falls back."""
+    from backend.drivers import REAL_NUMBERS
+
+    def cars(**extra):
+        assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1", **extra}).status_code == 200
+        return {car["ai_or_player"]: car for car in client.get('/api/race').get_json()["cars"] if car["ai_or_player"] != 3}
+
+    mine = cars(player1_number=77, player1_flag="🇧🇷", player1_age=24, player2_number=8, player2_flag="🇯🇵", player2_age=31)
+    assert (mine[1]["number"], mine[1]["flag"], mine[1]["age"]) == (77, "🇧🇷", 24)
+    assert (mine[2]["number"], mine[2]["flag"], mine[2]["age"]) == (8, "🇯🇵", 31)
+    page = client.get('/home').get_data(as_text=True)
+    assert 'data-car="77"' in page and '#77</span>' in page and 'data-car="8"' in page
+
+    # a real driver's number, the other player's number, or nonsense: the player gets a free number instead
+    mine = cars(player1_number=44, player2_number=44, player1_flag="hello", player1_age=7)
+    numbers = {mine[1]["number"], mine[2]["number"]}
+    assert len(numbers) == 2 and not numbers & REAL_NUMBERS and mine[1]["flag"] is None and mine[1]["age"] is None
+    all_numbers = [car["number"] for car in client.get('/api/race').get_json()["cars"]]
+    assert len(all_numbers) == len(set(all_numbers)) == 16
+    assert (cars()[1]["number"], cars()[2]["number"]) == (2, 3)          # nothing said: 2 and 3, as before
+
+    # the real drivers carry their own flags and ages
+    field = {car["name"]: car for car in client.get('/api/race').get_json()["cars"]}
+    assert (field["Max Verstappen"]["flag"], field["Max Verstappen"]["age"]) == ("🇳🇱", 27)
+    assert field["Lewis Hamilton"]["flag"] == "🇬🇧" and field["Yuki Tsunoda"]["flag"] == "🇯🇵"

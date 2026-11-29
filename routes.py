@@ -2,14 +2,14 @@
 
 """ Module to run the flask api """
 
-import csv, os, random
+import csv, os, random, re
 from flask import Flask, render_template, jsonify, redirect, request, send_from_directory, url_for
 from backend.car import Car
 from backend.car_ai import AI
 from backend.race import Race, restart
 from backend.tracks import TRACKS, TRACK_BY_ID, TRACK_IDS, pick_race_day
 from backend.modes import MODES, race_laps, setup_modes
-from backend.drivers import headline
+from backend.drivers import REAL_NUMBERS, flag_and_age, headline
 from backend.names import F1_DRIVERS, FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, random_names
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -17,7 +17,8 @@ AI_CAR_INFO = os.path.join(BASE_DIR, "ai_car_info.csv")
 F1_CAR_INFO = os.path.join(BASE_DIR, "f1_car_info.csv")
 FIELD_SIZE = 14          # AI cars in a race
 VERSION_FILE = os.path.join(BASE_DIR, "VERSION")
-PLAYER_CAR_NUMBERS = (2, 3)
+PLAYER_CAR_NUMBERS = (2, 3)      # when the page doesn't say
+FLAG_EMOJI = re.compile("[\U0001F1E6-\U0001F1FF]{2}")     # a country's flag: two regional indicator letters
 
 class RS24App(Flask):
     """Flask, letting browsers keep images and map data for a week instead of checking them on
@@ -94,7 +95,7 @@ def read_field(path, names):
         return [(names.get(row[0], row[0]), int(row[1]), float(row[2]), float(row[3]), float(row[4])) for row in reader]
 
 
-def ai_field(mode):
+def ai_field(mode, numbers=PLAYER_CAR_NUMBERS):
     """
     The AI cars for a race: real drivers under their own names and numbers. NASCAR races the
     Cup drivers and Formula 1 the Formula 1 drivers. Sandbox and Endurance mix the two: a
@@ -109,7 +110,7 @@ def ai_field(mode):
         return grand_prix
     everyone = cup + grand_prix
     random.shuffle(everyone)
-    field, taken = [], set(PLAYER_CAR_NUMBERS)
+    field, taken = [], set(numbers)
     for driver in everyone:
         if driver[1] not in taken and len(field) < FIELD_SIZE:
             field.append(driver)
@@ -153,13 +154,33 @@ def initialize_race():
     race.lap_count = race_laps(mode, TRACK_BY_ID[track_id])
     race.set_track(pick_race_day(track_id=track_id, lap_count=race.lap_count))
 
+    # Each player's car number, flag and age, as picked on the setup page. A number has to be
+    # free: two digits at most, not a real driver's, and not the other player's. Anything
+    # missing or taken falls back (the numbers to 2 and 3, as they always were).
+    numbers, flags, ages = [], [], []
+    for slot, fallback in enumerate(PLAYER_CAR_NUMBERS, start=1):
+        number = data.get(f"player{slot}_number")
+        free = isinstance(number, int) and not isinstance(number, bool) and 0 <= number <= 99 \
+            and number not in REAL_NUMBERS and number not in numbers
+        if not free:
+            number = fallback if fallback not in numbers else next(n for n in range(2, 100) if n not in REAL_NUMBERS and n not in numbers)
+        numbers.append(number)
+        flag = data.get(f"player{slot}_flag")
+        flags.append(flag if isinstance(flag, str) and FLAG_EMOJI.fullmatch(flag) else None)
+        age = data.get(f"player{slot}_age")
+        ages.append(age if isinstance(age, int) and not isinstance(age, bool) and 16 <= age <= 80 else None)
+
     cars = []
-    for name, number, lap_time, passing, defending in ai_field(mode):
-        cars.append(AI(name, number, lap_time + random.randint(1, 30) / 1000, passing, defending, race, 3))
+    for name, number, lap_time, passing, defending in ai_field(mode, numbers):
+        ai_car = AI(name, number, lap_time + random.randint(1, 30) / 1000, passing, defending, race, 3)
+        ai_car.flag, ai_car.age = flag_and_age(name)
+        cars.append(ai_car)
 
     # Create Car instances based on input
-    player_car_1 = Car(player1_name, PLAYER_CAR_NUMBERS[0], 30.5, 22.45, -10.65, race, 1)
-    player_car_2 = Car(player2_name, PLAYER_CAR_NUMBERS[1], 30.5, 22.45, -10.65, race, 2)
+    player_car_1 = Car(player1_name, numbers[0], 30.5, 22.45, -10.65, race, 1)
+    player_car_2 = Car(player2_name, numbers[1], 30.5, 22.45, -10.65, race, 2)
+    for car, flag, age in zip((player_car_1, player_car_2), flags, ages):
+        car.flag, car.age = flag, age
     cars.append(player_car_1)
     cars.append(player_car_2)
 
@@ -185,6 +206,8 @@ def get_race_state():
         cars_data.append({
             "name": car.name,
             "about": headline(car.name),
+            "flag": getattr(car, "flag", None),
+            "age": getattr(car, "age", None),
             "number": car.number,
             "to_leader": car.to_leader,
             "total_race_time": car.total_race_time,
@@ -364,7 +387,7 @@ def setup():
     Function to bring user to setup.html when navigating to the root directory webpage
     """
     return render_template('setup.html', tracks=TRACKS, first_names=FIRST_NAMES, last_names=LAST_NAMES,
-                           modes=setup_modes(TRACKS))
+                           modes=setup_modes(TRACKS), real_numbers=sorted(REAL_NUMBERS))
 
 @app.route('/home')
 def home():
@@ -374,7 +397,8 @@ def home():
     """
     if not race.cars:
         return redirect(url_for('setup'))
-    return render_template('home.html')
+    players = sorted((car for car in race.cars if car.ai_or_player != 3), key=lambda car: car.ai_or_player)
+    return render_template('home.html', players=[(car.ai_or_player, car.number) for car in players])
 
 @app.route("/end", methods=['POST', 'GET'])
 def end_race():
