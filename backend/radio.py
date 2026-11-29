@@ -11,6 +11,8 @@ from collections import Counter, deque
 # more than MOST_TIMES times.
 # ---------------------------------------------------------------------------
 
+from backend.radio_team import ODD_EVENTS, TEAM_LINES
+
 LINES = {
     "crash": [
         ("angry", "WHAT THE FUCK WAS THAT?! Somebody check the track for oil, I swear to god."),
@@ -612,6 +614,18 @@ LINES = {
         ("funny", "P{place}. Somebody else is buying the drinks."),
     ],
     "chatter": [
+        ("funny", "{rival}, this isn't GTA. You can't just respawn at the hospital."),
+        ("cocky", "Five stars on me and I'm still quicker than {rival}."),
+        ("funny", "I drive better than this in GTA. And I drive like a criminal in GTA."),
+        ("funny", "Somebody tell {rival} the cops don't chase you here. He can calm down."),
+        ("funny", "My nephew asked if this is harder than GTA. Kid, there's no cheat code for {rival}."),
+        ("cocky", "Wasted? No. Busted? No. Winning? Getting there."),
+        ("funny", "{rival} drives like the traffic in a video game. Lane changes and all."),
+        ("funny", "If this were Mario Kart, {rival} would be the one throwing the blue shell."),
+        ("funny", "Can somebody check if {rival} has a license? A real one, not a Gran Turismo one."),
+        ("cocky", "I've been doing this since before {rival} finished the tutorial."),
+        ("funny", "Lap times like a speedrun. {rival}'s going for the any-percent, no-brakes category."),
+        ("funny", "I'd pause the game, but apparently this is real life."),
         ("funny", "Is it just me or does {rival} brake for absolutely nothing?"),
         ("funny", "My seat is wet. It's sweat. It better be sweat."),
         ("cocky", "Radio check. Yeah, I'm still faster than all of you."),
@@ -1600,6 +1614,10 @@ def weather_change(condition, was):
 
 
 # How likely each kind of moment gets a radio call, most important first
+# The team's lines and the odd events' reactions are radio lines like any other
+LINES.update({situation: lines for situation, (_, lines) in TEAM_LINES.items()})
+LINES.update({f"odd:{index}": event["lines"] for index, event in enumerate(ODD_EVENTS)})
+
 CHANCE = {
     "crash": 1.0,
     "penalty": 1.0,
@@ -1609,6 +1627,22 @@ CHANCE = {
     "forecast": 0.6,         # a driver on the same news
     "safety_car": 0.6,
     "restart": 0.6,
+    # The rest of the team, to a player's driver (see backend.radio_team)
+    "odd_event": 1.0,        # something strange on the track: race control's notice gets a reaction
+    "team_crash": 0.9,
+    "team_blunder": 0.9,
+    "team_sc": 0.8,
+    "team_wet": 0.7,
+    "team_lead": 0.7,
+    "team_box": 0.85,
+    "team_tires": 0.85,
+    "team_fuel": 0.85,
+    "team_window": 0.7,
+    "team_final": 0.8,
+    "team_start": 0.6,
+    "team_halfway": 0.7,
+    "team_praise": 0.6,
+    "team_angry": 0.6,
     "crash_blame": 0.45,
     "new_leader": 0.35,
     "lead_change": 0.2,
@@ -1622,6 +1656,8 @@ CHANCE = {
     "player_pit": 0.3,
     "big_gain": 0.4,
     "final_laps": 0.3,
+    "team_defend": 0.3,
+    "team_push": 0.3,
     "battle": 0.13,
     "ai_pit": 0.2,
     "rain": 0.12,
@@ -1638,6 +1674,7 @@ CHANCE = {
     "tire_worry": 0.1,
     "lonely": 0.06,
     "last_place": 0.025,
+    "team_save": 0.04,
     "track": 0.015,
     "beef": 0.15,
     "chatter": 0.55,
@@ -1646,7 +1683,7 @@ CHANCE = {
 # How many radio calls a lap can carry is rolled each lap: usually one or two, sometimes
 # three or four, and one more when somebody crashed. Never more than MAX_PER_LAP.
 CAP_ROLLS = [1, 2, 3, 4]
-CAP_WEIGHTS = [25, 40, 22, 13]
+CAP_WEIGHTS = [18, 38, 27, 17]
 MAX_PER_LAP = 5
 # How many times one line (or one back-and-forth) can be said in a race
 MOST_TIMES = 2
@@ -1670,7 +1707,8 @@ def messages_this_lap(rng=random, crash=False):
 def _fill(text, fields):
     values = {"name": "", "rival": "that idiot", "victim": "that idiot", "places": "Three",
               "place": "10", "a": "that idiot", "b": "that idiot", "track": "this track", "margin": "0.1",
-              "weather": "bad weather"}
+              "weather": "bad weather", "driver": "mate", "gap": "0.5", "laps": "5", "loss": "24", "grip": "70",
+              "lost": "30", "surface": "wet", "tires": "15", "togo": "5"}
     values.update({key: value for key, value in fields.items() if value is not None})
     return text.format(**values)
 

@@ -3923,6 +3923,8 @@ function initializeHomePage() {
     window.addEventListener('resize', measurePanels);
 
     // ---- Race log ----
+    // Who on a player's team is talking: the engineer, or (event.role) one of these
+    const TEAM_TAGS = { chief: 'Crew', spotter: 'Spot', strategist: 'Strat', boss: 'Boss' };
 
     const raceLog = document.getElementById('race-log');
     const logOptions = [...document.querySelectorAll('#panel-log .mini-option')];
@@ -3965,7 +3967,8 @@ function initializeHomePage() {
                 if (car) {
                     speaker.style.setProperty('--team', teamColor(car));
                 }
-                text.append(el('span', event.engineer ? 'radio-tag is-engineer' : 'radio-tag', event.engineer ? 'Eng' : 'Radio'), speaker, el('span', 'radio-quote', `“${event.text}”`));
+                const tag = event.engineer ? TEAM_TAGS[event.role] || 'Eng' : 'Radio';
+                text.append(el('span', event.engineer ? `radio-tag is-engineer role-${event.role || 'engineer'}` : 'radio-tag', tag), speaker, el('span', 'radio-quote', `“${event.text}”`));
                 item.append(el('span', 'log-lap', `L${event.lap}`), el('span', 'log-dot'), text);
                 return item;
             }

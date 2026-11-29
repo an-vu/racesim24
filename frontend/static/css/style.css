@@ -2890,6 +2890,8 @@ p {
 .mood-cocky .log-dot { background: var(--timing-purple); }
 .mood-funny .log-dot { background: var(--timing-yellow); }
 .mood-calm  .log-dot { background: var(--timing-cyan); }
+.mood-happy .log-dot { background: var(--timing-green); }
+.mood-sad   .log-dot { background: var(--timing-blue); }
 
 .radio-tag {
     margin-right: 6px;
@@ -2907,6 +2909,12 @@ p {
     background: rgba(100, 210, 255, 0.2);
     color: var(--timing-cyan);
 }
+
+/* The rest of the team, each in a color of their own */
+.radio-tag.role-chief { background: rgba(255, 159, 10, 0.2); color: var(--timing-orange); }
+.radio-tag.role-spotter { background: rgba(48, 209, 88, 0.2); color: var(--timing-green); }
+.radio-tag.role-strategist { background: rgba(191, 90, 242, 0.22); color: var(--timing-purple); }
+.radio-tag.role-boss { background: rgba(255, 214, 10, 0.2); color: var(--timing-yellow); }
 
 .radio-speaker {
     color: var(--team, var(--text));

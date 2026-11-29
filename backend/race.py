@@ -6,6 +6,7 @@ from collections import Counter
 from backend.car import FORCED_PIT_PENALTY, PIT_STOP_TIME, SC_PIT_TIME
 from backend.car_ai import AI
 from backend.names import surname
+from backend.radio_team import ODD_CHANCE, ODD_EVENTS, ROLE_NAMES, TEAM_ROLES
 from backend.radio import (CHANCE, TRACK_LINES, WEATHER_TALK, WEATHER_WORDS, messages_this_lap, radio_exchange,
                            radio_line, weather_change, winner_line)
 from backend import weather as weather_rules
@@ -35,6 +36,12 @@ WINDY = 22            # mph
 LONELY_LEAD = 8.0     # seconds
 BATTLE_LAPS = 5        # how many laps back the battle widget looks to see if a gap is closing
 BATTLE_STEADY = 0.05   # a gap changing by less than this a lap, in seconds, counts as holding
+TEAM_TIRES = 12        # percent of tire left when the crew chief starts shouting
+TEAM_FUEL_LAPS = 5     # laps of fuel left when the crew chief starts shouting
+TEAM_CLOSE_LAPS = 6    # the team talks about a car you'll catch, or that will catch you, within this many laps
+TEAM_CLOSE_GAP = 0.3   # but not one that's already alongside (seconds)
+LONELY_GAP = 5.0       # seconds clear ahead and behind before the strategist says to save the tires
+FINAL_CALL = 5         # laps to go when the boss makes the last call
 WORN_TIRES = 15       # percent
 
 class Race:
@@ -66,6 +73,8 @@ class Race:
         self.fastest_lap = None # the race's fastest lap: who, which lap, and the time
         self.radio_rng = random.Random() # team radio has its own dice, apart from the race's
         self.radio_said = Counter() # how often each radio line has been said this race (see radio.MOST_TIMES)
+        self.team_calls = set() # the team's once-a-stint calls already made: (call, car, stops so far)
+        self.odd_seen = set() # the odd events (radio_team.ODD_EVENTS) that have happened this race
         self.winner_quote = None # what the winner said crossing the line, for the podium
         self.trace = [] # every car's gap to the leader after each lap, for the race trace chart
         self.best_sectors = [None, None, None] # the race's best time in each sector: time and car
@@ -434,11 +443,25 @@ class Race:
         talk = lambda key, a, b, **fields: moments.append(
             (key, "exchange", key, {"a": a, "b": b}, {"a": name(a), "b": name(b), **fields}))
 
+        # The rest of a player's team: the crew chief, spotter, strategist or boss, to that driver
+        team = lambda key, number, **fields: moments.append(
+            (key, "team", key, {"a": number}, {"driver": surname(name(number)), **fields}))
+
+        def first_time(call, number):
+            """True the first time a call comes up for a car in its stint (or in the race, for a call made once)."""
+            mark = (call, number, cars[number].pit_stops if call in ("window", "box", "tires", "fuel") else None)
+            if mark in self.team_calls:
+                return False
+            self.team_calls.add(mark)
+            return True
+
         players = [number for number in order_after if not isinstance(cars[number], AI)]
         crashed, pitted = set(), set()   # losing places to a pit stop is nothing to shout about
         for event in self.events[events_before:]:
             if event["kind"] == "control" and event.get("code") == "sc_out":
                 line("safety_car", rng.choice(order_after))
+                if players:
+                    team("team_sc", rng.choice(players), loss=SC_PIT_TIME)
             elif event["kind"] == "control" and event.get("code") == "green":
                 speaker = rng.choice(order_after)
                 line("restart", speaker, rival=other(speaker))
@@ -453,11 +476,17 @@ class Race:
                         player = rng.choice(players)
                         talk("clearing_talk" if turning == "clear" else "forecast_talk", player, player,
                              weather=WEATHER_WORDS.get(event["condition"]))
+                    grip = weather_rules.describe(event["condition"])
+                    if stage == "arrival" and players and grip["grip"] < 90:
+                        team("team_wet", rng.choice(players), grip=grip["grip"], lost=100 - grip["grip"],
+                             surface=grip["surface"].lower())
             number = event["car"]
             if number not in cars:
                 continue
             if event["kind"] == "crash":
                 crashed.add(number)
+                if event["player"]:
+                    team("team_crash", number)
                 rival = ahead_of(number, order_before)
                 line("crash", number, rival=name(rival))
                 if rival is not None:
@@ -465,6 +494,8 @@ class Race:
                 line("crash_reaction", rng.choice([n for n in order_after if n != number]), victim=name(number))
             elif event["kind"] == "penalty":
                 pitted.add(number)
+                if event["player"]:
+                    team("team_blunder", number)
                 line("penalty", number, "blew a tire" if "blew a tire" in event["text"] else "ran out of fuel")
             elif event["kind"] == "pit":
                 pitted.add(number)
@@ -477,6 +508,51 @@ class Race:
                 talk("strategy_talk", number, rng.choice([n for n in order_after if n != number]))
 
         quiet = crashed | pitted
+
+        # What each player's team has to say about their car: the stop that's due, tires and
+        # fuel running out, the car they're catching or being caught by, and how the boss
+        # feels about the lap
+        fights = {fight["number"]: fight for fight in self.battles()}
+        to_go = self.lap_count - lap
+        for number in players:
+            car, place = cars[number], order_after.index(number) + 1
+            if lap == 1:
+                team("team_start", number)
+            if lap == self.lap_count // 2 and first_time("halfway", number):
+                team("team_halfway", number, place=place)
+            if to_go == FINAL_CALL and first_time("final", number):
+                team("team_final", number, place=place, togo=to_go)
+            if number in quiet:
+                continue
+            window = self.pit_window(car)
+            tire_laps, fuel_laps, _ = car.laps_left()
+            if car.tire_life < TEAM_TIRES and first_time("tires", number):
+                team("team_tires", number, tires=max(1, round(car.tire_life)), laps=max(2, tire_laps))
+            elif fuel_laps <= TEAM_FUEL_LAPS < to_go and first_time("fuel", number):
+                team("team_fuel", number, laps=max(2, fuel_laps))
+            elif window["ideal"] is not None and lap >= window["ideal"] and first_time("box", number):
+                team("team_box", number)
+            elif window["open"] is not None and lap >= window["open"] and first_time("window", number):
+                team("team_window", number)
+
+            if number in order_before:
+                moved = order_before.index(number) - place + 1
+                if place == 1 and order_before[0] != number:
+                    team("team_lead", number)
+                elif moved >= 3:
+                    team("team_praise", number, places=moved, place=place)
+                elif moved <= -3:
+                    team("team_angry", number, places=-moved, place=place)
+            fight = fights.get(number) or {}
+            ahead, behind = fight.get("ahead"), fight.get("behind")
+            near = lambda rival: 2 <= rival["laps"] <= TEAM_CLOSE_LAPS and rival["gap"] >= TEAM_CLOSE_GAP
+            if ahead and ahead["state"] == "catching" and near(ahead):
+                team("team_push", number, rival=ahead["name"], gap=f"{ahead['gap']:.1f}", laps=ahead["laps"])
+            if behind and behind["state"] == "threat" and near(behind):
+                team("team_defend", number, rival=behind["name"], gap=f"{behind['gap']:.1f}", laps=behind["laps"])
+            if lap > 5 and self.safety_car == 0 and behind and behind["gap"] > LONELY_GAP and (not ahead or ahead["gap"] > LONELY_GAP):
+                team("team_save", number)
+
         if order_before and order_before[0] != order_after[0]:
             new, old = order_after[0], order_before[0]
             line("new_leader", new, rival=name(old))
@@ -547,6 +623,19 @@ class Race:
             speaker = rng.choice(order_after)
             line("track", speaker, f"track:{self.track['id']}", rival=other(speaker))
 
+        # Now and then something odd happens: race control notes it and a driver has a word.
+        # It never changes the race. Things that belong to this track come up more often.
+        if lap > 3 and to_go > 3 and self.safety_car == 0 and not crashed and rng.random() < ODD_CHANCE:
+            here = (self.track or {}).get("id")
+            fits = [index for index, event in enumerate(ODD_EVENTS) if index not in self.odd_seen
+                    and ("tracks" not in event or here in event["tracks"]) and (night or not event.get("night"))]
+            if fits:
+                index = rng.choices(fits, weights=[3 if "tracks" in ODD_EVENTS[i] else 1 for i in fits])[0]
+                self.odd_seen.add(index)
+                self.control(lap, ODD_EVENTS[index]["notice"], "noted")
+                speaker = rng.choice(order_after)
+                line("odd_event", speaker, f"odd:{index}", rival=other(speaker))
+
         # How the race is going for somebody: tires nearly gone, miles ahead, or last
         worn = [number for number in order_after if cars[number].tire_life < WORN_TIRES and number not in quiet]
         if worn:
@@ -570,6 +659,13 @@ class Race:
                 pick = radio_line(situation, rng, self.radio_said, name=name(speakers["a"]), **fields)
                 if pick:
                     self.log_event(lap, pick[1], "radio", cars[speakers["a"]], speaker=name(speakers["a"]), mood=pick[0])
+                return bool(pick)
+            if kind == "team":
+                pick = radio_line(situation, rng, self.radio_said, **fields)
+                if pick:
+                    car, role = cars[speakers["a"]], TEAM_ROLES[situation]
+                    self.log_event(lap, pick[1], "radio", car, speaker=f"{car.name}'s {ROLE_NAMES[role]}", mood=pick[0],
+                                   engineer=True, role=role)
                 return bool(pick)
             lines = radio_exchange(situation, rng, self.radio_said, **fields)
             for role, mood, text in lines:
@@ -868,6 +964,8 @@ def restart(race_instance):
     race_instance.fastest_lap = None
     race_instance.winner_quote = None
     race_instance.radio_said = Counter()
+    race_instance.team_calls = set()
+    race_instance.odd_seen = set()
     race_instance.trace = []
     race_instance.best_sectors = [None, None, None]
     race_instance.safety_car = 0

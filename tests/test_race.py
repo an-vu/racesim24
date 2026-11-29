@@ -375,6 +375,46 @@ def test_battles_show_who_is_closing():
     assert fight["behind"]["state"] == "holding" and fight["behind"]["rate"] is None and fight["behind"]["laps"] is None
 
 
+def test_team_voices_and_odd_events():
+    """The crew chief, spotter, strategist and boss speak to the players' drivers about what is really
+    happening to their cars, and now and then race control notes something odd."""
+    import random
+    import routes
+    from backend.radio import CHANCE, LINES
+    from backend.radio_team import ODD_EVENTS, ROLE_NAMES, TEAM_LINES
+    from backend.tracks import TRACK_IDS
+
+    # every line fills in with what the race gives it, every situation has a chance, and the events fit real tracks
+    fields = dict(driver="Hunt", rival="Larson", gap="1.2", laps=4, places=3, place=5, loss=24, grip=68, lost=32,
+                  surface="wet", tires=11, togo=5)
+    assert set(TEAM_LINES) <= set(CHANCE) and "odd_event" in CHANCE
+    for situation, (role, lines) in TEAM_LINES.items():
+        assert role in ROLE_NAMES and len(lines) >= 5
+        for mood, text in lines:
+            assert "{" not in text.format(**fields)
+    for index, event in enumerate(ODD_EVENTS):
+        assert LINES[f"odd:{index}"] == event["lines"] and len(event["lines"]) >= 3
+        assert set(event.get("tracks", [])) <= TRACK_IDS
+        assert all("{" not in text.format(rival="Larson") for _, text in event["lines"])
+
+    # over a race the players hear from all four, and only the players do
+    random.seed(24)                      # the race rolls the shared dice; the radio has its own
+    client = routes.app.test_client()
+    client.post('/initialize_race', json={"player1_name": "Han Senna", "player2_name": "Lara Hunt", "track": "singapore"})
+    race = routes.race
+    race.radio_rng = random.Random(11)
+    client.post('/api/race/lap', json={"laps": 267})
+    team = [event for event in race.events if event.get("role")]
+    assert {event["role"] for event in team} == set(ROLE_NAMES)
+    assert all(event["player"] and event["engineer"] and event["kind"] == "radio" for event in team)
+    assert all(" 1 laps" not in event["text"] and " 0.0 " not in event["text"] for event in team)
+    notices = {event["notice"] for event in ODD_EVENTS}
+    odd = [event for event in race.events if event["kind"] == "control" and event["text"] in notices]
+    assert len(odd) == len({event["text"] for event in odd}) == len(race.odd_seen), "an odd event happens once a race"
+    client.post('/api/race/reset')
+    assert not race.team_calls and not race.odd_seen
+
+
 def test_readouts_have_their_figures():
     """The pit wall's readouts: a stop costs less behind the safety car, and the weather says how much grip and which way the wind blows."""
     import random
@@ -569,7 +609,7 @@ def test_radio_lines_fill_in():
     import random
     from backend.radio import CHANCE, EXCHANGES, LINES, radio_exchange, radio_line
 
-    moods = {"angry", "cocky", "funny", "calm"}
+    moods = {"angry", "calm", "cocky", "funny", "happy", "sad"}
     rng = random.Random(1)
     for situation, lines in LINES.items():
         for _ in range(len(lines) * 4):
