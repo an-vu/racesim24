@@ -1,9 +1,10 @@
 /* ==========================================================================
    RS24
-   Windows of frosted glass with a rim of light,
-   capsule buttons that brighten on hover, and a toolbar (ornament)
-   floating over the bottom edge of the main window. Things you can point
-   at grow a little on hover, by a shared, gentle amount.
+   Windows of glass with a rim of light, capsule
+   buttons that brighten on hover, and a toolbar (ornament) floating over
+   the bottom edge of the main window. The glass is clear, not frosted: the
+   scene behind shows through in shape. Things you can point at grow a
+   little on hover, by a shared, gentle amount.
    ========================================================================== */
 
 :root {
@@ -20,9 +21,13 @@
     --player-2: #0a84ff;
 
     /* Glass material and the fills that sit on it. Every window uses the same glass; main.js
-       tints it for the time of day and the weather (pale by day, smoky at night and in storms). */
+       tints it for the time of day and the weather (pale by day, smoky at night and in storms).
+       It's clear, not frosted: it softens the scene behind only as much as the words on it
+       need (it was a 40px frost at first), so the track and the trails of light keep their
+       shape through it. Its edge is the one thin rim of light (--rim); nothing shines inside. */
     --glass: rgba(28, 30, 44, 0.52);
-    --glass-blur: blur(40px) saturate(170%);
+    --glass-blur: blur(12px) saturate(180%);
+    --frost-blur: blur(40px) saturate(170%);  /* the old frosted glass, for people who ask for less transparency */
     --fill: rgba(255, 255, 255, 0.1);         /* buttons, tracks, platters */
     --fill-hover: rgba(255, 255, 255, 0.2);
     --fill-selected: rgba(255, 255, 255, 0.3);
@@ -146,16 +151,30 @@ p {
 }
 
 /* ==========================================================================
-   Glass: windows and ornaments share one material
+   Glass: windows, ornaments and the tab bar share one material
    ========================================================================== */
 
 .card,
-.ornament {
-    position: relative;
+.ornament,
+.tabs {
     background: var(--glass);
     box-shadow: var(--shadow);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
+}
+
+.card,
+.ornament {
+    position: relative;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .card,
+    .ornament,
+    .tabs {
+        -webkit-backdrop-filter: var(--frost-blur);
+        backdrop-filter: var(--frost-blur);
+    }
 }
 
 /* Rim of light around the edge, brightest at the top left */
@@ -900,19 +919,23 @@ p {
     animation: enter-down 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
+/* The columns swing and slide into place; they don't fade in. Glass inside something that is
+   fading can't blur what's behind it (the fading thing is drawn as a group of its own, with
+   nothing behind it), so with a fade the windows opened with no blur at all and gained it
+   only when the fade ended. Moving is fine: the glass is itself from the first frame. */
 @keyframes enter-left {
-    from { opacity: 0; transform: translateX(-60px) rotateY(30deg); }
-    to   { opacity: 1; transform: rotateY(12deg); }
+    from { transform: translateX(-60px) rotateY(30deg); }
+    to   { transform: rotateY(12deg); }
 }
 
 @keyframes enter-right {
-    from { opacity: 0; transform: translateX(60px) rotateY(-30deg); }
-    to   { opacity: 1; transform: rotateY(-12deg); }
+    from { transform: translateX(60px) rotateY(-30deg); }
+    to   { transform: rotateY(-12deg); }
 }
 
 @keyframes enter-down {
-    from { opacity: 0; transform: translateY(-30px); }
-    to   { opacity: 1; transform: none; }
+    from { transform: translateY(-30px); }
+    to   { transform: none; }
 }
 
 .about-panel {
@@ -2405,8 +2428,9 @@ p {
     display: none;
 }
 
+/* It rises into place without fading, so its glass is whole from the start (see enter-left) */
 @keyframes toast-in {
-    from { opacity: 0; transform: translate(-50%, 10px); }
+    from { transform: translate(-50%, 10px); }
 }
 
 .pause-icon {
@@ -2430,35 +2454,37 @@ p {
 }
 
 /* ==========================================================================
-   Right side tabs: Play, Log, Brief
+   Right side tabs: Play, Log, Brief. The same switch as the log's All / Mine /
+   Control filter (.mini-switch): a recessed track, evenly split, with the
+   chosen option lit. This one floats under the panels, not inside a window,
+   so its track is laid over the windows' glass (see .card) to come out the
+   same color as a track in a window.
    ========================================================================== */
 
 .tabs {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 2px;
-    padding: 4px;
+    padding: 2px;
     border-radius: var(--pill);
-    background: var(--glass);
-    box-shadow: var(--shadow);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
+    background: linear-gradient(var(--recessed), var(--recessed)), var(--glass);
+    box-shadow: none;
 }
 
 .tab {
-    padding: 7px 0;
+    padding: 3px 10px;
     border: 0;
     border-radius: var(--pill);
     background: transparent;
     color: var(--text-2);
-    font: 600 13px var(--font);
+    font: 600 11.5px var(--font);
+    text-align: center;
     cursor: pointer;
-    transition: background 0.2s, color 0.2s, transform 0.25s var(--ease);
+    transition: background 0.2s, color 0.2s;
 }
 
 .tab:hover {
     color: var(--text);
-    transform: var(--grow-control);
 }
 
 .tab[aria-selected="true"] {
