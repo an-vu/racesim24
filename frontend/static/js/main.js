@@ -2128,21 +2128,21 @@ function initializeSetupPage() {
     document.querySelectorAll('.track-option-place').forEach(place => setMarquee(place, place.textContent.trim()));
 
     // Race modes, as a first draft of how each will look here: the tracks it races at stay
-    // lit (the rest can't be picked), and a line says what kind of race it is. Free Play has
+    // lit (the rest can't be picked), and a line says what kind of race it is. Sandbox has
     // every track. The race itself is the same in every mode for now.
     const F1_TRACKS = trackOptions.filter(option => option.dataset.series === 'Formula 1').map(option => option.dataset.track);
     const MODES = {
-        free: { line: 'Random names · any track · 267 laps', tracks: null },
-        nascar: { line: 'Real Cup drivers · 400 miles · stages, fuel and tires',
+        sandbox: { line: 'Any track · 267 laps', tracks: null },
+        nascar: { line: '400 miles · stages, fuel and tires',
                   tracks: ['daytona', 'indianapolis', 'bristol', 'martinsville', 'cota'] },
-        f1: { line: 'Real F1 drivers · 305 km · two tire compounds, no refuelling', tracks: F1_TRACKS },
+        f1: { line: '305 km · two tire compounds, no refuelling', tracks: F1_TRACKS },
         endurance: { line: 'Hypercars and GT cars · 6 hours into the night · driver stints',
                      tracks: ['daytona', 'indianapolis', 'spa', 'monza', 'interlagos', 'nurburgring', 'cota', 'suzuka', 'silverstone'] }
     };
     const modeOptions = [...document.querySelectorAll('.mode-option')];
-    let chosenMode = 'free';
+    let chosenMode = 'sandbox';
     function chooseMode(id) {
-        chosenMode = MODES[id] ? id : 'free';
+        chosenMode = MODES[id] ? id : 'sandbox';
         const { line, tracks } = MODES[chosenMode];
         localStorage.setItem('mode', chosenMode);
         modeOptions.forEach(option => option.setAttribute('aria-checked', String(option.dataset.mode === chosenMode)));

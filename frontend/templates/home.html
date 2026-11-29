@@ -193,7 +193,7 @@
         </div>
     </section>
 
-    <!-- Right: the player controls, the race log, and the race brief, with tabs underneath -->
+    <!-- Right: the player controls, the radio (the race log), and the race brief, with tabs underneath -->
     <aside class="side side-right">
         <div id="panel-play" class="tab-panel play-panel" role="tabpanel" aria-labelledby="tab-play">
             {% for slot, number in ((1, 2), (2, 3)) %}
@@ -245,10 +245,10 @@
 
         <section id="panel-log" class="card tab-panel log-card" role="tabpanel" aria-labelledby="tab-log" hidden>
             <header class="log-header">
-                <h2 class="card-title">Race log</h2>
+                <h2 class="card-title">Radio</h2>
                 <div class="mini-switch log-filter" role="group" aria-label="Show">
                     <button class="mini-option" data-filter="all" aria-pressed="true">All</button>
-                    <button class="mini-option" data-filter="mine" aria-pressed="false">Mine</button>
+                    <button class="mini-option" data-filter="mine" aria-pressed="false">Team</button>
                     <button class="mini-option" data-filter="control" aria-pressed="false">Control</button>
                 </div>
             </header>
@@ -262,7 +262,7 @@
 
         <div class="tabs" role="tablist" aria-label="Right panel">
             <button class="tab" role="tab" id="tab-play" aria-controls="panel-play" aria-selected="true" data-tab="play">Play</button>
-            <button class="tab" role="tab" id="tab-log" aria-controls="panel-log" aria-selected="false" data-tab="log">Log</button>
+            <button class="tab" role="tab" id="tab-log" aria-controls="panel-log" aria-selected="false" data-tab="log">Radio</button>
             <button class="tab" role="tab" id="tab-brief" aria-controls="panel-brief" aria-selected="false" data-tab="brief">Brief</button>
         </div>
     </aside>

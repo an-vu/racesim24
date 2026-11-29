@@ -12,9 +12,9 @@
                 <h1 class="brand"><span class="brand-name" tabindex="0">RS24</span><span id="brand-build" class="brand-build">{{ build }}</span></h1>
                 <!-- Race modes. A first draft: each one lights its own tracks and says what kind
                      of race it is (see MODES in main.js). The race itself is the same in all four
-                     for now, which is Free Play: any track, made-up names. -->
+                     for now. -->
                 <div class="mode-switch" role="radiogroup" aria-label="Race mode">
-                    {% for id, mode in (("free", "Free Play"), ("nascar", "NASCAR"), ("f1", "Formula 1"), ("endurance", "Endurance")) %}
+                    {% for id, mode in (("sandbox", "Sandbox"), ("nascar", "NASCAR"), ("f1", "Formula 1"), ("endurance", "Endurance")) %}
                     <button type="button" class="mode-option" role="radio" aria-checked="{{ 'true' if loop.first else 'false' }}" data-mode="{{ id }}">{{ mode }}</button>
                     {% endfor %}
                 </div>
@@ -84,7 +84,7 @@
         </div>
     </div>
 
-    <!-- First and last names of racing legends, mixed into suggested driver names -->
+    <!-- First and last names of racing legends, mixed into the names suggested for the players -->
     <script id="legend-names" type="application/json">{{ {"first": first_names, "last": last_names} | tojson }}</script>
 </main>
 {% endblock %}

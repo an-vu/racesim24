@@ -50,14 +50,26 @@ def test_blank_names_get_legend_names(client):
     generated = players[1].name
     assert any(generated == f"{first} {last}" for first in FIRST_NAMES for last in LAST_NAMES)
 
-def test_bots_get_unique_legend_names(client):
-    """The 14 AI drivers get different legend names, none of them a player's name."""
+def test_bots_are_the_real_drivers(client):
+    """The 14 AI cars race under their real drivers' names, each with that driver's car number."""
+    from backend.names import REAL_DRIVERS
+
     start(client)
     names = [car.name for car in routes.race.cars]
-    ai_names = [car.name for car in routes.race.cars if car.ai_or_player == 3]
-    assert len(ai_names) == 14
-    assert len(set(names)) == 16
-    assert not set(ai_names) & {"Ann", "Bo"}
+    bots = {car.number: car.name for car in routes.race.cars if car.ai_or_player == 3}
+    assert len(bots) == 14 and len(set(names)) == 16
+    assert set(bots.values()) == set(REAL_DRIVERS.values())
+    assert bots[11] == "Denny Hamlin" and bots[5] == "Kyle Larson" and bots[19] == "Martin Truex Jr."
+
+def test_race_control_uses_surnames():
+    """Race control writes a car by its number and the driver's surname, without a Jr. on the end."""
+    from types import SimpleNamespace
+    from backend.names import surname
+    from backend.race import Race
+
+    assert surname("Martin Truex Jr.") == "Truex" and surname("John Hunter Nemechek") == "Nemechek"
+    assert surname("Lara Hunt") == "Hunt" and surname("Senna") == "Senna" and surname("Jr.") == "Jr."
+    assert Race.tag(SimpleNamespace(number=19, name="Martin Truex Jr.")) == "CAR 19 (TRUEX)"
 
 def test_advance_one_lap(client):
     """A plain POST advances exactly one lap."""
@@ -183,11 +195,11 @@ def test_setup_page_lists_tracks(client):
         assert name in page
 
 def test_setup_page_shows_race_modes(client):
-    """The setup page offers the four race modes, starting on Free Play."""
+    """The setup page offers the four race modes, starting on Sandbox."""
     page = client.get('/').get_data(as_text=True)
-    for name in ("Free Play", "NASCAR", "Formula 1", "Endurance"):
+    for name in ("Sandbox", "NASCAR", "Formula 1", "Endurance"):
         assert f">{name}</button>" in page
-    assert page.count('class="mode-option"') == 4 and page.count('aria-checked="true" data-mode="free"') == 1
+    assert page.count('class="mode-option"') == 4 and page.count('aria-checked="true" data-mode="sandbox"') == 1
 
 def test_about_shows_version(client):
     """The About panel and the setup title show the build from the VERSION file, matching the release tag."""

@@ -8,7 +8,7 @@ It is built with Flask and plain JavaScript.
 
 ## How the Game Works
 
-1. Pick profile pictures and a track, then press **Start Race**. Each player gets a suggested name mixed from racing legends and pop culture icons, from Fast & Furious to Initial D to Left 4 Dead (shuffle for another, or type your own). The AI drivers get mixed names too.
+1. Pick profile pictures and a track, then press **Start Race**. Each player gets a suggested name mixed from racing legends and pop culture icons, from Fast & Furious to Initial D to Left 4 Dead (shuffle for another, or type your own). The 14 AI cars are real 2024 NASCAR Cup drivers, racing under their own names.
 2. Press **Auto Play** to run the race, or **Advance Lap** to go one lap at a time. Auto-play pauses when a player car runs low on tires or fuel and offers **Pit & continue**; turn on **Auto-pit** to have it pit for you without stopping, and **Auto-strategy** to have it pick the push level every lap. **Advance Lap x10** and **Skip to Final Lap** move faster.
 3. On the right, **Play** has the car controls, **Log** lists everything that has happened, and **Brief** sums up the race and each car's plan.
 4. Manage each car from its control card:

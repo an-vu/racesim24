@@ -1,6 +1,35 @@
-""" Module providing driver names, mixed from racing legends and pop culture icons """
+""" Module providing driver names: the real drivers the AI cars are, and names for the
+players mixed from racing legends and pop culture icons """
 
 import random
+
+# The AI cars are real drivers: the 2024 NASCAR Cup season's numbers are in ai_car_info.csv
+# under these codes, and they race under their own names.
+REAL_DRIVERS = {
+    "HAM": "Denny Hamlin",
+    "TRU": "Martin Truex Jr.",
+    "BYR": "William Byron",
+    "BEL": "Christopher Bell",
+    "LAR": "Kyle Larson",
+    "BLA": "Ryan Blaney",
+    "RED": "Tyler Reddick",
+    "GIB": "Ty Gibbs",
+    "ELL": "Chase Elliott",
+    "LOG": "Joey Logano",
+    "BUE": "Chris Buescher",
+    "CHA": "Ross Chastain",
+    "KES": "Brad Keselowski",
+    "NEM": "John Hunter Nemechek",
+}
+
+# Not part of a surname
+SUFFIXES = {"jr", "jr.", "sr", "sr.", "ii", "iii"}
+
+
+def surname(name):
+    """A driver's last name: "Martin Truex Jr." is Truex, "Lara Hunt" is Hunt, "Senna" is Senna."""
+    words = [word for word in name.split() if word.lower() not in SUFFIXES] or name.split()
+    return words[-1] if words else name
 
 # 50 legends from every kind of racing: (first name, last name, known for)
 LEGENDS = [
@@ -273,9 +302,9 @@ LAST_NAMES = _unique([last for _, last, _ in LEGENDS + ICONS])
 
 def random_names(count, rng=random, taken=()):
     """
-    Makes up driver names by pairing any first name with any last name, from the racing
-    legends and the pop culture icons alike. Now and then the two match and a real legend
-    (or Dominic Toretto) joins the race.
+    Makes up names for the players by pairing any first name with any last name, from the
+    racing legends and the pop culture icons alike. Now and then the two match and a real
+    legend (or Dominic Toretto) joins the race.
 
     Args:
         count (int): How many names to make.

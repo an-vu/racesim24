@@ -2527,7 +2527,7 @@ p {
 }
 
 /* ==========================================================================
-   Right side tabs: Play, Log, Brief. The same switch as the log's All / Mine /
+   Right side tabs: Play, Radio, Brief. The same switch as the radio's All / Team /
    Control filter (.mini-switch): a recessed track, evenly split, with the
    chosen option lit. This one floats under the panels, not inside a window,
    so its track is laid over the windows' glass (see .card) to come out the
@@ -2588,7 +2588,7 @@ p {
     padding: 20px;
 }
 
-/* The log's title, with its All / Mine / Control filter across the window under it */
+/* The radio's title, with its All / Team / Control filter across the window under it */
 .log-header {
     margin-bottom: 10px;
 }
@@ -2606,7 +2606,7 @@ p {
     text-align: center;
 }
 
-/* Small All / Mine switch */
+/* Small All / Team switch */
 .mini-switch {
     display: flex;
     gap: 2px;

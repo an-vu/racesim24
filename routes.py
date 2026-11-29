@@ -8,7 +8,7 @@ from backend.car import Car
 from backend.car_ai import AI
 from backend.race import Race, restart
 from backend.tracks import TRACKS, TRACK_IDS, pick_race_day
-from backend.names import FIRST_NAMES, LAST_NAMES, random_names
+from backend.names import FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, random_names
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 AI_CAR_INFO = os.path.join(BASE_DIR, "ai_car_info.csv")
@@ -103,15 +103,15 @@ def initialize_race():
     race.set_track(pick_race_day(track_id=track_id, lap_count=race.lap_count))
 
     cars = []
-    # Load AI cars from CSV: car numbers and skill ratings. Each race gives the AI
-    # drivers fresh names mixed from racing legends, instead of the CSV's name codes.
+    # Load AI cars from CSV: real drivers' car numbers and skill ratings. They race under
+    # their own names (the CSV has a short code for each; backend.names has the name).
     with open(AI_CAR_INFO, mode="r", encoding="utf-8-sig") as file:
         reader = csv.reader(file)
         next(reader)
         rows = list(reader)
-    ai_names = random_names(len(rows), taken={player1_name, player2_name})
-    for row, name in zip(rows, ai_names):
-        # Columns: name code (unused), number, fast lap time, passing, defending
+    for row in rows:
+        # Columns: name code, number, fast lap time, passing, defending
+        name = REAL_DRIVERS.get(row[0], row[0])
         number = int(row[1])
         random_adjustment = random.randint(1, 30) / 1000
         fast_lap_time = float(row[2]) + random_adjustment

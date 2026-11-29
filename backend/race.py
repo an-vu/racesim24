@@ -5,6 +5,7 @@ import random
 from collections import Counter
 from backend.car import FORCED_PIT_PENALTY, PIT_STOP_TIME, SC_PIT_TIME
 from backend.car_ai import AI
+from backend.names import surname
 from backend.radio import (CHANCE, TRACK_LINES, WEATHER_TALK, WEATHER_WORDS, messages_this_lap, radio_exchange,
                            radio_line, weather_change, winner_line)
 from backend import weather as weather_rules
@@ -691,7 +692,7 @@ class Race:
     @staticmethod
     def tag(car):
         """A car as race control writes it: CAR 22 (MOSS)."""
-        return f"CAR {car.number} ({car.name.split()[-1].upper()})"
+        return f"CAR {car.number} ({surname(car.name).upper()})"
 
     def set_caution(self, on):
         """Puts every car behind the safety car, or lets them race again."""
