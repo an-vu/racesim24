@@ -102,6 +102,24 @@ TEAM_LINES = {
         ("calm", "Tank says {laps} laps. I'd rather not find out if it's lying."),
         ("sad", "{laps} laps of fuel left, {driver}. Please don't make me push the car back."),
     ]),
+    # NASCAR: the end of a stage, and where the car finished it ({stage}, {place}, {points})
+    "team_stage": ("strategist", [
+        ("happy", "End of stage {stage}, {driver}. P{place}, that's {points} points. Pit this time by."),
+        ("calm", "Stage {stage} done. We were P{place}: {points} points. Four tires and fuel under the yellow."),
+        ("happy", "P{place} at the end of stage {stage}. {points} stage points banked. Good work."),
+        ("sad", "Stage {stage} over and we're P{place}, {driver}. Nothing for that one. Next stage."),
+        ("angry", "P{place} for stage {stage}. Not where we want to be. Use the stop, get the spots back."),
+        ("funny", "Stage {stage}: P{place}, {points} points. I've written it down. In pen."),
+    ]),
+    # Formula 1: the race still needs a second compound from this car ({laps} laps to go)
+    "team_compound": ("strategist", [
+        ("calm", "{driver}, reminder: we still have to run a second compound. {laps} laps to go. We'll do it at the stop."),
+        ("calm", "We haven't used a second compound yet, {driver}. That has to happen before the flag."),
+        ("angry", "{laps} laps left and one compound on the sheet, {driver}. We stop, or we take the penalty. We stop."),
+        ("funny", "Rules say two compounds, {driver}. I've checked. Twice. They haven't changed."),
+        ("calm", "Box for the other tires before the end, {driver}. It's not optional."),
+        ("sad", "We're the only ones who haven't stopped for a second set, {driver}. Let's fix that."),
+    ]),
     # Catching the car ahead
     "team_push": ("boss", [
         ("happy", "{rival} is {gap} ahead and you're quicker, {driver}. {laps} laps and he's yours."),

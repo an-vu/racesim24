@@ -386,7 +386,7 @@ def test_team_voices_and_odd_events():
 
     # every line fills in with what the race gives it, every situation has a chance, and the events fit real tracks
     fields = dict(driver="Hunt", rival="Larson", gap="1.2", laps=4, places=3, place=5, loss=24, grip=68, lost=32,
-                  surface="wet", tires=11, togo=5, start=9)
+                  surface="wet", tires=11, togo=5, start=9, stage=1, points=8)
     assert set(TEAM_LINES) <= set(CHANCE) and "odd_event" in CHANCE
     for situation, (role, lines) in TEAM_LINES.items():
         assert role in ROLE_NAMES and len(lines) >= 4
@@ -426,7 +426,9 @@ def test_feed_follows_the_race():
     fields = dict(leader="Larson", driver="Hunt", rival="Hamlin", track="Monza", place=3, togo=5, lap=40, laps=267, temp=81,
                   wind=12, grip=68, surface="wet", gap="1.2", best="30.391", bestby="Gibbs", p1="Senna", p2="Hunt",
                   team="Hendrick Motorsports", home="Elk Grove, California", wins=6, rank=6, series="the Cup Series",
-                  finish=12.9, led="1,700 laps led", pit=40, scpit=24, penalty=80)
+                  finish=12.9, led="1,700 laps led", pit=40, scpit=24, penalty=80,
+                  city="Monza", sky="sunshine", Sky="Sunshine", time="2:00 pm", daypart="afternoon", Daypart="Afternoon",
+                  humid=50, high=81, low=60, stage=1)
     assert set(BOOTH_LINES) | set(POSTS) <= set(FEED_CHANCE)
     for situation, lines in BOOTH_LINES.items():
         assert all(voice in BOOTH and "{" not in text.format(**fields) for voice, text in lines), situation

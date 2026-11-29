@@ -1647,6 +1647,8 @@ CHANCE = {
     "team_box": 0.85,
     "team_tires": 0.85,
     "team_fuel": 0.85,
+    "team_compound": 0.9,
+    "team_stage": 1.0,
     "team_window": 0.7,
     "team_final": 0.8,
     "team_start": 0.6,
@@ -1718,7 +1720,7 @@ def _fill(text, fields):
     values = {"name": "", "rival": "that idiot", "victim": "that idiot", "places": "Three",
               "place": "10", "a": "that idiot", "b": "that idiot", "track": "this track", "margin": "0.1",
               "weather": "bad weather", "driver": "mate", "gap": "0.5", "laps": "5", "loss": "24", "grip": "70",
-              "lost": "30", "surface": "wet", "tires": "15", "togo": "5", "start": "10"}
+              "lost": "30", "surface": "wet", "tires": "15", "togo": "5", "start": "10", "stage": "1", "points": "0"}
     values.update({key: value for key, value in fields.items() if value is not None})
     return text.format(**values)
 

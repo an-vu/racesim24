@@ -30,8 +30,12 @@ class AI(car.Car):
         """
 
         super().__init__(name, number, fast_lap_time, passing, defending, race_state, ai_or_player)
-        self.tire_life_threshold = 10  # Tire life (percent) below which the AI pits
+        self.tire_life_threshold = car.WORN  # Tire life (percent) below which the AI pits
         self.fuel_threshold = 5  # Fuel level (percent) below which the AI pits
+        if self.compound:
+            # the teams split their starts: most on mediums, some on softs, a few on hards
+            self.compound = random.choices(list(car.COMPOUNDS), weights=(3, 5, 2))[0]
+            self.compounds_used = [self.compound]
         self.strategy = self.choose_strat(race_state.lap_count)
         self.push_level = self.strategy[-1]  # Get the push level from the strategy
         self.push_tire = self.push_level  # Drive at the strategy's push level from lap one
@@ -64,7 +68,7 @@ class AI(car.Car):
         stints_with_x_lap = laps_to_go - (laps_per_stint * stints)
         fall_off_to_add = (tire_falloff * laps_per_stint) * stints_with_x_lap
         init_lap_time_to_add = base_lap_time * stints_with_x_lap
-        total_pit_time = 40 * stops
+        total_pit_time = self.pit_time * stops
         total_track_time = (laps_per_stint * base_lap_time) * stints + (sum(range(laps_per_stint-1)) * tire_falloff) * stints + fall_off_to_add + init_lap_time_to_add + total_pit_time
         avg_lap_time_for_strat = total_track_time / laps_to_go
         push_avalible = (100 - (laps_per_stint * wear_percent)) / wear_percent
@@ -82,12 +86,13 @@ class AI(car.Car):
         """
 
         # One candidate strategy per push level, using the same numbers the cars drive with
-        fuel_laps = math.floor((100 - self.fuel_threshold) / car.FUEL_PER_LAP)
+        fuel_laps = math.floor((100 - self.fuel_threshold) / self.fuel_per_lap) if self.refuel else laps_to_go
         strats = []
         for push, level in car.PUSH_LEVELS.items():
-            tire_laps = math.floor((100 - self.tire_life_threshold) / level.wear)
-            laps_able = min(tire_laps, fuel_laps)
-            strats.append(self.calc_strat(laps_to_go, laps_able, 30.5 + level.pace, level.falloff, level.wear, push))
+            tire_laps = math.floor((100 - self.tire_life_threshold) / self.wear(push))
+            laps_able = max(1, min(tire_laps, fuel_laps))
+            strats.append(self.calc_strat(laps_to_go, laps_able, 30.5 + level.pace + self.compound_pace(),
+                                          self.falloff(push), self.wear(push), push))
         strats.sort(key=lambda x: x[0])
         random_number = random.randint(1,100)
         if strats[1][0] - strats[0][0] < 2:
@@ -103,18 +108,34 @@ class AI(car.Car):
         else:
             return strats[0]
 
-    def check_pit_stop(self):
+    def check_pit_stop(self, laps_to_go=None, need_another=False):
         """
-        Checks whether the AI car needs to pit based on tire life and fuel levels.
-        Calls the pit_stop() method if conditions are met.
+        Pits when the tires or the fuel are nearly gone; behind the safety car, when a cheap
+        stop for half-worn tires (or for the second compound the rules ask for) will help;
+        and with a few laps left, to run the second compound if it still hasn't.
+
+        Args:
+            laps_to_go (int, optional): Laps still to run, the coming one included.
+            need_another (bool): The rules still need this car to run a second compound.
 
         Returns:
             bool: True if the car pitted.
         """
-        if self.tire_life < self.tire_life_threshold or self.fuel_level < self.fuel_threshold:
-            self.pit_stop()
-            return True
-        return False
+        low_fuel = self.refuel and self.fuel_level < self.fuel_threshold
+        due = self.tire_life < self.tire_life_threshold or low_fuel
+        if laps_to_go is not None and not due:
+            # a stop that has to come anyway costs less now: take it if what's on the car won't reach the flag
+            tire_laps, fuel_laps, _ = self.laps_left()
+            short = min(tire_laps, fuel_laps if self.refuel else tire_laps) < laps_to_go
+            cheap = self.caution and laps_to_go > 8 and (need_another or (short and self.tire_life < 60))
+            last_chance = need_another and laps_to_go <= max(3, (100 - car.WORN) / self.wear(3, "S") * 0.6)
+            due = cheap or last_chance
+        if not due:
+            return False
+        self.pit_stop(self.choose_compound(laps_to_go or 0, need_another))
+        if laps_to_go:
+            self.strategy = self.choose_strat(laps_to_go)   # a new plan for the tires now on the car
+        return True
 
     def race_lap(self):
         """

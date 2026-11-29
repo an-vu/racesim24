@@ -1383,6 +1383,13 @@ const COLUMNS = {
         numeric: true,
         render(cell, car) {
             cell.textContent = `${car.tire_life.toFixed(0)}%`;
+            if (car.compound) {
+                const dot = document.createElement('span');
+                dot.className = 'compound-letter';
+                dot.dataset.compound = car.compound;
+                dot.textContent = car.compound;
+                cell.prepend(dot);
+            }
             cell.className = `num timing ${healthClass(car.tire_life, 50, 25)}`;
         }
     },
@@ -2011,6 +2018,55 @@ function createGlobe(canvas, earthCanvas, hit, markers, onPick) {
 // Setup page (setup.html)
 // ---------------------------------------------------------------------------
 
+// ---- Leaderboard: every AI driver over every race finished on this machine ----
+// On the finished board (with the race just run: its drivers lit, the players' scores set in
+// among them) and on the home screen (no race: just the standings).
+function renderBoard(board, data, ids = { note: 'board-note', body: 'board-body' }) {
+    const here = new Set(data ? data.cars.map(car => car.name) : []);
+    const best = board.drivers[0];
+    // The number to beat: the most points a race anyone has averaged. What each player
+    // scored in this race goes in among the drivers, where it would rank.
+    const scored = !data ? [] : data.cars.map((car, index) => ({ car, points: (board.points || [])[index] || 0 }))
+        .filter(({ car }) => isPlayer(car)).sort((a, b) => a.car.ai_or_player - b.car.ai_or_player);
+    const note = document.getElementById(ids.note);
+    if (!board.races || !best) {
+        note.textContent = 'No finished races yet. Every race you finish is added here.';
+    } else if (!data) {
+        note.replaceChildren('The number to beat: ', el('b', '', `${best.per_race.toFixed(1)} points a race`), `, by ${best.name}. `,
+            `${board.races} race${board.races === 1 ? '' : 's'} so far.`);
+    } else {
+        note.replaceChildren('The number to beat: ', el('b', '', `${best.per_race.toFixed(1)} points a race`), `, by ${best.name}. `,
+            scored.map(({ car, points }) => `${car.name} scored ${points}${points > best.per_race ? ' and beat it' : ''}`).join(', ')
+                + (scored.length ? ' in this race.' : ''));
+    }
+    const rows = board.drivers.map((driver, index) => {
+        const row = el('tr', here.has(driver.name) ? 'is-here' : '');
+        row.title = `${driver.name} · ${driver.series} · best finish P${driver.best}`;
+        // the rank, and how it moved in the last race: up in green, down in red, or new
+        const rank = el('td', 'board-rank', index + 1);
+        if (board.races > 1 && driver.moved !== undefined) {
+            const moved = driver.moved;
+            rank.append(el('span', `board-move ${moved === null ? 'is-new' : moved > 0 ? 'is-up' : moved < 0 ? 'is-down' : ''}`,
+                moved === null ? 'new' : moved > 0 ? `▲${moved}` : moved < 0 ? `▼${-moved}` : '·'));
+        }
+        row.append(rank, el('td', '', `${driver.flag ? `${driver.flag} ` : ''}${driver.name}`),
+            el('td', 'num', driver.races), el('td', 'num', driver.wins), el('td', 'num', driver.podiums),
+            el('td', 'num', driver.average.toFixed(1)), el('td', 'num', driver.points), el('td', 'num board-score', driver.per_race.toFixed(1)));
+        return { row, score: driver.per_race };
+    });
+    scored.forEach(({ car, points }) => {
+        const place = data.cars.indexOf(car) + 1;
+        const row = el('tr', `is-you player-${car.ai_or_player}`);
+        row.title = `${car.name}: this race only`;
+        row.append(el('td', '', '·'), el('td', '', `${car.flag ? `${car.flag} ` : ''}${car.name} · this race`), el('td', 'num', 1),
+            el('td', 'num', place === 1 ? 1 : 0), el('td', 'num', place <= 3 ? 1 : 0), el('td', 'num', place.toFixed(1)),
+            el('td', 'num', points), el('td', 'num board-score', points.toFixed(1)));
+        const at = rows.findIndex(other => other.score < points);
+        rows.splice(at === -1 ? rows.length : at, 0, { row, score: points });
+    });
+    document.getElementById(ids.body).replaceChildren(...rows.map(({ row }) => row));
+}
+
 function initializeSetupPage() {
     // The sky behind the setup page is the one outside right now
     const now = new Date();
@@ -2232,6 +2288,7 @@ function initializeSetupPage() {
     }
     modeOptions.forEach(option => option.addEventListener('click', () => {
         showSettings(false);
+        showHomeBoard(false);
         chooseMode(option.dataset.mode);
     }));
     chooseMode(localStorage.getItem('mode'));
@@ -2239,13 +2296,33 @@ function initializeSetupPage() {
     // Settings: the gear at the end of the mode switch puts them in the track picker's place.
     // They are the dashboard's own switches (kept in the browser), set here before the race.
     const settingsButton = document.getElementById('settings-button');
+    const boardButton = document.getElementById('board-button');
+    // Settings and the leaderboard each take the track picker's place; one at a time
+    const covering = () => [settingsButton, boardButton].some(button => button && button.getAttribute('aria-pressed') === 'true');
+    function cover() {
+        settingsButton.closest('.mode-switch').classList.toggle('shows-settings', covering());   // the mode isn't lit meanwhile
+        document.getElementById('picker-stack').classList.toggle('shows-settings', covering());
+    }
     function showSettings(on) {
+        if (on) showHomeBoard(false);
         settingsButton.setAttribute('aria-pressed', String(on));
-        settingsButton.closest('.mode-switch').classList.toggle('shows-settings', on);   // the mode isn't lit meanwhile
         document.getElementById('settings-card').hidden = !on;
-        document.getElementById('picker-stack').classList.toggle('shows-settings', on);
+        cover();
+    }
+    function showHomeBoard(on) {
+        if (!boardButton) return;   // a page from before the leaderboard was here
+        if (on) showSettings(false);
+        boardButton.setAttribute('aria-pressed', String(on));
+        document.getElementById('home-board-card').hidden = !on;
+        cover();
+        if (on) {
+            getJSON('/api/leaderboard')
+                .then(board => renderBoard(board, null, { note: 'home-board-note', body: 'home-board-body' }))
+                .catch(() => { document.getElementById('home-board-note').textContent = "Couldn't load the leaderboard."; });
+        }
     }
     settingsButton.addEventListener('click', () => showSettings(settingsButton.getAttribute('aria-pressed') !== 'true'));
+    boardButton?.addEventListener('click', () => showHomeBoard(boardButton.getAttribute('aria-pressed') !== 'true'));
     document.querySelectorAll('.setting .mini-switch').forEach(group => {
         // an on/off setting is kept as "true" or "false"; one with a default (the race length) as its value
         const now = () => group.dataset.default ? localStorage.getItem(group.dataset.setting) || group.dataset.default
@@ -2335,6 +2412,8 @@ function initializeHomePage() {
             radios: document.querySelectorAll(`input[name="strategy${slot}"]`),
             strategy: document.getElementById(`player-car-${slot}-strategy`),
             pitButton: document.getElementById(`player-car-${slot}-pit`),
+            compound: document.getElementById(`player-car-${slot}-compound`),
+            compoundSwitch: document.getElementById(`player-car-${slot}-compounds`),
             window: (root => ({
                 root,
                 bar: root.querySelector('.pit-window-bar'),
@@ -3897,8 +3976,11 @@ function initializeHomePage() {
             fitName(card.last, last);
             renderTires(card, car);
             renderPitWindow(card, car);
-            setMeter(card.fuelBar, card.fuelText, car.fuel_level, LOW_FUEL);
-            card.fuelLaps.textContent = `~${car.fuel_laps} laps`;
+            const data = raceData || {};
+            const refuel = !(data.rules && data.rules.refuel === false);
+            setMeter(card.fuelBar, card.fuelText, car.fuel_level, refuel ? LOW_FUEL : -1);   // no refuelling: never "low"
+            card.fuelLaps.textContent = refuel ? `~${car.fuel_laps} laps` : 'to the flag';
+            renderCompounds(card, car, data);
             card.radios.forEach(radio => {
                 radio.checked = Number(radio.value) === car.push_tire;
                 radio.disabled = Boolean(car.auto_strategy);
@@ -3987,6 +4069,51 @@ function initializeHomePage() {
             life: Math.max(0, Math.min(100, 100 - (100 - car.tire_life) * factor)),
             temp: base + (factor - 1) * 40 + Math.sin(car.tire_age * 1.7 + i * 2.1) * 1.5
         }));
+    }
+
+    // Formula 1's tires: the compound on the car, and the switch for the next set (Auto, S, M, H)
+    const COMPOUND_NAMES = { S: 'Soft', M: 'Medium', H: 'Hard' };
+    function renderCompounds(card, car, data) {
+        const has = Boolean(car.compound);
+        if (card.compound) {
+            card.compound.hidden = !has;
+            if (has) {
+                card.compound.textContent = car.compound;
+                card.compound.dataset.compound = car.compound;
+                card.compound.title = `${COMPOUND_NAMES[car.compound]}s` + (car.needs_compound ? ' · still to run a second compound' : '');
+                card.compound.classList.toggle('is-owed', Boolean(car.needs_compound && data.lap > data.lap_count * 0.5));
+            }
+        }
+        if (card.compoundSwitch) {
+            card.compoundSwitch.hidden = !has;
+            if (has) {
+                // on the grid the switch picks the tires to start on, so the one on the car is lit
+                const onGrid = data.lap === 1;
+                const picked = onGrid ? car.compound : (car.next_compound || '');
+                card.compoundSwitch.setAttribute('aria-label', onGrid ? 'Start on' : 'Next tires');
+                card.compoundSwitch.querySelectorAll('.mini-option').forEach(button => {
+                    button.setAttribute('aria-pressed', String(button.dataset.compound === picked));
+                    button.hidden = onGrid && button.dataset.compound === '';
+                });
+            }
+        }
+    }
+
+    // NASCAR's stages: which one is being run and where it ends, and who won the ones already run
+    function stageText(data) {
+        const stages = data.stages;
+        const total = stages.ends.length + 1;
+        const now = stages.now > stages.ends.length
+            ? `Final stage · to the flag`
+            : `${stages.now} of ${total} · ends lap ${stages.ends_on}`;
+        const won = (stages.winners || []).map(stage => `S${stage.stage} ${stage.name.split(' ').pop()}`);
+        return won.length ? `${now} · ${won.join(', ')}` : now;
+    }
+
+    function compoundText(car) {
+        if (!car.compound) return '';
+        const used = (car.compounds_used || []).join(' → ');
+        return car.needs_compound ? `${used} only · a second still to run` : used;
     }
 
     function renderTires(card, car) {
@@ -4205,13 +4332,14 @@ function initializeHomePage() {
             briefRow('Weather', `${weather.condition}, ${weather.temperature}° · ${weather.surface}`, weather.extreme ? 'is-red' : weather.pace ? 'is-cyan' : ''),
             ...(weather.pace ? [briefRow('Conditions', `+${(weather.pace * (data.scale || 1)).toFixed(1)}s a lap · tires ×${weather.wear.toFixed(2)} · crashes ×${weather.crash.toFixed(1)}`, weather.extreme ? 'is-red' : 'is-yellow')] : []),
             briefRow('Lap', `${Math.min(data.lap, data.lap_count)} / ${data.lap_count} · ${lapsToGo} to go`),
+            ...(data.stages ? [briefRow('Stage', stageText(data), 'is-yellow')] : []),
             briefRow('Track time', `${document.getElementById('clock-time').dataset.time || '--:--'} · ${document.getElementById('clock-phase').textContent}`, 'is-yellow'),
             briefRow('Flag', flag),
             briefRow('Leader', data.cars[0].name),
             briefRow('Fastest lap', fastest ? `${lapText(fastest.time)} · ${fastest.name}` : '--', fastest ? 'is-purple' : ''),
             briefRow('Crashes', String(events.filter(event => event.kind === 'crash').length), 'is-red'),
             briefRow('Safety cars', String(events.filter(event => event.code === 'sc_out').length) + (data.safety_car ? ` · out, ${data.safety_car} lap${data.safety_car > 1 ? 's' : ''} left` : ''), 'is-yellow'),
-            briefRow('Pit stops', String(events.filter(event => event.kind === 'pit' || event.kind === 'penalty').length), 'is-blue')
+            briefRow('Pit stops', String(events.filter(event => event.kind === 'pit' || (event.kind === 'penalty' && !event.compound)).length), 'is-blue')
         );
 
         const sections = [race];
@@ -4236,11 +4364,17 @@ function initializeHomePage() {
                     heading,
                     briefRow('Gap', place === 1 ? 'Leader' : `+${gapText(gapOf(car))}`, place === 1 ? 'is-green' : ''),
                     briefRow('Stops made', String(car.stops), 'is-blue'),
+                    ...(data.stages ? [briefRow('Stage points', String(car.stage_points || 0), car.stage_points ? 'is-green' : '')] : []),
+                    ...(data.mode === 'endurance' && car.stint_time !== undefined
+                        ? [briefRow('Stint', `${raceText(car.stint_time).replace(/\.\d$/, '')} in the car`, car.stint_time > 2 * 3600 ? 'is-yellow' : '')] : []),
                     briefRow('Best lap', car.best_lap ? lapText(car.best_lap) : '--', 'is-green'),
                     briefRow('Last lap', car.last_lap ? lapText(car.last_lap) : '--', lapColor(car, fastest)),
                     briefRow('Push', `Level ${car.push_tire}`),
                     briefRow('Tires', `${car.tire_life.toFixed(0)}% · ~${car.tire_laps} laps`, healthClass(car.tire_life, 50, 25)),
-                    briefRow('Fuel', `${car.fuel_level.toFixed(0)}% · ~${car.fuel_laps} laps`, healthClass(car.fuel_level, 40, 15)),
+                    ...(car.compound ? [briefRow('Compounds', compoundText(car), car.needs_compound ? 'is-yellow' : 'is-green')] : []),
+                    data.rules && data.rules.refuel === false
+                        ? briefRow('Fuel', `${car.fuel_level.toFixed(0)}% · no refuelling`)
+                        : briefRow('Fuel', `${car.fuel_level.toFixed(0)}% · ~${car.fuel_laps} laps`, healthClass(car.fuel_level, 40, 15)),
                     briefRow('Plan', plan[0], plan[1])
                 );
                 sections.push(section);
@@ -4448,7 +4582,7 @@ function initializeHomePage() {
 
         // The players' pit stops, as dots on their lines
         const entryAt = new Map(trace.laps.map(entry => [entry.lap, entry]));
-        events.filter(event => (event.kind === 'pit' || event.kind === 'penalty') && event.player).forEach(event => {
+        events.filter(event => (event.kind === 'pit' || (event.kind === 'penalty' && !event.compound)) && event.player).forEach(event => {
             const car = cars.find(c => c.number === event.car);
             const entry = entryAt.get(event.lap);
             if (!car || !entry || entry.gaps[car.number] === undefined) return;
@@ -4661,8 +4795,9 @@ function initializeHomePage() {
             if (!car) {
                 return;
             }
-            const canFinish = Math.min(car.tire_laps, car.fuel_laps) >= lapsToGo;
-            [['tire', car.tire_life, LOW_TIRE, 'tires'], ['fuel', car.fuel_level, LOW_FUEL, 'fuel']]
+            const refuel = !(raceData && raceData.rules && raceData.rules.refuel === false);
+            const canFinish = Math.min(car.tire_laps, refuel ? car.fuel_laps : Infinity) >= lapsToGo;
+            [['tire', car.tire_life, LOW_TIRE, 'tires'], ...(refuel ? [['fuel', car.fuel_level, LOW_FUEL, 'fuel']] : [])]
                 .forEach(([kind, value, limit, label]) => {
                     const key = `${car.number}-${kind}`;
                     if (value > limit) {
@@ -4762,6 +4897,16 @@ function initializeHomePage() {
         card.avatar.style.backgroundImage = profileUrl(image);
         card.pitButton.addEventListener('click', () => pit(card));
         card.radios.forEach(radio => radio.addEventListener('change', () => setStrategy(card, radio.value)));
+        if (card.compoundSwitch) {
+            card.compoundSwitch.querySelectorAll('.mini-option').forEach(button => button.addEventListener('click', async () => {
+                try {
+                    await postJSON('/api/race/tires', { number: card.number, compound: button.dataset.compound || null });
+                    await refresh();
+                } catch (error) {
+                    console.error(`Error picking tires for car #${card.number}:`, error);
+                }
+            }));
+        }
     });
 
     showAutoPit();
@@ -5004,6 +5149,16 @@ function initializeEndPage() {
                 return card;
             }));
         }
+        // one column more where the mode has something to show: the compounds run, or the stage points
+        const extra = data.stages ? { head: 'Stage', title: 'Stage points' }
+            : data.rules && data.rules.compounds ? { head: 'Tires', title: 'The compounds each car ran' } : null;
+        const headRow = document.querySelector('#stats-body')?.closest('table')?.querySelector('thead tr');
+        headRow?.querySelector('.stats-extra')?.remove();
+        if (extra && headRow) {
+            const th = el('th', 'num stats-extra', extra.head);
+            th.title = extra.title;
+            headRow.append(th);
+        }
         document.getElementById('stats-body').replaceChildren(...data.cars.map((car, index) => {
             const place = index + 1;
             const moved = car.grid ? car.grid - place : 0;
@@ -5012,53 +5167,22 @@ function initializeEndPage() {
             const best = el('td', `num${car.number === fastest ? ' is-purple' : ''}`, car.best_lap ? lapText(car.best_lap) : '--');
             row.append(el('td', '', place), el('td', '', `${car.flag ? `${car.flag} ` : ''}${car.name}`), el('td', 'num', car.grid || '--'), change,
                 el('td', 'num', car.laps_led || '·'), el('td', 'num', car.stops), best);
+            if (extra && data.stages) {
+                row.append(el('td', 'num', car.stage_points || '·'));
+            } else if (extra) {
+                const tires = el('td', `num${car.compound_penalty ? ' is-down' : ''}`);
+                (car.compounds_used || []).forEach(name => {
+                    const letter = el('span', 'compound-letter', name);
+                    letter.dataset.compound = name;
+                    tires.append(letter);
+                });
+                if (car.compound_penalty) tires.title = 'One compound only: penalised at the flag';
+                row.append(tires);
+            }
             return row;
         }));
     }
 
-    // ---- Leaderboard: every AI driver over every race finished on this machine ----
-    function renderBoard(board, data) {
-        const here = new Set(data.cars.map(car => car.name));
-        const best = board.drivers[0];
-        // The number to beat: the most points a race anyone has averaged. What each player
-        // scored in this race goes in among the drivers, where it would rank.
-        const scored = data.cars.map((car, index) => ({ car, points: (board.points || [])[index] || 0 })).filter(({ car }) => isPlayer(car))
-            .sort((a, b) => a.car.ai_or_player - b.car.ai_or_player);
-        const note = document.getElementById('board-note');
-        if (!board.races || !best) {
-            note.textContent = 'No finished races yet.';
-        } else {
-            note.replaceChildren('The number to beat: ', el('b', '', `${best.per_race.toFixed(1)} points a race`), `, by ${best.name}. `,
-                scored.map(({ car, points }) => `${car.name} scored ${points}${points > best.per_race ? ' and beat it' : ''}`).join(', ')
-                    + (scored.length ? ' in this race.' : ''));
-        }
-        const rows = board.drivers.map((driver, index) => {
-            const row = el('tr', here.has(driver.name) ? 'is-here' : '');
-            row.title = `${driver.name} · ${driver.series} · best finish P${driver.best}`;
-            // the rank, and how it moved in the last race: up in green, down in red, or new
-            const rank = el('td', 'board-rank', index + 1);
-            if (board.races > 1 && driver.moved !== undefined) {
-                const moved = driver.moved;
-                rank.append(el('span', `board-move ${moved === null ? 'is-new' : moved > 0 ? 'is-up' : moved < 0 ? 'is-down' : ''}`,
-                    moved === null ? 'new' : moved > 0 ? `▲${moved}` : moved < 0 ? `▼${-moved}` : '·'));
-            }
-            row.append(rank, el('td', '', `${driver.flag ? `${driver.flag} ` : ''}${driver.name}`),
-                el('td', 'num', driver.races), el('td', 'num', driver.wins), el('td', 'num', driver.podiums),
-                el('td', 'num', driver.average.toFixed(1)), el('td', 'num', driver.points), el('td', 'num board-score', driver.per_race.toFixed(1)));
-            return { row, score: driver.per_race };
-        });
-        scored.forEach(({ car, points }) => {
-            const place = data.cars.indexOf(car) + 1;
-            const row = el('tr', `is-you player-${car.ai_or_player}`);
-            row.title = `${car.name}: this race only`;
-            row.append(el('td', '', '·'), el('td', '', `${car.flag ? `${car.flag} ` : ''}${car.name} · this race`), el('td', 'num', 1),
-                el('td', 'num', place === 1 ? 1 : 0), el('td', 'num', place <= 3 ? 1 : 0), el('td', 'num', place.toFixed(1)),
-                el('td', 'num', points), el('td', 'num board-score', points.toFixed(1)));
-            const at = rows.findIndex(other => other.score < points);
-            rows.splice(at === -1 ? rows.length : at, 0, { row, score: points });
-        });
-        document.getElementById('board-body').replaceChildren(...rows.map(({ row }) => row));
-    }
     // The four views: Results stays in place (unseen) under the others, so the board keeps its size
     const endViews = { results: 'end-results', story: 'end-story', numbers: 'end-numbers', board: 'end-board' };
     const viewTabs = [...document.querySelectorAll('.end-switch .mini-option')];

@@ -984,6 +984,42 @@ p {
     display: none;
 }
 
+/* The leaderboard on the home screen, in the same place: the table scrolls, its header stays */
+.home-board-card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.home-board-card[hidden] {
+    display: none;
+}
+
+.home-board-card .card-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.home-board-card .board-note {
+    margin: 0;
+}
+
+.home-board-scroll {
+    flex: 1;
+    min-height: 0;
+    margin-top: 8px;
+    overflow-y: auto;
+}
+
+/* the trophy doesn't turn like the gear */
+.mode-trophy[aria-pressed="true"] {
+    transform: none;
+}
+
 .setting {
     display: flex;
     align-items: center;
@@ -1604,6 +1640,11 @@ p {
     margin: 6px 0 2px;
 }
 
+/* with a compound badge beside the tire figure, the car drawing gives up a little width */
+.tire-panel:has(.compound-badge:not([hidden])) {
+    grid-template-columns: 72px minmax(0, 1fr);
+}
+
 .tire-car {
     display: block;
     width: 88px;
@@ -1688,6 +1729,86 @@ p {
     text-align: right;
     white-space: nowrap;
     text-overflow: ellipsis;
+}
+
+/* Formula 1's compounds, in the colors the tires wear: soft red, medium yellow, hard white */
+:root {
+    --compound-S: #ff453a;
+    --compound-M: #ffd60a;
+    --compound-H: #f2f2f7;
+}
+
+.tire-value-wrap {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+}
+
+.compound-badge {
+    display: inline-grid;
+    place-items: center;
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid var(--compound, var(--text-2));
+    border-radius: 50%;
+    color: var(--compound, var(--text-2));
+    font-size: 7.5px;
+    font-weight: 800;
+    line-height: 1;
+    align-self: center;
+}
+
+.compound-badge[hidden] { display: none; }
+.compound-badge.is-owed { box-shadow: 0 0 0 2px rgba(255, 159, 10, 0.55); }
+[data-compound="S"] { --compound: var(--compound-S); }
+[data-compound="M"] { --compound: var(--compound-M); }
+[data-compound="H"] { --compound: var(--compound-H); }
+
+.compound-letter {
+    margin-right: 4px;
+    color: var(--compound);
+    font-weight: 800;
+}
+
+/* The tire switch beside the Pit button, in Formula 1 */
+.pit-actions {
+    display: flex;
+    flex-wrap: wrap;        /* in a narrow card the switch takes its own line over the button */
+    gap: 6px 8px;
+    align-items: stretch;
+}
+
+.pit-actions .compound-switch {
+    flex: 1 1 auto;
+    justify-content: space-between;
+}
+
+.pit-actions .compound-switch .mini-option {
+    flex: 1;
+    justify-content: center;
+}
+
+.pit-actions .btn-block {
+    flex: 1 1 150px;
+    min-width: 0;
+}
+
+.compound-switch[hidden] { display: none; }
+
+.compound-switch .mini-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 8px;
+}
+
+.compound-switch .mini-option[hidden] { display: none; }
+
+.compound-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--compound);
 }
 
 .tire-temp.is-cold     { color: #64d2ff; }
@@ -2798,6 +2919,10 @@ p {
 .map-views .mini-option {
     padding: 2px 9px;
     font-size: 11px;
+    white-space: nowrap;            /* a player's number and surname stay on one line */
+    max-width: 10.5em;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .map-views .player-1[aria-pressed="true"] { background: var(--player-1); color: #fff; }
@@ -3671,6 +3796,10 @@ p {
 
 .board-table .is-here td:nth-child(2) {
     font-weight: 700;
+}
+
+.board-table th:nth-child(-n+2) {
+    text-align: left;
 }
 
 /* How a driver's rank moved in the last race, beside the rank */

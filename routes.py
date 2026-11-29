@@ -4,14 +4,15 @@
 
 import csv, os, random, re
 from flask import Flask, render_template, jsonify, redirect, request, send_from_directory, url_for
-from backend.car import Car
+from backend.car import COMPOUNDS, Car
 from backend.car_ai import AI
 from backend.race import Race, restart
 from backend.tracks import TRACKS, TRACK_BY_ID, TRACK_IDS, pick_race_day
-from backend.modes import ENGINE_LAP, MODES, SANDBOX_CHOICES, SANDBOX_LAPS, lap_seconds, race_laps, setup_modes
+from backend.modes import (ENDURANCE_START, ENGINE_LAP, MODES, SANDBOX_CHOICES, SANDBOX_LAPS, lap_seconds, race_laps, rules,
+                           setup_modes)
 from backend.drivers import FICTIONAL, FICTION_CHANCE, REAL_NUMBERS, flag_and_age, headline, profile_of
 from backend import leaderboard
-from backend.names import F1_DRIVERS, FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, random_names
+from backend.names import F1_DRIVERS, FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, random_names, surname
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 AI_CAR_INFO = os.path.join(BASE_DIR, "ai_car_info.csv")
@@ -158,7 +159,11 @@ def initialize_race():
     race.mode = mode
     race.lap_count = race_laps(mode, TRACK_BY_ID[track_id], data.get("laps"))
     race.scale = lap_seconds(mode, TRACK_BY_ID[track_id]) / ENGINE_LAP      # a real lap here, against the engine's
+    race.set_rules(rules(mode, TRACK_BY_ID[track_id], race.lap_count, race.scale))   # pit loss, tires, fuel, compounds
     race.set_track(pick_race_day(track_id=track_id, lap_count=race.lap_count))
+    if mode == "endurance":
+        # six hours from the afternoon, so the race ends after dark
+        race.track["start_time"] = random.randrange(ENDURANCE_START[0], ENDURANCE_START[1] + 1, 15)
 
     # Each player's car number, flag and age, as picked on the setup page. A number has to be
     # free: two digits at most, not a real driver's, and not the other player's. Anything
@@ -234,6 +239,13 @@ def get_race_state():
             "stint_laps": stint_laps,
             "auto_strategy": car.auto_strategy,
             "tire_age": car.tire_age,
+            "compound": car.compound,                      # "S", "M" or "H" in a race with compounds, else None
+            "compounds_used": car.compounds_used,
+            "next_compound": car.next_compound,
+            "needs_compound": race.needs_compound(car),     # the rules still want a second compound from this car
+            "compound_penalty": getattr(car, "compound_penalty", False),
+            "stage_points": race.stage_points.get(car.number, 0),
+            "stint_time": real(car.total_race_time - car.stint_start),   # time in the car since the last stop
             "pit_window": race.pit_window(car) if not isinstance(car, AI) else None,
             "sectors": car.last_sectors and [real(time) for time in car.last_sectors],
             "best_sectors": [timed(time) for time in car.best_sectors]
@@ -262,6 +274,12 @@ def get_race_state():
                                                         "rate": fight[side]["rate"] and round(real(fight[side]["rate"]), 2)}
                                  for side in ("ahead", "behind")}} for fight in race.battles()],
         "pit_loss": round(real(race.pit_loss())),
+        # the race's rules: whether a stop refuels, and whether there are compounds to choose from
+        "rules": {"refuel": race.refuel, "compounds": race.compounds,
+                  "compound_rule": bool(race.compounds and not race.wet_seen)},
+        # NASCAR's stages: the laps the first two end on, the stage being run and where it ends, and who won each
+        "stages": {"ends": race.stages, "now": race.stage_now()[0], "ends_on": race.stage_now()[1],
+                   "winners": race.stage_winners} if race.stages else None,
         "feed": race.feed,
         "aftermath": race.aftermath,
         "awards": race.awards,
@@ -404,9 +422,40 @@ def pit_stop():
     if error:
         return error
 
-    car_to_pit.pit_stop()
-    race.log_event(race.lap, f"{car_to_pit.name} pitted", "pit", car_to_pit)
+    compound = data.get("compound")
+    if compound is not None and compound not in COMPOUNDS:
+        return jsonify({"error": f"compound must be one of {', '.join(COMPOUNDS)}"}), 400
+    if car_to_pit.compound and not (compound or car_to_pit.next_compound):
+        # nobody picked: the team fits what lasts to the flag, keeping to the two-compound rule
+        compound = car_to_pit.choose_compound(race.lap_count - race.lap + 1, race.needs_compound(car_to_pit))
+    car_to_pit.pit_stop(compound)
+    race.log_event(race.lap, f"{car_to_pit.name} pitted", "pit", car_to_pit,
+                   **({"compound": car_to_pit.compound} if car_to_pit.compound else {}))
     return jsonify({"message": f"Car {car_to_pit.number} pitted successfully"})
+
+@app.route('/api/race/tires', methods=['POST'])
+def pick_tires():
+    """
+    Picks a player car's tires, in a race with compounds. Body: {"number": 2, "compound": "H"},
+    or "compound": null to let the team pick. Before the start it changes the tires the car
+    starts on; after that, the ones it gets at its next stop.
+    """
+    data = request.get_json(silent=True) or {}
+    car, error = get_player_car(data)
+    if error:
+        return error
+    if not car.compound:
+        return jsonify({"error": "This race has no tire compounds"}), 409
+    compound = data.get("compound")
+    if compound is not None and compound not in COMPOUNDS:
+        return jsonify({"error": f"compound must be one of {', '.join(COMPOUNDS)}"}), 400
+    if race.lap == 1 and compound:          # still on the grid: change the tires it starts on
+        car.compound, car.compounds_used, car.next_compound = compound, [compound], None
+        car.strategy = car.choose_strat(race.lap_count) if isinstance(car, AI) else None
+        return jsonify({"message": f"Car {car.number} starts on {COMPOUNDS[compound].name}s", "compound": compound})
+    car.next_compound = compound
+    return jsonify({"message": f"Car {car.number} next tires: {COMPOUNDS[compound].name if compound else 'the team picks'}",
+                    "next_compound": compound})
 
 @app.route('/api/race/reset', methods=['POST'])
 def restart_race():
@@ -452,7 +501,7 @@ def home():
     if not race.cars:
         return redirect(url_for('setup'))
     players = sorted((car for car in race.cars if car.ai_or_player != 3), key=lambda car: car.ai_or_player)
-    return render_template('home.html', players=[(car.ai_or_player, car.number) for car in players])
+    return render_template('home.html', players=[(car.ai_or_player, car.number, surname(car.name)) for car in players])
 
 @app.route("/end", methods=['POST', 'GET'])
 def end_race():

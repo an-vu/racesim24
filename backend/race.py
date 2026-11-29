@@ -3,7 +3,8 @@
 import math
 import random
 from collections import Counter
-from backend.car import FORCED_PIT_PENALTY, PIT_STOP_TIME, SC_PIT_TIME
+from backend.car import FORCED_PIT_PENALTY, FUEL_PER_LAP, PIT_STOP_TIME, SC_PIT_TIME
+from backend.modes import STAGE_CAUTION_LAPS, STAGE_POINTS
 from backend.car_ai import AI
 from backend.names import surname
 from backend.drivers import profile_of
@@ -52,6 +53,12 @@ RECENT_POSTERS = 6     # a post isn't by any of the last this-many posters, when
 LIKES = {"star": (20_000, 900_000), "driver": (8_000, 300_000), "brand": (2_000, 90_000), "media": (400, 40_000),
          "fan": (9, 9_000)}
 WORN_TIRES = 15       # percent
+# The sky in words, for the feed (see Race.day_fields)
+SKY = {"Sunny": "sunshine", "Partly Cloudy": "sun and cloud", "Cloudy": "grey skies", "Rain": "rain", "Fog": "fog",
+       "Thunderstorm": "thunderstorms", "Downpour": "pouring rain", "Hail": "hail", "Typhoon": "typhoon winds",
+       "Snow": "snow", "Blizzard": "a blizzard", "Sandstorm": "blowing sand", "Heatwave": "blazing sun"}
+# Nothing quotes the race's length if something did in the last this-many things in the feed
+LAPS_EVERY = 12
 
 class Race:
     """
@@ -77,6 +84,9 @@ class Race:
         # The engine's arithmetic is tuned around a 30.5 second lap. A real lap at this track
         # is `scale` times that, and every time shown or spoken is in real seconds: see real().
         self.scale = 1.0
+        # The race's rules (see backend.modes.rules): what a stop costs in the engine's seconds,
+        # how fast tires and fuel go, refuelling, and tire compounds. Cars take them on when made.
+        self.set_rules({})
         self.standings = [] # sorted list of cars
         self.lap_data = {} # init dictionary for lap data
         self.starting_gaps = [i * 0.2 for i in range(16)]
@@ -122,6 +132,66 @@ class Race:
             **extra
         })
 
+    def set_rules(self, rules):
+        """Sets the race's rules (backend.modes.rules); anything left out is the engine's own."""
+        self.pit_time = rules.get("pit_time", PIT_STOP_TIME)
+        self.sc_pit_time = rules.get("sc_pit_time", SC_PIT_TIME)
+        self.penalty_time = rules.get("penalty_time", FORCED_PIT_PENALTY)
+        self.tire_factor = rules.get("tire_factor", 1.0)
+        self.fuel_per_lap = rules.get("fuel_per_lap", FUEL_PER_LAP)
+        self.refuel = rules.get("refuel", True)
+        self.compounds = rules.get("compounds", False)
+        self.wet_seen = False   # the track has been wet at some point: the two-compound rule is off
+        self.stages = list(rules.get("stages", []))   # NASCAR: the laps the first two stages end on
+        self.stage_points = Counter()                  # stage points scored, by car number
+        self.stage_winners = []                        # each stage ended so far: stage, lap, number, name
+
+    def stage_now(self, lap=None):
+        """The stage a lap is in (1, 2, or 3 for the final stage), and the lap it ends on; (None, None) without stages."""
+        if not self.stages:
+            return None, None
+        lap = self.lap if lap is None else lap
+        for number, end in enumerate(self.stages, start=1):
+            if lap <= end:
+                return number, end
+        return len(self.stages) + 1, self.lap_count
+
+    def end_stage(self, lap):
+        """
+        A NASCAR stage ends: the top ten score stage points (10 down to 1), race control says
+        who won it, and the field goes under caution for the stage break.
+        """
+        stage = self.stages.index(lap) + 1
+        order = sorted(self.cars, key=lambda car: car.total_race_time)
+        for car, points in zip(order, STAGE_POINTS):
+            self.stage_points[car.number] += points
+        winner = order[0]
+        self.stage_winners.append({"stage": stage, "lap": lap, "number": winner.number, "name": winner.name})
+        self.control(lap, f"END OF STAGE {stage} · {self.tag(winner)} WINS THE STAGE", "stage", winner)
+        already_out = self.safety_car > 0
+        self.safety_car = max(self.safety_car, STAGE_CAUTION_LAPS)
+        self.set_caution(True)
+        if not already_out:
+            self.control(lap, "CAUTION · STAGE BREAK", "sc_out")
+
+    def needs_compound(self, car):
+        """Whether the rules still need this car to run a second compound: a dry race with compounds."""
+        return bool(self.compounds and car.compound and not self.wet_seen and len(set(car.compounds_used)) < 2)
+
+    def check_compounds(self, lap):
+        """
+        At the flag in a race with compounds: a car that ran one compound only, in a race that
+        stayed dry, gets a time penalty (penalty_time), the way a forced stop does.
+        """
+        for car in self.cars:
+            if self.needs_compound(car):
+                car.total_race_time += self.penalty_time
+                car.compound_penalty = True
+                self.log_event(lap, f"{car.name} ran one compound only, {round(self.real(self.penalty_time))}s penalty",
+                               "penalty", car, compound=True)
+                self.control(lap, f"{self.tag(car)} · ONE TIRE COMPOUND ONLY · {round(self.real(self.penalty_time))}S PENALTY",
+                             "penalty", car)
+
     def set_track(self, track):
         """
         Sets the track and race-day weather, and lets the weather work on every car.
@@ -131,6 +201,7 @@ class Race:
         """
         self.track = track
         self.weather = EFFECTS.get(track["weather"]["condition"], CALM) if track else CALM
+        self.wet_seen = self.wet_seen or self.weather.surface not in ("Dry", "Scorching")
         for car in self.cars:
             car.weather = self.weather
 
@@ -169,6 +240,7 @@ class Race:
         weather.update(condition=condition, temperature=temperature, high=high, low=low,
                        **weather_rules.air(condition, random), **weather_rules.describe(condition))
         self.weather = EFFECTS.get(condition, CALM)
+        self.wet_seen = self.wet_seen or self.weather.surface not in ("Dry", "Scorching")
         for car in self.cars:
             car.weather = self.weather
         self.log_event(lap, f"{condition.upper()} · TRACK {weather['surface'].upper()}", "weather", code="change",
@@ -274,7 +346,7 @@ class Race:
             if not isinstance(car, AI):
                 continue
 
-            if car.check_pit_stop():  # Check if the AI car needs to pit
+            if car.check_pit_stop(self.lap_count - self.lap + 1, self.needs_compound(car)):
                 self.log_event(self.lap, f"{car.name} pitted", "pit", car)
 
             base_push = car.strategy[4]
@@ -325,15 +397,19 @@ class Race:
         else:
             self.calc_dirty_air()
         for car in self.cars:
-            reason = car.force_pit()
+            reason = car.force_pit(car.choose_compound(self.lap_count - lap_run, self.needs_compound(car)))
             if reason:
-                self.log_event(lap_run, f"{car.name} {reason}, {round(self.real(FORCED_PIT_PENALTY))}s penalty", "penalty", car)
+                self.log_event(lap_run, f"{car.name} {reason}, {round(self.real(car.penalty_time))}s penalty", "penalty", car)
+        if self.is_finished():
+            self.check_compounds(lap_run)
         if caution:
             self.count_down_safety_car(lap_run)
         self.maybe_crash(lap_run)
         self.update_weather(lap_run)
         self.race_control(lap_run)
         self.get_best_time()
+        if lap_run in self.stages:
+            self.end_stage(lap_run)
         self.record_trace(lap_run)
         self.map_helper()
         self.team_radio(lap_run, order_before, fastest_before, events_before)
@@ -370,6 +446,28 @@ class Race:
         gaps = self.trace[0]["gaps"]
         return {number: place + 1 for place, number in enumerate(sorted(gaps, key=gaps.get))}
 
+    def day_fields(self, seconds=0):
+        """
+        The day, in words for the feed: the town, the sky, the local time and the part of
+        the day, the humidity, and the day's high and low.
+
+        Args:
+            seconds (float): Engine seconds since the start (the leader's race time), for the clock.
+        """
+        track = self.track or {}
+        air = track.get("weather", {})
+        minutes = (track.get("start_time", 14 * 60) + self.real(seconds) / 60) % (24 * 60)
+        hour = int(minutes // 60)
+        dark = hour >= 20 or hour < 6
+        daypart = "night" if dark else "morning" if hour < 12 else "afternoon" if hour < 17 else "evening"
+        sky = SKY.get(air.get("condition"), "sunshine")
+        if dark and sky in ("sunshine", "blazing sun"):
+            sky = "clear skies"
+        clock = f"{(hour % 12) or 12}:{int(minutes % 60):02d} {'am' if hour < 12 else 'pm'}"
+        return {"city": track.get("location", "town").split(",")[0], "sky": sky, "Sky": sky[0].upper() + sky[1:],
+                "time": clock, "daypart": daypart, "Daypart": daypart.capitalize(), "humid": air.get("humidity", 50),
+                "high": air.get("high", 75), "low": air.get("low", 60)}
+
     def pre_race(self):
         """
         Before the start (lap 0): a few things in the feed building the race up, with the
@@ -389,7 +487,7 @@ class Race:
                   "grip": weather.get("grip", 100), "surface": weather.get("surface", "Dry").lower(), "gap": "0.2",
                   "best": "--", "bestby": surname(order[0].name),
                   "p1": surname(players[0].name) if players else "the rookie",
-                  "p2": surname(players[-1].name) if players else "the other rookie"}
+                  "p2": surname(players[-1].name) if players else "the other rookie", **self.day_fields()}
         self.post("booth", "pre", 0, fields)
         for _ in range(rng.randint(*PRE_RACE) - 1):
             self.post("social", "pre", 0, fields)
@@ -617,25 +715,32 @@ class Race:
         # variety: nobody speaks twice running, and a post isn't by any of the last few posters
         kind = "booth" if source == "booth" else "social"
         lately = [item["voice"] for item in self.feed if item["kind"] == kind][-(1 if source == "booth" else RECENT_POSTERS):]
-        fresh = [item for item in table[key] if item[0] not in lately]
+        pool = table[key]
+        if any(item.get("laps") for item in self.feed[-LAPS_EVERY:]):
+            pool = [item for item in pool if "{laps}" not in item[1]] or pool
+        fresh = [item for item in pool if item[0] not in lately]
         if source == "booth" and fresh:
             # and the booth shares the microphone: besides the lead, whoever has spoken least goes next
             heard = Counter(item["voice"] for item in self.feed if item["kind"] == "booth")
             least = min(heard[item[0]] for item in fresh)
             fresh = [item for item in fresh if item[0] == "lead" or heard[item[0]] <= least]
         said = lambda item: (source, item[1])
-        pick = (fresh and _pick(fresh, rng, self.feed_said, said)) or _pick(table[key], rng, self.feed_said, said)
+        pick = (fresh and _pick(fresh, rng, self.feed_said, said)) or _pick(pool, rng, self.feed_said, said)
         if not pick:
             return False
         who, text = pick
         if source == "booth":
             self.feed.append({"lap": lap, "kind": "booth", "who": BOOTH[who], "voice": who, "text": text.format(**fields)})
+            if "{laps}" in text:
+                self.feed[-1]["laps"] = True
         else:
             name, handle, group = POSTERS[who]
             low, high = LIKES[group]
             likes = int(low * (high / low) ** rng.random())
             self.feed.append({"lap": lap, "kind": "social", "who": name, "voice": who, "handle": handle, "group": group,
                               "text": text.format(**fields), "likes": likes, "reposts": int(likes * rng.uniform(0.04, 0.3))})
+            if "{laps}" in text:
+                self.feed[-1]["laps"] = True
             self.reply(who, handle, group, lap, fields, REPLY_CHANCE)
         return True
 
@@ -707,8 +812,8 @@ class Race:
                   "best": self.lap_text(best.get("time", 30.5)),
                   "bestby": surname(best["name"]) if best.get("name") else last(order[0]),
                   # what a stop costs here, in whole seconds: under green, behind the safety car, and the penalty
-                  "pit": round(self.real(PIT_STOP_TIME)), "scpit": round(self.real(SC_PIT_TIME)),
-                  "penalty": round(self.real(FORCED_PIT_PENALTY))}
+                  "pit": round(self.real(self.pit_time)), "scpit": round(self.real(self.sc_pit_time)),
+                  "penalty": round(self.real(self.penalty_time)), **self.day_fields(cars[order[0]].total_race_time)}
         moments = []
         add = lambda key, **fields: moments.append((key, {**common, **fields}))
 
@@ -725,7 +830,10 @@ class Race:
         stopped = set()
         for event in self.events[events_before:]:
             if event["kind"] == "control":
-                if event.get("code") == "sc_out":
+                if event.get("code") == "stage":
+                    stage = next(entry for entry in self.stage_winners if entry["lap"] == event["lap"])
+                    add("stage_end", driver=last(stage["number"]), stage=stage["stage"])
+                elif event.get("code") == "sc_out" and "STAGE" not in event["text"]:
                     add("safety_car")
                 elif event.get("code") == "green":
                     add("restart")
@@ -739,7 +847,7 @@ class Race:
             if event["kind"] == "crash":
                 stopped.add(number)
                 add("crash", driver=last(number))
-            elif event["kind"] == "penalty":
+            elif event["kind"] == "penalty" and not event.get("compound"):   # a forced stop, not the compound rule
                 stopped.add(number)
                 add("blunder", driver=last(number))
             elif event["kind"] == "pit":
@@ -774,7 +882,7 @@ class Race:
         weather = WEATHER_TALK.get(condition, ("fair", ()))[0]
         add("dry" if weather == "fair" else weather)
         if self.track and "start_time" in self.track:
-            hour = (self.track["start_time"] + cars[order[0]].total_race_time / 60) / 60 % 24
+            hour = (self.track["start_time"] + self.real(cars[order[0]].total_race_time) / 60) / 60 % 24
             if hour >= 20.5 or hour < 5.5:
                 add("night")
         if 1 < lap and 1 < to_go:   # not on the first or last lap: these lines count laps, and "1 laps" isn't English
@@ -801,7 +909,7 @@ class Race:
 
     def pit_loss(self):
         """The seconds a pit stop costs right now: less while the safety car is out."""
-        return SC_PIT_TIME if self.safety_car > 0 else PIT_STOP_TIME
+        return self.sc_pit_time if self.safety_car > 0 else self.pit_time
 
     def battles(self):
         """
@@ -927,10 +1035,16 @@ class Race:
         players = [number for number in order_after if not isinstance(cars[number], AI)]
         crashed, pitted = set(), set()   # losing places to a pit stop is nothing to shout about
         for event in self.events[events_before:]:
+            if event["kind"] == "control" and event.get("code") == "stage":
+                stage = next(entry for entry in self.stage_winners if entry["lap"] == event["lap"])
+                for number in players:
+                    place = order_after.index(number) + 1
+                    points = STAGE_POINTS[place - 1] if place <= len(STAGE_POINTS) else 0
+                    team("team_stage", number, stage=stage["stage"], place=place, points=points)
             if event["kind"] == "control" and event.get("code") == "sc_out":
                 line("safety_car", rng.choice(order_after))
                 if players:
-                    team("team_sc", rng.choice(players), loss=SC_PIT_TIME)
+                    team("team_sc", rng.choice(players), loss=round(self.real(self.sc_pit_time)))
             elif event["kind"] == "control" and event.get("code") == "green":
                 speaker = rng.choice(order_after)
                 line("restart", speaker, rival=other(speaker))
@@ -961,7 +1075,7 @@ class Race:
                 if rival is not None:
                     talk("crash_blame", number, rival)
                 line("crash_reaction", rng.choice([n for n in order_after if n != number]), victim=name(number))
-            elif event["kind"] == "penalty":
+            elif event["kind"] == "penalty" and not event.get("compound"):
                 pitted.add(number)
                 if event["player"]:
                     team("team_blunder", number)
@@ -999,6 +1113,8 @@ class Race:
                 team("team_tires", number, tires=max(1, round(car.tire_life)), laps=max(2, tire_laps))
             elif fuel_laps <= TEAM_FUEL_LAPS < to_go and first_time("fuel", number):
                 team("team_fuel", number, laps=max(2, fuel_laps))
+            elif self.needs_compound(car) and 2 < to_go <= max(12, self.lap_count // 4) and first_time("compound", number):
+                team("team_compound", number, laps=to_go)
             elif window["ideal"] is not None and lap >= window["ideal"] and first_time("box", number):
                 team("team_box", number)
             elif window["open"] is not None and lap >= window["open"] and first_time("window", number):
@@ -1083,7 +1199,7 @@ class Race:
         night = False
         if self.track and "start_time" in self.track:
             # local time at the track: the start time plus the leader's time on track
-            hour = (self.track["start_time"] + cars[order_after[0]].total_race_time / 60) / 60 % 24
+            hour = (self.track["start_time"] + self.real(cars[order_after[0]].total_race_time) / 60) / 60 % 24
             night = hour >= 20.5 or hour < 5.5
             if night or 18 <= hour < 19.5:
                 speaker = rng.choice(order_after)
@@ -1216,7 +1332,7 @@ class Race:
         on_board = min(tire_laps, fuel_laps)
         others = [other.total_race_time for other in self.cars if other is not car]
         place = 1 + sum(1 for time in others if time < car.total_race_time)
-        stop = SC_PIT_TIME if car.caution else PIT_STOP_TIME   # cheaper behind the safety car
+        stop = car.sc_pit_time if car.caution else car.pit_time   # cheaper behind the safety car
         passed_by = sum(1 for time in others if car.total_race_time <= time < car.total_race_time + stop)
         window = {"stops": 0, "open": None, "ideal": None, "close": None, "later": [],
                   "place": place, "place_if_stop": place + passed_by}
@@ -1449,6 +1565,7 @@ def restart(race_instance):
     race_instance.lap_count = 267
     race_instance.mode = "sandbox"
     race_instance.scale = 1.0
+    race_instance.set_rules({})   # also clears the stages and their points
     race_instance.under_review = []
     race_instance.starting_gaps = [i * 0.2 for i in range(16)] # re init for reset
     print("Race has been reset.")

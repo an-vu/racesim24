@@ -3,11 +3,12 @@
 Sandbox is the open one: any track, and as many laps as the player picks. NASCAR and Formula 1 count by
 laps too, but the number comes from a distance: a Cup race is a set number of miles (or, at
 the short tracks, a set number of laps), and a Grand Prix is the fewest laps that cover 305
-km. Where a real race is run at a track, its real lap count is used. Endurance races run to
-the clock in real life; that part isn't built yet, so it runs to Sandbox's length for now.
+km. Where a real race is run at a track, its real lap count is used. An endurance race runs to
+the clock: six hours, turned into laps at the track, starting in the afternoon so it ends at night.
 """
 
 import math
+from backend.car import FUEL_PER_LAP, PUSH_LEVELS
 
 SANDBOX_LAPS = 60             # a Sandbox race, unless the player picks another length
 SANDBOX_CHOICES = (30, 60, 100, 267)   # the lengths on offer; 267 is 400 miles at a 1.5-mile oval, where the game started
@@ -53,6 +54,8 @@ def race_laps(mode, track, asked=None):
         return CUP_LAPS.get(track["id"]) or round(CUP_MILES * KM_PER_MILE / track["km"])
     if mode == "f1":
         return GRAND_PRIX_LAPS.get(track["id"]) or math.ceil(GRAND_PRIX_KM / track["km"])
+    if mode == "endurance":
+        return endurance_laps(track)
     if mode == "sandbox" and isinstance(asked, int) and not isinstance(asked, bool) and 10 <= asked <= 500:
         return asked
     return SANDBOX_LAPS
@@ -96,3 +99,71 @@ def setup_modes(tracks):
         }
         for key, mode in MODES.items()
     }
+
+
+# What a pit stop costs, in real seconds: the time lost driving through the pit lane and
+# standing in the box. A Formula 1 stop is tires only; a Cup stop is tires and fuel; an
+# endurance stop is fuel, tires and a driver change. Behind the safety car a stop costs
+# SC_PIT_SHARE of that, and a forced one (a blown tire, an empty tank) PENALTY_SHARE of it on top.
+PIT_LOSS = {"f1": 22, "nascar": 36, "endurance": 65, "sandbox": 30}
+SC_PIT_SHARE = 0.6
+PENALTY_SHARE = 2.0
+# How far a set of tires and a tank of fuel go at push level 3, in km. A Formula 1 car's
+# figure is for the medium tire, and it carries its whole race's fuel from the start.
+# Sandbox keeps the engine's own: about 45 laps a set and 62 a tank, whatever the track.
+TIRE_KM = {"f1": 200, "nascar": 190, "endurance": 400}
+FUEL_KM = {"nascar": 137, "endurance": 170}
+FUEL_MARGIN = 2   # percent of the tank a Formula 1 car has left at the flag
+
+
+def rules(mode, track, laps, scale):
+    """
+    The rules of a race of this kind at this track, in the engine's seconds (scale: real
+    seconds to one of the engine's).
+
+    Returns:
+        dict: pit_time, sc_pit_time and penalty_time (what a stop costs under green, behind
+              the safety car, and on top for a forced one), tire_factor (how much faster than
+              the engine's own a set wears a lap), fuel_per_lap (percent of a tank a lap),
+              refuel (whether a stop fills the tank), and compounds (whether there are tire
+              compounds and the rule to use two of them).
+    """
+    pit = PIT_LOSS[mode] / scale
+    race_rules = {"pit_time": pit, "sc_pit_time": pit * SC_PIT_SHARE, "penalty_time": pit * PENALTY_SHARE,
+                  "tire_factor": 1.0, "fuel_per_lap": FUEL_PER_LAP, "refuel": True, "compounds": False}
+    if mode in TIRE_KM:
+        race_rules["tire_factor"] = 100 / PUSH_LEVELS[3].wear * track["km"] / TIRE_KM[mode]
+    if mode in FUEL_KM:
+        race_rules["fuel_per_lap"] = 100 * track["km"] / FUEL_KM[mode]
+    if mode == "f1":
+        race_rules.update(refuel=False, fuel_per_lap=(100 - FUEL_MARGIN) / laps, compounds=True)
+    race_rules["stages"] = stage_ends(mode, track, laps)
+    return race_rules
+
+
+# NASCAR races run in three stages. The first two end with a caution, and the top ten at
+# that moment score stage points: 10 for the stage winner down to 1 for tenth. These are the
+# real races' stage lengths; elsewhere a stage ends at about 30% and 60% of the distance.
+CUP_STAGES = {"daytona": (65, 130), "indianapolis": (50, 100), "bristol": (125, 250), "martinsville": (130, 260),
+              "cota": (15, 30)}
+STAGE_POINTS = (10, 9, 8, 7, 6, 5, 4, 3, 2, 1)
+STAGE_CAUTION_LAPS = 3
+
+
+def stage_ends(mode, track, laps):
+    """The laps the first two stages end on in a NASCAR race (empty in every other mode)."""
+    if mode != "nascar":
+        return []
+    ends = CUP_STAGES.get(track["id"]) if laps == CUP_LAPS.get(track["id"]) else None
+    return list(ends or (round(laps * 0.3), round(laps * 0.6)))
+
+
+# An endurance race runs to the clock: this many hours, turned into laps at the track, and it
+# starts in the afternoon so it ends after dark (minutes after midnight, from and to)
+ENDURANCE_HOURS = 6
+ENDURANCE_START = (14 * 60 + 30, 16 * 60 + 30)
+
+
+def endurance_laps(track):
+    """How many laps an endurance race runs at a track: as many as fit in ENDURANCE_HOURS."""
+    return round(ENDURANCE_HOURS * 3600 / lap_seconds("endurance", track))

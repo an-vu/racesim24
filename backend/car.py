@@ -30,6 +30,16 @@ SC_LAP_LOSS = 9.0
 SC_WEAR = 0.45
 SC_PIT_TIME = 24
 
+# Formula 1's tire compounds against the medium: seconds a lap (engine seconds, so about
+# half a second a lap at Monza), how fast they wear, and how fast they lose pace as they wear
+Compound = namedtuple("Compound", ["name", "pace", "wear", "falloff"])
+COMPOUNDS = {
+    "S": Compound("Soft", pace=-0.18, wear=1.65, falloff=1.5),
+    "M": Compound("Medium", pace=0.0, wear=1.0, falloff=1.0),
+    "H": Compound("Hard", pace=0.15, wear=0.68, falloff=0.7),
+}
+WORN = 10   # percent of tire left at which a car stops for new ones
+
 class Car:
     """
     Car class representing a race car with attributes related to its performance, tire life, fuel, and race time.
@@ -81,6 +91,18 @@ class Car:
         self.tire_life = 100
         self.fuel_level = 100
         self.push_tire = 3
+        # The race's rules (backend.modes.rules), in the engine's seconds: what a stop costs,
+        # how fast the tires and fuel go, whether a stop fills the tank, and tire compounds
+        self.pit_time = getattr(race_state, "pit_time", PIT_STOP_TIME)
+        self.sc_pit_time = getattr(race_state, "sc_pit_time", SC_PIT_TIME)
+        self.penalty_time = getattr(race_state, "penalty_time", FORCED_PIT_PENALTY)
+        self.tire_factor = getattr(race_state, "tire_factor", 1.0)
+        self.fuel_per_lap = getattr(race_state, "fuel_per_lap", FUEL_PER_LAP)
+        self.refuel = getattr(race_state, "refuel", True)
+        self.compound = "M" if getattr(race_state, "compounds", False) is True else None
+        self.compounds_used = [self.compound] if self.compound else []
+        self.next_compound = None   # the compound a player asked for at the next stop (None: the team picks)
+        self.stint_start = 0        # race time at the last stop: where the driver in the car took over
         self.best_race_time = 0.0
         self.to_leader = self.best_race_time - self.total_race_time
         self.ai_or_player = ai_or_player
@@ -93,6 +115,44 @@ class Car:
         self.total_race_time += starting_gap
 
 
+    def wear(self, level=None, compound=None):
+        """Tire life lost a lap, in percent, at a push level (the current one) on a compound (the current one)."""
+        wear = PUSH_LEVELS[level or self.push_tire].wear * self.weather.wear * self.tire_factor
+        compound = compound or self.compound
+        return wear * COMPOUNDS[compound].wear if compound else wear
+
+    def falloff(self, level=None, compound=None):
+        """Seconds a lap the tires lose each lap they get older, at a push level on a compound."""
+        falloff = PUSH_LEVELS[level or self.push_tire].falloff * self.tire_factor
+        compound = compound or self.compound
+        return falloff * COMPOUNDS[compound].falloff if compound else falloff
+
+    def compound_pace(self, compound=None):
+        """Seconds a lap the compound is quicker (less) or slower (more) than the medium."""
+        compound = compound or self.compound
+        return COMPOUNDS[compound].pace if compound else 0.0
+
+    def choose_compound(self, laps_to_go, need_another=False):
+        """
+        The tires to fit at a stop: the quickest compound that lasts to the flag at push 3,
+        or a medium if none does. With need_another (the race still needs the car to run a
+        second compound) the stop that can be the last one fits a compound not yet used.
+
+        Returns:
+            str or None: "S", "M" or "H", or None in a race without compounds.
+        """
+        if not self.compound:
+            return None
+        lasts = {name: (100 - WORN) / self.wear(3, name) for name in COMPOUNDS}
+        reaching = [name for name in COMPOUNDS if lasts[name] >= laps_to_go]
+        if need_another:
+            reaching = [name for name in reaching if name not in self.compounds_used]
+        if reaching:
+            return reaching[0]                      # COMPOUNDS goes softest first
+        if need_another and "M" in self.compounds_used:
+            return "H"
+        return "M"
+
     def drive(self):
         """
         Updates the car's performance based on the current push level (push_tire).
@@ -104,11 +164,11 @@ class Car:
         if level:
             # Bad weather costs time every lap, a bit more or less each lap, and changes tire wear
             loss = self.weather.pace * random.uniform(1 - PACE_SPREAD, 1 + PACE_SPREAD) if self.weather.pace else 0
-            wear = level.wear * self.weather.wear
+            wear = self.wear()
             if self.caution:
                 loss += SC_LAP_LOSS
                 wear *= SC_WEAR
-            self.update_drive(level.falloff, wear, level.pace + loss)
+            self.update_drive(self.falloff(), wear, level.pace + self.compound_pace() + loss)
 
     def update_drive(self, lap_time_increase, tire_decrease, race_time_adjustment):
         """
@@ -122,7 +182,7 @@ class Car:
         self.current_laptime_standing += lap_time_increase
         self.tire_life -= tire_decrease
         self.tire_age += 1
-        self.fuel_level -= FUEL_PER_LAP  # Constant fuel level decrease
+        self.fuel_level -= self.fuel_per_lap  # the same every lap
         self.last_race_time = self.total_race_time
         self.total_race_time += self.current_laptime_standing + race_time_adjustment
         self.last_lap_time = self.total_race_time - self.last_race_time
@@ -139,18 +199,29 @@ class Car:
 
         self.total_race_time += dirty_air_update
 
-    def pit_stop(self):
+    def pit_stop(self, compound=None):
         """
-        Simulates a pit stop for the car. Resets the car's tire life and fuel level to 100%.
-        Also adds a fixed amount of time to the total race time for the pit stop.
+        A pit stop: new tires (of the compound given, in a race with compounds), a full tank
+        where the rules allow refuelling, and the time a stop costs (less behind the safety car).
+
+        Args:
+            compound (str, optional): "S", "M" or "H". Without one the car keeps the compound
+                it had, unless a player picked one for this stop.
         """
 
         self.current_laptime_standing = self.fast_lap_time
         self.tire_life = 100
         self.tire_age = 0
-        self.fuel_level = 100
-        self.total_race_time += SC_PIT_TIME if self.caution else PIT_STOP_TIME
+        if self.refuel:
+            self.fuel_level = 100
+        if self.compound:
+            self.compound = compound or self.next_compound or self.compound
+            self.next_compound = None
+            if self.compound not in self.compounds_used:
+                self.compounds_used.append(self.compound)
+        self.total_race_time += self.sc_pit_time if self.caution else self.pit_time
         self.pit_stops += 1
+        self.stint_start = self.total_race_time
 
     def edit_push(self, push_level):
         """
@@ -162,9 +233,12 @@ class Car:
 
         self.push_tire = push_level
 
-    def force_pit(self):
+    def force_pit(self, compound=None):
         """
         Checks for blown tire or no gas and forces a pit stop and applies a penalty.
+
+        Args:
+            compound (str, optional): The tires to fit, in a race with compounds.
 
         Returns:
             str or None: What went wrong ("blew a tire" or "ran out of fuel"), or None if nothing did.
@@ -177,8 +251,8 @@ class Car:
         else:
             return None
 
-        self.pit_stop()
-        self.total_race_time += FORCED_PIT_PENALTY
+        self.pit_stop(compound)
+        self.total_race_time += self.penalty_time
         return reason
 
 
@@ -190,11 +264,12 @@ class Car:
         Returns:
             tuple: (laps left on these tires, laps left on this fuel, laps in a full stint)
         """
-        wear = PUSH_LEVELS.get(self.push_tire, PUSH_LEVELS[3]).wear * self.weather.wear
+        wear = self.wear(self.push_tire if self.push_tire in PUSH_LEVELS else 3)
         laps = lambda amount, per_lap: max(0, int((amount - 1e-9) // per_lap))  # never quite to zero
         tire_laps = laps(self.tire_life, wear)
-        fuel_laps = laps(self.fuel_level, FUEL_PER_LAP)
-        stint_laps = min(laps(100, wear), laps(100, FUEL_PER_LAP))
+        fuel_laps = laps(self.fuel_level, self.fuel_per_lap)
+        # without refuelling a stop is for tires only: the tank decides nothing
+        stint_laps = min(laps(100, wear), laps(100, self.fuel_per_lap)) if self.refuel else laps(100, wear)
         return tire_laps, fuel_laps, stint_laps
 
     def time_to_finish(self, level, laps_to_go):
@@ -210,13 +285,15 @@ class Car:
             float: Estimated seconds to the flag.
         """
         push = PUSH_LEVELS[level]
-        wear = push.wear * self.weather.wear
-        on_board = min(int((self.tire_life - 1e-9) // wear), int((self.fuel_level - 1e-9) // FUEL_PER_LAP))
-        full_stint = min(int((100 - 1e-9) // wear), int((100 - 1e-9) // FUEL_PER_LAP))
+        wear, falloff = self.wear(level), self.falloff(level)
+        on_board = min(int((self.tire_life - 1e-9) // wear), int((self.fuel_level - 1e-9) // self.fuel_per_lap))
+        full_stint = int((100 - 1e-9) // wear)
+        if self.refuel:
+            full_stint = min(full_stint, int((100 - 1e-9) // self.fuel_per_lap))
 
         def stint(start, laps):
             # lap i of a stint costs start + i * falloff + pace, plus the weather's average loss
-            return laps * (start + push.pace + self.weather.pace) + push.falloff * laps * (laps + 1) / 2
+            return laps * (start + push.pace + self.compound_pace() + self.weather.pace) + falloff * laps * (laps + 1) / 2
 
         if on_board >= laps_to_go:
             return stint(self.current_laptime_standing, laps_to_go)
@@ -226,7 +303,7 @@ class Car:
         stints = math.ceil(rest / full_stint)
         laps, extra = divmod(rest, stints)
         fresh = [laps + 1] * extra + [laps] * (stints - extra)
-        return (stint(self.current_laptime_standing, first) + stints * PIT_STOP_TIME
+        return (stint(self.current_laptime_standing, first) + stints * self.pit_time
                 + sum(stint(self.fast_lap_time, length) for length in fresh))
 
     def plan_push(self, laps_to_go, margin=5.0):

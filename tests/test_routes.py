@@ -322,7 +322,7 @@ def test_tire_age_counts_laps_on_the_tires(client):
 def test_modes_set_the_race_length(client):
     """NASCAR and Formula 1 run the real race's laps at the track; Sandbox runs the length that was picked (60 unless
     told otherwise); Random stays in the mode."""
-    from backend.modes import MODES, lap_length, race_laps, setup_modes
+    from backend.modes import MODES, lap_length, lap_seconds, race_laps, setup_modes
     from backend.tracks import TRACK_BY_ID, TRACKS
 
     def laps(mode, track):
@@ -332,7 +332,9 @@ def test_modes_set_the_race_length(client):
 
     assert laps("f1", "monza") == ("f1", "monza", 53) and laps("f1", "monaco")[2] == 78
     assert laps("nascar", "daytona")[2] == 200 and laps("nascar", "bristol")[2] == 500
-    assert laps("sandbox", "monza")[2] == 60 and laps("endurance", "spa")[2] == 60
+    assert laps("sandbox", "monza")[2] == 60
+    # Endurance runs six hours: as many laps as fit at the track's endurance pace
+    assert laps("endurance", "spa")[2] == round(6 * 3600 / lap_seconds("endurance", TRACK_BY_ID["spa"])) == 171
     assert client.post('/initialize_race', json={**PLAYERS, "track": "monza"}).status_code == 200      # no mode: Sandbox
     assert client.get('/api/race').get_json()["lap_count"] == 60
     # Sandbox runs as long as it's asked to, within reason; the real modes don't take requests
@@ -510,7 +512,127 @@ def test_the_api_gives_real_lap_times(client):
             assert 0.9 * lap < car["best_lap"] < 1.6 * lap
             assert sum(car["sectors"]) == pytest.approx(car["last_lap"], abs=0.01)   # sectors are kept to thousandths
         assert 0.9 * lap < race["fastest_lap"]["time"] < 1.6 * lap
-        assert race["pit_loss"] == round(40 * lap / 30.5)
+        assert race["pit_loss"] == {"f1": 22, "nascar": 36, "sandbox": 30}[mode]     # each mode's real pit loss
         trace = client.get('/api/race/trace').get_json()["laps"]
         leader = min(race["cars"], key=lambda car: car["total_race_time"])
         assert trace[-1]["leader"] == pytest.approx(leader["total_race_time"], abs=0.05)   # the trace keeps hundredths
+
+
+def test_formula_one_has_compounds_and_no_refuelling(client):
+    """Formula 1: a stop is for tires only, the tank lasts the race, the players pick compounds (on the grid, the ones they
+    start on), and a dry race needs two of them: a car that runs one only is penalised at the flag. No AI ever is."""
+    def player(number):
+        return next(car for car in client.get('/api/race').get_json()["cars"] if car["number"] == number)
+
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1"}).status_code == 200
+    race = client.get('/api/race').get_json()
+    assert race["rules"]["refuel"] is False and race["rules"]["compounds"] is True
+    assert race["rules"]["compound_rule"] == (race["track"]["weather"]["surface"] in ("Dry", "Scorching"))   # off in the wet
+    routes.race.wet_seen = False
+    assert {car["compound"] for car in race["cars"]} <= {"S", "M", "H"} and player(2)["compound"] == "M"
+    # on the grid the switch changes the tires the car starts on
+    assert client.post('/api/race/tires', json={"number": 2, "compound": "S"}).status_code == 200
+    assert player(2)["compound"] == "S" and player(2)["compounds_used"] == ["S"]
+    assert client.post('/api/race/tires', json={"number": 2, "compound": "X"}).status_code == 400
+    client.post('/api/race/lap', json={"laps": 10})
+    fuel = player(2)["fuel_level"]
+    assert client.post('/api/race/tires', json={"number": 2, "compound": "H"}).status_code == 200
+    assert player(2)["next_compound"] == "H" and player(2)["compound"] == "S"
+    client.post('/api/race/pit', json={"number": 2})
+    car = player(2)
+    assert car["compound"] == "H" and car["compounds_used"] == ["S", "H"] and not car["needs_compound"]
+    routes.race.wet_seen = False
+    assert car["fuel_level"] == fuel and car["tire_life"] == 100, "new tires, no fuel"
+    # a pit stop with nobody picking: the team fits what keeps to the rule
+    client.post('/api/race/pit', json={"number": 3})
+    assert player(3)["compound"] != "M" and not player(3)["needs_compound"]
+
+    routes.race.wet_seen = False
+    client.post('/api/race/lap', json={"laps": 60})
+    race = client.get('/api/race').get_json()
+    assert race["finished"]
+    assert all(car["fuel_level"] > 0 for car in race["cars"]), "the tank lasts the race"
+    penalised = [event for event in race["events"] if event.get("compound")]
+    assert all(event["car"] in (2, 3) or not event["player"] for event in penalised) and not any(
+        car["compound_penalty"] for car in race["cars"] if car["ai_or_player"] == 3)
+
+
+def test_one_compound_only_is_penalised(client):
+    """A car that ran one compound in a dry race gets a penalty at the flag, the size of a forced stop's."""
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "monaco", "mode": "f1"}).status_code == 200
+    race = routes.race
+    car = next(car for car in race.cars if car.number == 2)
+    car.pit_stop("M")                       # a stop, but on the same compound
+    race.wet_seen = False
+    race.lap = race.lap_count
+    before = car.total_race_time
+    race.check_compounds(race.lap)
+    assert car.total_race_time == pytest.approx(before + race.penalty_time) and car.compound_penalty
+    assert round(race.real(race.penalty_time)) == 44
+    # in a race that has been wet, the rule is off
+    other = next(car for car in race.cars if car.number == 3)
+    race.wet_seen = True
+    assert not race.needs_compound(other)
+
+
+def test_modes_set_pit_loss_tires_and_fuel(client):
+    """Each mode's pit loss is real seconds; Cup cars run out of fuel by distance, so a Daytona tank is far fewer laps
+    than a Bristol one; Sandbox keeps the engine's own tires and fuel."""
+    from backend.modes import rules, lap_seconds, race_laps
+    from backend.tracks import TRACK_BY_ID
+
+    def of(mode, track):
+        track = TRACK_BY_ID[track]
+        return rules(mode, track, race_laps(mode, track), lap_seconds(mode, track) / 30.5), track
+
+    daytona, _ = of("nascar", "daytona")
+    bristol, _ = of("nascar", "bristol")
+    assert 100 / daytona["fuel_per_lap"] < 40 < 120 < 100 / bristol["fuel_per_lap"]
+    assert daytona["refuel"] and not daytona["compounds"]
+    sandbox, _ = of("sandbox", "monza")
+    assert sandbox["tire_factor"] == 1.0 and sandbox["fuel_per_lap"] == 1.6
+    monza, track = of("f1", "monza")
+    assert not monza["refuel"] and monza["compounds"] and monza["fuel_per_lap"] * 53 < 100
+    for mode, loss in (("f1", 22), ("nascar", 36), ("sandbox", 30)):
+        assert client.post('/initialize_race', json={**PLAYERS, "track": "daytona", "mode": mode}).status_code == 200
+        assert client.get('/api/race').get_json()["pit_loss"] == loss
+
+
+def test_nascar_runs_in_stages(client):
+    """A Cup race at Daytona has stages ending on laps 65 and 130: the top ten score 10 points down to 1, race control
+    names the winner, and the field goes under caution. Other modes have no stages."""
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "daytona", "mode": "nascar"}).status_code == 200
+    race = client.get('/api/race').get_json()
+    assert race["stages"]["ends"] == [65, 130] and race["stages"]["now"] == 1 and race["stages"]["ends_on"] == 65
+    client.post('/api/race/lap', json={"laps": 65})
+    race = client.get('/api/race').get_json()
+    assert race["stages"]["now"] == 2 and race["stages"]["winners"][0]["stage"] == 1
+    assert sorted((car["stage_points"] for car in race["cars"]), reverse=True) == [10, 9, 8, 7, 6, 5, 4, 3, 2, 1] + [0] * 6
+    winner = race["stages"]["winners"][0]["number"]
+    assert next(car for car in race["cars"] if car["number"] == winner)["stage_points"] == 10
+    notices = [event["text"] for event in race["events"] if event["kind"] == "control" and event["lap"] == 65]
+    assert any(text.startswith("END OF STAGE 1") for text in notices) and race["flag"] == "sc"
+    client.post('/api/race/lap', json={"laps": 200})
+    race = client.get('/api/race').get_json()
+    assert [stage["stage"] for stage in race["stages"]["winners"]] == [1, 2] and sum(car["stage_points"] for car in race["cars"]) == 110
+    for mode in ("f1", "sandbox", "endurance"):
+        assert client.post('/initialize_race', json={**PLAYERS, "track": "daytona", "mode": mode}).status_code == 200
+        assert client.get('/api/race').get_json()["stages"] is None
+
+
+def test_endurance_runs_six_hours_into_the_night(client):
+    """An endurance race starts in the afternoon and runs six hours of laps, so it ends after dark; each car's stint
+    time counts from its last stop."""
+    from backend.modes import ENDURANCE_START
+    for _ in range(5):
+        assert client.post('/initialize_race', json={**PLAYERS, "track": "silverstone", "mode": "endurance"}).status_code == 200
+        race = client.get('/api/race').get_json()
+        assert ENDURANCE_START[0] <= race["track"]["start_time"] <= ENDURANCE_START[1]
+        assert race["lap_count"] * race["lap_time"] == pytest.approx(6 * 3600, rel=0.01)
+        assert (race["track"]["start_time"] + 6 * 60) % (24 * 60) >= 20 * 60      # finishes after 8 pm
+    client.post('/api/race/lap', json={"laps": 10})
+    car = next(car for car in client.get('/api/race').get_json()["cars"] if car["number"] == 2)
+    assert car["stint_time"] == pytest.approx(car["total_race_time"], abs=1)
+    client.post('/api/race/pit', json={"number": 2})
+    car = next(car for car in client.get('/api/race').get_json()["cars"] if car["number"] == 2)
+    assert car["stint_time"] == pytest.approx(0)

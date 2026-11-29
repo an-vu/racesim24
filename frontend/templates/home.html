@@ -157,8 +157,8 @@
                 <svg class="track-source" aria-hidden="true" focusable="false"><path id="track-outline" d=""></path></svg>
                 <div class="mini-switch map-views" role="group" aria-label="Map view">
                     <button class="mini-option" data-view="track" aria-pressed="false">Track</button>
-                    {% for slot, number in players %}
-                    <button class="mini-option player-{{ slot }}" data-view="{{ slot }}" aria-pressed="false" title="Follow car #{{ number }}">#{{ number }}</button>
+                    {% for slot, number, name in players %}
+                    <button class="mini-option player-{{ slot }}" data-view="{{ slot }}" aria-pressed="false" title="Follow car #{{ number }}, {{ name }}">#{{ number }} {{ name }}</button>
                     {% endfor %}
                 </div>
             </div>
@@ -232,7 +232,7 @@
     <!-- Right: the player controls, the radio (the race log), and the race brief, with tabs underneath -->
     <aside class="side side-right">
         <div id="panel-play" class="tab-panel play-panel" role="tabpanel" aria-labelledby="tab-play">
-            {% for slot, number in players %}
+            {% for slot, number, name in players %}
             <section class="card player-card player-{{ slot }}" data-car="{{ number }}">
                 <!-- The picture, the car number big with the flag and age under it, and the name
                      stacked beside them: first name small over the last name -->
@@ -247,7 +247,7 @@
                 <div class="tire-panel">
                     <svg id="player-car-{{ slot }}-tires" class="tire-car" viewBox="0 0 120 56" role="img" aria-label="Tires"></svg>
                     <div class="tire-info">
-                        <p class="tire-line"><span class="tire-label">Tires</span><span id="player-car-{{ slot }}-tire" class="tire-value">--</span><span id="player-car-{{ slot }}-tire-laps" class="tire-laps"></span></p>
+                        <p class="tire-line"><span class="tire-label">Tires</span><span class="tire-value-wrap"><span id="player-car-{{ slot }}-compound" class="compound-badge" hidden></span><span id="player-car-{{ slot }}-tire" class="tire-value">--</span></span><span id="player-car-{{ slot }}-tire-laps" class="tire-laps"></span></p>
                         <p class="tire-line"><span class="tire-label">Temp</span><span id="player-car-{{ slot }}-temp" class="tire-value">--</span><span id="player-car-{{ slot }}-temp-state" class="tire-laps"></span></p>
                         <p class="tire-line"><span class="tire-label">Fuel</span><span id="player-car-{{ slot }}-fuel" class="tire-value">--</span><span id="player-car-{{ slot }}-fuel-laps" class="tire-laps"></span></p>
                         <div class="meter fuel-meter"><div id="player-car-{{ slot }}-fuel-bar" class="meter-fill"></div></div>
@@ -274,7 +274,16 @@
                     <div class="strategy-ends muted small"><span>Conserve</span><span>Attack</span></div>
                 </fieldset>
 
-                <button id="player-car-{{ slot }}-pit" class="btn btn-block">Pit</button>
+                <!-- Formula 1: the tires for the next stop (or, on the grid, to start on); Auto lets the team pick -->
+                <div class="pit-actions">
+                    <div class="mini-switch compound-switch" id="player-car-{{ slot }}-compounds" role="group" aria-label="Next tires" hidden>
+                        <button class="mini-option" data-compound="" aria-pressed="true" title="The team picks the tires">Auto</button>
+                        <button class="mini-option" data-compound="S" aria-pressed="false" title="Soft: quickest, wears fastest"><span class="compound-dot" data-compound="S"></span>S</button>
+                        <button class="mini-option" data-compound="M" aria-pressed="false" title="Medium"><span class="compound-dot" data-compound="M"></span>M</button>
+                        <button class="mini-option" data-compound="H" aria-pressed="false" title="Hard: slowest, lasts longest"><span class="compound-dot" data-compound="H"></span>H</button>
+                    </div>
+                    <button id="player-car-{{ slot }}-pit" class="btn btn-block">Pit</button>
+                </div>
             </section>
             {% endfor %}
         </div>
