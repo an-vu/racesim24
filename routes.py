@@ -184,6 +184,8 @@ def get_race_state():
         "flag": race.flag(),
         "safety_car": race.safety_car,
         "forecast": race.upcoming_weather(),
+        "battles": race.battles(),
+        "pit_loss": race.pit_loss(),
         "cars": cars_data,
         "player_cars_data": player_cars_data
     })

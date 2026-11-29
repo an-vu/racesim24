@@ -25,6 +25,9 @@ EFFECTS = {
     "Heatwave":      Effect(pace=0.7, wear=1.35, crash=1.15, surface="Scorching"),
 }
 CALM = EFFECTS["Sunny"]
+
+# How much of a dry track's grip each surface has, in percent, for the pit wall's readout
+GRIP = {"Dry": 100, "Scorching": 92, "Damp": 85, "Sandy": 72, "Wet": 68, "Flooded": 48, "Snowy": 38, "Icy": 22}
 PACE_SPREAD = 0.4
 
 # Weather any track can get, and how often
@@ -93,10 +96,11 @@ def air(condition, rng):
     The wind and humidity on race day for a kind of weather.
 
     Returns:
-        dict: wind (mph) and humidity (%).
+        dict: wind (mph), humidity (%), and wind_from: the compass bearing the wind blows
+              from, in degrees (0 is north, 90 east).
     """
     wind, humidity = AIR.get(condition, AIR["Sunny"])
-    return {"wind": rng.randint(*wind), "humidity": rng.randint(*humidity)}
+    return {"wind": rng.randint(*wind), "humidity": rng.randint(*humidity), "wind_from": rng.randrange(0, 360, 5)}
 
 
 def describe(condition):
@@ -104,11 +108,12 @@ def describe(condition):
     The weather's effects in the shape the dashboard uses.
 
     Returns:
-        dict: pace (seconds a lap), wear and crash (multipliers), surface, and whether it's extreme.
+        dict: pace (seconds a lap), wear and crash (multipliers), surface, grip (how much of
+              a dry track's grip that surface has, in %), and whether it's extreme.
     """
     effect = EFFECTS[condition]
     return {"pace": effect.pace, "wear": effect.wear, "crash": effect.crash,
-            "surface": effect.surface, "extreme": condition in EXTREME}
+            "surface": effect.surface, "grip": GRIP[effect.surface], "extreme": condition in EXTREME}
 
 
 # How the weather moves on during a race: each kind and what it can turn into next, one

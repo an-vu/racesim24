@@ -60,7 +60,22 @@
             <p class="clock-race"><span class="clock-race-label">Race</span><span id="clock-race">0:00:00</span></p>
         </section>
 
-        <section class="card">
+        <!-- Readouts: three figures off the timing stand -->
+        <section id="readouts" class="card readouts" aria-label="Readouts">
+            <p class="readout" id="readout-pit"><span class="readout-label">Pit loss</span><span class="readout-value"><b id="pit-loss">--</b><small>s</small></span></p>
+            <p class="readout" id="readout-wind"><span class="readout-label">Wind</span><span class="readout-value"><svg id="wind-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M4.2 7 8 3l3.8 4"/></svg><b id="wind-speed">--</b><small>mph</small></span></p>
+            <p class="readout" id="readout-grip"><span class="readout-label">Grip</span><span class="readout-value"><b id="grip">--</b><small>%</small></span></p>
+        </section>
+
+        <!-- Two screens, like the weather card: the battle around each player's car, then the
+             game menu. Click the card to flip. -->
+        <section id="battle-card" class="card pager-card" data-page="battle">
+            <div class="pager-page battle-page">
+                <h2 class="card-title">Battle</h2>
+                <div id="battle" class="battle" aria-live="off"></div>
+            </div>
+
+            <div class="pager-page menu-page">
             <h2 class="card-title">RS24</h2>
 
             <div id="menu-panel" class="btn-column">
@@ -90,6 +105,8 @@
                     </a>
                 </div>
             </div>
+            </div>
+            <div class="widget-dots" aria-hidden="true"><span></span><span></span></div>
         </section>
 
     </aside>

@@ -2269,6 +2269,8 @@ function initializeHomePage() {
 
         fillStandings(data.cars, { ...timingContext(data.cars), fastest: data.fastest_lap, bestSectors: data.best_sectors, deltas, badges });
         renderPlayerCards(data.cars);
+        renderBattle(data.battles || []);
+        renderReadouts(data);
         renderFeed(data.events || []);
         if (data.track) {
             renderTrack(data.track);
@@ -2290,6 +2292,91 @@ function initializeHomePage() {
     // Laps to go, when the race should finish (local time at the track, from the leader's
     // average lap), the air and the track temperature (the sun heats the track, cloud keeps
     // it cooler), the wind, and the humidity.
+
+    // ---- Readouts: what a stop costs right now, the wind, and how much grip the track has ----
+    const COMPASS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+    function renderReadouts(data) {
+        if (!document.getElementById('readouts')) {
+            return;       // a page from before the readouts existed, still open on a running server
+        }
+        const weather = (data.track && data.track.weather) || {};
+        const cheap = data.flag === 'sc';
+        document.getElementById('pit-loss').textContent = data.pit_loss ?? '--';
+        const pit = document.getElementById('readout-pit');
+        pit.dataset.tone = cheap ? 'good' : '';
+        pit.title = cheap ? 'A stop costs less while the safety car is out' : 'The time a pit stop costs';
+
+        document.getElementById('wind-speed').textContent = weather.wind ?? '--';
+        const from = weather.wind_from ?? 0;
+        // the arrow is drawn pointing north; the wind blows toward the opposite of where it comes from
+        document.getElementById('wind-arrow').style.transform = `rotate(${from + 180}deg)`;
+        document.getElementById('readout-wind').title = weather.wind === undefined ? ''
+            : `${weather.wind} mph from the ${COMPASS[Math.round(from / 45) % 8]}`;
+
+        const grip = weather.grip;
+        document.getElementById('grip').textContent = grip ?? '--';
+        const gripTile = document.getElementById('readout-grip');
+        gripTile.dataset.tone = grip === undefined || grip >= 90 ? '' : grip >= 60 ? 'warn' : 'bad';
+        gripTile.title = weather.surface ? `Track ${weather.surface.toLowerCase()}` : '';
+    }
+
+    // ---- Battle: the car ahead of and behind each player's car, and where each gap is going ----
+    const battleCard = document.getElementById('battle-card');
+    const battleList = document.getElementById('battle');
+    const CHEVRON = { ahead: 'M3 10.5 8 5.5l5 5', behind: 'M3 5.5l5 5 5-5' };
+    const lapCount = count => `${count} lap${count === 1 ? '' : 's'}`;
+    const BATTLE_NOTES = {
+        catching: fight => `Catching · ${lapCount(fight.laps)}`,
+        dropping: () => 'Dropping back',
+        threat: fight => `Closing on you · ${lapCount(fight.laps)}`,
+        clear: () => 'Pulling away',
+        holding: () => 'Holding',
+        caution: () => 'Safety car'
+    };
+    let battleShown = '';
+
+    function battleRow(side, fight) {
+        const row = el('div', 'battle-row');
+        const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        icon.setAttribute('viewBox', '0 0 16 16');
+        icon.setAttribute('aria-hidden', 'true');
+        icon.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')).setAttribute('d', CHEVRON[side]);
+        row.append(icon);
+        if (!fight) {
+            row.classList.add('is-empty');
+            row.append(el('span', 'battle-rival', side === 'ahead' ? 'Clear road' : 'Nobody behind'), el('span', 'battle-gap', ''),
+                el('span', 'battle-note', side === 'ahead' ? 'Leading' : 'Last on the road'));
+            return row;
+        }
+        row.dataset.state = fight.state;
+        row.title = `${side === 'ahead' ? 'Ahead' : 'Behind'}: car ${fight.number}`;
+        row.append(el('span', 'battle-rival', fight.name), el('span', 'battle-gap', `${fight.gap < 100 ? fight.gap.toFixed(1) : Math.round(fight.gap)}s`),
+            el('span', 'battle-note', BATTLE_NOTES[fight.state](fight)));
+        return row;
+    }
+
+    function renderBattle(battles) {
+        const key = JSON.stringify(battles);
+        if (key === battleShown) {
+            return;
+        }
+        battleShown = key;
+        battleList.replaceChildren(...battles.map(car => {
+            const block = el('div', `battle-car player-${car.slot}`);
+            const head = el('p', 'battle-head');
+            head.append(el('span', 'battle-place', `P${car.position}`), el('span', 'battle-name', car.name));
+            block.append(head, battleRow('ahead', car.ahead), battleRow('behind', car.behind));
+            return block;
+        }));
+    }
+
+    // The card flips between the battle and the menu when it's clicked, but not when the click
+    // was on one of the menu's buttons
+    battleCard.addEventListener('click', event => {
+        if (!event.target.closest('button, a')) {
+            battleCard.dataset.page = battleCard.dataset.page === 'battle' ? 'menu' : 'battle';
+        }
+    });
 
     function renderStatus(data) {
         const track = data.track;

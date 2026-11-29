@@ -338,6 +338,62 @@ def test_every_track_and_condition_can_come_up():
         assert weather["surface"] == EFFECTS[weather["condition"]].surface
         assert 0 <= weather["wind"] <= 80 and 0 <= weather["humidity"] <= 100
 
+def test_battles_show_who_is_closing():
+    """Each player car's battle names the cars right ahead and behind, the gaps, and which way they're going."""
+    from backend.car import Car
+    from backend.car_ai import AI
+    from backend.race import Race
+
+    race = Race()
+    hunted = AI("Kyle Larson", 5, 30.5, 20, -10, race, 3)
+    player = Car("Lara Hunt", 3, 30.5, 20, -10, race, 2)
+    chaser = AI("Martin Truex Jr.", 19, 30.5, 20, -10, race, 3)
+    race.cars = [hunted, player, chaser]
+
+    # the player takes 0.2s a lap out of the car ahead, and the car behind takes 0.5s a lap out of the player
+    for lap in range(7):
+        hunted.total_race_time = 30.0 * lap
+        player.total_race_time = 30.0 * lap + 3.0 - 0.2 * lap
+        chaser.total_race_time = 30.0 * lap + 9.0 - 0.5 * lap
+        race.record_trace(lap)
+
+    (fight,) = race.battles()
+    assert (fight["number"], fight["slot"], fight["name"], fight["position"]) == (3, 2, "Hunt", 2)
+    assert fight["ahead"] == {"number": 5, "name": "Larson", "gap": 1.8, "rate": -0.2, "laps": 9, "state": "catching"}
+    assert fight["behind"] == {"number": 19, "name": "Truex", "gap": 4.2, "rate": -0.3, "laps": 14, "state": "threat"}
+
+    # behind the safety car the gaps mean nothing
+    race.safety_car = 2
+    assert {race.battles()[0]["ahead"]["state"], race.battles()[0]["behind"]["state"]} == {"caution"}
+    race.safety_car = 0
+
+    # in the lead there is nobody ahead, and with no laps run yet nothing is closing
+    player.total_race_time = 0.0
+    race.trace = race.trace[:1]
+    (fight,) = race.battles()
+    assert fight["position"] == 1 and fight["ahead"] is None
+    assert fight["behind"]["state"] == "holding" and fight["behind"]["rate"] is None and fight["behind"]["laps"] is None
+
+
+def test_readouts_have_their_figures():
+    """The pit wall's readouts: a stop costs less behind the safety car, and the weather says how much grip and which way the wind blows."""
+    import random
+    from backend.car import PIT_STOP_TIME, SC_PIT_TIME
+    from backend.race import Race
+    from backend.weather import EFFECTS, air, describe
+
+    race = Race()
+    assert race.pit_loss() == PIT_STOP_TIME
+    race.safety_car = 3
+    assert race.pit_loss() == SC_PIT_TIME < PIT_STOP_TIME
+
+    assert describe("Sunny")["grip"] == 100
+    assert describe("Blizzard")["grip"] < describe("Downpour")["grip"] < describe("Rain")["grip"] < describe("Fog")["grip"] < 100
+    assert all(0 < describe(condition)["grip"] <= 100 for condition in EFFECTS)
+    rng = random.Random(3)
+    assert all(0 <= air(condition, rng)["wind_from"] < 360 for condition in EFFECTS)
+
+
 def test_night_tracks_start_after_dark():
     """A track that only races at night never starts in daylight, and its whole race is dark."""
     import random

@@ -31,7 +31,9 @@ Each race runs at the track you pick (US ovals, Formula 1 circuits, and a few ma
 
 **Weather changes the race.** Besides sun, cloud, and rain, each track can get the wild weather its climate allows: thunderstorms, downpours, typhoons, hail, fog, snow, blizzards, sandstorms, and heatwaves. Bad weather slows every lap (and shuffles the field, since each car loses a different amount), changes how fast tires wear (snow and rain are gentle, heat and sand eat them), and makes crashes likelier: a typhoon or blizzard brings about twice as many. Every crash brings out the safety car for a few laps: the field closes up behind it, and a pit stop costs less. The Brief tab shows the numbers, and the auto-strategy planner takes them into account. About half the races also get a forecast: a storm rolls in, rain clears, fog lifts, with a heads-up from race control and a radar page on the weather widget. The background shows it all: the sky at the track's time of day with drifting clouds, stars at night, and whatever is falling or blowing.
 
-**Advance Lap x10** and **Skip to Final Lap** move the race on quickly, and **Reset Race** returns to the setup page.
+On the left, under the weather and the clock, three **readouts** give what a pit stop costs right now (less behind the safety car), the wind, and how much grip the track has. The **Battle** card under them names the car right ahead of and right behind each of your cars, the gap, and who is catching whom.
+
+Click the Battle card to flip it to the menu: **Advance Lap x10** and **Skip to Final Lap** move the race on quickly, and **Reset Race** returns to the setup page.
 
 ---
 

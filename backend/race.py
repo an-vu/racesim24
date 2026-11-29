@@ -33,6 +33,8 @@ RUNAWAY_WIN = 3.0
 # Team radio: what counts as a windy day, a runaway leader, and tires on their last legs
 WINDY = 22            # mph
 LONELY_LEAD = 8.0     # seconds
+BATTLE_LAPS = 5        # how many laps back the battle widget looks to see if a gap is closing
+BATTLE_STEADY = 0.05   # a gap changing by less than this a lap, in seconds, counts as holding
 WORN_TIRES = 15       # percent
 
 class Race:
@@ -318,6 +320,65 @@ class Race:
         leader = min((car.total_race_time for car in self.cars), default=0)
         self.trace.append({"lap": lap, "leader": round(leader, 2),
                            "gaps": {car.number: round(car.total_race_time - leader, 2) for car in self.cars}})
+
+    def pit_loss(self):
+        """The seconds a pit stop costs right now: less while the safety car is out."""
+        return SC_PIT_TIME if self.safety_car > 0 else PIT_STOP_TIME
+
+    def battles(self):
+        """
+        Each player car's fight on track: the car right ahead and the car right behind, the
+        gap to each, and which way that gap has been going.
+
+        Returns:
+            list of dict: One per player car, in car number order: "number", "slot" (player
+                1 or 2), "name" (surname), "position", and "ahead" and "behind", each None
+                (nobody there) or a dict with the rival's
+                "number", "name" (surname), "gap" in seconds, "rate" (seconds a lap the gap
+                has changed by lately, negative when it is shrinking; None before there are
+                laps to go on), "laps" until the two meet at that rate (None unless the gap
+                is shrinking), and "state":
+                    ahead:  "catching", "dropping" or "holding"
+                    behind: "threat", "clear" or "holding"
+                    either: "caution" while the safety car has the field bunched up
+        """
+        order = sorted(self.cars, key=lambda car: car.total_race_time)
+        history = self.trace[-(BATTLE_LAPS + 1):]
+
+        def fight(car, rival, words):
+            gap = abs(rival.total_race_time - car.total_race_time)
+            # how far apart the two were after each of the last few laps (below zero while
+            # they were the other way round), and the usual change from one lap to the next
+            # (the middle one, so a single pit stop doesn't swing it)
+            side = 1 if rival.total_race_time >= car.total_race_time else -1
+            apart = [side * (entry["gaps"][rival.number] - entry["gaps"][car.number]) for entry in history
+                     if car.number in entry["gaps"] and rival.number in entry["gaps"]]
+            steps = sorted(b - a for a, b in zip(apart, apart[1:]))
+            rate = steps[len(steps) // 2] if len(steps) >= 2 else None
+            closing, opening = words
+            if self.safety_car > 0:
+                state = "caution"
+            elif rate is None or abs(rate) < BATTLE_STEADY:
+                state = "holding"
+            else:
+                state = closing if rate < 0 else opening
+            laps = math.ceil(round(gap / -rate, 2)) if state == closing else None
+            return {"number": rival.number, "name": surname(rival.name), "gap": round(gap, 2),
+                    "rate": None if rate is None else round(rate, 2), "laps": laps, "state": state}
+
+        fights = []
+        for place, car in enumerate(order):
+            if isinstance(car, AI):
+                continue
+            fights.append({
+                "number": car.number,
+                "slot": car.ai_or_player,
+                "name": surname(car.name),
+                "position": place + 1,
+                "ahead": fight(car, order[place - 1], ("catching", "dropping")) if place > 0 else None,
+                "behind": fight(car, order[place + 1], ("threat", "clear")) if place + 1 < len(order) else None,
+            })
+        return sorted(fights, key=lambda entry: entry["number"])
 
     def update_auto_strategy(self, lap):
         """
