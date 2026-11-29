@@ -769,6 +769,56 @@ POSTS = {
     ],
 }
 
+# After the flag, for the finished screen: the booth's verdict and the internet's, with the
+# race's story in them. Fields: {winner}, {second}, {third}, {margin} seconds, {laps}, {track},
+# {changes} ("7 lead changes"), {crashes} ("2 crashes"), {best} and {bestby} the fastest lap,
+# {mover} who gained the most places and {gained} how many.
+AFTER_BOOTH = [
+    ("lead", "{winner} wins at {track} by {margin} seconds from {second}. {laps} laps, {changes} at the front, and one very happy garage."),
+    ("lead", "That's the race. {winner} first, {second} second, {third} third. We'll be talking about this one for a while."),
+    ("color", "I need a minute. {winner} just beat {second} by {margin} seconds after {laps} laps. That's nothing! That's a blink!"),
+    ("analyst", "{winner} won that on the tires. He had more left at the end than {second} did, and that's all it takes."),
+    ("stats", "For the record: {winner} wins, margin {margin} seconds. Fastest lap {best} by {bestby}. {changes}. {crashes}."),
+    ("pit", "It's chaos down here. {winner}'s crew are in a pile. {second}'s crew are packing up without a word."),
+    ("analyst", "The drive of the day was {mover}: up {gained} places from where he started. Nobody talks about that. They should."),
+    ("stats", "{mover} gained {gained} places today, more than anyone. {bestby} set the fastest lap at {best}."),
+    ("sas", "{second} had a chance to WIN that race and finished SECOND by {margin} seconds! I'd be SICK!"),
+    ("chuck", "{winner} won, fair and square. {second}, that's a long ride home, buddy."),
+    ("mcafee", "WHAT A RACE! {winner}! {margin} SECONDS! I'VE LOST MY VOICE AND I DON'T EVEN CARE!"),
+    ("snoop", "{winner} did the thing. {second}, you'll get 'em next time. Respect to everybody on that track."),
+    ("lead", "{laps} laps at {track} and it came down to {margin} seconds. {winner} from {second}. Good night, everybody."),
+    ("color", "{third} on the podium too. Don't sleep on {third}. That was a quietly incredible drive."),
+]
+AFTER_POSTS = [
+    ("espn", "FINAL from {track}: {winner} wins, {second} second, {third} third. Margin: {margin} seconds."),
+    ("timing", "RESULT {track}: 1 {winner} · 2 {second} +{margin}s · 3 {third}. Fastest lap {best} ({bestby})."),
+    ("odds", "{winner} wins and the favorites' backers are paid. {mover} at long odds for most places gained: up {gained}. Somebody had that."),
+    ("fan1", "{winner} I LOVE YOU. {second} I'M SORRY. {margin} SECONDS. I NEED TO LIE DOWN"),
+    ("fan5", "I said {winner} would win. (I said everyone would win. but I said {winner} too)"),
+    ("fan8", "that was my first race ever. {winner} is my favorite now. when's the next one"),
+    ("fan4", "Good race. {mover} up {gained} places, that's the real story. Kids today don't appreciate a recovery drive."),
+    ("news", "{winner} takes victory at {track}, {margin} seconds clear of {second}. {crashes}. Traffic out of the track is heavy."),
+    ("dogs", "Race over. 3,740 hot dogs sold. {winner} won something too, we heard."),
+    ("pa", "Thank you for coming to {track}. Your winner: {winner}. Please take your trash, your children, and Gary."),
+    ("lotf", "Lot F has decided to stay another night in honor of {winner}. And because nobody can drive."),
+    ("mom", "So proud of all of them! Especially {mover}, {gained} places! Somebody tell his mother."),
+    ("vern", "{winner} by {margin} seconds. In '79 it was closer. But I'll allow it."),
+    ("marshal", "Post 7 signing off. {changes} today and every one of them came past us. Flags down."),
+    ("dalejr", "Hats off to {winner}. And watch {mover}'s race back if you can: up {gained} spots the hard way."),
+    ("mcconaughey", "{winner}. Alright, alright, alright. {second}, the wins you chase make the ones you catch taste better."),
+    ("pitt", "{margin} seconds after {laps} laps. You couldn't write that. Believe me, people tried."),
+    ("bieber", "{winner}!!! What a drive. {second} was right there too. Crazy."),
+    ("messi", "Felicidades {winner}. And {second}: {margin} seconds. I know that pain. It makes you better."),
+    ("depp", "{winner} wins by {margin} seconds, which I'm told is very little. Marvellous. I understood almost none of it."),
+    ("tires", "{winner} won it in the last ten laps on tire life. I had it written down. Ask anyone."),
+    ("rick", "{winner} by {margin}. Close. Too close. Somebody wanted a show. That's all I'm saying."),
+    ("wendys", "{second} lost by {margin} seconds. That's a rough one. Free Frosty if you show us the tears."),
+    ("nike", "{winner}. There it is."),
+    ("heli", "Last look from the chopper: {winner}'s car in victory lane, and the whole pit lane walking toward it."),
+    ("steiner", "{winner} won. Good for him. {second} lost by {margin}. I have been {second}. It is not nice."),
+]
+AFTERMATH = (8, 15)           # how many things the finished screen has to say: from, to
+
 # Replies: what one account says back to another, by the kind of account it's answering
 # ({to} is that account's handle). They agree, argue and talk smack; a reply can get a reply.
 REPLIES = {

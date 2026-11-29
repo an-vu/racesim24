@@ -1632,6 +1632,9 @@ CHANCE = {
     "restart": 0.6,
     # The rest of the team, to a player's driver (see backend.radio_team)
     "pre_race": 1.0,         # on the grid, before the start (said once, by Race.pre_race)
+    "team_result_great": 1.0,   # after the flag, on the finished screen (Race.wrap_up)
+    "team_result_fine": 1.0,
+    "team_result_bad": 1.0,
     "team_grid_chief": 1.0,
     "team_grid_strategist": 1.0,
     "team_grid_spotter": 1.0,
@@ -1715,7 +1718,7 @@ def _fill(text, fields):
     values = {"name": "", "rival": "that idiot", "victim": "that idiot", "places": "Three",
               "place": "10", "a": "that idiot", "b": "that idiot", "track": "this track", "margin": "0.1",
               "weather": "bad weather", "driver": "mate", "gap": "0.5", "laps": "5", "loss": "24", "grip": "70",
-              "lost": "30", "surface": "wet", "tires": "15", "togo": "5"}
+              "lost": "30", "surface": "wet", "tires": "15", "togo": "5", "start": "10"}
     values.update({key: value for key, value in fields.items() if value is not None})
     return text.format(**values)
 

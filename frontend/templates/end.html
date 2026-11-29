@@ -5,11 +5,18 @@
 
 {% block content %}
 <main class="stack">
+    <!-- Fireworks and confetti over the whole page, whatever the weather was -->
+    <canvas id="celebration" class="celebration" aria-hidden="true"></canvas>
+
     <section class="card end-card">
-        <h2 class="card-title">Finished!</h2>
+        <!-- Finished! and who won ("You win" when it was a player) -->
+        <header class="end-head">
+            <h2 class="card-title">Finished!</h2>
+            <p id="end-winner" class="end-winner"></p>
+        </header>
 
         <div class="end-grid">
-            <!-- Left: the podium, the winner's words, and where each player finished -->
+            <!-- Left, always: the podium, the winner's words, and where each player finished -->
             <div class="end-left">
                 <div id="podium" class="podium" aria-label="Podium"></div>
 
@@ -21,25 +28,61 @@
                 <p id="player-finishes" class="player-finishes"></p>
             </div>
 
-            <!-- Right: the full standings. The table sits in a block of its own: as a grid item
-                 itself, Safari spreads its columns evenly and leaves the names no room. -->
+            <!-- Right: four views of the race, one at a time. Results is as tall as it needs to be
+                 and the others lie over its place, so the board never changes size. -->
             <div class="end-right">
-            <table class="standings-table">
-                <thead>
-                    <tr>
-                        <th>Pos</th>
-                        <th>Car</th>
-                        <th>Driver</th>
-                        <th class="num">Gap</th>
-                        <th class="num">Total</th>
-                    </tr>
-                </thead>
-                <tbody id="end-standings-table-body"></tbody>
-            </table>
+                <div class="mini-switch log-filter end-switch" role="tablist" aria-label="Show">
+                    <button type="button" class="mini-option" role="tab" data-show="results" aria-pressed="true">Results</button>
+                    <button type="button" class="mini-option" role="tab" data-show="story" aria-pressed="false">Reactions</button>
+                    <button type="button" class="mini-option" role="tab" data-show="numbers" aria-pressed="false">Stats</button>
+                    <button type="button" class="mini-option" role="tab" data-show="board" aria-pressed="false">Leaderboard</button>
+                </div>
+                <div class="end-views">
+                    <!-- The table sits in a block of its own: as a grid item itself, Safari spreads
+                         its columns evenly and leaves the names no room. -->
+                    <div id="end-results" class="end-view">
+                        <table class="standings-table">
+                            <thead>
+                                <tr>
+                                    <th>Pos</th>
+                                    <th>Car</th>
+                                    <th>Driver</th>
+                                    <th class="num">Gap</th>
+                                    <th class="num">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="end-standings-table-body"></tbody>
+                        </table>
+                    </div>
+                    <div id="end-story" class="end-view is-over" hidden>
+                        <ol id="aftermath" class="feed-list"></ol>
+                    </div>
+                    <div id="end-numbers" class="end-view is-over" hidden>
+                        <dl id="end-stats" class="end-stats"></dl>
+                        <table class="standings-table board-table stats-table">
+                            <thead><tr><th>Pos</th><th>Driver</th><th class="num" title="Where they started">Grid</th><th class="num" title="Places gained or lost">+/−</th><th class="num" title="Laps led">Led</th><th class="num" title="Pit stops">Stops</th><th class="num" title="Best lap">Best</th></tr></thead>
+                            <tbody id="stats-body"></tbody>
+                        </table>
+                    </div>
+                    <div id="end-board" class="end-view is-over" hidden>
+                        <p id="board-note" class="board-note"></p>
+                        <table class="standings-table board-table">
+                            <thead><tr><th>#</th><th>Driver</th><th class="num" title="Races">Races</th><th class="num" title="Wins">Wins</th><th class="num" title="Podiums">Pod</th><th class="num" title="Average finish">Avg</th><th class="num" title="Points in all">Pts</th><th class="num" title="Points a race: the number to beat">Per race</th></tr></thead>
+                            <tbody id="board-body"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <button id="reset-button-2" class="btn btn-primary">New Game</button>
+        <div class="end-actions">
+            <button id="reset-button-2" class="btn btn-primary">New Game</button>
+            <button id="export-button" class="btn" aria-expanded="false" aria-controls="export-choices">Export data</button>
+            <div id="export-choices" class="mini-switch" role="group" aria-label="Export as" hidden>
+                <button type="button" class="mini-option" data-export="csv" title="The results as a spreadsheet">CSV</button>
+                <button type="button" class="mini-option" data-export="md" title="The race written up: results, numbers, what was said">Markdown</button>
+            </div>
+        </div>
     </section>
 </main>
 {% endblock %}

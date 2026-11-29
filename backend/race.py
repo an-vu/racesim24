@@ -9,7 +9,7 @@ from backend.names import surname
 from backend.drivers import profile_of
 from backend.radio_team import ODD_CHANCE, ODD_EVENTS, ROLE_NAMES, TEAM_ROLES
 from backend.feed import (BOOTH, BOOTH_LINES, BOOTH_PER_LAP, FEED_CHANCE, POSTERS, POSTS, POSTS_PER_LAP, PRE_RACE,
-                          DRIVER_REPLIES, DRIVER_REPLY_SHARE, REPLIES, REPLY_CHANCE)
+                          AFTER_BOOTH, AFTER_POSTS, AFTERMATH, DRIVER_REPLIES, DRIVER_REPLY_SHARE, REPLIES, REPLY_CHANCE)
 from backend.radio import _pick
 from backend.radio import (CHANCE, TRACK_LINES, WEATHER_TALK, WEATHER_WORDS, messages_this_lap, radio_exchange,
                            radio_line, weather_change, winner_line)
@@ -85,6 +85,10 @@ class Race:
         self.team_calls = set() # the team's once-a-stint calls already made: (call, car, stops so far)
         self.feed = [] # the commentary booth and the internet on the race (see backend.feed)
         self.feed_said = Counter() # how often each feed line has been used this race
+        self.lead_changes = 0 # how many times the lead has changed hands
+        self.laps_led = Counter() # how many laps each car has led, by car number
+        self.aftermath = [] # what's said after the flag, for the finished screen (see wrap_up)
+        self.recorded = False # whether this race has been added to the leaderboard
         self.odd_seen = set() # the odd events (radio_team.ODD_EVENTS) that have happened this race
         self.winner_quote = None # what the winner said crossing the line, for the podium
         self.trace = [] # every car's gap to the leader after each lap, for the race trace chart
@@ -341,6 +345,15 @@ class Race:
         leader = min((car.total_race_time for car in self.cars), default=0)
         self.trace.append({"lap": lap, "leader": round(leader, 2),
                            "gaps": {car.number: round(car.total_race_time - leader, 2) for car in self.cars}})
+        if lap > 0 and self.cars:
+            self.laps_led[min(self.cars, key=lambda car: car.total_race_time).number] += 1
+
+    def grid(self):
+        """Where each car started: {car number: place on the grid}, from the gaps before lap 1."""
+        if not self.trace:
+            return {}
+        gaps = self.trace[0]["gaps"]
+        return {number: place + 1 for place, number in enumerate(sorted(gaps, key=gaps.get))}
 
     def pre_race(self):
         """
@@ -379,6 +392,75 @@ class Race:
                 role = TEAM_ROLES[situation]
                 self.log_event(0, pick[1], "radio", car, speaker=f"{car.name}'s {ROLE_NAMES[role]}", mood=pick[0],
                                engineer=True, role=role)
+
+    def wrap_up(self):
+        """
+        What's said once the flag has fallen, for the finished screen: the race in numbers,
+        the booth's verdict, the boss to each player about where they finished, a beaten
+        driver on the radio, and the internet. Between AFTERMATH[0] and AFTERMATH[1] things,
+        all of them about this race.
+        """
+        rng = self.radio_rng
+        order = sorted(self.cars, key=lambda car: car.total_race_time)
+        if len(order) < 3 or self.aftermath:
+            return
+        started = self.grid()
+        finished = {car.number: place + 1 for place, car in enumerate(order)}
+        mover = max(order, key=lambda car: started.get(car.number, finished[car.number]) - finished[car.number])
+        gained = started.get(mover.number, finished[mover.number]) - finished[mover.number]
+        crashes = sum(1 for event in self.events if event["kind"] == "crash")
+        cautions = sum(1 for event in self.events if event["kind"] == "control" and event.get("code") == "sc_out")
+        count = lambda number, word: f"{number} {word}{'' if number == 1 else 's' if not word.endswith('h') else 'es'}"
+        best = self.fastest_lap or {}
+        margin = order[1].total_race_time - order[0].total_race_time
+        fields = {"winner": surname(order[0].name), "second": surname(order[1].name), "third": surname(order[2].name),
+                  "margin": f"{margin:.2f}" if margin < 10 else f"{margin:.1f}", "laps": self.lap_count,
+                  "track": (self.track or {}).get("short", "the track"), "changes": count(self.lead_changes, "lead change"),
+                  "crashes": count(crashes, "crash") if crashes else "No crashes", "best": f"{best.get('time', 0):.3f}",
+                  "bestby": surname(best["name"]) if best.get("name") else surname(order[0].name),
+                  "mover": surname(mover.name), "gained": gained}
+        items = []
+        stat = lambda label, value: items.append({"kind": "stat", "label": label, "text": str(value)})
+        stat("Winning margin", f"{fields['margin']}s")
+        stat("Lead changes", self.lead_changes)
+        if best:
+            stat("Fastest lap", f"{fields['best']} · {fields['bestby']}")
+        if gained > 0:
+            stat("Most places gained", f"{fields['mover']} +{gained}")
+        stat("Crashes", crashes)
+        stat("Safety cars", cautions)
+
+        def said(source, pool, who_of):
+            pick = _pick(pool, rng, self.feed_said, lambda item: ("after", item[1]))
+            if pick:
+                items.append({**who_of(pick[0]), "kind": source, "text": pick[1].format(**fields)})
+        booth = lambda voice: {"who": BOOTH[voice], "voice": voice}
+        account = lambda key: dict(zip(("who", "handle", "group"), POSTERS[key]))
+
+        said("booth", [line for line in AFTER_BOOTH if line[0] == "lead"], booth)
+        # the boss, to each player: how the finish compares with the start
+        for car in sorted((car for car in order if not isinstance(car, AI)), key=lambda car: car.ai_or_player):
+            place, start = finished[car.number], started.get(car.number, finished[car.number])
+            mood = "great" if place <= 3 or start - place >= 4 else "bad" if place - start >= 4 or place >= len(order) - 2 else "fine"
+            pick = radio_line(f"team_result_{mood}", rng, self.radio_said, driver=surname(car.name), place=place, start=start)
+            if pick:
+                items.append({"kind": "radio", "who": f"{car.name}'s team boss", "role": "boss", "mood": pick[0], "text": pick[1],
+                              "slot": car.ai_or_player})
+        # the driver who came second, on the radio
+        loser = radio_line("finish_loss", rng, self.radio_said, name=order[1].name, rival=order[0].name, place=2)
+        if loser:
+            items.append({"kind": "radio", "who": order[1].name, "mood": loser[0], "text": loser[1]})
+        # then the booth and the internet, turn about, up to the count for this race
+        target = min(AFTERMATH[1], max(len(items) + 3, rng.randint(*AFTERMATH)))     # always a few posts
+        others = [line for line in AFTER_BOOTH if line[0] != "lead"]
+        while len(items) < target:
+            before = len(items)
+            said("social", AFTER_POSTS, account)
+            if len(items) < target and len(items) % 3 == 0:
+                said("booth", others, booth)
+            if len(items) == before:
+                break
+        self.aftermath = items
 
     def post(self, source, key, lap, fields):
         """
@@ -521,6 +603,8 @@ class Race:
                 if event["player"] or place <= 3:
                     add("pit", driver=last(number), place=place)
 
+        if lap > 1 and order_before and order_before[0] != order[0]:
+            self.lead_changes += 1
         if lap > 1 and order_before and order_before[0] != order[0] and to_go > 0:
             add("lead_change", rival=last(order_before[0]))
             if not isinstance(cars[order[0]], AI):
@@ -547,7 +631,7 @@ class Race:
             hour = (self.track["start_time"] + cars[order[0]].total_race_time / 60) / 60 % 24
             if hour >= 20.5 or hour < 5.5:
                 add("night")
-        if 0 < to_go:
+        if 1 < to_go:            # not on the last lap: these lines count the laps left, and "1 laps" isn't English
             add("fair")
         season = profile_of(cars[order[0]].name)
         if season and 0 < to_go:
@@ -566,6 +650,8 @@ class Race:
                     break
                 if key in table and rng.random() < FEED_CHANCE[key]:
                     said += self.post(source, key, lap, {"p1": "", "p2": "", **fields})
+        if to_go == 0:
+            self.wrap_up()
 
     def pit_loss(self):
         """The seconds a pit stop costs right now: less while the safety car is out."""
@@ -1204,6 +1290,10 @@ def restart(race_instance):
     race_instance.team_calls = set()
     race_instance.feed = []
     race_instance.feed_said = Counter()
+    race_instance.lead_changes = 0
+    race_instance.laps_led = Counter()
+    race_instance.aftermath = []
+    race_instance.recorded = False
     race_instance.odd_seen = set()
     race_instance.trace = []
     race_instance.best_sectors = [None, None, None]

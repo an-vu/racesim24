@@ -12,3 +12,6 @@ venv/
 
 ## ignore design source files (kept locally, not in the repo)
 *.psd
+
+## ignore the local record of finished races (the leaderboard)
+data/

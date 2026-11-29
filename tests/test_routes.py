@@ -67,13 +67,21 @@ def test_bots_are_the_real_drivers(client):
     assert len(grand_prix) == 14 and set(grand_prix.values()) == set(F1_DRIVERS.values())
     assert grand_prix[44] == "Lewis Hamilton" and grand_prix[1] == "Max Verstappen" and grand_prix[11] == "Sergio Pérez"
 
+    # Sandbox mixes the two, and now and then a driver or two from the films joins in (never in the real modes)
+    from backend.drivers import FICTIONAL, flag_and_age, headline
+    assert not set(FICTIONAL) & (set(cup.values()) | set(grand_prix.values()))
     everyone = set(REAL_DRIVERS.values()) | set(F1_DRIVERS.values())
-    seen = set()
-    for _ in range(30):
+    seen, guests = set(), []
+    for _ in range(80):
         mixed = field("sandbox")
-        assert len(mixed) == 14 and set(mixed.values()) <= everyone and not {2, 3} & set(mixed)
+        made_up = set(mixed.values()) & set(FICTIONAL)
+        assert len(mixed) == 14 and set(mixed.values()) <= everyone | set(FICTIONAL) and not {2, 3} & set(mixed)
+        assert len(made_up) <= 2 and all(mixed[FICTIONAL[name]["number"]] == name for name in made_up)
         seen |= set(mixed.values())
-    assert seen == everyone, "over a few races every driver from both series turns up"
+        guests.append(len(made_up))
+    assert everyone <= seen, "over a few races every real driver from both series turns up"
+    assert 0 < sum(1 for count in guests if count) < 80, "the made-up drivers come and go"
+    assert flag_and_age("Dominic Toretto") == ("🇺🇸", 46) and "quarter mile" in headline("Dominic Toretto")
 
 def test_race_control_uses_surnames():
     """Race control writes a car by its number and the driver's surname, without a Jr. on the end."""
@@ -394,3 +402,59 @@ def test_players_bring_a_number_a_flag_and_an_age(client):
     field = {car["name"]: car for car in client.get('/api/race').get_json()["cars"]}
     assert (field["Max Verstappen"]["flag"], field["Max Verstappen"]["age"]) == ("🇳🇱", 27)
     assert field["Lewis Hamilton"]["flag"] == "🇬🇧" and field["Yuki Tsunoda"]["flag"] == "🇯🇵"
+
+
+def test_leaderboard_remembers_finished_races(client, leaderboard_file):
+    """Each finished race is added to the leaderboard once: every real driver's place, best average first."""
+    from backend.leaderboard import POINTS, points_for
+    empty = client.get('/api/leaderboard').get_json()
+    assert empty["races"] == 0 and empty["drivers"] == [] and empty["points"] == list(POINTS)
+    assert points_for(1) == 25 and points_for(12) == 1 and points_for(13) == points_for(16) == points_for(40) == 0
+
+    def run(mode):
+        assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": mode, "laps": 30}).status_code == 200
+        client.post('/api/race/lap', json={"laps": 10})
+        assert client.get('/api/leaderboard').get_json()["races"] == before          # not until it's over
+        client.post('/api/race/lap', json={"laps": 500})
+        client.post('/api/race/lap', json={"laps": 1})                                 # asking again adds nothing
+        return client.get('/api/race').get_json()["cars"]
+
+    before = 0
+    first = run("f1")
+    board = client.get('/api/leaderboard').get_json()
+    assert board["races"] == 1 and len(board["drivers"]) == 14
+    places = {car["name"]: place for place, car in enumerate(first, start=1)}
+    for driver in board["drivers"]:
+        assert driver["series"] == "Formula 1" and driver["races"] == 1 and driver["flag"]
+        assert driver["average"] == driver["best"] == places[driver["name"]], "a driver keeps the place they really finished in"
+        assert driver["wins"] == (places[driver["name"]] == 1) and driver["podiums"] == (places[driver["name"]] <= 3)
+        # one race in: the points are the place's points, and so is the number to beat
+        assert driver["points"] == driver["per_race"] == points_for(places[driver["name"]])
+    scores = [driver["per_race"] for driver in board["drivers"]]
+    assert scores == sorted(scores, reverse=True) and scores[0] >= 18, "most points a race first"
+    assert not {"Ann", "Bo"} & {driver["name"] for driver in board["drivers"]}, "the players aren't on it"
+
+    before = 1
+    run("nascar")
+    board = client.get('/api/leaderboard').get_json()
+    assert board["races"] == 2 and len(board["drivers"]) == 28
+    assert {driver["series"] for driver in board["drivers"]} == {"Formula 1", "NASCAR Cup Series"}
+    import json
+    kept = json.load(open(leaderboard_file, encoding="utf-8"))
+    assert kept["races"] == 2 and all(len(line["finishes"]) == line["races"] for line in kept["drivers"].values())
+
+    # a record from before there were points still loads: its races are scored at the driver's average place
+    old = {"races": 3, "drivers": {"Kyle Larson": {"races": 3, "wins": 1, "podiums": 2, "places": 9, "best": 1, "series": "NASCAR Cup Series"}}}
+    json.dump(old, open(leaderboard_file, "w", encoding="utf-8"))
+    (larson,) = client.get('/api/leaderboard').get_json()["drivers"]
+    assert (larson["average"], larson["points"], larson["per_race"]) == (3.0, 45, 15.0)
+
+def test_stats_have_the_grid_and_laps_led(client):
+    """For the Stats tab: every car knows where it started, and the laps led add up to the laps run."""
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "laps": 30}).status_code == 200
+    cars = client.get('/api/race').get_json()["cars"]
+    assert sorted(car["grid"] for car in cars) == list(range(1, 17)) and all(car["laps_led"] == 0 for car in cars)
+    client.post('/api/race/lap', json={"laps": 12})
+    cars = client.get('/api/race').get_json()["cars"]
+    assert sum(car["laps_led"] for car in cars) == 12 and cars[0]["laps_led"] >= 1
+    assert sorted(car["grid"] for car in cars) == list(range(1, 17)), "the grid doesn't change once the race is on"

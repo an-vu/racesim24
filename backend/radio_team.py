@@ -8,13 +8,34 @@ when the thing it talks about is really happening to that car.
 Fields: {driver} the driver's surname, {rival} the other car's driver, {gap} seconds,
 {laps} laps, {places} places gained or lost, {place} the place now, {loss} what a stop
 costs, {grip} percent, {lost} percent of grip gone, {surface} the track surface, {tires} percent of tire
-left, {togo} laps to go.
+left, {togo} laps to go, {start} the place they started in.
 """
 
 ROLE_NAMES = {"chief": "crew chief", "spotter": "spotter", "strategist": "strategist", "boss": "team boss"}
 
 # situation: (who says it, [(mood, line), ...])
 TEAM_LINES = {
+    # After the flag: how the boss took each player's result. {start} is where they started.
+    "team_result_great": ("boss", [
+        ("happy", "P{place}, {driver}! From P{start}! Get in here, I'm hugging somebody!"),
+        ("happy", "{driver}, that's P{place}. I've never been prouder of anything I didn't do myself."),
+        ("cocky", "P{place}. I told the board we'd do that. I didn't believe it. But I told them."),
+        ("funny", "P{place}, {driver}! Drinks are on me. Don't tell accounting."),
+        ("happy", "That's a P{place} finish from a P{start} start. {driver}, you were magnificent."),
+    ]),
+    "team_result_fine": ("boss", [
+        ("calm", "P{place}, {driver}. Solid. We take it, we learn, we come back."),
+        ("calm", "Started P{start}, finished P{place}. Not the dream, not a disaster. Good work."),
+        ("funny", "P{place}. It's fine. I'm fine. Everything is fine, {driver}."),
+        ("calm", "We brought the car home in P{place}. That's a day's work, {driver}."),
+    ]),
+    "team_result_bad": ("boss", [
+        ("angry", "P{place}, {driver}. From P{start}. We need to talk, and I need a drink first."),
+        ("sad", "P{place}. Okay. I'm not angry, {driver}. I'm just going to sit in the motorhome for a while."),
+        ("angry", "We started P{start} and finished P{place}. Explain that to me like I'm the sponsor. Because I have to explain it to the sponsor."),
+        ("sad", "That's P{place}, {driver}. Long flight home. Long, quiet flight home."),
+        ("funny", "P{place}. {driver}, the good news is nobody will remember this. The bad news is I will."),
+    ]),
     # On the grid, before the start
     "team_grid_chief": ("chief", [
         ("calm", "{driver}, radio check from the box. Four fresh tires, full tank. She's all yours."),

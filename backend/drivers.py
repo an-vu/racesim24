@@ -11,15 +11,46 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "driver_profi
     PROFILES = json.load(_file)
 
 
-# The flag of each real driver's country, as an emoji
+# A few drivers who never existed, from the films and the manga. Now and then one or two of
+# them turn up in a Sandbox field (never in NASCAR or Formula 1, which keep to their own).
+# "ratings" are for the race engine, on the real drivers' scale: fast lap time, passing, defending.
+FICTIONAL = {
+    "Dominic Toretto": {"number": 70, "from": "Fast & Furious", "team": "Toretto's Garage", "hometown": "Los Angeles, California",
+                        "country": "United States", "age": 46, "line": "lives his life a quarter mile at a time",
+                        "ratings": (30.5, 25.0, -10.0)},
+    "Brian O'Conner": {"number": 34, "from": "Fast & Furious", "team": "The Racer's Edge", "hometown": "Barstow, California",
+                       "country": "United States", "age": 33, "line": "still owes Dom a ten-second car",
+                       "ratings": (30.503, 24.0, -11.0)},
+    "Han Lue": {"number": 7, "from": "Fast & Furious", "team": "Han's Garage", "hometown": "Tokyo, Japan",
+                "country": "South Korea", "age": 35, "line": "drifts with one hand and eats with the other",
+                "ratings": (30.508, 26.0, -13.5)},
+    "Lightning McQueen": {"number": 95, "from": "Cars", "team": "Rust-eze", "hometown": "Radiator Springs, Arizona",
+                          "country": "United States", "age": 20, "line": "is speed. Ka-chow",
+                          "ratings": (30.5, 24.5, -10.5)},
+    "Ricky Bobby": {"number": 26, "from": "Talladega Nights", "team": "Dennit Racing", "hometown": "Charlotte, North Carolina",
+                    "country": "United States", "age": 38, "line": "believes if you ain't first, you're last",
+                    "ratings": (30.505, 23.0, -14.5)},
+    "Cole Trickle": {"number": 46, "from": "Days of Thunder", "team": "City Chevrolet", "hometown": "Eagle Rock, California",
+                     "country": "United States", "age": 27, "line": "came to Daytona to drop the hammer",
+                     "ratings": (30.504, 25.5, -13.0)},
+    "Takumi Fujiwara": {"number": 86, "from": "Initial D", "team": "Fujiwara Tofu Shop", "hometown": "Shibukawa, Japan",
+                        "country": "Japan", "age": 18, "line": "has delivered tofu down Mount Akina every morning for five years",
+                        "ratings": (30.502, 23.5, -9.5)},
+}
+FICTION_CHANCE = 0.4          # how often a Sandbox field has any of them in it
+
+# The flag of each driver's country, as an emoji
 FLAGS = {"United States": "🇺🇸", "Netherlands": "🇳🇱", "United Kingdom": "🇬🇧", "Monaco": "🇲🇨", "Australia": "🇦🇺",
-         "Spain": "🇪🇸", "Mexico": "🇲🇽", "France": "🇫🇷", "Germany": "🇩🇪", "Japan": "🇯🇵", "Canada": "🇨🇦"}
-# Car numbers that belong to a real driver, so a player can't have them
-REAL_NUMBERS = {profile["number"] for profile in PROFILES.values()}
+         "Spain": "🇪🇸", "Mexico": "🇲🇽", "France": "🇫🇷", "Germany": "🇩🇪", "Japan": "🇯🇵", "Canada": "🇨🇦",
+         "South Korea": "🇰🇷"}
+# Car numbers that belong to a driver in the game, real or not, so a player can't have them
+REAL_NUMBERS = {profile["number"] for profile in PROFILES.values()} | {driver["number"] for driver in FICTIONAL.values()}
 
 
 def flag_and_age(name):
-    """A real driver's flag and how old they were in the season their figures are from; (None, None) for a player."""
+    """A driver's flag and age (a real driver's, in the season their figures are from); (None, None) for a player."""
+    if name in FICTIONAL:
+        return FLAGS.get(FICTIONAL[name]["country"]), FICTIONAL[name]["age"]
     profile = PROFILES.get(name)
     if not profile:
         return None, None
@@ -36,6 +67,9 @@ def headline(name):
     A driver's season in a line, for a tooltip: who they drive for and what they did.
     None for someone made up.
     """
+    if name in FICTIONAL:
+        made_up = FICTIONAL[name]
+        return f"{made_up['team']} · {made_up['hometown']} · {made_up['from']}: {made_up['line']}"
     profile = PROFILES.get(name)
     if not profile:
         return None

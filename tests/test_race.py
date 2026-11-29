@@ -386,7 +386,7 @@ def test_team_voices_and_odd_events():
 
     # every line fills in with what the race gives it, every situation has a chance, and the events fit real tracks
     fields = dict(driver="Hunt", rival="Larson", gap="1.2", laps=4, places=3, place=5, loss=24, grip=68, lost=32,
-                  surface="wet", tires=11, togo=5)
+                  surface="wet", tires=11, togo=5, start=9)
     assert set(TEAM_LINES) <= set(CHANCE) and "odd_event" in CHANCE
     for situation, (role, lines) in TEAM_LINES.items():
         assert role in ROLE_NAMES and len(lines) >= 4
@@ -421,6 +421,7 @@ def test_feed_follows_the_race():
     import random
     import routes
     from backend.feed import BOOTH, BOOTH_LINES, DRIVER_REPLIES, FEED_CHANCE, POSTERS, POSTS, REPLIES
+    from backend.names import surname
 
     fields = dict(leader="Larson", driver="Hunt", rival="Hamlin", track="Monza", place=3, togo=5, lap=40, laps=267, temp=81,
                   wind=12, grip=68, surface="wet", gap="1.2", best="30.391", bestby="Gibbs", p1="Senna", p2="Hunt",
@@ -451,7 +452,6 @@ def test_feed_follows_the_race():
     assert feed[len(before)]["lap"] == 1 and feed[-1]["lap"] == 267
     grid_calls = [event for event in race.events if event["lap"] == 0 and event["kind"] == "radio"]
     assert len(grid_calls) == 4 and sum(1 for event in grid_calls if event.get("role")) == 2
-    from backend.names import surname
     winner = surname(min(race.cars, key=lambda car: car.total_race_time).name)
     assert any(winner in item["text"] for item in feed if item["lap"] == 267), "the finish names the winner"
     assert all(" 1 laps" not in item["text"] for item in feed)
@@ -462,14 +462,63 @@ def test_feed_follows_the_race():
     # the drivers answer too, when a post names them
     drivers = {car.name for car in race.cars}
     from_drivers = [(at, item) for at, item in replies if item["group"] == "driver"]
-    assert from_drivers and all(item["who"] in drivers and item["who"].split()[-1].rstrip(".") in feed[at - 1]["text"]
-                                or "Truex" in feed[at - 1]["text"] for at, item in from_drivers)
+    assert all(item["who"] in drivers and (surname(item["who"]) in feed[at - 1]["text"]) for at, item in from_drivers)
+    # (whether one turns up in a given race is down to the dice, so ask until one does)
+    named = next(car for car in race.cars if car.ai_or_player == 3)
+    for _ in range(300):
+        race.feed.append({"lap": 1, "kind": "social", "who": "ESPN", "voice": "espn", "handle": "espn", "group": "media",
+                          "text": f"{surname(named.name)} leads.", "likes": 1, "reposts": 0})
+        race.feed_said.clear()
+        race.reply("espn", "espn", "media", 1, fields, 1.0)
+        if race.feed[-1].get("group") == "driver" or race.feed[-2].get("group") == "driver":
+            break
+    else:
+        raise AssertionError("no driver ever answered a post that named them")
     assert all(text.format(to="espn").startswith("@espn ") for text in DRIVER_REPLIES)
     # and the booth is more than two people
     assert len({item["who"] for item in feed if item["kind"] == "booth"}) >= 8
     assert all(item["likes"] > 0 and item["handle"] for item in feed if item["kind"] == "social")
     client.post('/api/race/reset')
     assert not race.feed and not race.feed_said
+
+
+def test_the_finished_screen_has_the_race_story():
+    """After the flag there are 8 to 15 things to read about the race that was run: its numbers, the booth, the boss
+    to each player, the driver who came second, and the internet. They don't change if the page is loaded again."""
+    import random
+    import routes
+    from backend.feed import AFTER_BOOTH, AFTER_POSTS, AFTERMATH, BOOTH, POSTERS
+    from backend.names import surname
+
+    fields = dict(winner="Larson", second="Hamlin", third="Bell", margin="0.39", laps=60, track="Monza", changes="4 lead changes",
+                  crashes="2 crashes", best="30.391", bestby="Gibbs", mover="Hunt", gained=9)
+    assert all(voice in BOOTH and "{" not in text.format(**fields) for voice, text in AFTER_BOOTH)
+    assert all(poster in POSTERS and "{" not in text.format(**fields) for poster, text in AFTER_POSTS)
+
+    random.seed(7)
+    client = routes.app.test_client()
+    client.post('/initialize_race', json={"player1_name": "Han Senna", "player2_name": "Lara Hunt", "track": "monza"})
+    race = routes.race
+    race.radio_rng = random.Random(3)
+    assert client.get('/api/race').get_json()["aftermath"] == []
+    client.post('/api/race/lap', json={"laps": 60})
+    state = client.get('/api/race').get_json()
+    story = state["aftermath"]
+    assert state["finished"] and AFTERMATH[0] <= len(story) <= AFTERMATH[1]
+    kinds = [item["kind"] for item in story]
+    assert {"stat", "booth", "radio", "social"} == set(kinds) and kinds.count("radio") == 3
+    winner, second = state["cars"][0], state["cars"][1]
+    stats = {item["label"]: item["text"] for item in story if item["kind"] == "stat"}
+    margin = second["total_race_time"] - winner["total_race_time"]
+    assert stats["Winning margin"] == (f"{margin:.2f}s" if margin < 10 else f"{margin:.1f}s")
+    assert stats["Lead changes"] == str(state["lead_changes"]) and "Fastest lap" in stats
+    bosses = [item for item in story if item.get("role") == "boss"]
+    assert [item["who"] for item in bosses] == ["Han Senna's team boss", "Lara Hunt's team boss"]
+    assert any(item["who"] == second["name"] for item in story if item["kind"] == "radio")
+    assert any(surname(winner["name"]) in item["text"] for item in story if item["kind"] in ("booth", "social"))
+    assert client.get('/api/race').get_json()["aftermath"] == story
+    client.post('/api/race/reset')
+    assert race.aftermath == [] and race.lead_changes == 0
 
 
 def test_readouts_have_their_figures():

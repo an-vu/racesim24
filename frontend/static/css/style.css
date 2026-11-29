@@ -3441,7 +3441,203 @@ p {
 /* A set width, from the window. As a share of its parent (which shrinks to fit it) the card
    came out only as wide as its longest line of text, and the table's names were cut to "Lara …". */
 .end-card {
+    position: relative;
+    z-index: 1;
     width: min(1120px, calc(100vw - 64px));
+}
+
+/* Finished! and, beside it, who won */
+.end-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.end-head .card-title {
+    margin-bottom: 0;
+}
+
+.end-winner {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-2);
+    font: 600 17px var(--font-display);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.end-winner b {
+    color: var(--text);
+    font-weight: 700;
+}
+
+.end-winner.player-1 b { color: var(--player-1); }
+.end-winner.player-2 b { color: var(--player-2); }
+
+.mini-switch.end-switch {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);       /* four views (the log's own filter has three) */
+    margin-bottom: 10px;
+}
+
+/* The four views share one place. Results sets its size; the others lie over it and scroll. */
+.end-views {
+    position: relative;
+}
+
+.end-view[hidden] {
+    display: none;
+}
+
+#end-results.is-away {
+    visibility: hidden;
+}
+
+.end-view.is-over {
+    position: absolute;
+    inset: 0;
+    padding: 0 2px 2px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.end-view .feed-list {
+    overflow: visible;
+}
+
+/* The race in numbers: a label over each figure, three to a row */
+.end-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 0 0 8px;
+}
+
+.end-stats div {
+    min-width: 0;
+    padding: 7px 10px 8px;
+    border-radius: 12px;
+    background: var(--recessed);
+}
+
+.end-stats dt {
+    color: var(--text-2);
+    font: 700 9.5px var(--font);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.end-stats dd small {
+    margin-left: 5px;
+    color: var(--text-2);
+    font: 600 11px var(--font);
+}
+
+.end-stats dd {
+    margin: 2px 0 0;
+    overflow: hidden;
+    font: 700 14px/1.2 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.feed-item .radio-tag {
+    flex: none;
+    margin-right: 0;
+}
+
+.feed-item.is-radio .feed-text {
+    font-style: italic;
+}
+
+/* The leaderboard: every real driver over every race finished here */
+.board-note {
+    margin: 0 4px 8px;
+    color: var(--text-2);
+    font-size: 12px;
+}
+
+.board-table {
+    width: 100%;
+    font-size: 12.5px;
+}
+
+.board-table th,
+.board-table td {
+    padding: 4px 4px;
+    white-space: nowrap;
+}
+
+.board-table .num {
+    padding-left: 12px;
+}
+
+.board-table td:nth-child(2) {
+    max-width: 0;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.board-table .is-here td:nth-child(2) {
+    font-weight: 700;
+}
+
+/* Points a race: the number to beat */
+.board-table .board-score {
+    color: var(--text);
+    font-weight: 800;
+}
+
+.board-note b {
+    color: var(--timing-yellow);
+}
+
+/* A player's score in this race, in among the drivers where it would rank */
+.board-table tr.is-you td {
+    background: var(--fill);
+    font-weight: 700;
+}
+
+.board-table tr.is-you td:first-child { border-radius: 8px 0 0 8px; }
+.board-table tr.is-you td:last-child { border-radius: 0 8px 8px 0; }
+.board-table tr.is-you.player-1 td:first-child { box-shadow: inset 3px 0 0 var(--player-1); }
+.board-table tr.is-you.player-2 td:first-child { box-shadow: inset 3px 0 0 var(--player-2); }
+
+.stats-table .is-up { color: var(--timing-green); }
+.stats-table .is-down { color: var(--timing-red); }
+.stats-table tr.player-1 td:first-child { box-shadow: inset 3px 0 0 var(--player-1); }
+.stats-table tr.player-2 td:first-child { box-shadow: inset 3px 0 0 var(--player-2); }
+
+.end-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--btn-gap);
+    margin-top: 16px;
+}
+
+.end-actions .mini-switch[hidden] {
+    display: none;
+}
+
+.end-actions .mini-option {
+    padding: 5px 14px;
+    font-size: 12.5px;
+}
+
+/* Fireworks and confetti, behind the board: they show through its glass and around it */
+.celebration {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
 }
 
 .end-grid {
@@ -3593,11 +3789,6 @@ p {
     text-align: center;
 }
 
-.end-card > .btn {
-    display: flex;
-    width: fit-content;
-    margin: 16px auto 0;
-}
 
 .not-found-card .btn {
     margin-top: 16px;

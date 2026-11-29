@@ -4854,6 +4854,346 @@ function initializeEndPage() {
                 .sort((a, b) => a.car.ai_or_player - b.car.ai_or_player)
                 .map(({ car, position }) => `${car.name} finished P${position}`)
                 .join(' · ');
+
+            // Who won, beside "Finished!": "You win" when it was one of the players
+            const headline = document.getElementById('end-winner');
+            if (winner) {
+                const at = data.track ? ` at ${data.track.short}` : '';
+                if (isPlayer(winner)) {
+                    headline.className = `end-winner player-${winner.ai_or_player}`;
+                    headline.replaceChildren(el('b', '', 'You win'), `${at}, ${winner.name}!`);
+                } else {
+                    headline.replaceChildren(el('b', '', winner.name), ` wins${at}`);
+                }
+            }
+
+            renderAftermath(data);
+            renderStats(data);
+            raceForExport = data;
+            getJSON('/api/leaderboard').then(board => renderBoard(board, data)).catch(() => {});
+            celebrate();
         })
         .catch(error => console.error('Error fetching race data:', error));
+
+    // ---- After the flag: the race in numbers, then what was said about it ----
+    const SVG = 'http://www.w3.org/2000/svg';
+    const TICK = 'M8 1l1.8 1.4 2.3-.2.7 2.2 1.9 1.3-.8 2.1.8 2.1-1.9 1.3-.7 2.2-2.3-.2L8 15l-1.8-1.4-2.3.2-.7-2.2-1.9-1.3.8-2.1-.8-2.1 1.9-1.3.7-2.2 2.3.2zM7 10.6l4-4-1-1-3 3-1.3-1.3-1 1z';
+    function renderAftermath(data) {
+        const story = data.aftermath || [];
+        document.getElementById('end-stats').replaceChildren(...story.filter(item => item.kind === 'stat').map(item => {
+            // "30.413 · Keselowski": the figure, then whose it is in smaller type
+            const [figure, whose] = item.text.split(' · ');
+            const value = el('dd', '', figure);
+            if (whose) {
+                value.append(el('small', '', whose));
+            }
+            const tile = el('div');
+            tile.title = `${item.label}: ${item.text}`;
+            tile.append(el('dt', '', item.label), value);
+            return tile;
+        }));
+        document.getElementById('aftermath').replaceChildren(...story.filter(item => item.kind !== 'stat').map(item => {
+            const row = el('li', `feed-item is-${item.kind}`);
+            const head = el('p', 'feed-head');
+            if (item.kind === 'booth') {
+                head.append(el('span', 'feed-tag', 'Booth'));
+            } else if (item.kind === 'radio') {
+                head.append(el('span', item.role ? `radio-tag is-engineer role-${item.role}` : 'radio-tag', item.role ? 'Boss' : 'Radio'));
+            }
+            head.append(el('span', 'feed-who', item.who));
+            if (item.kind === 'social' && item.group !== 'fan') {
+                row.dataset.group = item.group;
+                const tick = document.createElementNS(SVG, 'svg');
+                tick.setAttribute('viewBox', '0 0 16 16');
+                tick.setAttribute('class', 'feed-tick');
+                tick.setAttribute('aria-hidden', 'true');
+                tick.appendChild(document.createElementNS(SVG, 'path')).setAttribute('d', TICK);
+                head.append(tick);
+            }
+            row.append(head, el('p', 'feed-text', item.kind === 'radio' ? `“${item.text}”` : item.text));
+            if (item.handle) {
+                const meta = el('p', 'feed-meta');
+                meta.append(el('span', '', `@${item.handle}`));
+                row.append(meta);
+            }
+            return row;
+        }));
+    }
+
+    // ---- Stats: every driver's race in figures ----
+    function renderStats(data) {
+        const fastest = data.fastest_lap ? data.fastest_lap.number : null;
+        document.getElementById('stats-body').replaceChildren(...data.cars.map((car, index) => {
+            const place = index + 1;
+            const moved = car.grid ? car.grid - place : 0;
+            const row = el('tr', isPlayer(car) ? `player-${car.ai_or_player}` : '');
+            const change = el('td', `num ${moved > 0 ? 'is-up' : moved < 0 ? 'is-down' : ''}`, moved > 0 ? `+${moved}` : moved < 0 ? `−${-moved}` : '·');
+            const best = el('td', `num${car.number === fastest ? ' is-purple' : ''}`, car.best_lap ? car.best_lap.toFixed(3) : '--');
+            row.append(el('td', '', place), el('td', '', `${car.flag ? `${car.flag} ` : ''}${car.name}`), el('td', 'num', car.grid || '--'), change,
+                el('td', 'num', car.laps_led || '·'), el('td', 'num', car.stops), best);
+            return row;
+        }));
+    }
+
+    // ---- Leaderboard: every AI driver over every race finished on this machine ----
+    function renderBoard(board, data) {
+        const here = new Set(data.cars.map(car => car.name));
+        const best = board.drivers[0];
+        // The number to beat: the most points a race anyone has averaged. What each player
+        // scored in this race goes in among the drivers, where it would rank.
+        const scored = data.cars.map((car, index) => ({ car, points: (board.points || [])[index] || 0 })).filter(({ car }) => isPlayer(car))
+            .sort((a, b) => a.car.ai_or_player - b.car.ai_or_player);
+        const note = document.getElementById('board-note');
+        if (!board.races || !best) {
+            note.textContent = 'No finished races yet.';
+        } else {
+            note.replaceChildren('The number to beat: ', el('b', '', `${best.per_race.toFixed(1)} points a race`), `, by ${best.name}. `,
+                scored.map(({ car, points }) => `${car.name} scored ${points}${points > best.per_race ? ' and beat it' : ''}`).join(', ')
+                    + (scored.length ? ' in this race.' : ''));
+        }
+        const rows = board.drivers.map((driver, index) => {
+            const row = el('tr', here.has(driver.name) ? 'is-here' : '');
+            row.title = `${driver.name} · ${driver.series} · best finish P${driver.best}`;
+            row.append(el('td', '', index + 1), el('td', '', `${driver.flag ? `${driver.flag} ` : ''}${driver.name}`),
+                el('td', 'num', driver.races), el('td', 'num', driver.wins), el('td', 'num', driver.podiums),
+                el('td', 'num', driver.average.toFixed(1)), el('td', 'num', driver.points), el('td', 'num board-score', driver.per_race.toFixed(1)));
+            return { row, score: driver.per_race };
+        });
+        scored.forEach(({ car, points }) => {
+            const place = data.cars.indexOf(car) + 1;
+            const row = el('tr', `is-you player-${car.ai_or_player}`);
+            row.title = `${car.name}: this race only`;
+            row.append(el('td', '', '·'), el('td', '', `${car.flag ? `${car.flag} ` : ''}${car.name} · this race`), el('td', 'num', 1),
+                el('td', 'num', place === 1 ? 1 : 0), el('td', 'num', place <= 3 ? 1 : 0), el('td', 'num', place.toFixed(1)),
+                el('td', 'num', points), el('td', 'num board-score', points.toFixed(1)));
+            const at = rows.findIndex(other => other.score < points);
+            rows.splice(at === -1 ? rows.length : at, 0, { row, score: points });
+        });
+        document.getElementById('board-body').replaceChildren(...rows.map(({ row }) => row));
+    }
+    // The four views: Results stays in place (unseen) under the others, so the board keeps its size
+    const endViews = { results: 'end-results', story: 'end-story', numbers: 'end-numbers', board: 'end-board' };
+    const viewTabs = [...document.querySelectorAll('.end-switch .mini-option')];
+    viewTabs.forEach(option => option.addEventListener('click', () => {
+        viewTabs.forEach(other => other.setAttribute('aria-pressed', String(other === option)));
+        Object.entries(endViews).forEach(([name, id]) => {
+            const view = document.getElementById(id);
+            if (name === 'results') {
+                view.classList.toggle('is-away', option.dataset.show !== 'results');
+            } else {
+                view.hidden = name !== option.dataset.show;
+            }
+        });
+    }));
+
+    // ---- Export: the results as a spreadsheet (CSV), or the race written up (Markdown) ----
+    let raceForExport = null;
+    const exportButton = document.getElementById('export-button');
+    const exportChoices = document.getElementById('export-choices');
+    exportButton.addEventListener('click', () => {
+        exportChoices.hidden = !exportChoices.hidden;
+        exportButton.setAttribute('aria-expanded', String(!exportChoices.hidden));
+    });
+    function download(name, type, text) {
+        const link = el('a');
+        link.href = URL.createObjectURL(new Blob([text], { type }));
+        link.download = name;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+    function exportRace(kind) {
+        const data = raceForExport;
+        if (!data) {
+            return;
+        }
+        const leader = data.cars[0].total_race_time;
+        const rows = data.cars.map((car, index) => ({
+            pos: index + 1, car: car.number, driver: car.name, flag: car.flag || '', age: car.age || '',
+            gap: index ? `+${(car.total_race_time - leader).toFixed(2)}` : 'Winner', total: car.total_race_time.toFixed(2),
+            stops: car.stops, best: car.best_lap ? car.best_lap.toFixed(3) : '', who: isPlayer(car) ? `Player ${car.ai_or_player}` : 'AI'
+        }));
+        const now = new Date();
+        const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+        const file = `rs24-${data.track ? data.track.id : 'race'}-${stamp}`;
+        const columns = [['Pos', 'pos'], ['Car', 'car'], ['Driver', 'driver'], ['Country', 'flag'], ['Age', 'age'], ['Gap', 'gap'],
+            ['Total time (s)', 'total'], ['Stops', 'stops'], ['Best lap (s)', 'best'], ['Driven by', 'who']];
+        if (kind === 'csv') {
+            const cell = value => (/[",\n]/.test(String(value)) ? `"${String(value).replace(/"/g, '""')}"` : String(value));
+            const lines = [columns.map(([title]) => title), ...rows.map(row => columns.map(([, key]) => row[key]))];
+            download(`${file}.csv`, 'text/csv;charset=utf-8', `\ufeff${lines.map(line => line.map(cell).join(',')).join('\n')}\n`);
+            return;
+        }
+        const story = data.aftermath || [];
+        const track = data.track || {};
+        const text = [
+            `# RS24: ${track.name || 'Race'}`,
+            '',
+            `${track.location || ''} · ${data.lap_count} laps · ${track.weather ? track.weather.condition : ''} · ${now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`,
+            '',
+            data.winner_quote ? `> “${data.winner_quote}”\n> ${data.cars[0].name}, race winner\n` : '',
+            '## Results',
+            '',
+            `| ${columns.map(([title]) => title).join(' | ')} |`,
+            `| ${columns.map(() => '---').join(' | ')} |`,
+            ...rows.map(row => `| ${columns.map(([, key]) => row[key]).join(' | ')} |`),
+            '',
+            '## The race in numbers',
+            '',
+            ...story.filter(item => item.kind === 'stat').map(item => `- ${item.label}: ${item.text}`),
+            '',
+            '## After the flag',
+            '',
+            ...story.filter(item => item.kind !== 'stat').map(item => `- **${item.who}${item.handle ? ` (@${item.handle})` : ''}:** ${item.text}`),
+            ''
+        ].join('\n');
+        download(`${file}.md`, 'text/markdown;charset=utf-8', text);
+    }
+    exportChoices.addEventListener('click', event => {
+        const option = event.target.closest('.mini-option');
+        if (option) {
+            exportRace(option.dataset.export);
+        }
+    });
+
+    // ---- Fireworks and confetti, whatever the weather was, for as long as the page is open.
+    // They come in waves: quiet spells with a rocket now and then, build-ups, and every so
+    // often a big volley with a fresh shower of paper. Rockets come in all sizes. Nothing at
+    // all for anyone who has asked for less motion, and nothing while the tab is out of sight. ----
+    function celebrate() {
+        const canvas = document.getElementById('celebration');
+        if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+        const ctx = canvas.getContext('2d');
+        const COLORS = ['#ff453a', '#ff9f0a', '#ffd60a', '#30d158', '#64d2ff', '#0a84ff', '#bf5af2', '#ff375f', '#ffffff'];
+        const pick = list => list[Math.floor(Math.random() * list.length)];
+        const between = (low, high) => low + Math.random() * (high - low);
+        let width = 0, height = 0;
+        function size() {
+            const scale = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width * scale;
+            canvas.height = height * scale;
+            ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        }
+        size();
+        window.addEventListener('resize', size);
+
+        const sparks = [];       // firework sparks: fly out, fall, fade
+        const confetti = [];     // paper: flutters down
+        const MOST_SPARKS = 1400;
+        function burst(big = between(0.55, 1.7)) {
+            if (sparks.length > MOST_SPARKS) {
+                return;
+            }
+            const x = width * between(0.08, 0.92), y = height * between(0.08, 0.55);
+            const color = pick(COLORS), second = pick(COLORS);
+            const count = Math.round(34 * big + Math.random() * 20);
+            for (let i = 0; i < count; i += 1) {
+                const angle = Math.PI * 2 * i / count + Math.random() * 0.2;
+                const speed = (80 + Math.random() * 170) * big;
+                sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, fade: between(0.45, 1) / Math.sqrt(big),
+                              size: 0.9 + big * 0.5, color: i % 3 ? color : second });
+            }
+        }
+        function paper(count) {
+            for (let i = 0; i < count && confetti.length < 420; i += 1) {
+                confetti.push({ x: Math.random() * width, y: -20 - Math.random() * height * 0.6, vx: (Math.random() - 0.5) * 60,
+                                vy: 70 + Math.random() * 110, w: 6 + Math.random() * 6, h: 3 + Math.random() * 5, turn: Math.random() * 6.3,
+                                spin: (Math.random() - 0.5) * 9, sway: Math.random() * 6.3, color: pick(COLORS) });
+            }
+        }
+
+        // The waves. Each has a gap between rockets and lasts a while; then another is drawn.
+        const WAVES = [
+            { name: 'quiet', gap: [1600, 4200], lasts: [6000, 14000], weight: 5 },
+            { name: 'steady', gap: [700, 1500], lasts: [5000, 10000], weight: 4 },
+            { name: 'building', gap: [220, 520], lasts: [2500, 5000], weight: 3 },
+            { name: 'volley', gap: [70, 160], lasts: [900, 1500], weight: 2 }
+        ];
+        const draw = () => {
+            let roll = Math.random() * WAVES.reduce((sum, wave) => sum + wave.weight, 0);
+            return WAVES.find(wave => (roll -= wave.weight) < 0) || WAVES[0];
+        };
+        let wave = WAVES[3], waveEnds = 0, nextBurst = 0, last = 0;
+        function begin(now, next) {
+            wave = next;
+            waveEnds = now + between(...wave.lasts);
+            if (wave.name === 'volley') {
+                paper(Math.round(between(90, 160)));        // a big one brings the paper down again
+            }
+        }
+
+        function frame(now) {
+            if (document.hidden) {
+                last = 0;
+                return;                                    // picked up again by visibilitychange
+            }
+            if (!last) {
+                last = now;
+                if (!waveEnds) {
+                    begin(now, WAVES[3]);                   // it opens with a volley
+                }
+            }
+            const dt = Math.min(0.05, (now - last) / 1000);
+            last = now;
+            if (now >= waveEnds) {
+                begin(now, draw());
+            }
+            if (now >= nextBurst) {
+                burst(wave.name === 'volley' ? between(0.9, 1.9) : undefined);
+                nextBurst = now + between(...wave.gap);
+            }
+            ctx.clearRect(0, 0, width, height);
+            ctx.globalCompositeOperation = 'lighter';
+            for (let i = sparks.length - 1; i >= 0; i -= 1) {
+                const spark = sparks[i];
+                spark.life -= spark.fade * dt;
+                if (spark.life <= 0) {
+                    sparks.splice(i, 1);
+                    continue;
+                }
+                spark.vx *= 1 - 1.6 * dt;
+                spark.vy = spark.vy * (1 - 1.6 * dt) + 120 * dt;
+                spark.x += spark.vx * dt;
+                spark.y += spark.vy * dt;
+                ctx.globalAlpha = Math.min(1, spark.life * 1.4);
+                ctx.fillStyle = spark.color;
+                ctx.beginPath();
+                ctx.arc(spark.x, spark.y, spark.size * (0.5 + spark.life), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalCompositeOperation = 'source-over';
+            for (let i = confetti.length - 1; i >= 0; i -= 1) {
+                const piece = confetti[i];
+                piece.sway += 2.4 * dt;
+                piece.turn += piece.spin * dt;
+                piece.x += (piece.vx + Math.sin(piece.sway) * 40) * dt;
+                piece.y += piece.vy * dt;
+                if (piece.y > height + 20) {
+                    confetti.splice(i, 1);
+                    continue;
+                }
+                ctx.globalAlpha = 0.9;
+                ctx.fillStyle = piece.color;
+                ctx.save();
+                ctx.translate(piece.x, piece.y);
+                ctx.rotate(piece.turn);
+                ctx.scale(1, Math.cos(piece.sway * 1.7));       // the paper turns edge-on as it falls
+                ctx.fillRect(-piece.w / 2, -piece.h / 2, piece.w, piece.h);
+                ctx.restore();
+            }
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(frame);
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                requestAnimationFrame(frame);
+            }
+        });
+        requestAnimationFrame(frame);
+    }
 }

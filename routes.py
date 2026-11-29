@@ -9,7 +9,8 @@ from backend.car_ai import AI
 from backend.race import Race, restart
 from backend.tracks import TRACKS, TRACK_BY_ID, TRACK_IDS, pick_race_day
 from backend.modes import MODES, SANDBOX_CHOICES, SANDBOX_LAPS, race_laps, setup_modes
-from backend.drivers import REAL_NUMBERS, flag_and_age, headline
+from backend.drivers import FICTIONAL, FICTION_CHANCE, REAL_NUMBERS, flag_and_age, headline, profile_of
+from backend import leaderboard
 from backend.names import F1_DRIVERS, FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, random_names
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -110,6 +111,10 @@ def ai_field(mode, numbers=PLAYER_CAR_NUMBERS):
         return grand_prix
     everyone = cup + grand_prix
     random.shuffle(everyone)
+    # now and then, one or two drivers who never existed take the first places in the draw
+    if random.random() < FICTION_CHANCE:
+        guests = random.sample(list(FICTIONAL.items()), random.choice((1, 1, 2)))
+        everyone = [(name, made_up["number"], *made_up["ratings"]) for name, made_up in guests] + everyone
     field, taken = [], set(numbers)
     for driver in everyone:
         if driver[1] not in taken and len(field) < FIELD_SIZE:
@@ -200,6 +205,7 @@ def initialize_race():
 @app.route('/api/race', methods=['GET'])
 def get_race_state():
     """Return the current state of the race using the actual race object."""
+    grid = race.grid()
     cars_data = []
     for car in race.cars:
         tire_laps, fuel_laps, stint_laps = car.laps_left()
@@ -217,6 +223,8 @@ def get_race_state():
             "push_tire": car.push_tire if not isinstance(car, AI) else None,
             "last_lap": car.last_lap_time or None,
             "best_lap": car.best_lap_time,
+            "laps_led": race.laps_led.get(car.number, 0),
+            "grid": grid.get(car.number),
             "stops": car.pit_stops,
             "tire_laps": tire_laps,
             "fuel_laps": fuel_laps,
@@ -248,9 +256,31 @@ def get_race_state():
         "battles": race.battles(),
         "pit_loss": race.pit_loss(),
         "feed": race.feed,
+        "aftermath": race.aftermath,
+        "lead_changes": race.lead_changes,
         "cars": cars_data,
         "player_cars_data": player_cars_data
     })
+
+def record_result():
+    """Adds the race to the leaderboard, once, when it has finished: each real driver's finishing place."""
+    if race.recorded or not race.is_finished() or not race.cars:
+        return
+    race.recorded = True
+    order = sorted(race.cars, key=lambda car: car.total_race_time)
+    series = lambda name: (profile_of(name) or {}).get("series") or (FICTIONAL.get(name) or {}).get("from")
+    leaderboard.record([(car.name, series(car.name)) if series(car.name) else None for car in order],
+                       app.config.get("LEADERBOARD_PATH"))
+
+
+@app.route('/api/leaderboard', methods=['GET'])
+def get_leaderboard():
+    """How every real driver has done over all the races finished on this machine, best first."""
+    board = leaderboard.standings(app.config.get("LEADERBOARD_PATH"))
+    for driver in board["drivers"]:
+        driver["flag"] = flag_and_age(driver["name"])[0]
+    return jsonify(board)
+
 
 @app.route('/api/race/trace', methods=['GET'])
 def get_race_trace():
@@ -289,6 +319,7 @@ def advance_lap():
         while laps_run < laps and not race.is_finished():
             race.next_lap()  # This will trigger all cars to advance their race time
             laps_run += 1
+        record_result()
         return jsonify({
             "message": "Lap advanced" if laps_run else "Race is already finished",
             "lap": race.lap,
