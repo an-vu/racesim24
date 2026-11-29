@@ -10,13 +10,14 @@
         <div class="setup-main">
             <div class="setup-head">
                 <h1 class="brand"><span class="brand-name" tabindex="0">RS24</span><span id="brand-build" class="brand-build">{{ build }}</span></h1>
-                <!-- Race modes. A first draft: each one lights its own tracks and says what kind
-                     of race it is (see MODES in main.js). The race itself is the same in all four
-                     for now. -->
+                <!-- Race modes (backend/modes.py): each one lights the tracks it races at and says
+                     how long the race is there. NASCAR and Formula 1 run their real lap counts;
+                     the rest of each mode's rules aren't built yet. -->
                 <div class="mode-switch" role="radiogroup" aria-label="Race mode">
-                    {% for id, mode in (("sandbox", "Sandbox"), ("nascar", "NASCAR"), ("f1", "Formula 1"), ("endurance", "Endurance")) %}
-                    <button type="button" class="mode-option" role="radio" aria-checked="{{ 'true' if loop.first else 'false' }}" data-mode="{{ id }}">{{ mode }}</button>
+                    {% for id, mode in modes.items() %}
+                    <button type="button" class="mode-option" role="radio" aria-checked="{{ 'true' if loop.first else 'false' }}" data-mode="{{ id }}">{{ mode.name }}</button>
                     {% endfor %}
+                    <button type="button" id="settings-button" class="mode-gear" aria-pressed="false" aria-controls="settings-card" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
                 </div>
             </div>
             <div class="players">
@@ -35,6 +36,7 @@
                 {% endfor %}
             </div>
 
+            <div id="picker-stack" class="picker-stack">
             <section class="card track-picker">
                 <div class="card-header">
                     <h2 class="card-title">Track</h2>
@@ -61,6 +63,26 @@
                     {% endfor %}
                 </div>
             </section>
+
+                <!-- Settings, in the track picker's place while the gear is on -->
+                <section id="settings-card" class="card settings-card" aria-label="Settings" hidden>
+                    <h2 class="card-title">Settings</h2>
+                    <div class="setting">
+                        <p class="setting-text"><b>Auto-pit</b><span>Pit by itself when a car runs low, without pausing to ask</span></p>
+                        <div class="mini-switch" role="group" aria-label="Auto-pit" data-setting="autoPit">
+                            <button type="button" class="mini-option" data-value="false">Off</button>
+                            <button type="button" class="mini-option" data-value="true">On</button>
+                        </div>
+                    </div>
+                    <div class="setting">
+                        <p class="setting-text"><b>Auto-strategy</b><span>Let the planner pick each car's push level every lap</span></p>
+                        <div class="mini-switch" role="group" aria-label="Auto-strategy" data-setting="autoStrategy">
+                            <button type="button" class="mini-option" data-value="false">Off</button>
+                            <button type="button" class="mini-option" data-value="true">On</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
         </div>
 
         <!-- Right: the globe, a floating volume. It spins on Random and
@@ -85,6 +107,8 @@
     </div>
 
     <!-- First and last names of racing legends, mixed into the names suggested for the players -->
+    <!-- The race modes: each one's tracks, and the laps and lap length at each -->
+    <script id="race-modes" type="application/json">{{ modes | tojson }}</script>
     <script id="legend-names" type="application/json">{{ {"first": first_names, "last": last_names} | tojson }}</script>
 </main>
 {% endblock %}

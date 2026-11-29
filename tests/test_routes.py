@@ -146,7 +146,7 @@ def test_race_feed(client):
     client.post('/api/race/pit', json={"number": 2})
 
     events = client.get('/api/race').get_json()["events"]
-    assert events[0]["text"] == "Green flag"
+    assert next(event for event in events if event["lap"] >= 1)["text"] == "Green flag"   # after the calls from the grid
     assert {"lap": 1, "text": "Ann pitted", "kind": "pit", "car": 2, "player": True} in events
     ann = next(car for car in client.get('/api/race').get_json()["cars"] if car["number"] == 2)
     assert ann["stops"] == 1
@@ -200,6 +200,8 @@ def test_setup_page_shows_race_modes(client):
     for name in ("Sandbox", "NASCAR", "Formula 1", "Endurance"):
         assert f">{name}</button>" in page
     assert page.count('class="mode-option"') == 4 and page.count('aria-checked="true" data-mode="sandbox"') == 1
+    # and the gear after them opens the settings
+    assert 'id="settings-button"' in page and 'data-setting="autoPit"' in page and 'data-setting="autoStrategy"' in page
 
 def test_about_shows_version(client):
     """The About panel and the setup title show the build from the VERSION file, matching the release tag."""
@@ -294,3 +296,30 @@ def test_tire_age_counts_laps_on_the_tires(client):
     client.post('/api/race/lap', json={"laps": 1})
     ann = next(car for car in client.get('/api/race').get_json()["cars"] if car["number"] == 2)
     assert ann["tire_age"] == 1
+
+def test_modes_set_the_race_length(client):
+    """NASCAR and Formula 1 run the real race's laps at the track; Sandbox runs 267 anywhere; Random stays in the mode."""
+    from backend.modes import MODES, lap_length, race_laps, setup_modes
+    from backend.tracks import TRACK_BY_ID, TRACKS
+
+    def laps(mode, track):
+        assert client.post('/initialize_race', json={**PLAYERS, "track": track, "mode": mode}).status_code == 200
+        race = client.get('/api/race').get_json()
+        return race["mode"], race["track"]["id"], race["lap_count"]
+
+    assert laps("f1", "monza") == ("f1", "monza", 53) and laps("f1", "monaco")[2] == 78
+    assert laps("nascar", "daytona")[2] == 200 and laps("nascar", "bristol")[2] == 500
+    assert laps("sandbox", "monza")[2] == 267 and laps("endurance", "spa")[2] == 267
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "monza"}).status_code == 200      # no mode: Sandbox
+    assert client.get('/api/race').get_json()["lap_count"] == 267
+    for _ in range(12):
+        assert laps("nascar", "random")[1] in MODES["nascar"]["tracks"]
+    assert client.post('/initialize_race', json={**PLAYERS, "mode": "karts"}).status_code == 400
+
+    # a track with no real race of that kind gets the distance: 400 miles, or the first lap past 305 km
+    assert race_laps("nascar", TRACK_BY_ID["dunesea"]) == 200 and race_laps("f1", TRACK_BY_ID["shuto"]) == 42
+    assert lap_length("nascar", TRACK_BY_ID["daytona"]) == "2.5 mi" and lap_length("f1", TRACK_BY_ID["monza"]) == "5.793 km"
+    assert lap_length("sandbox", TRACK_BY_ID["bristol"]) == "0.533 mi" and lap_length("sandbox", TRACK_BY_ID["spa"]) == "7.004 km"
+    page = setup_modes(TRACKS)
+    assert page["f1"]["at"]["monza"] == {"laps": 53, "length": "5.793 km"} and len(page["sandbox"]["at"]) == len(TRACKS)
+    assert set(page["nascar"]["at"]) == set(MODES["nascar"]["tracks"])

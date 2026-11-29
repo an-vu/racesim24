@@ -7,6 +7,9 @@ from backend.car import FORCED_PIT_PENALTY, PIT_STOP_TIME, SC_PIT_TIME
 from backend.car_ai import AI
 from backend.names import surname
 from backend.radio_team import ODD_CHANCE, ODD_EVENTS, ROLE_NAMES, TEAM_ROLES
+from backend.feed import (BOOTH, BOOTH_LINES, BOOTH_PER_LAP, FEED_CHANCE, POSTERS, POSTS, POSTS_PER_LAP, PRE_RACE,
+                          DRIVER_REPLIES, DRIVER_REPLY_SHARE, REPLIES, REPLY_CHANCE)
+from backend.radio import _pick
 from backend.radio import (CHANCE, TRACK_LINES, WEATHER_TALK, WEATHER_WORDS, messages_this_lap, radio_exchange,
                            radio_line, weather_change, winner_line)
 from backend import weather as weather_rules
@@ -42,6 +45,12 @@ TEAM_CLOSE_LAPS = 6    # the team talks about a car you'll catch, or that will c
 TEAM_CLOSE_GAP = 0.3   # but not one that's already alongside (seconds)
 LONELY_GAP = 5.0       # seconds clear ahead and behind before the strategist says to save the tires
 FINAL_CALL = 5         # laps to go when the boss makes the last call
+RECENT_POSTERS = 6     # a post isn't by any of the last this-many posters, when someone else has something to say
+# The moments that set the internet off
+LOUD_MOMENTS = {"start", "finish", "crash", "lead_change", "safety_car", "blunder", "odd", "player_lead", "final"}
+# How many likes a post gets, from and to, by who posted it
+LIKES = {"star": (20_000, 900_000), "driver": (8_000, 300_000), "brand": (2_000, 90_000), "media": (400, 40_000),
+         "fan": (9, 9_000)}
 WORN_TIRES = 15       # percent
 
 class Race:
@@ -64,6 +73,7 @@ class Race:
         self.cars = []
         self.lap_map = None
         self.lap_count = 267
+        self.mode = "sandbox" # the kind of race (see backend.modes)
         self.standings = [] # sorted list of cars
         self.lap_data = {} # init dictionary for lap data
         self.starting_gaps = [i * 0.2 for i in range(16)]
@@ -74,6 +84,9 @@ class Race:
         self.radio_rng = random.Random() # team radio has its own dice, apart from the race's
         self.radio_said = Counter() # how often each radio line has been said this race (see radio.MOST_TIMES)
         self.team_calls = set() # the team's once-a-stint calls already made: (call, car, stops so far)
+        self.feed = [] # the commentary booth and the internet on the race (see backend.feed)
+        self.feed_said = Counter() # how often each feed line has been used this race
+        self.feed_posts = 0 # how many posts the internet has made about the race (the feed shows a few of them)
         self.odd_seen = set() # the odd events (radio_team.ODD_EVENTS) that have happened this race
         self.winner_quote = None # what the winner said crossing the line, for the podium
         self.trace = [] # every car's gap to the leader after each lap, for the race trace chart
@@ -316,6 +329,7 @@ class Race:
         self.record_trace(lap_run)
         self.map_helper()
         self.team_radio(lap_run, order_before, fastest_before, events_before)
+        self.broadcast(lap_run, order_before, fastest_before, events_before)
 
 
     def record_trace(self, lap):
@@ -329,6 +343,229 @@ class Race:
         leader = min((car.total_race_time for car in self.cars), default=0)
         self.trace.append({"lap": lap, "leader": round(leader, 2),
                            "gaps": {car.number: round(car.total_race_time - leader, 2) for car in self.cars}})
+
+    def pre_race(self):
+        """
+        Before the start (lap 0): a few things in the feed building the race up, with the
+        day's real details (the track, the laps, the weather, who's on pole, the players),
+        and a few calls on the radio from the grid: two drivers, and each player's crew
+        chief, strategist or spotter.
+        """
+        if len(self.cars) < 2:
+            return
+        rng = self.radio_rng
+        order = sorted(self.cars, key=lambda car: car.total_race_time)
+        players = [car for car in self.cars if not isinstance(car, AI)]
+        weather = (self.track or {}).get("weather", {})
+        fields = {"leader": surname(order[0].name), "rival": surname(order[1].name), "driver": surname(order[0].name),
+                  "track": (self.track or {}).get("short", "the track"), "laps": self.lap_count, "lap": 0, "togo": self.lap_count,
+                  "place": 1, "temp": weather.get("temperature", 70), "wind": weather.get("wind", 5),
+                  "grip": weather.get("grip", 100), "surface": weather.get("surface", "Dry").lower(), "gap": "0.2",
+                  "best": "--", "bestby": surname(order[0].name),
+                  "p1": surname(players[0].name) if players else "the rookie",
+                  "p2": surname(players[-1].name) if players else "the other rookie"}
+        self.feed_posts = rng.randint(1_200, 4_800)        # the build-up
+        self.post("booth", "pre", 0, fields)
+        for _ in range(rng.randint(*PRE_RACE) - 1):
+            self.post("social", "pre", 0, fields)
+
+        for car in rng.sample(self.cars, 2):
+            rival = rng.choice([other for other in self.cars if other is not car])
+            pick = radio_line("pre_race", rng, self.radio_said, name=car.name, rival=rival.name)
+            if pick:
+                self.log_event(0, pick[1], "radio", car, speaker=car.name, mood=pick[0])
+        calls = ["team_grid_chief", "team_grid_strategist", "team_grid_spotter"]
+        rng.shuffle(calls)
+        for car, situation in zip(players, calls):
+            pick = radio_line(situation, rng, self.radio_said, **{**fields, "driver": surname(car.name)})
+            if pick:
+                role = TEAM_ROLES[situation]
+                self.log_event(0, pick[1], "radio", car, speaker=f"{car.name}'s {ROLE_NAMES[role]}", mood=pick[0],
+                               engineer=True, role=role)
+
+    def post(self, source, key, lap, fields):
+        """
+        Adds one thing to the feed: a line from the booth ("booth") or a post ("social") for a
+        moment, with the details filled in. False if everything for that moment has been said.
+        """
+        rng = self.radio_rng
+        table = BOOTH_LINES if source == "booth" else POSTS
+        if key not in table:
+            return False
+        # variety: nobody speaks twice running, and a post isn't by any of the last few posters
+        kind = "booth" if source == "booth" else "social"
+        lately = [item["voice"] for item in self.feed if item["kind"] == kind][-(1 if source == "booth" else RECENT_POSTERS):]
+        fresh = [item for item in table[key] if item[0] not in lately]
+        if source == "booth" and fresh:
+            # and the booth shares the microphone: besides the lead, whoever has spoken least goes next
+            heard = Counter(item["voice"] for item in self.feed if item["kind"] == "booth")
+            least = min(heard[item[0]] for item in fresh)
+            fresh = [item for item in fresh if item[0] == "lead" or heard[item[0]] <= least]
+        said = lambda item: (source, item[1])
+        pick = (fresh and _pick(fresh, rng, self.feed_said, said)) or _pick(table[key], rng, self.feed_said, said)
+        if not pick:
+            return False
+        who, text = pick
+        if source == "booth":
+            self.feed.append({"lap": lap, "kind": "booth", "who": BOOTH[who], "voice": who, "text": text.format(**fields)})
+        else:
+            name, handle, group = POSTERS[who]
+            low, high = LIKES[group]
+            likes = int(low * (high / low) ** rng.random())
+            self.feed.append({"lap": lap, "kind": "social", "who": name, "voice": who, "handle": handle, "group": group,
+                              "text": text.format(**fields), "likes": likes, "reposts": int(likes * rng.uniform(0.04, 0.3))})
+            self.reply(who, handle, group, lap, fields, REPLY_CHANCE)
+        return True
+
+    def reply(self, to, handle, group, lap, fields, chance):
+        """
+        Maybe somebody answers a post: agreeing, arguing or talking smack, by what kind of
+        account they're answering. Sometimes it's a driver the post named. The answer can
+        draw one of its own, half as often.
+
+        Args:
+            to (str): Who is being answered: a key of feed.POSTERS, or "car:<number>" for a driver.
+            handle (str), group (str): That account's handle and kind.
+        """
+        rng = self.radio_rng
+        if rng.random() >= chance:
+            return
+        post = self.feed[-1]
+        named = [car for car in self.cars if surname(car.name) in post["text"] and f"car:{car.number}" != to]
+        said = lambda item: ("reply", item if isinstance(item, str) else item[1])
+        text = named and rng.random() < DRIVER_REPLY_SHARE and _pick(DRIVER_REPLIES, rng, self.feed_said, said)
+        if text:
+            car = rng.choice(named)
+            who, name, own_group = f"car:{car.number}", car.name, "driver"
+            own_handle = f"{surname(car.name).replace(' ', '')}{car.number}"
+        else:
+            pick = _pick([item for item in REPLIES[group] if item[0] != to], rng, self.feed_said, said)
+            if not pick:
+                return
+            who, text = pick
+            name, own_handle, own_group = POSTERS[who]
+        low, high = LIKES[own_group]
+        likes = int(low * (high / low) ** rng.random() / 4) + 1
+        self.feed.append({"lap": lap, "kind": "social", "who": name, "voice": who, "handle": own_handle, "group": own_group,
+                          "text": text.format(**{**fields, "to": handle}), "likes": likes,
+                          "reposts": int(likes * rng.uniform(0, 0.1)), "reply_to": handle})
+        # a driver is answered the way a celebrity is
+        self.reply(who, own_handle, "star" if own_group == "driver" else own_group, lap, fields, chance / 2)
+
+    def broadcast(self, lap, order_before, fastest_before, events_before):
+        """
+        The feed for the lap just run: what the commentary booth says and what the internet
+        posts (backend.feed). Both go by what really happened on the lap (the start, the lead
+        changing, crashes, the safety car, stops, the weather, the night, odd things on the
+        track, the closing laps, the finish), each moment with its own chance, a couple of
+        lines a lap at most. Like the radio, nothing repeats until everything that fits has
+        been said. It's for show and never changes the race.
+
+        Args:
+            lap (int): The lap just run.
+            order_before (list of int): Car numbers in race order before the lap.
+            fastest_before (dict or None): The fastest lap before this lap.
+            events_before (int): How many events there were before this lap.
+        """
+        if len(self.cars) < 2:
+            return
+        rng = self.radio_rng
+        cars = {car.number: car for car in self.cars}
+        order = [car.number for car in sorted(self.cars, key=lambda car: car.total_race_time)]
+        last = lambda number: surname(cars[number].name)
+        to_go = self.lap_count - lap
+        air = (self.track or {}).get("weather", {})
+        best = self.fastest_lap or {}
+        common = {"leader": last(order[0]), "driver": last(order[0]), "rival": last(order[1]), "place": 1,
+                  "track": (self.track or {}).get("short", "the track"), "togo": to_go, "lap": lap, "laps": self.lap_count,
+                  # the details: the weather's numbers, the gap at the front, the lap to beat
+                  "temp": air.get("temperature", 70), "wind": air.get("wind", 5), "grip": air.get("grip", 100),
+                  "surface": air.get("surface", "Dry").lower(),
+                  "gap": f"{cars[order[1]].total_race_time - cars[order[0]].total_race_time:.1f}",
+                  "best": f"{best.get('time', 30.5):.3f}",
+                  "bestby": surname(best["name"]) if best.get("name") else last(order[0])}
+        moments = []
+        add = lambda key, **fields: moments.append((key, {**common, **fields}))
+
+        if lap == 1:
+            add("start")
+        if to_go == 0:
+            add("finish")
+        elif to_go in (10, 5, 3, 2):
+            add("final")
+        if lap == self.lap_count // 2:
+            add("halfway")
+
+        odd = {event["notice"] for event in ODD_EVENTS}
+        stopped = set()
+        for event in self.events[events_before:]:
+            if event["kind"] == "control":
+                if event.get("code") == "sc_out":
+                    add("safety_car")
+                elif event.get("code") == "green":
+                    add("restart")
+                elif event["text"] in odd:
+                    add("odd")
+            elif event["kind"] == "weather" and event.get("code") == "change":
+                add("arrival")
+            number = event["car"]
+            if number not in cars:
+                continue
+            if event["kind"] == "crash":
+                stopped.add(number)
+                add("crash", driver=last(number))
+            elif event["kind"] == "penalty":
+                stopped.add(number)
+                add("blunder", driver=last(number))
+            elif event["kind"] == "pit":
+                stopped.add(number)
+                # the cameras follow the players and the front of the field into the pits
+                place = order_before.index(number) + 1 if number in order_before else order.index(number) + 1
+                if event["player"] or place <= 3:
+                    add("pit", driver=last(number), place=place)
+
+        if lap > 1 and order_before and order_before[0] != order[0] and to_go > 0:
+            add("lead_change", rival=last(order_before[0]))
+            if not isinstance(cars[order[0]], AI):
+                add("player_lead", driver=last(order[0]))
+        fastest = self.fastest_lap
+        if fastest_before and fastest and fastest["time"] < fastest_before["time"]:
+            add("fastest_lap", driver=last(fastest["number"]))
+        climbers = [(order_before.index(number) - place, number) for place, number in enumerate(order)
+                    if number in order_before and number not in stopped]
+        if lap > 1 and climbers and max(climbers)[0] >= 3:
+            _, number = max(climbers)
+            add("big_gain", driver=last(number), place=order.index(number) + 1)
+        close = [(order[i], order[i - 1]) for i in range(1, min(len(order), 7))
+                 if cars[order[i]].total_race_time - cars[order[i - 1]].total_race_time < 0.4
+                 and not {order[i], order[i - 1]} & stopped]
+        if close and self.safety_car == 0 and lap > 2:
+            chaser, chased = rng.choice(close)
+            add("battle", driver=last(chaser), rival=last(chased))
+
+        condition = (self.track or {}).get("weather", {}).get("condition")
+        weather = WEATHER_TALK.get(condition, ("fair", ()))[0]
+        add("dry" if weather == "fair" else weather)
+        if self.track and "start_time" in self.track:
+            hour = (self.track["start_time"] + cars[order[0]].total_race_time / 60) / 60 % 24
+            if hour >= 20.5 or hour < 5.5:
+                add("night")
+        if 0 < to_go:
+            add("fair")
+
+        # The internet never stops: a steady trickle every lap, and a flood when something happens
+        loud = sum(1 for key, _ in moments if key in LOUD_MOMENTS)
+        self.feed_posts += rng.randint(20, 90) + loud * rng.randint(300, 1_500)
+
+        priority = list(FEED_CHANCE)
+        moments.sort(key=lambda moment: priority.index(moment[0]))
+        for source, table, most in (("booth", BOOTH_LINES, BOOTH_PER_LAP), ("social", POSTS, POSTS_PER_LAP)):
+            said = 0
+            for key, fields in moments:
+                if said >= most:
+                    break
+                if key in table and rng.random() < FEED_CHANCE[key]:
+                    said += self.post(source, key, lap, {"p1": "", "p2": "", **fields})
 
     def pit_loss(self):
         """The seconds a pit stop costs right now: less while the safety car is out."""
@@ -965,10 +1202,15 @@ def restart(race_instance):
     race_instance.winner_quote = None
     race_instance.radio_said = Counter()
     race_instance.team_calls = set()
+    race_instance.feed = []
+    race_instance.feed_said = Counter()
+    race_instance.feed_posts = 0
     race_instance.odd_seen = set()
     race_instance.trace = []
     race_instance.best_sectors = [None, None, None]
     race_instance.safety_car = 0
+    race_instance.lap_count = 267
+    race_instance.mode = "sandbox"
     race_instance.under_review = []
     race_instance.starting_gaps = [i * 0.2 for i in range(16)] # re init for reset
     print("Race has been reset.")

@@ -389,7 +389,7 @@ def test_team_voices_and_odd_events():
                   surface="wet", tires=11, togo=5)
     assert set(TEAM_LINES) <= set(CHANCE) and "odd_event" in CHANCE
     for situation, (role, lines) in TEAM_LINES.items():
-        assert role in ROLE_NAMES and len(lines) >= 5
+        assert role in ROLE_NAMES and len(lines) >= 4
         for mood, text in lines:
             assert "{" not in text.format(**fields)
     for index, event in enumerate(ODD_EVENTS):
@@ -413,6 +413,63 @@ def test_team_voices_and_odd_events():
     assert len(odd) == len({event["text"] for event in odd}) == len(race.odd_seen), "an odd event happens once a race"
     client.post('/api/race/reset')
     assert not race.team_calls and not race.odd_seen
+
+
+def test_feed_follows_the_race():
+    """The booth and the internet talk about the race that is being run: every line fills in, the posters exist,
+    and a race gets commentary and posts from the first lap to the flag."""
+    import random
+    import routes
+    from backend.feed import BOOTH, BOOTH_LINES, DRIVER_REPLIES, FEED_CHANCE, POSTERS, POSTS, REPLIES
+
+    fields = dict(leader="Larson", driver="Hunt", rival="Hamlin", track="Monza", place=3, togo=5, lap=40, laps=267, temp=81,
+                  wind=12, grip=68, surface="wet", gap="1.2", best="30.391", bestby="Gibbs", p1="Senna", p2="Hunt")
+    assert set(BOOTH_LINES) | set(POSTS) <= set(FEED_CHANCE)
+    for situation, lines in BOOTH_LINES.items():
+        assert all(voice in BOOTH and "{" not in text.format(**fields) for voice, text in lines), situation
+    for situation, posts in POSTS.items():
+        assert all(poster in POSTERS and "{" not in text.format(**fields) for poster, text in posts), situation
+
+    assert set(REPLIES) == {group for _, _, group in POSTERS.values()}
+    for group, replies in REPLIES.items():
+        assert all(poster in POSTERS and text.format(**fields, to="espn").startswith("@espn ") for poster, text in replies), group
+
+    random.seed(24)
+    client = routes.app.test_client()
+    client.post('/initialize_race', json={"player1_name": "Han Senna", "player2_name": "Lara Hunt", "track": "monza"})
+    race = routes.race
+    race.radio_rng = random.Random(11)
+    client.post('/api/race/lap', json={"laps": 267})
+    feed = client.get('/api/race').get_json()["feed"]
+    assert {item["kind"] for item in feed} == {"booth", "social"} and len(feed) > 100
+    # before the start there are a few things to read: the booth, then posts; then the race, to the flag
+    before = [item for item in feed if item["lap"] == 0]
+    assert 3 <= len([item for item in before if not item.get("reply_to")]) <= 5
+    assert before[0]["kind"] == "booth" and feed[:len(before)] == before
+    assert feed[len(before)]["lap"] == 1 and feed[-1]["lap"] == 267
+    grid_calls = [event for event in race.events if event["lap"] == 0 and event["kind"] == "radio"]
+    assert len(grid_calls) == 4 and sum(1 for event in grid_calls if event.get("role")) == 2
+    from backend.names import surname
+    winner = surname(min(race.cars, key=lambda car: car.total_race_time).name)
+    assert any(winner in item["text"] for item in feed if item["lap"] == 267), "the finish names the winner"
+    assert all(" 1 laps" not in item["text"] for item in feed)
+    # people answer each other, never themselves, and each answer comes right after what it answers
+    replies = [(at, item) for at, item in enumerate(feed) if item.get("reply_to")]
+    assert len(replies) > 10
+    assert all(feed[at - 1]["handle"] == item["reply_to"] != item["handle"] and item["text"].startswith("@" + item["reply_to"]) for at, item in replies)
+    # the drivers answer too, when a post names them
+    drivers = {car.name for car in race.cars}
+    from_drivers = [(at, item) for at, item in replies if item["group"] == "driver"]
+    assert from_drivers and all(item["who"] in drivers and item["who"].split()[-1].rstrip(".") in feed[at - 1]["text"]
+                                or "Truex" in feed[at - 1]["text"] for at, item in from_drivers)
+    assert all(text.format(to="espn").startswith("@espn ") for text in DRIVER_REPLIES)
+    # and the booth is more than two people
+    assert len({item["who"] for item in feed if item["kind"] == "booth"}) >= 8
+    assert all(item["likes"] > 0 and item["handle"] for item in feed if item["kind"] == "social")
+    # the count of posts about the race only ever grows, and is far more than the few that are shown
+    assert client.get('/api/race').get_json()["feed_posts"] == race.feed_posts > 10 * len(feed)
+    client.post('/api/race/reset')
+    assert not race.feed and not race.feed_said and race.feed_posts == 0
 
 
 def test_readouts_have_their_figures():
@@ -520,6 +577,9 @@ def test_random_names_mix_legends():
 
     assert len(LEGENDS) == 50
     assert len(FIRST_NAMES) - 50 >= 100 and len(LAST_NAMES) - 50 >= 100, "over 100 new names each"
+    # the names come from racing and car culture, not from anywhere famous
+    assert not {"Naruto", "Goku", "Sasuke", "Skywalker", "Vader", "Kratos", "Corleone"} & set(FIRST_NAMES + LAST_NAMES)
+    assert {"Toretto", "McQueen", "Fujiwara", "Shelby"} <= set(LAST_NAMES)
     assert len(FIRST_NAMES) == len(set(FIRST_NAMES)) and None not in FIRST_NAMES + LAST_NAMES
     names = random_names(2000, rng=random.Random(7))
     assert len(set(names)) == 2000

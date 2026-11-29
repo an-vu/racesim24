@@ -15,6 +15,25 @@ ROLE_NAMES = {"chief": "crew chief", "spotter": "spotter", "strategist": "strate
 
 # situation: (who says it, [(mood, line), ...])
 TEAM_LINES = {
+    # On the grid, before the start
+    "team_grid_chief": ("chief", [
+        ("calm", "{driver}, radio check from the box. Four fresh tires, full tank. She's all yours."),
+        ("funny", "Car's perfect, {driver}. If it comes back bent, that's on you."),
+        ("calm", "Pressures are set, fuel's in. We'll see you in the pits when the tires say so."),
+        ("angry", "{driver}, the boys were here till three in the morning on that car. Do not put it in the wall on lap one."),
+    ]),
+    "team_grid_strategist": ("strategist", [
+        ("calm", "{driver}, plan for today: {laps} laps, track is {surface}. We'll call the stops as they come."),
+        ("calm", "Grip's at {grip} percent to start, {driver}. First stint is about tires, not heroics."),
+        ("funny", "{laps} laps, {driver}. I have a plan A, a plan B, and a plan C I'd rather not talk about."),
+        ("calm", "Numbers say a clean first lap is worth more than three places. Remember that, {driver}."),
+    ]),
+    "team_grid_spotter": ("spotter", [
+        ("calm", "Spotter's up top, {driver}. I've got you all day. Cars all around at the start, hold your line."),
+        ("calm", "{driver}, I can see the whole place from here. I'll call inside and outside. You just drive."),
+        ("funny", "Great view from up here, {driver}. I can see my car in the lot. And yours, briefly, I hope, in front."),
+        ("calm", "Sixteen cars into one corner, {driver}. I'll talk you through it."),
+    ]),
     # Lap 1
     "team_start": ("boss", [
         ("calm", "Radio check, {driver}. Long race. Bring the car home and bring it home fast."),

@@ -801,6 +801,104 @@ p {
     color: var(--text);
 }
 
+/* The gear at the end of the switch: settings, as a round button with a symbol and no word */
+.mode-gear {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-left: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, transform 0.4s var(--ease);
+}
+
+.mode-gear svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.mode-gear:hover {
+    color: var(--text);
+}
+
+.mode-gear[aria-pressed="true"] {
+    background: var(--fill-selected);
+    color: var(--text);
+    transform: rotate(60deg);
+}
+
+.mode-gear:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+/* Settings lie over the track picker's place, so nothing moves when the gear is pressed */
+.picker-stack {
+    position: relative;
+    width: 100%;
+}
+
+.picker-stack.shows-settings .track-picker {
+    visibility: hidden;
+}
+
+.settings-card {
+    position: absolute;
+    inset: 0;
+}
+
+.settings-card[hidden] {
+    display: none;
+}
+
+.setting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+}
+
+.setting + .setting {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.setting-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.setting-text b {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.setting-text span {
+    color: var(--text-2);
+    font-size: 12.5px;
+}
+
+.setting .mini-switch {
+    flex: none;
+}
+
+.setting .mini-option {
+    padding: 4px 14px;
+    font-size: 12.5px;
+}
+
 /* What kind of race the chosen mode is, at the far end of the track picker's title */
 .track-picker .card-header {
     margin-bottom: 16px;
@@ -1864,6 +1962,157 @@ p {
 }
 
 /* ==========================================================================
+   Left side tabs: the wall of widgets, and the feed lying over the same place
+   ========================================================================== */
+
+.left-stack {
+    position: relative;
+}
+
+.left-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.left-stack.shows-feed .left-panel {
+    visibility: hidden;
+}
+
+.feed-card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px 14px;
+}
+
+.feed-card[hidden] {
+    display: none;
+}
+
+.feed-card .card-header {
+    margin: 0 4px 12px;
+}
+
+.feed-count {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-3);
+    font-size: 10.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.feed-list {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0 2px 2px;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-width: thin;
+}
+
+/* One thing said: who (with a tag for the booth or a tick for a known name), the lap, the words */
+.feed-item {
+    padding: 8px 10px 9px;
+    border-radius: 14px;
+    background: var(--recessed);
+    font-size: 12.5px;
+    line-height: 1.35;
+    animation: feed-in 0.3s ease;
+}
+
+.feed-item + .feed-item {
+    margin-top: 6px;
+}
+
+/* A reply sits in under the post it answers */
+.feed-item.is-reply {
+    margin-left: 14px;
+    box-shadow: inset 2px 0 0 rgba(255, 255, 255, 0.16);
+}
+
+.feed-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 3px;
+}
+
+.feed-who {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.feed-tick {
+    flex: none;
+    width: 11px;
+    height: 11px;
+    fill: var(--timing-blue);
+}
+
+.feed-item[data-group="brand"] .feed-tick {
+    fill: var(--timing-yellow);
+}
+
+.feed-item[data-group="driver"] .feed-tick {
+    fill: var(--timing-green);
+}
+
+.feed-tag {
+    flex: none;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(255, 69, 58, 0.2);
+    color: var(--timing-red);
+    font: 800 9px var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.feed-lap {
+    flex: none;
+    margin-left: auto;
+    padding-left: 4px;
+    color: var(--text-3);
+    font: 600 10px var(--mono);
+}
+
+.feed-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 4px;
+    color: var(--text-3);
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.feed-meta span:last-child {
+    white-space: pre;
+}
+
+.feed-meta span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.feed-empty {
+    margin: 8px 6px;
+    color: var(--text-2);
+    font-size: 12.5px;
+}
+
+/* ==========================================================================
    Readouts: three figures in a row, each a small label over a number
    ========================================================================== */
 
@@ -2740,6 +2989,10 @@ p {
     box-shadow: none;
 }
 
+.tabs.is-two {
+    grid-template-columns: repeat(2, 1fr);
+}
+
 .tab {
     padding: 3px 10px;
     border: 0;
@@ -3319,6 +3572,18 @@ p {
 
     .side-right .player-card .player-last {
         font-size: 20px;
+    }
+}
+
+/* Short windows: the left column tightens up so it stays no taller than the middle one */
+@media (max-height: 845px) {
+    .side-left,
+    .left-panel {
+        gap: 10px;
+    }
+
+    .pager-card {
+        padding-block: 20px;
     }
 }
 

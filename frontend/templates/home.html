@@ -7,6 +7,10 @@
 <main class="dashboard">
     <!-- Left: track and weather widget, then the game menu -->
     <aside class="side side-left">
+        <!-- Two tabs, like the right side: Track (the widgets) and Feed. The feed lies over
+             the wall's place, so the column is the same size on both. -->
+        <div id="left-stack" class="left-stack">
+        <div id="left-wall" class="left-panel">
         <!-- Track scene: a real photo of the track, graded for the weather and the time of day -->
         <section id="weather-widget" class="card widget scene-card">
             <!-- The photo and everything laid over it, clipped to the card's rounded shape -->
@@ -108,7 +112,22 @@
             </div>
             <div class="widget-dots" aria-hidden="true"><span></span><span></span></div>
         </section>
+        </div>
 
+        <!-- The feed: the commentary booth and the internet on the race, newest first -->
+        <section id="left-feed" class="card feed-card" aria-label="Feed" hidden>
+            <div class="card-header">
+                <h2 class="card-title">Feed</h2>
+                <p id="feed-count" class="feed-count"></p>
+            </div>
+            <ol id="feed-list" class="feed-list"></ol>
+        </section>
+        </div>
+
+        <div class="tabs is-two" role="tablist" aria-label="Left panel">
+            <button class="tab" role="tab" data-side="wall" aria-selected="true">Track</button>
+            <button class="tab" role="tab" data-side="feed" aria-selected="false">Feed</button>
+        </div>
     </aside>
 
     <!-- Center: track map, standings, and lap controls -->

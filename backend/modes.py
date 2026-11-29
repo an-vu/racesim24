@@ -1,0 +1,79 @@
+""" Race modes: what kind of race it is, where that kind of racing goes, and how long it runs.
+
+Sandbox is the open one: any track, a fixed number of laps. NASCAR and Formula 1 count by
+laps too, but the number comes from a distance: a Cup race is a set number of miles (or, at
+the short tracks, a set number of laps), and a Grand Prix is the fewest laps that cover 305
+km. Where a real race is run at a track, its real lap count is used. Endurance races run to
+the clock in real life; that part isn't built yet, so it runs to Sandbox's length for now.
+"""
+
+import math
+
+SANDBOX_LAPS = 267            # 400 miles at a mile-and-a-half oval, where the game started
+CUP_MILES = 400
+GRAND_PRIX_KM = 305
+KM_PER_MILE = 1.609344
+
+# The real races' lap counts
+CUP_LAPS = {"daytona": 200, "indianapolis": 160, "bristol": 500, "martinsville": 500, "cota": 68}
+GRAND_PRIX_LAPS = {"monaco": 78, "silverstone": 52, "spa": 44, "monza": 53, "suzuka": 53, "interlagos": 71,
+                   "nurburgring": 60, "cota": 56, "singapore": 62, "lasvegas": 50, "baku": 51, "zandvoort": 72}
+
+# id: name, the tracks it races at (None for every track), the distance in words (shown when
+# no track is picked yet), the rules in words, and the unit its track lengths are given in
+# (None: miles at ovals, km elsewhere)
+MODES = {
+    "sandbox": {"name": "Sandbox", "tracks": None, "distance": "Any track", "rules": f"{SANDBOX_LAPS} laps", "unit": None},
+    "nascar": {"name": "NASCAR", "tracks": list(CUP_LAPS), "distance": f"{CUP_MILES} miles",
+               "rules": "stages, fuel and tires", "unit": "mi"},
+    "f1": {"name": "Formula 1", "tracks": list(GRAND_PRIX_LAPS), "distance": f"{GRAND_PRIX_KM} km",
+           "rules": "two tire compounds, no refuelling", "unit": "km"},
+    "endurance": {"name": "Endurance", "distance": "Hypercars and GT cars", "rules": "6 hours into the night · driver stints",
+                  "tracks": ["daytona", "indianapolis", "silverstone", "spa", "monza", "suzuka", "interlagos", "nurburgring", "cota"],
+                  "unit": None},
+}
+
+
+def race_laps(mode, track):
+    """
+    How many laps a race of this kind runs at a track.
+
+    Args:
+        mode (str): A key of MODES.
+        track (dict): The track, with its "id" and its "km" (the length of a lap).
+
+    Returns:
+        int: The real race's lap count where there is one, otherwise the mode's distance
+             divided by the lap: 400 miles for NASCAR, the first lap past 305 km for Formula 1.
+    """
+    if mode == "nascar":
+        return CUP_LAPS.get(track["id"]) or round(CUP_MILES * KM_PER_MILE / track["km"])
+    if mode == "f1":
+        return GRAND_PRIX_LAPS.get(track["id"]) or math.ceil(GRAND_PRIX_KM / track["km"])
+    return SANDBOX_LAPS
+
+
+def lap_length(mode, track):
+    """A track's lap length in words, in the unit the mode uses: "2.5 mi" or "5.793 km"."""
+    unit = MODES[mode]["unit"] or ("mi" if track["series"] in ("Oval", "Figure 8") else "km")
+    if unit == "mi":
+        return f"{track['km'] / KM_PER_MILE:.3f}".rstrip("0").rstrip(".") + " mi"
+    return f"{track['km']:.3f} km"
+
+
+def setup_modes(tracks):
+    """
+    The modes in the shape the home screen uses.
+
+    Returns:
+        dict: By mode id: name, tracks (ids, or None for all), distance and rules in words,
+              and for every track that mode races at, its "laps" and "length" there.
+    """
+    return {
+        key: {
+            "name": mode["name"], "tracks": mode["tracks"], "distance": mode["distance"], "rules": mode["rules"],
+            "at": {track["id"]: {"laps": race_laps(key, track), "length": lap_length(key, track)}
+                   for track in tracks if mode["tracks"] is None or track["id"] in mode["tracks"]},
+        }
+        for key, mode in MODES.items()
+    }

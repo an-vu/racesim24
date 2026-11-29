@@ -7,7 +7,8 @@ from flask import Flask, render_template, jsonify, redirect, request, send_from_
 from backend.car import Car
 from backend.car_ai import AI
 from backend.race import Race, restart
-from backend.tracks import TRACKS, TRACK_IDS, pick_race_day
+from backend.tracks import TRACKS, TRACK_BY_ID, TRACK_IDS, pick_race_day
+from backend.modes import MODES, race_laps, setup_modes
 from backend.names import FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, random_names
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -98,8 +99,19 @@ def initialize_race():
     if track_id is not None and track_id not in TRACK_IDS:
         return jsonify({"status": "error", "message": f"Unknown track: {track_id}"}), 400
 
+    # The kind of race. It sets where a random track comes from and how many laps there are.
+    mode = data.get("mode") or "sandbox"
+    if mode not in MODES:
+        return jsonify({"status": "error", "message": f"Unknown mode: {mode}"}), 400
+    if track_id is None and MODES[mode]["tracks"]:
+        track_id = random.choice(MODES[mode]["tracks"])
+    elif track_id is None:
+        track_id = random.choice(TRACKS)["id"]
+
     # Always start from a clean race, so pressing START twice can't stack a second field on top
     restart(race)
+    race.mode = mode
+    race.lap_count = race_laps(mode, TRACK_BY_ID[track_id])
     race.set_track(pick_race_day(track_id=track_id, lap_count=race.lap_count))
 
     cars = []
@@ -132,6 +144,7 @@ def initialize_race():
     for car in cars:
         race.add_car(car)
     race.record_trace(0)
+    race.pre_race()
     race.log_event(race.lap, "Green flag", "start")
     weather = race.track["weather"]
     if weather["extreme"]:
@@ -175,6 +188,7 @@ def get_race_state():
     return jsonify({
         "lap": race.lap,
         "lap_count": race.lap_count,
+        "mode": race.mode,
         "finished": race.is_finished(),
         "events": race.events,
         "track": race.track,
@@ -186,6 +200,8 @@ def get_race_state():
         "forecast": race.upcoming_weather(),
         "battles": race.battles(),
         "pit_loss": race.pit_loss(),
+        "feed": race.feed,
+        "feed_posts": race.feed_posts,
         "cars": cars_data,
         "player_cars_data": player_cars_data
     })
@@ -324,7 +340,8 @@ def setup():
     """
     Function to bring user to setup.html when navigating to the root directory webpage
     """
-    return render_template('setup.html', tracks=TRACKS, first_names=FIRST_NAMES, last_names=LAST_NAMES)
+    return render_template('setup.html', tracks=TRACKS, first_names=FIRST_NAMES, last_names=LAST_NAMES,
+                           modes=setup_modes(TRACKS))
 
 @app.route('/home')
 def home():

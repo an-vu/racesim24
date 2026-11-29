@@ -1189,6 +1189,9 @@ function createStandings(tbody, columns, rowCount = 16) {
 }
 
 // Small DOM helper: el('span', 'class names', 'text')
+// A lap as the radio and the feed label it: L12, or Pre for what was said before the start
+const lapLabel = lap => (lap > 0 ? `L${lap}` : 'Pre');
+
 function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) {
@@ -2124,36 +2127,64 @@ function initializeSetupPage() {
             document.getElementById('globe-place').textContent = option.dataset.place;
         }
     }
-    trackOptions.forEach(option => option.addEventListener('click', () => chooseTrack(option.dataset.track)));
+    trackOptions.forEach(option => option.addEventListener('click', () => {
+        chooseTrack(option.dataset.track);
+        showModeLine();
+    }));
     document.querySelectorAll('.track-option-place').forEach(place => setMarquee(place, place.textContent.trim()));
 
-    // Race modes, as a first draft of how each will look here: the tracks it races at stay
-    // lit (the rest can't be picked), and a line says what kind of race it is. Sandbox has
-    // every track. The race itself is the same in every mode for now.
-    const F1_TRACKS = trackOptions.filter(option => option.dataset.series === 'Formula 1').map(option => option.dataset.track);
-    const MODES = {
-        sandbox: { line: 'Any track · 267 laps', tracks: null },
-        nascar: { line: '400 miles · stages, fuel and tires',
-                  tracks: ['daytona', 'indianapolis', 'bristol', 'martinsville', 'cota'] },
-        f1: { line: '305 km · two tire compounds, no refuelling', tracks: F1_TRACKS },
-        endurance: { line: 'Hypercars and GT cars · 6 hours into the night · driver stints',
-                     tracks: ['daytona', 'indianapolis', 'spa', 'monza', 'interlagos', 'nurburgring', 'cota', 'suzuka', 'silverstone'] }
-    };
+    // Race modes (backend/modes.py): the tracks a mode races at stay lit (the rest can't be
+    // picked), and a line says how long the race is at the chosen track: its laps and the
+    // length of a lap. Sandbox has every track.
+    const MODES = JSON.parse(document.getElementById('race-modes').textContent);
     const modeOptions = [...document.querySelectorAll('.mode-option')];
     let chosenMode = 'sandbox';
+    function showModeLine() {
+        const mode = MODES[chosenMode];
+        const here = mode.at[chosenTrack];
+        const parts = !here || chosenMode === 'endurance' ? [mode.distance, mode.rules]
+            : chosenMode === 'sandbox' ? [`${here.laps} laps`, here.length]
+            : [`${here.laps} laps`, here.length, mode.rules];
+        document.getElementById('mode-line').textContent = parts.join(' · ');
+    }
     function chooseMode(id) {
         chosenMode = MODES[id] ? id : 'sandbox';
-        const { line, tracks } = MODES[chosenMode];
+        const { tracks } = MODES[chosenMode];
         localStorage.setItem('mode', chosenMode);
         modeOptions.forEach(option => option.setAttribute('aria-checked', String(option.dataset.mode === chosenMode)));
-        document.getElementById('mode-line').textContent = line;
         trackOptions.forEach(option => {
             option.disabled = Boolean(tracks) && option.dataset.track !== 'random' && !tracks.includes(option.dataset.track);
         });
         chooseTrack(chosenTrack);        // falls back to Random if the mode doesn't race there
+        showModeLine();
     }
-    modeOptions.forEach(option => option.addEventListener('click', () => chooseMode(option.dataset.mode)));
+    modeOptions.forEach(option => option.addEventListener('click', () => {
+        showSettings(false);
+        chooseMode(option.dataset.mode);
+    }));
     chooseMode(localStorage.getItem('mode'));
+
+    // Settings: the gear at the end of the mode switch puts them in the track picker's place.
+    // They are the dashboard's own switches (kept in the browser), set here before the race.
+    const settingsButton = document.getElementById('settings-button');
+    function showSettings(on) {
+        settingsButton.setAttribute('aria-pressed', String(on));
+        document.getElementById('settings-card').hidden = !on;
+        document.getElementById('picker-stack').classList.toggle('shows-settings', on);
+    }
+    settingsButton.addEventListener('click', () => showSettings(settingsButton.getAttribute('aria-pressed') !== 'true'));
+    document.querySelectorAll('.setting .mini-switch').forEach(group => {
+        const show = () => group.querySelectorAll('.mini-option').forEach(option =>
+            option.setAttribute('aria-pressed', String(option.dataset.value === String(localStorage.getItem(group.dataset.setting) === 'true'))));
+        group.addEventListener('click', event => {
+            const option = event.target.closest('.mini-option');
+            if (option) {
+                localStorage.setItem(group.dataset.setting, option.dataset.value);
+                show();
+            }
+        });
+        show();
+    });
 
     players.forEach(suggestName);
 
@@ -2163,15 +2194,13 @@ function initializeSetupPage() {
         });
         localStorage.setItem('track', chosenTrack);
 
-        // Random stays inside the chosen mode's tracks
-        const modeTracks = MODES[chosenMode].tracks;
-        const track = chosenTrack === 'random' && modeTracks ? modeTracks[Math.floor(Math.random() * modeTracks.length)] : chosenTrack;
-
         try {
+            // the mode sets how long the race is; on Random the server picks one of the mode's tracks
             const data = await postJSON('/initialize_race', {
                 player1_name: nameOf(players[0]),
                 player2_name: nameOf(players[1]),
-                track
+                track: chosenTrack,
+                mode: chosenMode
             });
             if (data.status === 'success') {
                 window.location.href = '/home';
@@ -2271,6 +2300,7 @@ function initializeHomePage() {
         renderPlayerCards(data.cars);
         renderBattle(data.battles || []);
         renderReadouts(data);
+        renderBroadcast(data.feed || [], data.feed_posts);
         renderFeed(data.events || []);
         if (data.track) {
             renderTrack(data.track);
@@ -2292,6 +2322,81 @@ function initializeHomePage() {
     // Laps to go, when the race should finish (local time at the track, from the leader's
     // average lap), the air and the track temperature (the sun heats the track, cloud keeps
     // it cooler), the wind, and the humidity.
+
+    // ---- Left side tabs: the wall of widgets, or the feed (the booth and the internet on the race) ----
+    const leftStack = document.getElementById('left-stack');
+    const feedCard = document.getElementById('left-feed');
+    const feedList = document.getElementById('feed-list');
+    const sideTabs = [...document.querySelectorAll('.tab[data-side]')];
+    const FEED_SHOWN = 80;          // the newest this many
+    const TICK = 'M8 1l1.8 1.4 2.3-.2.7 2.2 1.9 1.3-.8 2.1.8 2.1-1.9 1.3-.7 2.2-2.3-.2L8 15l-1.8-1.4-2.3.2-.7-2.2-1.9-1.3.8-2.1-.8-2.1 1.9-1.3.7-2.2 2.3.2zM7 10.6l4-4-1-1-3 3-1.3-1.3-1 1z';
+    const short = count => count >= 1e6 ? `${(count / 1e6).toFixed(1)}M` : count >= 1e3 ? `${(count / 1e3).toFixed(count >= 1e5 ? 0 : 1)}K` : String(count);
+    let feedCount = -1;
+
+    function renderBroadcast(feed, posts) {
+        if (!feedList || feedCard.hidden) {
+            return;
+        }
+        // how many posts the race has drawn so far; the feed shows a few of them
+        document.getElementById('feed-count').textContent = posts ? `${posts.toLocaleString('en-US')} posts` : '';
+        if (feed.length === feedCount) {
+            return;
+        }
+        feedCount = feed.length;
+        if (!feed.length) {
+            feedList.replaceChildren(el('li', 'feed-empty', 'Nothing yet.'));
+            return;
+        }
+        // Newest first, but a post's replies stay under it, in the order they came
+        const threads = [];
+        feed.slice(-FEED_SHOWN).forEach(item => {
+            if (item.reply_to && threads.length) {
+                threads[threads.length - 1].push(item);
+            } else {
+                threads.push([item]);
+            }
+        });
+        feedList.replaceChildren(...threads.reverse().flat().map(item => {
+            const row = el('li', `feed-item is-${item.kind}${item.reply_to ? ' is-reply' : ''}`);
+            const head = el('p', 'feed-head');
+            if (item.kind === 'booth') {
+                head.append(el('span', 'feed-tag', 'Booth'));
+            }
+            head.append(el('span', 'feed-who', item.who));
+            if (item.kind === 'social' && item.group !== 'fan') {
+                row.dataset.group = item.group;
+                const tick = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                tick.setAttribute('viewBox', '0 0 16 16');
+                tick.setAttribute('class', 'feed-tick');
+                tick.setAttribute('aria-hidden', 'true');
+                tick.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')).setAttribute('d', TICK);
+                head.append(tick);
+            }
+            head.append(el('span', 'feed-lap', lapLabel(item.lap)));
+            row.append(head, el('p', 'feed-text', item.text));
+            if (item.kind === 'social') {
+                const meta = el('p', 'feed-meta');
+                meta.append(el('span', '', `@${item.handle}`), el('span', '', `${item.reposts ? `↻ ${short(item.reposts)}  ` : ''}♥ ${short(item.likes)}`));
+                row.append(meta);
+            }
+            return row;
+        }));
+    }
+
+    function showSide(name) {
+        const feed = name === 'feed' && Boolean(feedCard);
+        localStorage.setItem('leftTab', feed ? 'feed' : 'wall');
+        sideTabs.forEach(tab => tab.setAttribute('aria-selected', String((tab.dataset.side === 'feed') === feed)));
+        if (feedCard) {
+            feedCard.hidden = !feed;
+            leftStack.classList.toggle('shows-feed', feed);
+            feedCount = -1;
+            if (raceData) {
+                renderBroadcast(raceData.feed || [], raceData.feed_posts);
+            }
+        }
+    }
+    sideTabs.forEach(tab => tab.addEventListener('click', () => showSide(tab.dataset.side)));
 
     // ---- Readouts: what a stop costs right now, the wind, and how much grip the track has ----
     const COMPASS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
@@ -3893,7 +3998,7 @@ function initializeHomePage() {
 
     const rightSide = document.querySelector('.side-right');
     const playPanel = document.getElementById('panel-play');
-    const tabs = [...document.querySelectorAll('.tab')];
+    const tabs = [...document.querySelectorAll('.tab[data-tab]')];
     let activeTab = 'play';
 
     // Log and Brief take the same height as the two player cards
@@ -3969,10 +4074,10 @@ function initializeHomePage() {
                 }
                 const tag = event.engineer ? TEAM_TAGS[event.role] || 'Eng' : 'Radio';
                 text.append(el('span', event.engineer ? `radio-tag is-engineer role-${event.role || 'engineer'}` : 'radio-tag', tag), speaker, el('span', 'radio-quote', `“${event.text}”`));
-                item.append(el('span', 'log-lap', `L${event.lap}`), el('span', 'log-dot'), text);
+                item.append(el('span', 'log-lap', lapLabel(event.lap)), el('span', 'log-dot'), text);
                 return item;
             }
-            item.append(el('span', 'log-lap', `L${event.lap}`), el('span', 'log-dot'), el('span', 'log-text', event.text));
+            item.append(el('span', 'log-lap', lapLabel(event.lap)), el('span', 'log-dot'), el('span', 'log-text', event.text));
             return item;
         }));
         if (!shown.length) {
@@ -4585,6 +4690,7 @@ function initializeHomePage() {
     if (document.fonts) {
         document.fonts.ready.then(measurePanels);
     }
+    showSide(localStorage.getItem('leftTab'));
     const savedTab = localStorage.getItem('rightTab');
     if (savedTab && savedTab !== 'play' && document.getElementById(`panel-${savedTab}`)) {
         showTab(savedTab);

@@ -8,12 +8,14 @@ from backend import weather
 # (the ovals are drawn clockwise and raced counterclockwise).
 # "start" is the point closest to the start/finish line; "short" is the name on the picker.
 # "coords" is the track's latitude and longitude, for the globe on the setup page.
+# "km" is the length of a lap (the real one, where the track is real).
 # "photo" is a photo of the place (or, for the made-up tracks, of the kind of place).
 # "temperature" is the range of the day's high; "extremes" is the wild weather the place can
 # get and how often, on top of the everyday kinds (see backend/weather.py).
 TRACKS = [
     {
         "id": "daytona",
+        "km": 4.023,
         "coords": [29.185, -81.07],
         "photo": "images/tracks/daytona.jpg",
         "short": "Daytona",
@@ -29,6 +31,7 @@ TRACKS = [
     },
     {
         "id": "indianapolis",
+        "km": 4.023,
         "coords": [39.795, -86.235],
         "photo": "images/tracks/indianapolis.jpg",
         "short": "Indianapolis",
@@ -45,6 +48,7 @@ TRACKS = [
     },
     {
         "id": "bristol",
+        "km": 0.858,
         "coords": [36.516, -82.257],
         "photo": "images/tracks/bristol.jpg",
         "short": "Bristol",
@@ -60,6 +64,7 @@ TRACKS = [
     },
     {
         "id": "martinsville",
+        "km": 0.847,
         "coords": [36.634, -79.851],
         "photo": "images/tracks/martinsville.jpg",
         "short": "Martinsville",
@@ -78,6 +83,7 @@ TRACKS = [
     # map where that helps.
     {
         "id": "monaco",
+        "km": 3.337,
         "coords": [43.735, 7.421],
         "photo": "images/tracks/monaco.jpg",
         "short": "Monaco",
@@ -92,6 +98,7 @@ TRACKS = [
     },
     {
         "id": "silverstone",
+        "km": 5.891,
         "coords": [52.079, -1.017],
         "photo": "images/tracks/silverstone.jpg",
         "short": "Silverstone",
@@ -106,6 +113,7 @@ TRACKS = [
     },
     {
         "id": "spa",
+        "km": 7.004,
         "coords": [50.437, 5.971],
         "photo": "images/tracks/spa.jpg",
         "short": "Spa",
@@ -120,6 +128,7 @@ TRACKS = [
     },
     {
         "id": "monza",
+        "km": 5.793,
         "coords": [45.616, 9.281],
         "photo": "images/tracks/monza.jpg",
         "short": "Monza",
@@ -134,6 +143,7 @@ TRACKS = [
     },
     {
         "id": "suzuka",
+        "km": 5.807,
         "coords": [34.843, 136.541],
         "photo": "images/tracks/suzuka.jpg",
         "short": "Suzuka",
@@ -148,6 +158,7 @@ TRACKS = [
     },
     {
         "id": "interlagos",
+        "km": 4.309,
         "coords": [-23.704, -46.7],
         "photo": "images/tracks/interlagos.jpg",
         "short": "Interlagos",
@@ -162,6 +173,7 @@ TRACKS = [
     },
     {
         "id": "nurburgring",
+        "km": 5.148,
         "coords": [50.336, 6.948],
         "photo": "images/tracks/nurburgring.jpg",
         "short": "Nürburgring",
@@ -176,6 +188,7 @@ TRACKS = [
     },
     {
         "id": "cota",
+        "km": 5.513,
         "coords": [30.133, -97.641],
         "photo": "images/tracks/cota.jpg",
         "short": "Austin",
@@ -190,6 +203,7 @@ TRACKS = [
     },
     {
         "id": "singapore",
+        "km": 4.94,
         "coords": [1.291, 103.864],
         "photo": "images/tracks/singapore.jpg",
         "short": "Singapore",
@@ -205,6 +219,7 @@ TRACKS = [
     },
     {
         "id": "lasvegas",
+        "km": 6.201,
         "coords": [36.115, -115.173],
         "photo": "images/tracks/lasvegas.jpg",
         "short": "Las Vegas",
@@ -220,6 +235,7 @@ TRACKS = [
     },
     {
         "id": "baku",
+        "km": 6.003,
         "coords": [40.373, 49.853],
         "photo": "images/tracks/baku.jpg",
         "short": "Baku",
@@ -234,6 +250,7 @@ TRACKS = [
     },
     {
         "id": "zandvoort",
+        "km": 4.259,
         "coords": [52.389, 4.541],
         "photo": "images/tracks/zandvoort.jpg",
         "short": "Zandvoort",
@@ -249,6 +266,7 @@ TRACKS = [
     # Made-up tracks, at real places
     {
         "id": "shuto",
+        "km": 7.4,
         "coords": [35.633, 139.788],
         "photo": "images/tracks/shuto.jpg",
         "short": "Shuto",
@@ -264,6 +282,7 @@ TRACKS = [
     },
     {
         "id": "lofoten",
+        "km": 5.1,
         "coords": [68.234, 14.568],
         "photo": "images/tracks/lofoten.jpg",
         "short": "Lofoten",
@@ -278,6 +297,7 @@ TRACKS = [
     },
     {
         "id": "dunesea",
+        "km": 3.219,
         "coords": [31.08, -4.013],
         "photo": "images/tracks/dunesea.jpg",
         "short": "Dune Sea",
@@ -292,6 +312,7 @@ TRACKS = [
     },
     {
         "id": "outback",
+        "km": 1.931,
         "coords": [-23.698, 133.881],
         "photo": "images/tracks/outback.jpg",
         "short": "Outback",
@@ -330,6 +351,7 @@ for _track in TRACKS:
     _track["thumb"] = _track["photo"].replace("images/tracks/", "images/tracks/thumbs/")
 
 TRACK_IDS = {track["id"] for track in TRACKS}
+TRACK_BY_ID = {track["id"]: track for track in TRACKS}
 
 
 def pick_race_day(rng=random, track_id=None, lap_count=267):
@@ -359,6 +381,7 @@ def pick_race_day(rng=random, track_id=None, lap_count=267):
 
     return {
         "id": track["id"],
+        "km": track["km"],
         "short": track["short"],
         "coords": track["coords"],
         "series": track["series"],

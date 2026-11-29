@@ -8,7 +8,7 @@ It is built with Flask and plain JavaScript.
 
 ## How the Game Works
 
-1. Pick profile pictures and a track, then press **Start Race**. Each player gets a suggested name mixed from racing legends and pop culture icons, from Fast & Furious to Initial D to Left 4 Dead (shuffle for another, or type your own). The 14 AI cars are real 2024 NASCAR Cup drivers, racing under their own names.
+1. Pick profile pictures, a mode, and a track, then press **Start Race**. Sandbox runs 267 laps at any track; NASCAR and Formula 1 light the tracks they race at and run the real race's lap count there (200 at Daytona, 53 at Monza), shown with the lap length beside the Track title. Each player gets a suggested name mixed from racing legends and car culture: Fast & Furious, Cars, Initial D, the people who built the cars, and driving games (shuffle for another, or type your own). The 14 AI cars are real 2024 NASCAR Cup drivers, racing under their own names.
 2. Press **Auto Play** to run the race, or **Advance Lap** to go one lap at a time. Auto-play pauses when a player car runs low on tires or fuel and offers **Pit & continue**; turn on **Auto-pit** to have it pit for you without stopping, and **Auto-strategy** to have it pick the push level every lap. **Advance Lap x10** and **Skip to Final Lap** move faster.
 3. On the right, **Play** has the car controls, **Log** lists everything that has happened, and **Brief** sums up the race and each car's plan.
 4. Manage each car from its control card:
@@ -32,6 +32,8 @@ Each race runs at the track you pick (US ovals, Formula 1 circuits, and a few ma
 **Weather changes the race.** Besides sun, cloud, and rain, each track can get the wild weather its climate allows: thunderstorms, downpours, typhoons, hail, fog, snow, blizzards, sandstorms, and heatwaves. Bad weather slows every lap (and shuffles the field, since each car loses a different amount), changes how fast tires wear (snow and rain are gentle, heat and sand eat them), and makes crashes likelier: a typhoon or blizzard brings about twice as many. Every crash brings out the safety car for a few laps: the field closes up behind it, and a pit stop costs less. The Brief tab shows the numbers, and the auto-strategy planner takes them into account. About half the races also get a forecast: a storm rolls in, rain clears, fog lifts, with a heads-up from race control and a radar page on the weather widget. The background shows it all: the sky at the track's time of day with drifting clouds, stars at night, and whatever is falling or blowing.
 
 On the left, under the weather and the clock, three **readouts** give what a pit stop costs right now (less behind the safety car), the wind, and how much grip the track has. The **Battle** card under them names the car right ahead of and right behind each of your cars, the gap, and who is catching whom.
+
+Two tabs under the left column switch it between those widgets (**Track**) and the **Feed**: a commentary booth of eleven voices calling the race, and made-up posts from celebrities, brands, local stations, fans, and the drivers themselves, replying to each other. All of it is tied to what is happening on track and in the weather, and it starts before the green flag.
 
 Click the Battle card to flip it to the menu: **Advance Lap x10** and **Skip to Final Lap** move the race on quickly, and **Reset Race** returns to the setup page.
 

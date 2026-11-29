@@ -14,6 +14,21 @@ from collections import Counter, deque
 from backend.radio_team import ODD_EVENTS, TEAM_LINES
 
 LINES = {
+    # On the grid, before the start
+    "pre_race": [
+        ("calm", "Radio check. One, two. Loud and clear?"),
+        ("cocky", "Car feels good. Too good. Somebody's going to have a bad day and it isn't me."),
+        ("funny", "Engine's on, visor's down, bladder's questionable. Let's race."),
+        ("calm", "On the grid. Tires feel cold. Give me two laps."),
+        ("angry", "Who parked {rival} next to me? I asked for a view."),
+        ("funny", "If anybody needs me, I'll be in front."),
+        ("cocky", "Pole would've been nice. I'll just take it at turn one instead."),
+        ("calm", "Checking mirrors. Belts tight. Ready when you are."),
+        ("funny", "Is it too late to use the bathroom? Asking for a friend. The friend is me."),
+        ("angry", "{rival} just looked at me. I didn't like it."),
+        ("cocky", "Tell the trophy guy to start engraving."),
+        ("funny", "Somebody remind me which way the track goes."),
+    ],
     "crash": [
         ("angry", "WHAT THE FUCK WAS THAT?! Somebody check the track for oil, I swear to god."),
         ("funny", "I'm fine. The car is not fine. The car is fucking origami."),
@@ -614,18 +629,6 @@ LINES = {
         ("funny", "P{place}. Somebody else is buying the drinks."),
     ],
     "chatter": [
-        ("funny", "{rival}, this isn't GTA. You can't just respawn at the hospital."),
-        ("cocky", "Five stars on me and I'm still quicker than {rival}."),
-        ("funny", "I drive better than this in GTA. And I drive like a criminal in GTA."),
-        ("funny", "Somebody tell {rival} the cops don't chase you here. He can calm down."),
-        ("funny", "My nephew asked if this is harder than GTA. Kid, there's no cheat code for {rival}."),
-        ("cocky", "Wasted? No. Busted? No. Winning? Getting there."),
-        ("funny", "{rival} drives like the traffic in a video game. Lane changes and all."),
-        ("funny", "If this were Mario Kart, {rival} would be the one throwing the blue shell."),
-        ("funny", "Can somebody check if {rival} has a license? A real one, not a Gran Turismo one."),
-        ("cocky", "I've been doing this since before {rival} finished the tutorial."),
-        ("funny", "Lap times like a speedrun. {rival}'s going for the any-percent, no-brakes category."),
-        ("funny", "I'd pause the game, but apparently this is real life."),
         ("funny", "Is it just me or does {rival} brake for absolutely nothing?"),
         ("funny", "My seat is wet. It's sweat. It better be sweat."),
         ("cocky", "Radio check. Yeah, I'm still faster than all of you."),
@@ -1628,6 +1631,10 @@ CHANCE = {
     "safety_car": 0.6,
     "restart": 0.6,
     # The rest of the team, to a player's driver (see backend.radio_team)
+    "pre_race": 1.0,         # on the grid, before the start (said once, by Race.pre_race)
+    "team_grid_chief": 1.0,
+    "team_grid_strategist": 1.0,
+    "team_grid_spotter": 1.0,
     "odd_event": 1.0,        # something strange on the track: race control's notice gets a reaction
     "team_crash": 0.9,
     "team_blunder": 0.9,
