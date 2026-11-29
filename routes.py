@@ -8,7 +8,7 @@ from backend.car import Car
 from backend.car_ai import AI
 from backend.race import Race, restart
 from backend.tracks import TRACKS, TRACK_BY_ID, TRACK_IDS, pick_race_day
-from backend.modes import MODES, SANDBOX_CHOICES, SANDBOX_LAPS, race_laps, setup_modes
+from backend.modes import ENGINE_LAP, MODES, SANDBOX_CHOICES, SANDBOX_LAPS, lap_seconds, race_laps, setup_modes
 from backend.drivers import FICTIONAL, FICTION_CHANCE, REAL_NUMBERS, flag_and_age, headline, profile_of
 from backend import leaderboard
 from backend.names import F1_DRIVERS, FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, random_names
@@ -157,6 +157,7 @@ def initialize_race():
     restart(race)
     race.mode = mode
     race.lap_count = race_laps(mode, TRACK_BY_ID[track_id], data.get("laps"))
+    race.scale = lap_seconds(mode, TRACK_BY_ID[track_id]) / ENGINE_LAP      # a real lap here, against the engine's
     race.set_track(pick_race_day(track_id=track_id, lap_count=race.lap_count))
 
     # Each player's car number, flag and age, as picked on the setup page. A number has to be
@@ -206,6 +207,8 @@ def initialize_race():
 def get_race_state():
     """Return the current state of the race using the actual race object."""
     grid = race.grid()
+    real = race.real                 # the engine's seconds as real ones at this track
+    timed = lambda value: None if value is None else real(value)
     cars_data = []
     for car in race.cars:
         tire_laps, fuel_laps, stint_laps = car.laps_left()
@@ -215,14 +218,14 @@ def get_race_state():
             "flag": getattr(car, "flag", None),
             "age": getattr(car, "age", None),
             "number": car.number,
-            "to_leader": car.to_leader,
-            "total_race_time": car.total_race_time,
+            "to_leader": real(car.to_leader),
+            "total_race_time": real(car.total_race_time),
             "tire_life": car.tire_life,
             "fuel_level": car.fuel_level,
             "ai_or_player": car.ai_or_player,
             "push_tire": car.push_tire if not isinstance(car, AI) else None,
-            "last_lap": car.last_lap_time or None,
-            "best_lap": car.best_lap_time,
+            "last_lap": timed(car.last_lap_time or None),
+            "best_lap": timed(car.best_lap_time),
             "laps_led": race.laps_led.get(car.number, 0),
             "grid": grid.get(car.number),
             "stops": car.pit_stops,
@@ -232,8 +235,8 @@ def get_race_state():
             "auto_strategy": car.auto_strategy,
             "tire_age": car.tire_age,
             "pit_window": race.pit_window(car) if not isinstance(car, AI) else None,
-            "sectors": car.last_sectors,
-            "best_sectors": car.best_sectors
+            "sectors": car.last_sectors and [real(time) for time in car.last_sectors],
+            "best_sectors": [timed(time) for time in car.best_sectors]
         })
 
     # Sort cars_data by 'total_race_time'
@@ -247,14 +250,18 @@ def get_race_state():
         "finished": race.is_finished(),
         "events": race.events,
         "track": race.track,
-        "fastest_lap": race.fastest_lap,
-        "best_sectors": race.best_sectors,
+        "lap_time": real(ENGINE_LAP),                 # a lap here at race pace, before any has been run
+        "scale": race.scale,                          # real seconds to one of the engine's (for the weather's cost a lap)
+        "fastest_lap": race.fastest_lap and {**race.fastest_lap, "time": real(race.fastest_lap["time"])},
+        "best_sectors": [best and {**best, "time": real(best["time"])} for best in race.best_sectors],
         "winner_quote": race.winner_quote,
         "flag": race.flag(),
         "safety_car": race.safety_car,
         "forecast": race.upcoming_weather(),
-        "battles": race.battles(),
-        "pit_loss": race.pit_loss(),
+        "battles": [{**fight, **{side: fight[side] and {**fight[side], "gap": round(real(fight[side]["gap"]), 2),
+                                                        "rate": fight[side]["rate"] and round(real(fight[side]["rate"]), 2)}
+                                 for side in ("ahead", "behind")}} for fight in race.battles()],
+        "pit_loss": round(real(race.pit_loss())),
         "feed": race.feed,
         "aftermath": race.aftermath,
         "awards": race.awards,
@@ -304,7 +311,10 @@ def get_race_trace():
         since = int(request.args.get("since", -1))
     except ValueError:
         return jsonify({"error": "since must be a whole number"}), 400
-    return jsonify({"lap_count": race.lap_count, "laps": [entry for entry in race.trace if entry["lap"] > since]})
+    return jsonify({"lap_count": race.lap_count, "laps": [
+        {"lap": entry["lap"], "leader": round(race.real(entry["leader"]), 2),
+         "gaps": {number: round(race.real(gap), 2) for number, gap in entry["gaps"].items()}}
+        for entry in race.trace if entry["lap"] > since]})
 
 # API route to advance the race by one or more laps
 @app.route('/api/race/lap', methods=['POST'])

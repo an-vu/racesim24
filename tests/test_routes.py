@@ -497,3 +497,20 @@ def test_the_feed_keeps_coming_after_the_flag(client):
     assert {item["kind"] for item in more} == {"social", "booth"}
     assert more[-1] != more[0] and client.post('/api/race/reaction').get_json()["item"] is None
     assert client.get('/api/race').get_json()["aftermath"] == story + more, "what came in is kept"
+
+
+def test_the_api_gives_real_lap_times(client):
+    """Every time the API gives is in the track's real seconds: a lap of Monza is about 83, of Bristol about 15.6."""
+    for mode, track, lap in (("f1", "monza", 83.0), ("nascar", "bristol", 15.6), ("sandbox", "spa", 108.0)):
+        assert client.post('/initialize_race', json={**PLAYERS, "track": track, "mode": mode}).status_code == 200
+        client.post('/api/race/lap', json={"laps": 3})
+        race = client.get('/api/race').get_json()
+        assert race["lap_time"] == pytest.approx(lap) and race["scale"] == pytest.approx(lap / 30.5)
+        for car in race["cars"]:
+            assert 0.9 * lap < car["best_lap"] < 1.6 * lap
+            assert sum(car["sectors"]) == pytest.approx(car["last_lap"], abs=0.01)   # sectors are kept to thousandths
+        assert 0.9 * lap < race["fastest_lap"]["time"] < 1.6 * lap
+        assert race["pit_loss"] == round(40 * lap / 30.5)
+        trace = client.get('/api/race/trace').get_json()["laps"]
+        leader = min(race["cars"], key=lambda car: car["total_race_time"])
+        assert trace[-1]["leader"] == pytest.approx(leader["total_race_time"], abs=0.05)   # the trace keeps hundredths

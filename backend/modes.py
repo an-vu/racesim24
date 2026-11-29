@@ -58,6 +58,20 @@ def race_laps(mode, track, asked=None):
     return SANDBOX_LAPS
 
 
+# How a lap compares with the track's own ("lap" in backend.tracks): a stock car is slower
+# than a Formula 1 car round a circuit and a Formula 1 car quicker round an oval; the sports
+# cars of an endurance race sit in between. Sandbox races each track at its own pace.
+ENGINE_LAP = 30.5             # the lap the race engine's numbers were tuned around, in seconds
+LAP_FACTOR = {"nascar": {"oval": 1.0, "circuit": 1.33}, "f1": {"oval": 0.8, "circuit": 1.0},
+              "endurance": {"oval": 1.0, "circuit": 1.17}, "sandbox": {"oval": 1.0, "circuit": 1.0}}
+
+
+def lap_seconds(mode, track):
+    """A lap of the track at race pace, in seconds, for the cars of this mode."""
+    kind = "oval" if track["series"] in ("Oval", "Figure 8") else "circuit"
+    return round(track["lap"] * LAP_FACTOR[mode][kind], 1)
+
+
 def lap_length(mode, track):
     """A track's lap length in words, in the unit the mode uses: "2.5 mi" or "5.793 km"."""
     unit = MODES[mode]["unit"] or ("mi" if track["series"] in ("Oval", "Figure 8") else "km")

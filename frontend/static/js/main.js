@@ -1188,6 +1188,15 @@ function createStandings(tbody, columns, rowCount = 16) {
 }
 
 // Small DOM helper: el('span', 'class names', 'text')
+// Times as racing writes them, now that a lap can be well over a minute:
+// a lap 31.280 or 1:23.280, a gap 1.48 or 1:02.5, a race 59:14.7 or 1:23:14.7
+const clockText = (seconds, places, width) => (seconds < 60 ? seconds.toFixed(places)
+    : `${Math.floor(seconds / 60)}:${(seconds % 60).toFixed(places).padStart(width, '0')}`);
+const lapText = seconds => clockText(seconds, 3, 6);
+const gapText = seconds => clockText(seconds, seconds < 60 ? 2 : 1, 4);
+const raceText = seconds => (seconds < 3600 ? clockText(seconds, 1, 4)
+    : `${Math.floor(seconds / 3600)}:${String(Math.floor(seconds / 60) % 60).padStart(2, '0')}:${(seconds % 60).toFixed(1).padStart(4, '0')}`);
+
 // A lap as the radio and the feed label it: L12, or Pre for what was said before the start
 const lapLabel = lap => (lap > 0 ? `L${lap}` : 'Pre');
 
@@ -1342,7 +1351,7 @@ const COLUMNS = {
                 cell.className = 'num timing is-green';
                 return;
             }
-            cell.textContent = `+${context.gapOf(car).toFixed(2)}`;
+            cell.textContent = `+${gapText(context.gapOf(car))}`;
             // Within a second of the car ahead: a battle
             const battle = context.intervalOf && context.intervalOf(car) < 1;
             cell.className = `num timing${battle ? ' is-battle' : ''}`;
@@ -1359,14 +1368,14 @@ const COLUMNS = {
     lastLap: {
         numeric: true,
         render(cell, car, place, context) {
-            cell.textContent = car.last_lap ? car.last_lap.toFixed(3) : '--.---';
+            cell.textContent = car.last_lap ? lapText(car.last_lap) : '--.---';
             cell.className = `num timing ${lapColor(car, context.fastest)}`;
         }
     },
     total: {
         numeric: true,
         render(cell, car) {
-            cell.textContent = car.total_race_time.toFixed(1);
+            cell.textContent = raceText(car.total_race_time);
             cell.className = 'num timing';
         }
     },
@@ -2562,7 +2571,7 @@ function initializeHomePage() {
         const lapsRun = Math.max(0, data.lap - 1);
         const leaderTime = data.cars[0].total_race_time;
         const lapsToGo = Math.max(0, data.lap_count - lapsRun);
-        const averageLap = lapsRun > 0 ? leaderTime / lapsRun : DEFAULT_LAP_TIME;
+        const averageLap = lapsRun > 0 ? leaderTime / lapsRun : data.lap_time || DEFAULT_LAP_TIME;
         const finish = track.start_time + (leaderTime + lapsToGo * averageLap) / 60;
         const minutes = Math.round(finish) % (24 * 60);
         const hour = ((track.start_time + leaderTime / 60) / 60) % 24;
@@ -3801,7 +3810,7 @@ function initializeHomePage() {
             return;
         }
         const lapsRun = data.lap - 1;
-        const lapTime = lapsRun > 0 ? data.cars[0].total_race_time / lapsRun : DEFAULT_LAP_TIME;
+        const lapTime = lapsRun > 0 ? data.cars[0].total_race_time / lapsRun : data.lap_time || DEFAULT_LAP_TIME;
 
         // Gap to the leader from total race time, which is right even before the first lap
         const leaderTime = data.cars[0].total_race_time;
@@ -3847,7 +3856,7 @@ function initializeHomePage() {
         document.getElementById('pit-lap-total').textContent = data.lap_count;
         setMarquee(document.getElementById('map-leader'), data.cars[0].name);
         const fastest = data.fastest_lap;
-        document.getElementById('pit-fastest-time').textContent = fastest ? fastest.time.toFixed(3) : '--.---';
+        document.getElementById('pit-fastest-time').textContent = fastest ? lapText(fastest.time) : '--.---';
         setMarquee(document.getElementById('pit-fastest-name'), fastest ? `${fastest.name} · L${fastest.lap}` : '--');
 
         // Right: each player's place, name, gap, and last lap in timing colors
@@ -3859,8 +3868,8 @@ function initializeHomePage() {
                 const entry = legendEntry(car);
                 entry.place.textContent = `P${place}`;
                 setMarquee(entry.name, car.name);
-                entry.gap.textContent = place === 1 ? 'Leader' : `+${gapOf(car).toFixed(2)}`;
-                entry.time.textContent = car.last_lap ? car.last_lap.toFixed(3) : '--.---';
+                entry.gap.textContent = place === 1 ? 'Leader' : `+${gapText(gapOf(car))}`;
+                entry.time.textContent = car.last_lap ? lapText(car.last_lap) : '--.---';
                 entry.time.className = `pit-player-time lap-time ${lapColor(car, fastest)}`;
                 // Each sector in its timing color, and the last lap against the car's best
                 entry.sectorTimes.forEach((chip, i) => {
@@ -4194,12 +4203,12 @@ function initializeHomePage() {
             el('h3', 'brief-heading', 'Race'),
             briefRow('Track', `${data.track.short} · ${data.track.series}`),
             briefRow('Weather', `${weather.condition}, ${weather.temperature}° · ${weather.surface}`, weather.extreme ? 'is-red' : weather.pace ? 'is-cyan' : ''),
-            ...(weather.pace ? [briefRow('Conditions', `+${weather.pace.toFixed(1)}s a lap · tires ×${weather.wear.toFixed(2)} · crashes ×${weather.crash.toFixed(1)}`, weather.extreme ? 'is-red' : 'is-yellow')] : []),
+            ...(weather.pace ? [briefRow('Conditions', `+${(weather.pace * (data.scale || 1)).toFixed(1)}s a lap · tires ×${weather.wear.toFixed(2)} · crashes ×${weather.crash.toFixed(1)}`, weather.extreme ? 'is-red' : 'is-yellow')] : []),
             briefRow('Lap', `${Math.min(data.lap, data.lap_count)} / ${data.lap_count} · ${lapsToGo} to go`),
             briefRow('Track time', `${document.getElementById('clock-time').dataset.time || '--:--'} · ${document.getElementById('clock-phase').textContent}`, 'is-yellow'),
             briefRow('Flag', flag),
             briefRow('Leader', data.cars[0].name),
-            briefRow('Fastest lap', fastest ? `${fastest.time.toFixed(3)} · ${fastest.name}` : '--', fastest ? 'is-purple' : ''),
+            briefRow('Fastest lap', fastest ? `${lapText(fastest.time)} · ${fastest.name}` : '--', fastest ? 'is-purple' : ''),
             briefRow('Crashes', String(events.filter(event => event.kind === 'crash').length), 'is-red'),
             briefRow('Safety cars', String(events.filter(event => event.code === 'sc_out').length) + (data.safety_car ? ` · out, ${data.safety_car} lap${data.safety_car > 1 ? 's' : ''} left` : ''), 'is-yellow'),
             briefRow('Pit stops', String(events.filter(event => event.kind === 'pit' || event.kind === 'penalty').length), 'is-blue')
@@ -4225,10 +4234,10 @@ function initializeHomePage() {
                 heading.append(el('span', 'brief-place', `P${place}`), el('span', 'brief-name', car.name));
                 section.append(
                     heading,
-                    briefRow('Gap', place === 1 ? 'Leader' : `+${gapOf(car).toFixed(2)}`, place === 1 ? 'is-green' : ''),
+                    briefRow('Gap', place === 1 ? 'Leader' : `+${gapText(gapOf(car))}`, place === 1 ? 'is-green' : ''),
                     briefRow('Stops made', String(car.stops), 'is-blue'),
-                    briefRow('Best lap', car.best_lap ? car.best_lap.toFixed(3) : '--', 'is-green'),
-                    briefRow('Last lap', car.last_lap ? car.last_lap.toFixed(3) : '--', lapColor(car, fastest)),
+                    briefRow('Best lap', car.best_lap ? lapText(car.best_lap) : '--', 'is-green'),
+                    briefRow('Last lap', car.last_lap ? lapText(car.last_lap) : '--', lapColor(car, fastest)),
                     briefRow('Push', `Level ${car.push_tire}`),
                     briefRow('Tires', `${car.tire_life.toFixed(0)}% · ~${car.tire_laps} laps`, healthClass(car.tire_life, 50, 25)),
                     briefRow('Fuel', `${car.fuel_level.toFixed(0)}% · ~${car.fuel_laps} laps`, healthClass(car.fuel_level, 40, 15)),
@@ -4488,7 +4497,7 @@ function initializeHomePage() {
             const order = Object.entries(gapsThen).sort((a, b) => a[1] - b[1]).map(([number]) => Number(number));
             traceReadout.textContent = `Lap ${trace.hoverLap} · ` + cars.filter(isPlayer)
                 .sort((a, b) => a.ai_or_player - b.ai_or_player)
-                .map(car => `#${car.number} P${order.indexOf(car.number) + 1} ${gapsThen[car.number] === 0 ? 'leading' : `+${gapsThen[car.number].toFixed(2)}`}`)
+                .map(car => `#${car.number} P${order.indexOf(car.number) + 1} ${gapsThen[car.number] === 0 ? 'leading' : `+${gapText(gapsThen[car.number])}`}`)
                 .join(' · ');
         } else {
             traceReadout.textContent = '';
@@ -4815,7 +4824,7 @@ function initializeEndPage() {
             avatar.style.backgroundImage = profileUrl(pictureFor(car));
             const name = el('p', 'podium-name');
             const number = el('p', 'podium-car', `#${car.number}${isPlayer(car) ? ' · You' : ''}`);
-            const time = el('p', 'podium-time', place === 1 ? car.total_race_time.toFixed(1) : `+${gapOf(car).toFixed(2)}`);
+            const time = el('p', 'podium-time', place === 1 ? raceText(car.total_race_time) : `+${gapText(gapOf(car))}`);
             const block = el('div', 'podium-block');
             block.append(el('span', 'podium-place', place));
 
@@ -5000,7 +5009,7 @@ function initializeEndPage() {
             const moved = car.grid ? car.grid - place : 0;
             const row = el('tr', isPlayer(car) ? `player-${car.ai_or_player}` : '');
             const change = el('td', `num ${moved > 0 ? 'is-up' : moved < 0 ? 'is-down' : ''}`, moved > 0 ? `+${moved}` : moved < 0 ? `−${-moved}` : '·');
-            const best = el('td', `num${car.number === fastest ? ' is-purple' : ''}`, car.best_lap ? car.best_lap.toFixed(3) : '--');
+            const best = el('td', `num${car.number === fastest ? ' is-purple' : ''}`, car.best_lap ? lapText(car.best_lap) : '--');
             row.append(el('td', '', place), el('td', '', `${car.flag ? `${car.flag} ` : ''}${car.name}`), el('td', 'num', car.grid || '--'), change,
                 el('td', 'num', car.laps_led || '·'), el('td', 'num', car.stops), best);
             return row;

@@ -74,6 +74,9 @@ class Race:
         self.lap_map = None
         self.lap_count = 267
         self.mode = "sandbox" # the kind of race (see backend.modes)
+        # The engine's arithmetic is tuned around a 30.5 second lap. A real lap at this track
+        # is `scale` times that, and every time shown or spoken is in real seconds: see real().
+        self.scale = 1.0
         self.standings = [] # sorted list of cars
         self.lap_data = {} # init dictionary for lap data
         self.starting_gaps = [i * 0.2 for i in range(16)]
@@ -324,7 +327,7 @@ class Race:
         for car in self.cars:
             reason = car.force_pit()
             if reason:
-                self.log_event(lap_run, f"{car.name} {reason}, {FORCED_PIT_PENALTY}s penalty", "penalty", car)
+                self.log_event(lap_run, f"{car.name} {reason}, {round(self.real(FORCED_PIT_PENALTY))}s penalty", "penalty", car)
         if caution:
             self.count_down_safety_car(lap_run)
         self.maybe_crash(lap_run)
@@ -350,6 +353,15 @@ class Race:
                            "gaps": {car.number: round(car.total_race_time - leader, 2) for car in self.cars}})
         if lap > 0 and self.cars:
             self.laps_led[min(self.cars, key=lambda car: car.total_race_time).number] += 1
+
+    def real(self, seconds):
+        """Engine seconds as real ones at this track: what goes on screen and into anything said."""
+        return seconds * self.scale
+
+    def lap_text(self, seconds):
+        """A lap time as racing writes it, in real seconds: 31.280, or 1:23.280 past the minute."""
+        seconds = self.real(seconds)
+        return f"{seconds:.3f}" if seconds < 60 else f"{int(seconds // 60)}:{seconds % 60:06.3f}"
 
     def grid(self):
         """Where each car started: {car number: place on the grid}, from the gaps before lap 1."""
@@ -415,11 +427,11 @@ class Race:
         cautions = sum(1 for event in self.events if event["kind"] == "control" and event.get("code") == "sc_out")
         count = lambda number, word: f"{number} {word}{'' if number == 1 else 's' if not word.endswith('h') else 'es'}"
         best = self.fastest_lap or {}
-        margin = order[1].total_race_time - order[0].total_race_time
+        margin = self.real(order[1].total_race_time - order[0].total_race_time)
         fields = {"winner": surname(order[0].name), "second": surname(order[1].name), "third": surname(order[2].name),
                   "margin": f"{margin:.2f}" if margin < 10 else f"{margin:.1f}", "laps": self.lap_count,
                   "track": (self.track or {}).get("short", "the track"), "changes": count(self.lead_changes, "lead change"),
-                  "crashes": count(crashes, "crash") if crashes else "No crashes", "best": f"{best.get('time', 0):.3f}",
+                  "crashes": count(crashes, "crash") if crashes else "No crashes", "best": self.lap_text(best.get("time", 0)),
                   "bestby": surname(best["name"]) if best.get("name") else surname(order[0].name),
                   "mover": surname(mover.name), "gained": gained}
         players = sorted((car for car in order if not isinstance(car, AI)), key=lambda car: car.ai_or_player)
@@ -503,7 +515,7 @@ class Race:
             give("Lap Leader", leader, f"led {led(leader)} of {self.lap_count} laps" + ("" if leader is order[0] else ", and didn't win"))
         if best.get("number") in finished:
             quickest = next(car for car in order if car.number == best["number"])
-            give("Fastest Lap", quickest, f"{best['time']:.3f} on lap {best['lap']}")
+            give("Fastest Lap", quickest, f"{self.lap_text(best['time'])} on lap {best['lap']}")
         # The Closer: who made up the most over the last ten laps
         if len(self.trace) > 11:
             gaps = self.trace[-11]["gaps"]
@@ -526,7 +538,7 @@ class Race:
             wrecker = next((car for car in order if car.number == worst), None)
             if wrecker:
                 give("Body Shop's Favorite", wrecker, f"{crashed.count(worst)} crash{'' if crashed.count(worst) == 1 else 'es'}")
-        give("Wooden Spoon", order[-1], f"last, {order[-1].total_race_time - order[0].total_race_time:.1f}s behind")
+        give("Wooden Spoon", order[-1], f"last, {self.real(order[-1].total_race_time - order[0].total_race_time):.1f}s behind")
         self.awards = awards
 
     def later_reaction(self):
@@ -691,9 +703,12 @@ class Race:
                   # the details: the weather's numbers, the gap at the front, the lap to beat
                   "temp": air.get("temperature", 70), "wind": air.get("wind", 5), "grip": air.get("grip", 100),
                   "surface": air.get("surface", "Dry").lower(),
-                  "gap": f"{cars[order[1]].total_race_time - cars[order[0]].total_race_time:.1f}",
-                  "best": f"{best.get('time', 30.5):.3f}",
-                  "bestby": surname(best["name"]) if best.get("name") else last(order[0])}
+                  "gap": f"{self.real(cars[order[1]].total_race_time - cars[order[0]].total_race_time):.1f}",
+                  "best": self.lap_text(best.get("time", 30.5)),
+                  "bestby": surname(best["name"]) if best.get("name") else last(order[0]),
+                  # what a stop costs here, in whole seconds: under green, behind the safety car, and the penalty
+                  "pit": round(self.real(PIT_STOP_TIME)), "scpit": round(self.real(SC_PIT_TIME)),
+                  "penalty": round(self.real(FORCED_PIT_PENALTY))}
         moments = []
         add = lambda key, **fields: moments.append((key, {**common, **fields}))
 
@@ -762,7 +777,7 @@ class Race:
             hour = (self.track["start_time"] + cars[order[0]].total_race_time / 60) / 60 % 24
             if hour >= 20.5 or hour < 5.5:
                 add("night")
-        if 1 < to_go:            # not on the last lap: these lines count the laps left, and "1 laps" isn't English
+        if 1 < lap and 1 < to_go:   # not on the first or last lap: these lines count laps, and "1 laps" isn't English
             add("fair")
         season = profile_of(cars[order[0]].name)
         if season and 0 < to_go:
@@ -1001,9 +1016,9 @@ class Race:
             ahead, behind = fight.get("ahead"), fight.get("behind")
             near = lambda rival: 2 <= rival["laps"] <= TEAM_CLOSE_LAPS and rival["gap"] >= TEAM_CLOSE_GAP
             if ahead and ahead["state"] == "catching" and near(ahead):
-                team("team_push", number, rival=ahead["name"], gap=f"{ahead['gap']:.1f}", laps=ahead["laps"])
+                team("team_push", number, rival=ahead["name"], gap=f"{self.real(ahead['gap']):.1f}", laps=ahead["laps"])
             if behind and behind["state"] == "threat" and near(behind):
-                team("team_defend", number, rival=behind["name"], gap=f"{behind['gap']:.1f}", laps=behind["laps"])
+                team("team_defend", number, rival=behind["name"], gap=f"{self.real(behind['gap']):.1f}", laps=behind["laps"])
             if lap > 5 and self.safety_car == 0 and behind and behind["gap"] > LONELY_GAP and (not ahead or ahead["gap"] > LONELY_GAP):
                 team("team_save", number)
 
@@ -1154,7 +1169,7 @@ class Race:
                 ("night", night),
                 (moment, moment is not None),
             ) if applies]
-            mood, text = winner_line(rng, fits, rival=name(second), margin=f"{margin:.1f}",
+            mood, text = winner_line(rng, fits, rival=name(second), margin=f"{self.real(margin):.1f}",
                                      track=(self.track or {}).get("short"))
             self.log_event(lap, text, "radio", cars[winner], speaker=name(winner), mood=mood)
             self.winner_quote = text
@@ -1433,6 +1448,7 @@ def restart(race_instance):
     race_instance.safety_car = 0
     race_instance.lap_count = 267
     race_instance.mode = "sandbox"
+    race_instance.scale = 1.0
     race_instance.under_review = []
     race_instance.starting_gaps = [i * 0.2 for i in range(16)] # re init for reset
     print("Race has been reset.")
