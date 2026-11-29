@@ -57,11 +57,22 @@ def short_build(version):
             return version[len(prefix):]
     return ""
 
+def asset(filename):
+    """
+    A static file's address with the file's date in it. Browsers keep static files for a
+    week, so a changed file needs a new address to be fetched again.
+    """
+    try:
+        stamp = int(os.path.getmtime(os.path.join(app.static_folder, filename)))
+    except OSError:
+        stamp = 0
+    return url_for('static', filename=filename, v=stamp)
+
 @app.context_processor
 def inject_version():
-    """Makes {{ version }} and the short {{ build }} available in every page."""
+    """Makes {{ version }}, the short {{ build }} and {{ asset(...) }} available in every page."""
     version = read_version()
-    return {"version": version, "build": short_build(version)}
+    return {"version": version, "build": short_build(version), "asset": asset}
 
 def get_player_car(data):
     """
@@ -389,7 +400,9 @@ def driver_card():
 def portrait_of(name):
     """A driver's portrait: its address, where to centre the round crop, and the photo's credit; None if there's none."""
     portrait = PORTRAITS.get(name)
-    return portrait and {**portrait, "url": url_for('static', filename=portrait["file"])}
+    if not portrait:
+        return None
+    return {**portrait, "url": asset(portrait["file"])}         # a new photo gets a new address
 
 
 @app.route('/api/drivers', methods=['GET'])

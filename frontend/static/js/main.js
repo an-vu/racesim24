@@ -2771,6 +2771,8 @@ function initializeSetupPage() {
         });
         box.replaceChildren(...sections);
         fitNames(box);
+        const count = document.getElementById('home-drivers-count');
+        if (count) count.textContent = `${box.querySelectorAll('.dc-mini').length} drivers`;
     }
     function showDrivers(on) {
         if (!driversButton) return;

@@ -29,15 +29,23 @@ AGENT = {"User-Agent": "driver-portrait-fetch/1.0 (python-urllib)"}
 WIDTH = 320                      # pixels: plenty for a card
 MAX_BYTES = 2_000_000
 
-# The film drivers: the Wikipedia article of the actor who played them, or a Commons file of the car
-FILM = {"Dominic Toretto": ("page", "Vin Diesel"), "Brian O'Conner": ("page", "Paul Walker"), "Han Lue": ("page", "Sung Kang"),
-        "Ricky Bobby": ("page", "Will Ferrell"), "Cole Trickle": ("page", "Tom Cruise"),
+# The film drivers: a photo of the actor who played them from around the year the film came
+# out (the films' own stills aren't free), or for the animated ones a photo of the car
+FILM = {"Dominic Toretto": ("file", "VinDieselMunich2005 (Cropped).jpg"),                      # Vin Diesel, 2005
+        "Brian O'Conner": ("file", "Paul Walker.jpg"),                                          # Paul Walker, 2006
+        "Han Lue": ("file", "Sung Kang (Sundance 2007).jpg"),                                   # Sung Kang, 2007
+        "Ricky Bobby": ("file", "Will ferrell at premiere (cropped).JPG"),                      # at the Talladega Nights premiere
+        "Cole Trickle": ("file", "Tom cruise 1989.jpg"),                                        # Tom Cruise, 1989
         "Lightning McQueen": ("file", "Lightning McQueen at Sonoma.jpg"),
         "Takumi Fujiwara": ("file", "Toyota Corolla Trueno AE86 Initial D at Montlhéry front.jpg")}
+SHOWS = {"Dominic Toretto": "Vin Diesel in 2005", "Brian O'Conner": "Paul Walker in 2006", "Han Lue": "Sung Kang in 2007",
+         "Ricky Bobby": "Will Ferrell at the UK premiere of Talladega Nights, 2006", "Cole Trickle": "Tom Cruise in 1989"}
+# Photographers a file's page names in its text rather than in its author field
+AUTHORS = {"Ricky Bobby": "Robert Broadie"}
 # Where the face (or the car's front) is in each photo, for the round crop: x% y% (default 50% 25%)
-FOCUS = {"Lightning McQueen": "62% 58%", "Takumi Fujiwara": "42% 62%"}
+FOCUS = {"Lightning McQueen": "62% 58%", "Takumi Fujiwara": "42% 62%", "Ricky Bobby": "50% 10%", "Han Lue": "50% 30%"}
 # And how far to zoom in on the face, toward a point in the round frame, where the photo is a wide one
-ZOOM = {"Brad Keselowski": [1.9, "50% 30%"],
+ZOOM = {"Ricky Bobby": [1.6, "52% 22%"], "Brad Keselowski": [1.9, "50% 30%"],
         "Chris Buescher": [1.9, "55% 27%"],
         "Martin Truex Jr.": [1.8, "55% 30%"],
         "Ryan Blaney": [1.7, "57% 33%"],
@@ -153,8 +161,10 @@ def main():
                              "focus": FOCUS.get(name, "50% 25%")}
             if name in ZOOM:
                 credits[name]["zoom"], credits[name]["origin"] = ZOOM[name]
-            if FILM.get(name, ("",))[0] == "page":
-                credits[name]["shows"] = FILM[name][1]         # who's in the photo
+            if name in AUTHORS:
+                credits[name]["author"] = AUTHORS[name]
+            if name in SHOWS:
+                credits[name]["shows"] = SHOWS[name]           # who's in the photo, and when
             print(f"{name}: {info['license']} · {info['author'][:60]}")
         except Exception as error:          # one driver's trouble shouldn't stop the rest
             print(f"{name}: skipped ({error})", file=sys.stderr)

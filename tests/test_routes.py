@@ -714,7 +714,7 @@ def test_driver_cards(client):
     assert ["Championship", "P1"] in real["season"] and real["career"] is None and real["screen"] is None
     film = client.get('/api/driver', query_string={"name": "Lightning McQueen"}).get_json()
     assert film["kind"] == "film" and film["number"] == 95 and film["team"] == "Rust-eze" and film["season"] is None
-    assert any("Piston Cup" in label for label, _ in film["screen"]) and film["portrait"]["url"].endswith("lightning-mcqueen.jpg")
+    assert any("Piston Cup" in label for label, _ in film["screen"]) and "lightning-mcqueen.jpg?v=" in film["portrait"]["url"]
     assert film["activity"] and all(item["year_only"] for item in film["activity"])
     assert real["activity"][0]["date"] >= real["activity"][-1]["date"] and any(item["kind"] == "title" for item in real["activity"])
     # a player: what the setup page sends, and no real record
@@ -756,3 +756,12 @@ def test_cards_keep_an_activity(client):
     assert {"Ann", "Bo"} <= {driver["name"] for driver in listed if driver["group"] == "players"}
     assert all(driver["portrait"] for driver in listed if driver["group"] in ("f1", "cup", "film"))
     assert [driver["name"] for driver in listed if driver["group"] == "f1"][0] == "Max Verstappen", "in championship order"
+
+
+def test_static_files_get_a_new_address_when_they_change(client):
+    """Browsers keep static files for a week, so the pages ask for the stylesheet and the script (and the cards for a
+    portrait) at an address with the file's date in it: a changed file is fetched again."""
+    page = client.get('/').get_data(as_text=True)
+    assert "css/style.css?v=" in page and "js/main.js?v=" in page
+    card = client.get('/api/driver', query_string={"name": "Cole Trickle"}).get_json()
+    assert "cole-trickle.jpg?v=" in card["portrait"]["url"]

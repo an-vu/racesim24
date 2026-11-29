@@ -128,22 +128,22 @@ tests/               Pytest suite
 
 ## Photo credits
 
-The driver portraits are from Wikimedia Commons, used under their licences. The film drivers are shown by the actor who played them, or by a photo of the car.
+The driver portraits are from Wikimedia Commons, used under their licences. The film drivers are shown by the actor who played them, in a photo from around the time of the film (the films' own stills aren't free to use), or by a photo of the car.
 
 - Brad Keselowski: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Brad_Keselowski_Driver_Introductions_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
-- Brian O'Conner (Paul Walker): [Andre Luis](https://commons.wikimedia.org/wiki/File:PaulWalkerEdit-1.jpg), CC BY-SA 3.0
+- Brian O'Conner (Paul Walker in 2006): [m anima from San Jose, USA](https://commons.wikimedia.org/wiki/File:Paul_Walker.jpg), CC BY 2.0
 - Carlos Sainz: [LucaFazPhoto](https://commons.wikimedia.org/wiki/File:Carlos_Sainz_at_the_83rd_Venice_FILM_festival-9_(cropped).jpg), CC BY-SA 4.0
 - Charles Leclerc: [Gabriel Hutchinson](https://commons.wikimedia.org/wiki/File:Charles_Leclerc_at_the_2026_Cannes_Film_Festival_(cropped).jpg), CC BY-SA 4.0
 - Chase Elliott: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Chase_Elliott_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
 - Chris Buescher: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Chris_Buscher_Driver_Introductions_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
 - Christopher Bell: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Christopher_Bell_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
-- Cole Trickle (Tom Cruise): [Kevin Paul](https://commons.wikimedia.org/wiki/File:Tom_Cruise_at_53rd_Saturn_Awards_2026-01.jpg), CC BY 4.0
+- Cole Trickle (Tom Cruise in 1989): [Alan Light](https://commons.wikimedia.org/wiki/File:Tom_cruise_1989.jpg), CC BY 2.0
 - Denny Hamlin: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Denny_Hamlin_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
-- Dominic Toretto (Vin Diesel): [Gage Skidmore](https://commons.wikimedia.org/wiki/File:Vin_Diesel_by_Gage_Skidmore_2.jpg), CC BY-SA 3.0
+- Dominic Toretto (Vin Diesel in 2005): [Silsin at English Wikipedia](https://commons.wikimedia.org/wiki/File:VinDieselMunich2005_(Cropped).jpg), CC BY-SA 3.0
 - Esteban Ocon: [Rrtb505050](https://commons.wikimedia.org/wiki/File:Esteban_Ocon_2024_Suzuka_(cropped).jpg), CC0
 - Fernando Alonso: [United Autosports](https://commons.wikimedia.org/wiki/File:Alonso-68_(24710447098).jpg), CC BY-SA 2.0
 - George Russell: [Raph_PH](https://commons.wikimedia.org/wiki/File:KingsLeonSilverstne040724_(28_of_112)_(53838006028)_(cropped).jpg), CC BY 2.0
-- Han Lue (Sung Kang): [Kevin Paul](https://commons.wikimedia.org/wiki/File:Sung_Kang_at_IGN_Live_2026.jpg), CC BY 4.0
+- Han Lue (Sung Kang in 2007): [sagindie from Hollywood, USA](https://commons.wikimedia.org/wiki/File:Sung_Kang_(Sundance_2007).jpg), CC BY 2.0
 - Joey Logano: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Joey_Logano_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
 - John Hunter Nemechek: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:John_Hunter_Nemechek_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
 - Kyle Larson: [Nascar9919](https://commons.wikimedia.org/wiki/File:Kyle_Larson,_2026_fall_Las_Vegas_portrait.jpg), CC BY 4.0
@@ -156,7 +156,7 @@ The driver portraits are from Wikimedia Commons, used under their licences. The 
 - Nico Hülkenberg: [Marc Alvarado](https://commons.wikimedia.org/wiki/File:2019_Formula_One_tests_Barcelona,_Hulkenberg_(40287128313).jpg), CC BY-SA 2.0
 - Oscar Piastri: [Liauzh](https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Oscar_Piastri_(cropped)_(cropped).jpg), CC BY 4.0
 - Pierre Gasly: [Morio](https://commons.wikimedia.org/wiki/File:Pierre_Gasly_2017_Malaysia.jpg), CC BY-SA 4.0
-- Ricky Bobby (Will Ferrell): [Adam Chitayat](https://commons.wikimedia.org/wiki/File:Will_Ferrell_at_the_2024_Toronto_International_Film_Festival_5_(cropped).jpg), CC BY-SA 4.0
+- Ricky Bobby (Will Ferrell at the UK premiere of Talladega Nights, 2006): [Robert Broadie](https://commons.wikimedia.org/wiki/File:Will_ferrell_at_premiere_(cropped).JPG), CC BY-SA 3.0
 - Ross Chastain: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Ross_Chastain_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
 - Ryan Blaney: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Ryan_Blaney_Driver_Introductions_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
 - Sergio Pérez: [XaviYuahanda](https://commons.wikimedia.org/wiki/File:Sergio_P%C3%A9rez_2019_(cropped).jpg), CC BY-SA 4.0
