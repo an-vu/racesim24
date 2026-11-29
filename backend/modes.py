@@ -11,7 +11,7 @@ import math
 from backend.car import FUEL_PER_LAP, PUSH_LEVELS
 
 SANDBOX_LAPS = 60             # a Sandbox race, unless the player picks another length
-SANDBOX_CHOICES = (30, 60, 100, 267)   # the lengths on offer; 267 is 400 miles at a 1.5-mile oval, where the game started
+SANDBOX_CHOICES = (30, 60, 100, 267)   # the lengths on offer; 267 is 400 miles at a 1.5-mile oval, where RS24 started
 CUP_MILES = 400
 GRAND_PRIX_KM = 305
 KM_PER_MILE = 1.609344
@@ -26,13 +26,13 @@ GRAND_PRIX_LAPS = {"monaco": 78, "silverstone": 52, "spa": 44, "monza": 53, "suz
 # (None: miles at ovals, km elsewhere)
 MODES = {
     "sandbox": {"name": "Sandbox", "tracks": None, "distance": "Any track", "rules": f"{SANDBOX_LAPS} laps", "unit": None},
-    "nascar": {"name": "NASCAR", "tracks": list(CUP_LAPS), "distance": f"{CUP_MILES} miles",
-               "rules": "stages, fuel and tires", "unit": "mi"},
     "f1": {"name": "Formula 1", "tracks": list(GRAND_PRIX_LAPS), "distance": f"{GRAND_PRIX_KM} km",
            "rules": "two tire compounds, no refuelling", "unit": "km"},
     "endurance": {"name": "Endurance", "distance": "Hypercars and GT cars", "rules": "6 hours into the night · driver stints",
                   "tracks": ["daytona", "indianapolis", "silverstone", "spa", "monza", "suzuka", "interlagos", "nurburgring", "cota"],
                   "unit": None},
+    "nascar": {"name": "NASCAR", "tracks": list(CUP_LAPS), "distance": f"{CUP_MILES} miles",
+               "rules": "stages, fuel and tires", "unit": "mi"},
 }
 
 

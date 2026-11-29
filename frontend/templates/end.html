@@ -40,7 +40,7 @@
                 <div class="end-views">
                     <!-- The table sits in a block of its own: as a grid item itself, Safari spreads
                          its columns evenly and leaves the names no room. -->
-                    <div id="end-results" class="end-view">
+                    <div id="end-results" class="end-view" data-back="Results">
                         <table class="standings-table">
                             <thead>
                                 <tr>
@@ -54,11 +54,11 @@
                             <tbody id="end-standings-table-body"></tbody>
                         </table>
                     </div>
-                    <div id="end-story" class="end-view is-over" hidden>
+                    <div id="end-story" class="end-view is-over" data-back="Feed" hidden>
                         <ol id="aftermath" class="feed-list"></ol>
                     </div>
                     <!-- The six numbers stay put; the awards and the table scroll under them -->
-                    <div id="end-numbers" class="end-view is-over is-split" hidden>
+                    <div id="end-numbers" class="end-view is-over is-split" data-back="Stats" hidden>
                         <dl id="end-stats" class="end-stats"></dl>
                         <div class="stats-scroll">
                         <ul id="end-awards" class="end-awards" aria-label="Awards"></ul>
@@ -68,7 +68,7 @@
                         </table>
                         </div>
                     </div>
-                    <div id="end-board" class="end-view is-over" hidden>
+                    <div id="end-board" class="end-view is-over" data-back="Leaderboard" hidden>
                         <p id="board-note" class="board-note"></p>
                         <ul id="board-awards" class="end-awards board-awards" aria-label="All-time awards"></ul>
                         <table class="standings-table board-table">
@@ -80,13 +80,29 @@
             </div>
         </div>
 
+        <!-- Back to the pit wall as the race ended, the race exported, or the next one -->
         <div class="end-actions">
-            <button id="reset-button-2" class="btn btn-primary">New Game</button>
-            <button id="export-button" class="btn" aria-expanded="false" aria-controls="export-choices">Export data</button>
-            <div id="export-choices" class="mini-switch" role="group" aria-label="Export as" hidden>
-                <button type="button" class="mini-option" data-export="csv" title="The results as a spreadsheet">CSV</button>
-                <button type="button" class="mini-option" data-export="md" title="The race written up: results, numbers, what was said">Markdown</button>
+            <button type="button" id="pitwall-button" class="btn" title="The pit wall as the race ended">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Pit Wall
+            </button>
+            <div class="export-wrap">
+                <button type="button" id="export-button" class="btn" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M8 7.5l4-4 4 4M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1"/></svg>Export
+                </button>
+                <div id="export-menu" class="export-menu" role="menu" aria-label="Export" hidden>
+                    <button type="button" role="menuitem" class="export-item" data-export="csv">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M4 14.5h16M10 9.5v10"/></svg>
+                        <span><b>Spreadsheet</b><small>The results, as CSV</small></span>
+                    </button>
+                    <button type="button" role="menuitem" class="export-item" data-export="md">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h6"/></svg>
+                        <span><b>Race Report</b><small>The race written up, as Markdown</small></span>
+                    </button>
+                </div>
             </div>
+            <button type="button" id="reset-button-2" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 21V4M5.5 4.5h12l-2.5 4 2.5 4h-12"/></svg>New Race
+            </button>
         </div>
     </section>
 </main>

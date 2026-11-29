@@ -112,7 +112,7 @@ LEGENDS = [
 ]
 
 # Icons from car culture: racing and car films and TV, the people who built the cars, car manga,
-# and driving games (plus Left 4 Dead, by request). (first name, last name, from). A few only have
+# and racing titles (plus Left 4 Dead, by request). (first name, last name, from). A few only have
 # one name or the other (None).
 ICONS = [
     ("Dominic", "Toretto", "Fast & Furious"),
@@ -320,3 +320,16 @@ def random_names(count, rng=random, taken=()):
         used.add(name)
         names.append(name)
     return names
+
+
+# A player's team, made up from racing talk: "Late Brake Racing", "Dirty Air Speed Shop"
+TEAM_WORDS = ["Late Brake", "Redline", "Apex", "Full Lock", "Slipstream", "Heel-Toe", "Lift-Off", "Blue Flag",
+              "Pit Wall", "Night Shift", "Overcut", "Undercut", "Dirty Air", "Box Box", "Flat Out", "Sideways", "Last Lap",
+              "Green Flag", "Tire Smoke", "Backmarker", "Kerb Hopper", "Rev Limiter", "Turbo Lag", "Short Shift", "Rumble Strip",
+              "Fuel Saving", "Push Mode", "Two Tires", "Track Limits", "Chicane", "Parc Fermé", "Burnout", "Rolling Start"]
+TEAM_KINDS = ["Racing", "Motorsport", "Autosport", "Racing Team", "Garage", "Speed Shop", "Works", "GP", "Competition"]
+
+
+def random_team(rng=random):
+    """A made-up team for a player."""
+    return f"{rng.choice(TEAM_WORDS)} {rng.choice(TEAM_KINDS)}"

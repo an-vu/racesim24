@@ -707,23 +707,25 @@ def test_posts_start_fights(client):
 
 def test_driver_cards(client):
     """Anyone's card: a real driver's has a portrait with its credit and their real season, a film driver's what they
-    did on screen, a player's only their record in the game, kept by name across races; the game record is apart."""
+    did on screen, a saved player's only their record in RS24; the RS24 record is apart."""
     real = client.get('/api/driver', query_string={"name": "Max Verstappen"}).get_json()
     assert real["kind"] == "real" and (real["number"], real["flag"], real["country"], real["age"], real["team"]) == (1, "🇳🇱", "Netherlands", 27, "Red Bull")
     assert real["portrait"]["url"].startswith("/static/images/drivers/") and real["portrait"]["author"] and real["portrait"]["license"]
     assert ["Championship", "P1"] in real["season"] and real["career"] is None and real["screen"] is None
     film = client.get('/api/driver', query_string={"name": "Lightning McQueen"}).get_json()
     assert film["kind"] == "film" and film["number"] == 95 and film["team"] == "Rust-eze" and film["season"] is None
+    assert film["series"] == "RS24" and film["film"] == "Cars", "a film driver races in RS24; the film is kept apart"
     assert any("Piston Cup" in label for label, _ in film["screen"]) and "lightning-mcqueen.jpg?v=" in film["portrait"]["url"]
     assert film["activity"] and all(item["year_only"] for item in film["activity"])
     assert real["activity"][0]["date"] >= real["activity"][-1]["date"] and any(item["kind"] == "title" for item in real["activity"])
     # a player: what the setup page sends, and no real record
     fresh = client.get('/api/driver', query_string={"name": "Ann", "number": "12", "age": "29", "flag": "🇻🇳", "team": "Apex Racing"}).get_json()
     assert fresh["kind"] == "player" and (fresh["number"], fresh["age"], fresh["team"]) == (12, 29, "Apex Racing")
-    assert fresh["season"] is None and fresh["screen"] is None and fresh["career"] is None
+    assert fresh["season"] is None and fresh["screen"] is None and fresh["career"] is None and fresh["series"] == "RS24"
     assert client.get('/api/driver').status_code == 400
-    # after a race, the player's record carries on under the name, with the team they raced for
-    assert client.post('/initialize_race', json={**PLAYERS, "player1_team": "Apex Racing", "track": "monza", "laps": 10}).status_code == 200
+    # after a race, a saved player's record is on their card, with the team they raced for
+    assert client.post('/initialize_race', json={**PLAYERS, "player1_id": "p1", "player2_id": "p2", "player1_team": "Apex Racing",
+                                                 "track": "monza", "laps": 10}).status_code == 200
     client.post('/api/race/lap', json={"laps": 20})
     card = client.get('/api/driver', query_string={"name": "Ann"}).get_json()
     assert card["career"]["races"] == 1 and card["career"]["player"] and card["career"]["rank"] is None and card["team"] == "Apex Racing"
@@ -737,13 +739,15 @@ def test_driver_cards(client):
 def test_cards_keep_an_activity(client):
     """Each finished race goes into everyone's activity: when, where, the mode and how it went. A player's picture is
     kept with their record. The drivers list has the players who've raced, both series' drivers and the film ones."""
-    assert client.post('/initialize_race', json={**PLAYERS, "player1_picture": "profile3.png", "player2_picture": "../x.png",
-                                                 "track": "monza", "mode": "f1"}).status_code == 200
+    client.get('/')                                   # the saved players are made
+    before = client.get('/api/players').get_json()["players"][1]["picture"]
+    assert client.post('/initialize_race', json={**PLAYERS, "player1_id": "p1", "player2_id": "p2", "player1_picture": "profile3.png",
+                                                 "player2_picture": "../x.png", "track": "monza", "mode": "f1"}).status_code == 200
     client.post('/api/race/lap', json={"laps": 60})
     order = sorted(client.get('/api/race').get_json()["cars"], key=lambda car: car["total_race_time"])
     ann = client.get('/api/driver', query_string={"name": "Ann"}).get_json()
     assert ann["picture"] == "profile3.png"
-    assert client.get('/api/driver', query_string={"name": "Bo"}).get_json()["picture"] is None, "only the game's own pictures"
+    assert client.get('/api/driver', query_string={"name": "Bo"}).get_json()["picture"] == before, "only RS24's own pictures"
     moment = ann["career"]["history"][0]
     assert moment["track"] == "Monza" and moment["mode"] == "Formula 1" and moment["laps"] == 53 and moment["field"] == 16
     assert moment["place"] == next(place for place, car in enumerate(order, start=1) if car["name"] == "Ann") and moment["date"]
@@ -781,3 +785,120 @@ def test_a_picture_of_your_own_wins(client, own_portraits):
     listed = {driver["name"]: driver for driver in client.get('/api/drivers').get_json()["drivers"]}
     assert listed["Takumi Fujiwara"]["portrait"]["own"] and not listed["Lightning McQueen"]["portrait"].get("own")
     assert "o-conner" not in __import__("routes").portrait_slug("Brian O'Conner") and routes.portrait_slug("Brian O'Conner") == "brian-oconner"
+
+
+def test_drivers_have_a_home_on_the_globe(client):
+    """Every real and film driver has a place on the globe; a player is placed at their flag's country, and the list
+    carries every country's middle for the players being set up."""
+    data = client.get('/api/drivers').get_json()
+    listed = {driver["name"]: driver for driver in data["drivers"]}
+    assert listed["Kyle Larson"]["home"]["place"] == "Elk Grove, California"
+    assert all(driver["home"] and len(driver["home"]["coords"]) == 2 for driver in data["drivers"] if driver["group"] != "players")
+    lat, lon = listed["Charles Leclerc"]["home"]["coords"]
+    assert 43 < lat < 44.5 and 7 < lon < 8, "Monte Carlo"
+    assert data["countries"]["FR"] and len(data["countries"]) > 200
+    card = client.get('/api/driver', query_string={"name": "Ann", "flag": "🇯🇵"}).get_json()
+    assert card["home"]["place"] is None and 30 < card["home"]["coords"][0] < 40, "a player at their country's middle"
+
+
+def test_two_saved_players(client, leaderboard_file):
+    """The setup page starts with the same two players every time, made once and saved. What's changed on a card is
+    kept; the record follows the player through a change of name. A shuffled player (no id) isn't recorded."""
+    page = client.get('/').get_data(as_text=True)
+    first = client.get('/api/players').get_json()["players"]
+    assert [player["id"] for player in first] == ["p1", "p2"] and first[0]["name"] in page
+    assert client.get('/api/players').get_json()["players"] == first, "the same two every time"
+    assert first[0]["number"] != first[1]["number"] and first[0]["name"] != first[1]["name"]
+    assert first[0]["number"] not in routes.REAL_NUMBERS and 18 <= first[0]["age"] <= 45 and first[0]["team"]
+    assert routes.PICTURE.fullmatch(first[0]["picture"]) and routes.FLAG_EMOJI.fullmatch(first[0]["flag"])
+    # a change is saved; what's the other player's, or an AI driver's, or doesn't fit, isn't
+    changed = client.post('/api/players/p1', json={"name": "Ann", "number": 77, "age": 30, "flag": "🇻🇳", "team": "Apex Racing",
+                                                   "picture": "profile4.png"}).get_json()["player"]
+    assert (changed["name"], changed["number"], changed["age"], changed["flag"], changed["team"], changed["picture"]) == \
+        ("Ann", 77, 30, "🇻🇳", "Apex Racing", "profile4.png")
+    kept = client.post('/api/players/p2', json={"name": "Ann", "number": 77, "age": 7, "picture": "../x.png"}).get_json()["player"]
+    assert (kept["name"], kept["number"], kept["age"], kept["picture"]) == (first[1]["name"], first[1]["number"], first[1]["age"], first[1]["picture"])
+    assert client.post('/api/players/p2', json={"name": "Max Verstappen"}).get_json()["player"]["name"] == first[1]["name"]
+    assert client.post('/api/players/p3', json={"name": "Cy"}).status_code == 404
+    # a race with the saved player 1 and a shuffled player 2: only player 1's goes on a record
+    client.post('/initialize_race', json={"player1_name": "Ann", "player1_id": "p1", "player2_name": "Guest Driver",
+                                          "track": "monza", "laps": 10})
+    client.post('/api/race/lap', json={"laps": 20})
+    client.get('/api/race')
+    assert client.get('/api/driver', query_string={"name": "Ann"}).get_json()["career"]["races"] == 1
+    assert client.get('/api/driver', query_string={"name": "Guest Driver"}).get_json()["career"] is None
+    board = routes.leaderboard.load(leaderboard_file)
+    assert set(board["players"]) == {"p1", "p2"}, "kept by the player, not the name"
+    # renamed, the record comes along
+    client.post('/api/players/p1', json={"name": "Ann Racer"})
+    card = client.get('/api/driver', query_string={"name": "Ann Racer"}).get_json()
+    assert card["career"]["races"] == 1 and card["team"] == "Apex Racing" and card["number"] == 77
+    assert client.get('/api/driver', query_string={"name": "Ann"}).get_json()["career"] is None
+    listed = [driver for driver in client.get('/api/drivers').get_json()["drivers"] if driver["group"] == "players"]
+    assert [driver["name"] for driver in listed] == ["Ann Racer", first[1]["name"]] and listed[0]["races"] == 1
+    # a hometown set in the file puts them there on the globe, until their country changes
+    board = routes.leaderboard.load(leaderboard_file)
+    board["players"]["p1"]["home"] = {"place": "Nebraska, USA", "coords": [41.5, -99.9]}
+    routes.leaderboard.save(board, leaderboard_file)
+    assert client.get('/api/driver', query_string={"name": "Ann Racer", "flag": "🇻🇳"}).get_json()["home"]["place"] == "Nebraska, USA"
+    assert client.get('/api/players').get_json()["players"][0]["home"]["coords"] == [41.5, -99.9]
+    client.post('/api/players/p1', json={"flag": "🇯🇵"})
+    assert client.get('/api/driver', query_string={"name": "Ann Racer"}).get_json()["home"]["place"] is None
+    # a blank name with a saved player's id races under the saved name
+    client.post('/initialize_race', json={"player1_name": "", "player1_id": "p1", "track": "monza"})
+    assert any(car["name"] == "Ann Racer" for car in client.get('/api/race').get_json()["cars"])
+
+
+def test_cards_show_the_ratings_the_race_uses(client):
+    """Every card has the three numbers the race runs that driver with, out of 99, their rank among the AI drivers and
+    what they're worth in seconds; a player's car has the quickest base lap and no form on the day."""
+    larson = client.get('/api/driver', query_string={"name": "Kyle Larson"}).get_json()["ratings"]
+    assert larson["passing"]["rank"] == 1 and larson["passing"]["score"] == 99 and larson["pace"]["value"] == 30.5
+    assert larson["passing"]["lost"] == larson["passing"]["best"] < larson["passing"]["worst"], "the best passer loses the least"
+    nemechek = client.get('/api/driver', query_string={"name": "John Hunter Nemechek"}).get_json()["ratings"]
+    assert nemechek["defending"]["rank"] == 1 and nemechek["defending"]["costs"] == nemechek["defending"]["best"]
+    assert nemechek["pace"]["gap"] > 0 and nemechek["pace"]["of"] == len(routes.RATED)
+    film = client.get('/api/driver', query_string={"name": "Han Lue"}).get_json()["ratings"]
+    assert film["passing"]["value"] == 26.0 and film["form"] > 0
+    player = client.get('/api/driver', query_string={"name": "Ann"}).get_json()["ratings"]
+    assert player["pace"] == {**player["pace"], "score": 99, "rank": 1, "gap": 0} and player["form"] is None
+    assert player["pace"]["of"] == len(routes.RATED) + 1
+    assert player["race"]["push"] > 0 and player["race"]["crash"] == 2
+
+
+def test_feed_knows_the_time_and_whats_coming(client):
+    """The feed knows the track's clock (sunset, midnight, sunrise, each once, as the clock passes them), what time it
+    is elsewhere (a big city in the middle of the night, the leader's hometown) and the weather race control warns of."""
+    import random
+    import routes
+    from backend.race import home_zone
+    from backend.weather import WARNING_LAPS
+    race = routes.race
+    client.post('/initialize_race', json={"player1_name": "Ann", "player2_name": "Bo", "track": "monza", "laps": 60})
+    race.scale = 1.0
+    race.track["start_time"] = 19 * 60 + 40                       # 7:40 pm
+    assert race.clock_moments(0, 3 * 60, "Sunny") == []
+    assert race.clock_moments(3 * 60, 6 * 60, "Sunny") == ["dusk"], "sunset at 7:45"
+    race.track["start_time"] = 23 * 60 + 50
+    assert race.clock_moments(0, 20 * 60, "Rain") == ["midnight"]
+    race.track["start_time"] = 18 * 60 + 20
+    assert race.clock_moments(0, 20 * 60, "Rain") == [] and race.clock_moments(0, 20 * 60, "Sunny") == ["golden"]
+    # the time elsewhere: from Monza in the afternoon it's the middle of the night somewhere far east, or far west
+    race.track["start_time"] = 14 * 60
+    world = race.world_fields(0, {"place": "Melbourne, Australia", "coords": [-37.8, 145.0]}, "🇦🇺")
+    assert world["home"] == "Melbourne" and world["hometime"].endswith(("pm", "am")) and world["homepart"] in ("late", "early", "day")
+    assert home_zone({"coords": [41.26, -95.93]}, "🇺🇸") == "America/Chicago"
+    assert home_zone({"coords": [10.78, 106.7]}, "🇻🇳") == "Asia/Ho_Chi_Minh" and home_zone(None, "🇯🇵") == "Asia/Tokyo"
+    # race control's warning of rain brings the feed's lines about it, with the minutes to go
+    race.track["forecast"] = [{"lap": race.lap + WARNING_LAPS + 2, "condition": "Rain"}]
+    race.radio_rng = random.Random(4)
+    client.post('/api/race/lap', json={"laps": 3})
+    warned = [item for item in race.feed if "minutes" in item["text"] and "rain" in item["text"].lower()]
+    assert warned, [item["text"] for item in race.feed[-6:]]
+
+
+def test_formula_1_defending_points_the_right_way():
+    """In the engine a more negative defending is harder to pass, so the best finisher of the season defends hardest."""
+    assert routes.RATED["Max Verstappen"][2] < routes.RATED["Esteban Ocon"][2]
+    card = routes.ratings.card(routes.RATED["Max Verstappen"], routes.RATED)
+    assert card["pace"]["best"] == 0 and card["pace"]["worst"] > 0, "pace has a field range like the other two"

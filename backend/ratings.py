@@ -1,0 +1,91 @@
+""" The three numbers the simulation races every driver with, as their driver card shows them.
+
+Each driver has a base lap (pace), a passing rating and a defending rating. A lap starts from
+the base lap and gets slower as the tires wear; how hard the car is pushed, the compound and
+the weather move it; and a car within 0.4 s of the car ahead loses a random bit of time each
+lap, up to a most that its passing and the defending of the car ahead set (Race.max_dirty_air).
+
+For the card each number becomes a score out of 99, a rank in the field (the AI drivers), and
+what it's worth in seconds on a 90-second lap (the engine runs laps of ENGINE_LAP seconds; a
+race scales them to the track's real lap).
+"""
+
+from backend.car import PUSH_LEVELS
+from backend.modes import ENGINE_LAP
+from backend.race import CRASH_CHANCE_IN_1000
+
+PLAYER = (30.5, 22.45, -10.65)     # the players' cars: the quickest base lap there is, and good racecraft
+REFERENCE_LAP = 90.0               # seconds: the engine's numbers are shown on a lap this long
+FORM = (0.001, 0.030)              # an AI driver's form on the day: added to their base lap each race, by draw
+GAP = 0.4                          # seconds (engine): closer than this to the car ahead, a car is in its dirty air
+
+
+def real(seconds):
+    """Engine seconds as seconds on the reference lap."""
+    return seconds * REFERENCE_LAP / ENGINE_LAP
+
+
+def most_lost(passing, defending):
+    """The most a car can lose in a lap stuck behind another, at the same push (engine seconds; see Race.max_dirty_air)."""
+    return min(0.8, max(0.05, 0.5 - 0.02 * (passing + defending)))
+
+
+def scores(lap, passing, defending):
+    """The three ratings out of 99: the quickest base lap is 99, each thousandth slower a point less."""
+    clamp = lambda value: max(1, min(99, round(value)))
+    return {"pace": clamp(99 - 1000 * (lap - 30.5)), "passing": clamp(50 + 4.5 * (passing - 15)),
+            "defending": clamp(50 + 4 * (-defending - 9))}
+
+
+def card(numbers, field, player=False):
+    """
+    What a driver card shows of someone's ratings.
+
+    Args:
+        numbers (tuple): their (base lap, passing, defending).
+        field (dict): name -> (base lap, passing, defending) of every AI driver, for the ranks
+            and the averages.
+        player (bool): a player's car (no form on the day: it races its base lap).
+
+    Returns:
+        dict: for "pace", "passing" and "defending": the score, the number the engine uses,
+        the rank among the AI drivers ("rank" of "of"), and what it's worth in seconds:
+        pace: "gap" a lap to the quickest base lap (and the field's "best" and "worst"); passing: "lost", the most lost a lap
+        stuck behind an average defender, with the field's range ("best", "worst");
+        defending: "costs", the most an average passer loses a lap stuck behind them, and the
+        range. "form": the most an AI driver's form on the day adds a lap (None for a player).
+    """
+    lap, passing, defending = numbers
+    others = [values for values in field.values() if values != numbers] if not player else list(field.values())
+    of = len(others) + 1
+    average_passing = sum(values[1] for values in field.values()) / len(field)
+    average_defending = sum(values[2] for values in field.values()) / len(field)
+    rounded = lambda seconds: round(real(seconds), 2)
+    score = scores(lap, passing, defending)
+    quickest = min([values[0] for values in field.values()] + [lap])
+    return {
+        "pace": {"score": score["pace"], "value": lap, "rank": 1 + sum(values[0] < lap for values in others), "of": of,
+                 "gap": rounded(lap - quickest),
+                 # the field's range, as seconds a lap off the quickest: best (0) to worst
+                 "best": 0.0, "worst": rounded(max([values[0] for values in field.values()] + [lap]) - quickest)},
+        "passing": {"score": score["passing"], "value": passing, "rank": 1 + sum(values[1] > passing for values in others), "of": of,
+                    "lost": rounded(most_lost(passing, average_defending)),
+                    "best": rounded(min(most_lost(values[1], average_defending) for values in field.values())),
+                    "worst": rounded(max(most_lost(values[1], average_defending) for values in field.values()))},
+        "defending": {"score": score["defending"], "value": defending, "rank": 1 + sum(values[2] < defending for values in others), "of": of,
+                      "costs": rounded(most_lost(average_passing, defending)),
+                      "best": rounded(max(most_lost(average_passing, values[2]) for values in field.values())),
+                      "worst": rounded(min(most_lost(average_passing, values[2]) for values in field.values()))},
+        "form": None if player else rounded(FORM[1]),
+        "reference_lap": REFERENCE_LAP,
+        "race": RACE,
+        # every AI driver's scores, for the card's strips (where this one sits among them)
+        "field": {key: sorted(scores(*values)[key] for values in field.values()) for key in ("pace", "passing", "defending")},
+    }
+
+
+# What else decides a race, the same for everyone, in the reference lap's seconds
+RACE = {"push": round(real(PUSH_LEVELS[3].pace - PUSH_LEVELS[5].pace), 2),            # flat out against the middle level, a lap
+        "push_wear": round(100 * (PUSH_LEVELS[5].wear / PUSH_LEVELS[3].wear - 1)),     # and how much faster the tires go, %
+        "gap": round(real(GAP), 1),                                                      # how close is in the dirty air
+        "crash": round(100 * (CRASH_CHANCE_IN_1000 + 1) / 1001)}                         # a crash on a lap, %

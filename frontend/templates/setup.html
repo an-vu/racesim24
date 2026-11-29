@@ -24,34 +24,41 @@
             </div>
             <div class="players">
                 {% for n in (1, 2) %}
-                <!-- A player, like a card being registered: the picture (ringed
-                     in the player's colour) with the car number and the country beside it, then one
-                     grouped platter of rows (name and age, team), and one shuffle for all of it -->
+                <!-- A player: the driver card in edit mode. On the left the picture (ringed in the
+                     player's colour) and the car number; on the right the name big with the age on
+                     its line, then Country and Team as rows. The shuffle, a glass badge on the card's
+                     corner, deals all of it again; each part can be typed over, or clicked for another. -->
+                <div class="setup-card-wrap player-{{ n }}">
                 <section class="card setup-card player-{{ n }}">
-                    <header class="setup-head">
-                        <button type="button" class="avatar setup-avatar" id="player{{ n }}-picture" title="Click for another picture" aria-label="Change Player {{ n }} picture"></button>
-                        <div class="setup-id">
-                            <h2 class="setup-number"><label title="Car number: click to change it"><span aria-hidden="true">#</span><input type="text" id="player{{ n }}-number" class="setup-number-input" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Player {{ n }} car number"></label></h2>
-                            <button type="button" id="player{{ n }}-flag" class="setup-country" title="Click for another country" aria-label="Player {{ n }} country"></button>
+                    <div class="setup-side">
+                        <div class="setup-photo">
+                            <button type="button" class="avatar setup-avatar" id="player{{ n }}-picture" title="Click for another picture" aria-label="Change Player {{ n }} picture"></button>
                         </div>
-                        <button type="button" class="setup-shuffle" id="player{{ n }}-shuffle" title="Shuffle: a new picture, number, country, name, age and team" aria-label="Shuffle Player {{ n }}">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-                        </button>
-                    </header>
-                    <div class="setup-form">
-                        <div class="setup-form-row">
-                            <label class="setup-form-label" for="player{{ n }}-name">Name</label>
-                            <input type="text" id="player{{ n }}-name" class="setup-form-input" placeholder="" maxlength="24" autocomplete="off">
-                            <span class="setup-form-divider" aria-hidden="true"></span>
-                            <label class="setup-form-label" for="player{{ n }}-age">Age</label>
-                            <input type="text" id="player{{ n }}-age" class="setup-form-input setup-form-age" inputmode="numeric" maxlength="2" autocomplete="off">
+                        <h2 class="setup-number"><label title="Car number: click to change it"><input type="text" id="player{{ n }}-number" class="setup-number-input" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Player {{ n }} car number"></label></h2>
+                    </div>
+                    <!-- the same card the Drivers tab shows, in edit mode -->
+                    <div class="setup-details">
+                        <div class="setup-name-line">
+                            <input type="text" id="player{{ n }}-name" class="setup-name-input" placeholder="" maxlength="24" autocomplete="off" aria-label="Player {{ n }} name" title="Name: click to type your own">
+                            <label class="setup-age" title="Age: click to change it"><span class="setup-age-word">Age</span><input type="text" id="player{{ n }}-age" class="setup-age-input" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Player {{ n }} age"></label>
                         </div>
-                        <div class="setup-form-row">
-                            <label class="setup-form-label" for="player{{ n }}-team">Team</label>
-                            <input type="text" id="player{{ n }}-team" class="setup-form-input" maxlength="28" autocomplete="off">
+                        <div class="setup-form">
+                            <div class="setup-form-row">
+                                <span class="setup-form-label">Country</span>
+                                <button type="button" id="player{{ n }}-flag" class="setup-form-value" title="Click for another country" aria-label="Player {{ n }} country"></button>
+                            </div>
+                            <div class="setup-form-row">
+                                <label class="setup-form-label" for="player{{ n }}-team">Team</label>
+                                <span class="setup-scroll-field"><input type="text" id="player{{ n }}-team" class="setup-form-input" maxlength="28" autocomplete="off"><span class="setup-scroll-text" id="player{{ n }}-team-text" aria-hidden="true"></span></span>
+                            </div>
                         </div>
                     </div>
                 </section>
+                <!-- the shuffle: a glass badge on the card's corner, like a notification badge -->
+                <button type="button" class="setup-shuffle" id="player{{ n }}-shuffle" title="Shuffle: a new picture, number, country, name, age and team" aria-label="Shuffle Player {{ n }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                </button>
+                </div>
                 {% endfor %}
             </div>
 
@@ -86,11 +93,19 @@
                 <!-- The drivers, in the same place while the people button is on: everyone's card,
                      small, to open in full -->
                 <section id="home-drivers-card" class="card home-board-card home-drivers-card" aria-label="Drivers" hidden>
-                    <div class="card-header">
-                        <h2 class="card-title">Drivers</h2>
-                        <p id="home-drivers-count" class="board-note"></p>
+                    <!-- the title on the left; on the right, on the same line, the count and the view switch -->
+                    <div class="drivers-header">
+                        <h2 class="card-title drivers-title">Drivers</h2>
+                        <p id="home-drivers-count" class="drivers-count"></p>
+                        <!-- two ways to look at them: small tiles, or each as a card like the players' -->
+                        <div class="mini-switch drivers-view" role="group" aria-label="View">
+                            <button type="button" class="mini-option" data-view="grid" aria-pressed="true" aria-label="Grid" title="Grid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button>
+                            <button type="button" class="mini-option" data-view="cards" aria-pressed="false" aria-label="Cards" title="Cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M6.5 4h11"/><circle cx="8.5" cy="11.5" r="1.8"/><path d="M12 11h5M7 15.5h10"/></svg></button>
+                        </div>
                     </div>
                     <div id="home-drivers-list" class="home-board-scroll home-drivers-list"></div>
+                    <!-- one driver, opened in place: two panes, like a foldable's two screens -->
+                    <div id="home-driver-detail" class="dc-detail" hidden></div>
                 </section>
 
                 <!-- The leaderboard, in the track picker's place while the trophy is on: every AI
@@ -107,6 +122,8 @@
                             <tbody id="home-board-body"></tbody>
                         </table>
                     </div>
+                    <!-- a driver opened from the board: the same card as the Drivers tab's, in this glass -->
+                    <div id="home-board-detail" class="dc-detail" hidden></div>
                 </section>
 
                 <!-- Settings, in the track picker's place while the gear is on -->
@@ -159,11 +176,14 @@
         </div>
     </div>
 
-    <!-- First and last names of racing legends, mixed into the names suggested for the players -->
     <!-- The race modes: each one's tracks, and the laps and lap length at each -->
     <script id="race-modes" type="application/json">{{ modes | tojson }}</script>
     <!-- Car numbers that belong to real drivers, so the players' random numbers avoid them -->
     <script id="real-numbers" type="application/json">{{ real_numbers | tojson }}</script>
+    <!-- First and last names of racing legends, mixed into the names the shuffle deals -->
     <script id="legend-names" type="application/json">{{ {"first": first_names, "last": last_names} | tojson }}</script>
+    <!-- The two saved players the cards start with, and the words a shuffled team is made of -->
+    <script id="saved-players" type="application/json">{{ players | tojson }}</script>
+    <script id="team-words" type="application/json">{{ teams | tojson }}</script>
 </main>
 {% endblock %}

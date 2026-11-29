@@ -2,7 +2,7 @@
 
 ## Nov 28 Changelog
 
-Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`, `rs24x26.1128.0201.31`, `rs24x26.1128.0230.22`, `rs24x26.1128.0318.01`, `rs24x26.1128.0420.48`, `rs24x26.1128.0447.46`, `rs24x26.1128.0457.01`, `rs24x26.1128.0510.08`, `rs24x26.1128.0517.28`, `rs24x26.1128.0556.47`, `rs24x26.1128.0609.19`, `rs24x26.1128.0624.32`, `rs24x26.1128.0703.21`, `rs24x26.1128.0734.04`, `rs24x26.1128.0829.05`, `rs24x26.1128.1921.57`, `rs24x26.1128.2135.55`, `rs24x26.1128.2155.54`, `rs24x26.1128.2251.20`, `rs24x26.1128.2324.25`, `rs24x26.1128.2344.40`, and `rs24x26.1128.2350.31`. Then, past midnight, `rs24x26.1129.0023.57`, `rs24x26.1129.0041.02`, `rs24x26.1129.0059.09`, `rs24x26.1129.0104.34`, `rs24x26.1129.0154.04`, `rs24x26.1129.0210.22`, `rs24x26.1129.0309.16`, `rs24x26.1129.0332.26`, `rs24x26.1129.0347.32`, `rs24x26.1129.0420.33`, `rs24x26.1129.0450.17`, `rs24x26.1129.0503.52`, `rs24x26.1129.0526.09`, and `rs24x26.1129.0540.32`. Releases are named with a matching git tag: `rs24x26.MMDD.HHMM.SS`.
+Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`, `rs24x26.1128.0201.31`, `rs24x26.1128.0230.22`, `rs24x26.1128.0318.01`, `rs24x26.1128.0420.48`, `rs24x26.1128.0447.46`, `rs24x26.1128.0457.01`, `rs24x26.1128.0510.08`, `rs24x26.1128.0517.28`, `rs24x26.1128.0556.47`, `rs24x26.1128.0609.19`, `rs24x26.1128.0624.32`, `rs24x26.1128.0703.21`, `rs24x26.1128.0734.04`, `rs24x26.1128.0829.05`, `rs24x26.1128.1921.57`, `rs24x26.1128.2135.55`, `rs24x26.1128.2155.54`, `rs24x26.1128.2251.20`, `rs24x26.1128.2324.25`, `rs24x26.1128.2344.40`, and `rs24x26.1128.2350.31`. Then, past midnight, `rs24x26.1129.0023.57`, `rs24x26.1129.0041.02`, `rs24x26.1129.0059.09`, `rs24x26.1129.0104.34`, `rs24x26.1129.0154.04`, `rs24x26.1129.0210.22`, `rs24x26.1129.0309.16`, `rs24x26.1129.0332.26`, `rs24x26.1129.0347.32`, `rs24x26.1129.0420.33`, `rs24x26.1129.0450.17`, `rs24x26.1129.0503.52`, `rs24x26.1129.0526.09`, `rs24x26.1129.0540.32`, and `rs24x26.1129.0818.19`. Releases are named with a matching git tag: `rs24x26.MMDD.HHMM.SS`.
 
 ### Design:
   - Restyled: neutral frosted glass windows with a rim of light, and borderless capsule buttons that brighten where the pointer is.
@@ -76,10 +76,10 @@ Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`,
   - **Cars move with the race**: on the 3D map and in the backdrop, the field waits on the grid before the first lap (two by two, pole just behind the line), drives while laps are being run, and glides to a stop when the race is paused. The speed readout runs down to 0 with it, and in the backdrop the trails of light shrink to just the cars' lights.
   - Race control notes incidents about half as often, and only between cars within 0.15 s of each other.
   - **Winner's words, nearly ten times as many** (21 to 198). A section of real ones from real racers, or close to it: Webber's "Not bad for a number two driver", Bottas's "To whom it may concern", Kimi, Senna, Andretti, Earnhardt, Sainz singing Smooth Operator, Ricciardo's shoey, plus Ricky Bobby, Ford v Ferrari, and Clarkson. Over a hundred new unhinged ones. Lines that fit the race come up a little over half the time when they apply: a photo finish (under 0.3 s), a runaway (3 s or more), a pass on the last lap, a finish behind the safety car, a night finish, and rain, storms, snow, fog, sand, or heat. A line isn't used again until 80 other races have gone by.
-  - **RS24**: releases are now named `rs24x26.MMDD.HHMM.SS`, and the build after the title follows (`x26.1128.0604.53`). Then the game itself: it is RS24 everywhere now (the setup title, About, page titles, the README). The GitHub repo is still `racesim24`.
+  - **RS24**: releases are now named `rs24x26.MMDD.HHMM.SS`, and the build after the title follows (`x26.1128.0604.53`). Then the simulator itself: it is RS24 everywhere now (the setup title, About, page titles, the README). The GitHub repo is still `racesim24`.
   - **Race brief**: the plan sits on two lines, when the next stop is and how many are left ("Stop in ~22 laps" over "4 more stops"), and other rows wrap only between their parts, so a name or a number is never split across lines on a narrow screen.
   - **Sandstorm on the wind map**: a sandstorm on the radar page now shows the way Apple Weather's wind map does. Specks of wind stream across the map from the west, leaving fading trails along a gently curling flow, faster in stronger wind and much faster (and sand-colored) inside the dust. The dust itself blows out in long plumes, pale sand to amber to rust. The header reads Wind with its glyph, and the pin shows the wind speed instead of the temperature. Fog's map is titled Visibility, rain and snow stay on Precipitation, and weather that lasts the race reads "Sandstorm to the flag" so the headline fits on one line.
-  - **Player names from car culture**: on top of the 50 racing legends, 170 names from the world of cars: Fast & Furious, Cars, Talladega Nights, Days of Thunder, Mad Max, Bullitt, The Italian Job, Wacky Races, Top Gear, the people who built the cars (Ferrari, Lamborghini, Shelby, McLaren, Pagani), drifters and rally drivers, car manga (Initial D, Wangan Midnight, MF Ghost), and driving games (Gran Turismo, Need for Speed, F-Zero, Mario Kart, GTA), plus Left 4 Dead. That's 202 first names and 174 last names, any of which can pair up, so a player might be Takumi Toretto or Penelope Shelby. An earlier version of the list also had anime heroes, film characters, and game characters with nothing to do with cars; those are gone.
+  - **Player names from car culture**: on top of the 50 racing legends, 170 names from the world of cars: Fast & Furious, Cars, Talladega Nights, Days of Thunder, Mad Max, Bullitt, The Italian Job, Wacky Races, Top Gear, the people who built the cars (Ferrari, Lamborghini, Shelby, McLaren, Pagani), drifters and rally drivers, car manga (Initial D, Wangan Midnight, MF Ghost), and racing titles (Gran Turismo, Need for Speed, F-Zero, Mario Kart, GTA), plus Left 4 Dead. That's 202 first names and 174 last names, any of which can pair up, so a player might be Takumi Toretto or Penelope Shelby. An earlier version of the list also had anime heroes, film characters, and characters from other media with nothing to do with cars; those are gone.
   - **Title**: the setup page's title is just RS24 now. Point at it and the build eases out beside it, coming into focus as it goes (`x26.1128.1921.57`); move away and it eases back. It stays while the pointer is on the build itself, so it can be read and selected. (At first it took a click.) About still shows the build.
   - **Team radio, three times the dialogue**: about 1,500 lines now, up from about 490 (1,054 single lines and 184 back-and-forths). Over a race nothing is said twice until every line that fits has had its turn, and nothing more than twice. Before, about half of a race's 480 messages were repeats, and one line could come up 17 times; now a race has 2 to 45 repeats and about 400 lines you haven't heard yet.
   - **Radio that fits the weather**: every kind of weather has its own lines (a typhoon gets wind and flying umbrellas, hail gets golf balls, a blizzard gets whiteouts), where storms used to share one short list. Drivers react when race control gives the ten-lap heads-up ("That sky's the color of a bruise") and on the lap the weather turns or clears, and a player's engineer calls it in ("Radar shows a typhoon on the way. Ten laps."). Sun, cloud, wind, and the sunset get the odd remark too.
@@ -109,7 +109,7 @@ Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`,
   - With Settings open, the gear is the lit one in the mode switch, not the mode behind it.
   - **A finished board worth finishing for**: one board. Its title says who won ("You win at Monza, Lara Hunt!" when it's one of the players), the podium stays on the left, and the right side has four tabs: Results, Feed, Stats, and Leaderboard. Feed opens with 7 to 9 things said after the flag (the booth's verdict, the team boss to each player about where they finished against where they started, the driver who came second on the radio, the internet) and stays live: every few seconds another post, answer, or line from the booth comes in, each said once, about 170 more over a quarter of an hour; a dot on the tab says something new is there. Stats is the race in six numbers that stay put (winning margin, lead changes, fastest lap, most places gained, crashes, safety cars), and under them, scrolling, the awards and a table of every driver: grid place, places gained or lost, laps led, stops, best lap. The awards are worked out from the race: Driver of the Day, Hard Charger, Lap Leader, Fastest Lap, The Closer, Easy on the Car, Rookie of the Race, and three nobody wants (Wrong Way, Body Shop's Favorite, Wooden Spoon). Fireworks and confetti go on behind the board's glass for as long as it is open, whatever the weather was, in waves: quiet spells, build-ups, and now and then a volley with a fresh shower of paper; the rockets come in all sizes.
   - **Leaderboard**: the board's fourth tab. Every finished race is added to a record on your machine, and the leaderboard ranks every AI driver over all of them by points a race (25 for a win, 18, 15, 12, 10, 8, 6, 5, 4, 3, 2, 1 down to twelfth), with races, wins, podiums, average finish, and points in all. The best of those averages is the number to beat: it's named above the table, and what each player scored in the race just run is set in among the drivers where it would rank. Beside each rank is how it moved in the last race: up in green, down in red, or new. Players have no line of their own; their names change every race.
-  - **Export data**, beside New Game: the results as CSV (place, car, driver, country, age, gap, total time, stops, best lap), or the race written up as Markdown with its numbers and what was said.
+  - **Export data**, beside New Race: the results as CSV (place, car, driver, country, age, gap, total time, stops, best lap), or the race written up as Markdown with its numbers and what was said.
   - **Guests from the films**: Dominic Toretto, Brian O'Conner, Han Lue, Lightning McQueen, Ricky Bobby, Cole Trickle, and Takumi Fujiwara each have a car number, a team, a home, and ratings of their own. In about four Sandbox races in ten, one or two of them take a seat in the field. NASCAR and Formula 1 keep to their real drivers.
   - **Real lap times**: every track has its real race lap, and the cars of each mode run it at their own pace: a Formula 1 car laps Monza in about 1:23 and Spa in about 1:48, a Cup car laps Bristol in about 15.6 seconds and Daytona in 47.5, a stock car is a third slower round a road course and a Formula 1 car a fifth quicker round an oval. Lap times, gaps, sectors, the race total, the trace, pit loss, and what the Feed and the finished board quote are all in those seconds, and laps past a minute read as minutes (1:23.412, a race as 1:23:14.7). The race underneath is the same: it runs on its own clock and every time shown is that clock scaled to the track.
   - **The Feed has a lot more to say**: 546 new lines and 26 new voices. Justin Bieber, Post Malone and Brad Pitt went from about ten lines each to about sixty, Matthew McConaughey and Arnold Schwarzenegger to about fifty, and every race moment has more (the start, lead changes, crashes, the safety car, stops, battles, every kind of weather, the night, the closing laps, the finish, and after the flag). New: DJ Khaled, Travis Scott, Taylor Swift, Rihanna, The Weeknd, Bad Bunny, Cristiano Ronaldo, LeBron James, Tom Brady, Usain Bolt, Tony Hawk, Will Ferrell, Owen Wilson, Adam Sandler, Samuel L. Jackson, Jason Statham, Jack Black, Timothée Chalamet, Ludacris, Kendrick Lamar, Tyler, the Creator, Billie Eilish, Ed Sheeran, Dolly Parton, and Martha Stewart. The posts during a race went from 309 to 764.
@@ -145,7 +145,7 @@ Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`,
   - **The film drivers look like they did on screen**: each actor's photo is now one from around the time of the film (Tom Cruise in 1989 for Days of Thunder, Will Ferrell at the UK premiere of Talladega Nights in 2006, Vin Diesel in 2005, Paul Walker in 2006, Sung Kang in 2007); pointing at the photo says who and when.
   - The Drivers tab's heading just says how many drivers there are.
   - **Changes show up straight away**: the server told browsers to keep its files for a week, so Safari could hold on to an old stylesheet, script or photo. The pages now ask for each one at an address with the file's date in it, so a changed file is a new address.
-  - **The film drivers are the characters themselves**: Vin Diesel as Dom, Paul Walker as Brian and Sung Kang as Han from the films, Lightning McQueen's Cars art, Takumi's anime face from the Initial D games, and Ricky Bobby and Cole Trickle from their films' posters, each cropped to the face and credited to its studio. (The actors' event photos they replace are gone.)
+  - **The film drivers are the characters themselves**: Vin Diesel as Dom, Paul Walker as Brian and Sung Kang as Han from the films, Lightning McQueen's Cars art, Takumi's anime face from Initial D, and Ricky Bobby and Cole Trickle from their films' posters, each cropped to the face and credited to its studio. (The actors' event photos they replace are gone.)
   - **Pictures of your own**: any driver's card can use a picture from `data/portraits/` (named like `takumi-fujiwara.jpg`) instead; that folder isn't in the repository, so it stays on your machine.
   - **The player card on the home screen is a registration card**: the picture; the car number big in the player's colour (in place of "Player 1"), with the flag and the country's name under it; the name with the age in its own box at the right; the team in a box under them, like the name. One shuffle button, top right, deals the whole card again: a new picture (never the other player's), number, country, name, age and team.
   - **The registration card, done properly**: the car number in one colour and weight (no grey "#" beside coloured digits), sized to its digits; the player's colour as a ring around the picture; picture, number and country, and the shuffle on one centre line; and Name, Age and Team as rows in one grouped platter, grey labels lined up on the left, values after them, hairlines between rows. The card is 40px shorter.
@@ -157,13 +157,25 @@ Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`,
     - In Safari the page was a few pixels too tall to fit at window heights from about 875 to 975 (1440 × 900 among them) and could be scrolled. The car number badge came out 2px taller there than in Chrome, which made each of the 16 timing rows half a pixel taller. Badge and rows have set heights now.
     - Results page: the window has a set width. It used to be only as wide as its longest line of text, so with short names the table cut every driver to "Lara …". In Safari the table's columns no longer spread out evenly; the names get the spare room, as on the dashboard.
     - The radar's headline wraps into two even lines on a narrow widget ("Thunderstorm / in ~10 laps") instead of leaving one word over.
+  - **`rs24x26.1129.0818.19`**:
+    - **Two saved players**: the home screen opens with the same two every time, each with a record of their own that follows them through a change of name, a hometown, and a 🏎️ profile picture. Anything changed on a card is saved to that player. The shuffle deals someone new for one race only, and that race isn't recorded.
+    - **One driver card everywhere**: the leaderboard opens a driver in its own glass with "‹ Leaderboard" to go back, like the Drivers tab; the race and finished screens open the same card over the page, its back button naming where it came from.
+    - **The card's tabs are RS24, Ratings and Career.** Ratings shows the three numbers the simulator races a driver with (pace, passing, defending): a score out of 99, where it sits in the field (a hairline for every driver), the engine's own numbers in seconds with which way is better, and how a race is decided. The left side draws them as one radar against the field's average. Career is a real driver's career with their 2024 season, or a film driver's films.
+    - **Film drivers** have proper careers on screen: Dom's fifteen moments across nine films, Brian's ten-second car, McQueen's three-way tie, the run to the line at Talladega. Sonny Hayes (F1, 2025) joins as #7, so Han Lue is now #13, for the 13B rotary in his RX-7.
+    - **Look back at a race**: the ‹ and › arrows step through every lap, from the grid to now ("Replay" while you're on an earlier one). After the flag, **‹ Pit Wall** on the finished screen opens the race as it ended; **Export** is a menu (Spreadsheet, Race Report); **New Race** starts the next one.
+    - **The feed knows the weather and the clock**: race control's forecast, with the minutes until it arrives; the golden hour, sunset, midnight and sunrise at the track; a big city where it's the middle of the night; and the leader's hometown time. Every track has its time zone. Pirelli replaced Duolingo, and Kendrick Lamar's lines are gone.
+    - **The globe** in the Drivers tab shows how many countries the drivers come from, and a pin's label gives the last name with the hometown under it. Each group says how many drivers are in it.
+    - **The leaderboard** ranks a driver with fewer than three races below everyone with three or more, so a couple of lucky races can't put anyone on top; Dominic Toretto is toned down.
+    - The modes run Sandbox, Formula 1, Endurance, NASCAR.
+    - **Fixed**: the Formula 1 defending ratings pointed the wrong way (the best finishers defended worst); the reactions after the flag could stop and start again.
+    - **README**: shorter, and RS24 is called what it is, a race strategy simulator.
 
 ## Nov 27 Changelog
 
 Version `rs24x26.1127.2343.52` (renamed from "Revive RaceSim 24" to match the release naming).
 
 ### TLDR:
-  - First update since early 2025. The game is playable from start to finish again.
+  - First update since early 2025. The simulator runs from start to finish again.
   - Opening the dashboard used to wipe the race that the setup page had just created, so the standings stayed empty.
 
 ### Balance:
@@ -224,7 +236,7 @@ Version `rs24x26.1127.2343.52` (renamed from "Revive RaceSim 24" to match the re
 
 **Renamed**: the project is now **RaceSim 24** everywhere (was NASCAR Manager '24).
 
-**`README.md`**: Rewritten. Correct port (5001), local run steps, how the game works, full API list.
+**`README.md`**: Rewritten. Correct port (5001), local run steps, how the simulator works, full API list.
 
 **`roadmap.md`**: Updated to match what is done.
 
@@ -380,7 +392,7 @@ Version `rs24x26.1127.2343.52` (renamed from "Revive RaceSim 24" to match the re
 ## Nov 27 Changelog
 
 ### TLDR:
-  - Big update brings a whole new look to the simulation: glassmorphism, 3d vision pro vibe,... you name it our project looks 3024 now.
+  - Big update brings a whole new look to the simulation: glassmorphism, a 3d vibe,... you name it our project looks 3024 now.
   - It also fixes the display issue with smaller screen - now it does work on my 13 inch macbook pro now fuck yeah!
   - It also comes with some new bugs... for sum reason html and javascript kinda glitchy right now... example if we got this element <bold>car</bold> it doesnt render as bold anymore... something happening and i dont know what is happening...
 
@@ -396,7 +408,7 @@ Version `rs24x26.1127.2343.52` (renamed from "Revive RaceSim 24" to match the re
 
 ### Known Issues:
   - yo why tf the js scripts in `setup.html` stop working when moved to `main.js`...
-  - Returning to the setup page and changing input values does not update the displayed values in the game interface. This issue seems related to the recent changes in the `setup.html` structure, including the removal of the required attribute and the introduction of floating labels. The backend or JavaScript may be reusing previously stored values instead of capturing the updated inputs.
+  - Returning to the setup page and changing input values does not update the displayed values in the simulator's interface. This issue seems related to the recent changes in the `setup.html` structure, including the removal of the required attribute and the introduction of floating labels. The backend or JavaScript may be reusing previously stored values instead of capturing the updated inputs.
 
 ---
 
@@ -456,7 +468,7 @@ Version `rs24x26.1127.2343.52` (renamed from "Revive RaceSim 24" to match the re
 **`home.html`**:
   - Created rudimentary map elements
   - Moved Reset and Advance Lap buttons to the Control Center columns
-  - Game Layout is now `.home-container` class
+  - The race screen's layout is now the `.home-container` class
 
 **`routes.py`**: /api/map route created, pulls race.lap_data
 
@@ -521,7 +533,7 @@ Version `rs24x26.1127.2343.52` (renamed from "Revive RaceSim 24" to match the re
 
 **Profile Picture Selection**: Added six images in `/static/images/profiles` for player selection. Clicking the profile picture cycles through these images.
 **Player Info Input**: Added input fields for **Player Name** and **Car Number**.
-**Start the Race Button**: Navigates to `home.html` upon clicking, launching the main game interface.
+**Start the Race Button**: Navigates to `home.html` upon clicking, launching the main race screen.
 
 ### File Updates:
 **`routes.py`**: 

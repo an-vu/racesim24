@@ -32,7 +32,7 @@ LAST_SEASON = 2024
 F1_API = "https://api.jolpi.ca/ergast/f1"
 NASCAR = "https://cf.nascar.com"
 AGENT = {"User-Agent": "Mozilla/5.0"}
-# Cup champions among the game's drivers, by season (the race lists don't say)
+# Cup champions among RS24's drivers, by season (the race lists don't say)
 CUP_CHAMPIONS = {2012: "Brad Keselowski", 2017: "Martin Truex Jr.", 2018: "Joey Logano", 2020: "Chase Elliott",
                  2021: "Kyle Larson", 2022: "Joey Logano", 2023: "Ryan Blaney", 2024: "Joey Logano"}
 SPELLED = {"John H Nemechek": "John Hunter Nemechek", "Martin Truex Jr": "Martin Truex Jr."}

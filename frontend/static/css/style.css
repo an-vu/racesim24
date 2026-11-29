@@ -457,50 +457,130 @@ p {
     width: 100%;
 }
 
-/* A player, like a card being registered: a header (picture, number, country,
-   shuffle) on one centre line, then one grouped platter of rows, label left, value right of it */
+/* A player, like a contact card: the picture (shuffle badge on its corner) and the number on the
+   left; the name big with the age on its line, then Country and Team as rows in a platter */
 .setup-card {
     display: grid;
-    gap: 16px;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 20px;
     padding: 20px;
 }
 
-.setup-head {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    min-width: 0;
+.setup-side {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+}
+
+.setup-photo {
+    position: relative;
 }
 
 .setup-card .setup-avatar {
-    flex: none;
-    width: 64px;
-    height: 64px;
+    display: block;
+    width: 78px;
+    height: 78px;
     margin: 0;
     cursor: pointer;
-    box-shadow: 0 0 0 2.5px var(--ring, rgba(255, 255, 255, 0.5)), 0 8px 18px -8px rgba(0, 0, 0, 0.5);
-    transition: transform 0.25s var(--ease);
+    box-shadow: 0 0 0 3px var(--ring, rgba(255, 255, 255, 0.5)), 0 10px 22px -10px rgba(0, 0, 0, 0.55);
 }
 
 .setup-card.player-1 { --ring: var(--player-1); }
 .setup-card.player-2 { --ring: var(--player-2); }
 
-.setup-card .setup-avatar:hover {
-    transform: var(--grow-control);
+/* on a narrower window the picture gives the name a little more room */
+@media (max-width: 1400px) {
+    .setup-card {
+        column-gap: 16px;
+    }
+
+    .setup-card .setup-avatar {
+        width: 72px;
+        height: 72px;
+    }
+
+    .setup-number {
+        font-size: 24px;
+    }
 }
 
-.setup-id {
+/* Each card sits in a wrapper with its shuffle: a clear glass badge on the card's top-right
+   corner, over the edge like a notification badge. Hover grows the two together. */
+.setup-card-wrap {
+    position: relative;
     display: grid;
-    flex: 1;
-    gap: 3px;
-    min-width: 0;
+    transition: transform 0.35s var(--ease);
+}
+
+.setup-card-wrap:hover {
+    transform: var(--grow-window);
+}
+
+.setup-card-wrap .setup-card:hover {
+    transform: none;
+}
+
+.setup-shuffle {
+    position: absolute;
+    top: -11px;
+    right: -11px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.45);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.25s var(--ease);
+}
+
+/* the same rim of light as the cards, brightest at the top left */
+.setup-shuffle::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--rim);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+.setup-shuffle:hover {
+    background: rgba(255, 255, 255, 0.22);
+    transform: scale(1.08);
+}
+
+.setup-shuffle:active {
+    transform: scale(0.94);
+}
+
+.setup-shuffle svg {
+    position: relative;
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .setup-number {
     margin: 0;
     color: var(--text);
-    font: 700 28px/1 var(--font-display);
-    letter-spacing: -0.01em;
+    font: 800 26px/1 var(--font-display);
+    letter-spacing: -0.02em;
 }
 
 .setup-number label {
@@ -519,7 +599,6 @@ p {
     color: inherit;
     font: inherit;
     font-variant-numeric: tabular-nums;
-    caret-color: var(--text);
 }
 
 .setup-number-input:focus {
@@ -527,66 +606,81 @@ p {
     background: var(--recessed);
 }
 
-.setup-country {
-    justify-self: start;
-    max-width: 100%;
-    padding: 0;
+.setup-details {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+}
+
+/* the name, big, with the age on its line (kept clear of the shuffle badge on the corner) */
+.setup-name-line {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    min-width: 0;
+    padding-right: 10px;
+}
+
+.setup-name-input {
+    flex: 1;
+    min-width: 0;
+    margin-left: -6px;               /* its text lines up with the platter's edge */
+    padding: 2px 6px;
     border: 0;
+    border-radius: 8px;
+    outline: none;
     background: transparent;
+    color: var(--text);
+    font: 700 26px/1.15 var(--font-display);
+    letter-spacing: -0.01em;
+    transition: background 0.2s;
+}
+
+.setup-name-input::placeholder {
+    color: var(--text);              /* the suggestion is the name until something is typed */
+    opacity: 1;
+}
+
+.setup-name-input:hover,
+.setup-name-input:focus {
+    background: var(--recessed);
+}
+
+/* the age: "Age 43" on the name's baseline, grey label and white number like the rows */
+.setup-age {
+    display: inline-flex;
+    flex: none;
+    align-items: baseline;
+    gap: 6px;
+    cursor: text;
+}
+
+.setup-age-word {
     color: var(--text-2);
     font: 500 13px var(--font);
-    text-align: left;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: color 0.2s;
 }
 
-.setup-country:hover {
-    color: var(--text);
-}
-
-.setup-country:focus-visible,
-.setup-shuffle:focus-visible,
-.setup-card .setup-avatar:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 2px;
-}
-
-.setup-shuffle {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    padding: 0;
+.setup-age-input {
+    width: 2.6ch;
+    margin-right: -3px;
+    padding: 0 3px;
     border: 0;
-    border-radius: 50%;
-    background: var(--fill);
+    border-radius: 6px;
+    outline: none;
+    background: transparent;
     color: var(--text);
-    cursor: pointer;
-    transition: background 0.2s, transform 0.25s var(--ease);
+    font: 600 17px var(--font);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    transition: background 0.2s;
 }
 
-.setup-shuffle:hover {
-    background: var(--fill-selected);
-    transform: var(--grow-control);
+.setup-age-input:hover,
+.setup-age-input:focus {
+    background: var(--recessed);
 }
 
-.setup-shuffle:active {
-    transform: scale(0.94);
-}
-
-.setup-shuffle svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-/* The grouped platter: rows with a label on the left and the value as a field after it */
+/* the platter: Country and Team, the same rows the Drivers tab's cards show */
 .setup-form {
     overflow: hidden;
     border-radius: 14px;
@@ -597,7 +691,7 @@ p {
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 42px;
+    min-height: 38px;
     padding: 0 14px;
     transition: background 0.2s;
 }
@@ -612,50 +706,76 @@ p {
 
 .setup-form-label {
     flex: none;
-    width: 42px;
+    width: 58px;
     color: var(--text-2);
     font: 500 13px var(--font);
     cursor: text;
 }
 
-.setup-form-row .setup-form-label + .setup-form-input + .setup-form-divider + .setup-form-label {
-    width: auto;                     /* "Age" takes just its own width */
-}
-
-.setup-form-input {
+.setup-form-input,
+.setup-form-value {
     flex: 1;
     min-width: 0;
-    padding: 11px 0;
+    padding: 9px 0;
     border: 0;
     outline: none;
     background: transparent;
     color: var(--text);
     font: 500 15px var(--font);
+    text-align: left;
 }
 
 .setup-form-input::placeholder {
-    color: var(--text);              /* the suggestion is the value until something is typed */
+    color: var(--text);
     opacity: 1;
 }
 
-.setup-form-age {
-    flex: none;
-    width: 2.6ch;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
+.setup-form-value {
+    cursor: pointer;
 }
 
-.setup-form-divider {
-    flex: none;
-    align-self: stretch;
-    width: 1px;
-    margin: 10px 0;
-    background: rgba(255, 255, 255, 0.1);
+.setup-form-value:hover {
+    color: var(--text-2);
+}
+
+/* a long name or team scrolls, like the names everywhere else, until you click in to type */
+.setup-scroll-field {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+}
+
+.setup-scroll-text {
+    position: absolute;
+    inset: 0;
+    display: block;
+    color: var(--text);
+    font: 500 15px var(--font);
+    line-height: 36px;               /* the field's own height: 9px above and below the text */
+    pointer-events: none;            /* a click goes through to the field */
+}
+
+.setup-scroll-field:focus-within .setup-scroll-text {
+    visibility: hidden;
+}
+
+.setup-scroll-field:not(:focus-within) .setup-form-input,
+.setup-scroll-field:not(:focus-within) .setup-form-input::placeholder {
+    color: transparent;
 }
 
 .setup-form-input.is-wrong,
-.setup-number-input.is-wrong {
+.setup-number-input.is-wrong,
+.setup-age-input.is-wrong {
     animation: setup-wrong 0.35s ease;
+}
+
+.setup-shuffle:focus-visible,
+.setup-card .setup-avatar:focus-visible,
+.setup-form-value:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
 }
 
 @keyframes setup-wrong {
@@ -1168,13 +1288,22 @@ p {
         height: 76px;
     }
 
-    #setup-page .setup-card {
-        gap: 12px;
+    #setup-page .setup-card .setup-avatar {
+        width: 70px;
+        height: 70px;
     }
 
-    #setup-page .setup-card .setup-avatar {
-        width: 56px;
-        height: 56px;
+    #setup-page .setup-form-row {
+        min-height: 34px;
+    }
+
+    #setup-page .setup-form-input,
+    #setup-page .setup-form-value {
+        padding-block: 8px;
+    }
+
+    #setup-page .setup-scroll-text {
+        line-height: 34px;
     }
 
     #setup-page .track-picker {
@@ -1480,11 +1609,24 @@ p {
     z-index: 2;
 }
 
+/* a button the page has hidden (looking back after the flag, the race's own controls; in a race, Results) */
+.lap-controls .btn[hidden] {
+    display: none;
+}
+
 /* The arrows hold only a symbol, so they are circles as tall as the other buttons */
 .lap-controls .btn-ghost {
     width: 35px;
     height: 35px;
     padding: 0;
+}
+
+/* at the grid there's no lap before, and at now no lap after */
+.lap-controls .btn-ghost:disabled {
+    opacity: 0.3;
+    cursor: default;
+    transform: none;
+    background-image: none;
 }
 
 .standings-card {
@@ -2930,6 +3072,20 @@ p {
     animation: live 1.6s ease-out infinite;
 }
 
+/* after the flag, looking back: a grey dot, still */
+.live.is-final .live-dot {
+    background: var(--text-3);
+    box-shadow: none;
+    animation: none;
+}
+
+/* and the players' controls, done for this race, step back */
+.is-looking-back .player-card .strategy,
+.is-looking-back .player-card .pit-actions {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
 @keyframes live {
     to { box-shadow: 0 0 0 7px rgba(255, 69, 58, 0); }
 }
@@ -3921,6 +4077,11 @@ p {
     white-space: nowrap;
 }
 
+/* a driver with fewer than three races, ranked below the regulars until they have them */
+.board-rank.is-provisional {
+    color: var(--text-3);
+}
+
 .board-move {
     display: inline-block;
     min-width: 26px;
@@ -3967,13 +4128,96 @@ p {
     margin-top: 16px;
 }
 
-.end-actions .mini-switch[hidden] {
+/* the buttons' symbols, drawn like SF Symbols */
+.end-actions .btn svg,
+#results-button svg {
+    width: 16px;
+    height: 16px;
+    margin: 0 -2px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Export: a menu over the button, in glass, like a pull-down button's */
+.export-wrap {
+    position: relative;
+}
+
+.export-menu {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    z-index: 5;
+    display: grid;
+    width: 280px;
+    padding: 6px;
+    border-radius: 18px;
+    background: rgba(36, 38, 52, 0.94);       /* solid enough that nothing behind reads through */
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 18px 40px rgba(0, 0, 0, 0.45);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    backdrop-filter: blur(24px) saturate(1.6);
+    transform: translateX(-50%);
+    transform-origin: 50% 100%;
+    animation: export-menu-in 0.18s var(--ease);
+}
+
+.export-menu[hidden] {
     display: none;
 }
 
-.end-actions .mini-option {
-    padding: 5px 14px;
-    font-size: 12.5px;
+@keyframes export-menu-in {
+    from { opacity: 0; transform: translateX(-50%) scale(0.94); }
+}
+
+.export-item {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.export-item:hover,
+.export-item:focus-visible {
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+}
+
+.export-item + .export-item {
+    margin-top: 2px;
+}
+
+.export-item svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: var(--text-2);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.export-item span {
+    display: grid;
+    gap: 1px;
+}
+
+.export-item b {
+    font: 600 14px var(--font);
+}
+
+.export-item small {
+    color: var(--text-2);
+    font: 500 12px var(--font);
 }
 
 /* Fireworks and confetti, behind the board: they show through its glass and around it */
@@ -4321,60 +4565,24 @@ body.shows-driver-card > :not(.driver-card-layer) {
     transition: filter 0.25s ease;
 }
 
+/* over the page: the same glass and the same two panes as the Drivers tab's */
 .driver-card {
-    position: relative;
-    width: min(460px, 100%);
-    max-height: min(780px, calc(100vh - 48px));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 0 0 18px;
-    background: rgba(26, 28, 42, 0.88);       /* a sheet: solid enough to read over anything */
-    scrollbar-width: none;
+    width: min(1080px, 100%);
+    height: min(720px, calc(100vh - 48px));
+    padding: 18px 20px 20px;
     animation: driver-card-rise 0.35s var(--ease);
-}
-
-.driver-card::-webkit-scrollbar {
-    display: none;
 }
 
 .driver-card:hover {
     transform: none;
 }
 
+.driver-card:focus {
+    outline: none;
+}
+
 @keyframes driver-card-rise {
     from { transform: translateY(14px) scale(0.98); }
-}
-
-.driver-card-close {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    z-index: 3;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--text-2);
-    cursor: pointer;
-    transition: background 0.2s, color 0.2s;
-}
-
-.driver-card-close svg {
-    width: 14px;
-    height: 14px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.4;
-    stroke-linecap: round;
-}
-
-.driver-card-close:hover {
-    background: rgba(255, 255, 255, 0.18);
-    color: var(--text);
 }
 
 /* The hero */
@@ -4382,17 +4590,17 @@ body.shows-driver-card > :not(.driver-card-layer) {
     position: relative;
     display: grid;
     justify-items: center;
-    padding: 30px 24px 16px;
+    padding: 26px 18px 14px;
     overflow: hidden;
     text-align: center;
 }
 
 .dc-watermark {
     position: absolute;
-    top: -14px;
-    right: 18px;
+    top: -6px;
+    right: 8px;
     color: rgba(255, 255, 255, 0.06);
-    font: 900 150px/1 var(--font-display);
+    font: 900 120px/1 var(--font-display);
     letter-spacing: -0.05em;
     font-variant-numeric: tabular-nums;
     pointer-events: none;
@@ -4473,15 +4681,11 @@ body.shows-driver-card > :not(.driver-card-layer) {
     color: var(--text-2);
 }
 
-/* The switch, pinned while the card scrolls */
+/* The switch, above the records' scroll */
 .dc-switch-bar {
-    position: sticky;
-    top: 0;
-    z-index: 2;
     display: flex;
     justify-content: center;
-    padding: 8px 24px 10px;
-    background: rgba(26, 28, 42, 0.92);
+    padding: 0 0 10px;
 }
 
 .dc-switch {
@@ -4495,7 +4699,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
 }
 
 .dc-side {
-    padding: 6px 20px 0;
+    padding: 0 2px 8px;
 }
 
 .dc-side[hidden] {
@@ -4564,6 +4768,261 @@ body.shows-driver-card > :not(.driver-card-layer) {
     margin: 20px 4px 4px;
     font: 700 17px var(--font-display);
 }
+
+.dc-heading.is-first {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+/* The ratings, each in its own color, like the readouts on an instrument panel */
+.is-pace { --rating: #ff9f0a; }
+.is-passing { --rating: #30d158; }
+.is-defending { --rating: #64d2ff; }
+
+/* on the left, under who they are: the ratings as one radar, the field's average dashed under it */
+.dc-radar {
+    display: grid;
+    justify-items: center;
+    margin: 0 14px 18px;
+    padding: 12px 0 0;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.dc-radar svg {
+    display: block;
+    width: 100%;
+    max-width: 250px;
+    overflow: visible;
+}
+
+.dc-radar-ring,
+.dc-radar-axis {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.1);
+    stroke-width: 1;
+}
+
+.dc-radar-ring.is-outer {
+    stroke: rgba(255, 255, 255, 0.22);
+}
+
+.dc-radar-field {
+    fill: rgba(255, 255, 255, 0.04);
+    stroke: rgba(255, 255, 255, 0.55);
+    stroke-width: 1.2;
+    stroke-dasharray: 3 3;
+}
+
+.dc-radar-shape {
+    fill: url(#dc-radar-fill);
+    fill-opacity: 0.28;
+    stroke: #fff;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+
+.dc-radar-dot {
+    fill: var(--rating);
+    stroke: #fff;
+    stroke-width: 1.4;
+}
+
+.dc-radar-score {
+    fill: var(--text);
+    font: 700 17px var(--mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.dc-radar-name {
+    fill: var(--rating);
+    font: 700 9.5px var(--font);
+    letter-spacing: 0.08em;
+}
+
+.dc-radar-rank {
+    fill: var(--text-3);
+    font: 600 10px var(--mono);
+}
+
+.dc-radar-legend {
+    display: flex;
+    gap: 14px;
+    margin: 2px 0 0;
+    color: var(--text-3);
+    font-size: 11px;
+}
+
+.dc-radar-key::before {
+    content: "";
+    display: inline-block;
+    width: 14px;
+    margin-right: 6px;
+    vertical-align: middle;
+    border-top: 1.8px solid #fff;
+}
+
+.dc-radar-key.is-field::before {
+    border-top: 1.2px dashed rgba(255, 255, 255, 0.6);
+}
+
+/* the Ratings tab: each rating, its place in the field, a bar out of 99, and what it's worth */
+.dc-ratings {
+    display: grid;
+    padding: 2px 16px;
+    border-radius: 16px;
+    background: var(--recessed);
+}
+
+.dc-rating {
+    padding: 13px 0 12px;
+}
+
+.dc-rating + .dc-rating {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.dc-rating-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.dc-rating-title {
+    display: grid;
+    gap: 1px;
+}
+
+.dc-rating-name {
+    font: 600 15px var(--font);
+}
+
+.dc-rating-rank {
+    color: var(--text-3);
+    font: 500 12px var(--font);
+}
+
+.dc-rating-score {
+    color: var(--rating);
+    font: 700 28px/1 var(--mono);
+    font-variant-numeric: tabular-nums;
+}
+
+/* where the score sits in the field: a hairline per driver, the field's range shaded, the marker */
+.dc-strip {
+    position: relative;
+    height: 20px;
+    margin: 10px 0 2px;
+}
+
+.dc-strip-track,
+.dc-strip-range {
+    position: absolute;
+    top: 8px;
+    height: 4px;
+    border-radius: 2px;
+}
+
+.dc-strip-track {
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.dc-strip-range {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--rating) 25%, transparent), var(--rating));
+}
+
+.dc-strip-tick {
+    position: absolute;
+    top: 3px;
+    width: 1px;
+    height: 14px;
+    margin-left: -0.5px;
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.dc-strip-mark {
+    position: absolute;
+    top: 3px;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--rating), 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.dc-strip-scale {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-3);
+    font: 600 10px var(--mono);
+}
+
+/* the engine's numbers, a row each: the label (and which way is better), then the figure */
+.dc-spec {
+    display: grid;
+    gap: 6px;
+    margin: 10px 0 8px;
+}
+
+.dc-spec div {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.dc-spec dt {
+    color: var(--text-2);
+    font-size: 12px;
+}
+
+/* which way is better for a figure in seconds: down (fewer lost) or up (more it costs a passer) */
+.dc-better {
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: var(--pill);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-3);
+    font: 600 10px var(--font);
+    white-space: nowrap;
+}
+
+.dc-spec dd {
+    margin: 0;
+    font: 600 12px var(--mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.dc-rating-text {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.dc-note {
+    margin: 8px 4px 0;
+    color: var(--text-3);
+    font-size: 12px;
+}
+
+/* what decides a race: a list like the activity's, each with its own symbol */
+.dc-how .dc-icon.is-pace    { background: rgba(250, 17, 79, 0.16);  color: #ff4d7a; }
+.dc-how .dc-icon.is-push    { background: rgba(255, 159, 10, 0.16); color: #ff9f0a; }
+.dc-how .dc-icon.is-traffic { background: rgba(100, 210, 255, 0.14); color: #64d2ff; }
+.dc-how .dc-icon.is-pit     { background: rgba(191, 90, 242, 0.16); color: #bf5af2; }
+.dc-how .dc-icon.is-weather { background: rgba(90, 200, 250, 0.14); color: #5ac8fa; }
+.dc-how .dc-icon.is-luck    { background: rgba(48, 209, 88, 0.15);  color: var(--timing-green); }
 
 .dc-empty {
     margin: 8px 4px 0;
@@ -4658,16 +5117,23 @@ body.shows-driver-card > :not(.driver-card-layer) {
 }
 
 .dc-group-title {
-    margin: 2px 2px 8px;
+    margin: 2px 0 8px;
     color: var(--text-2);
     font: 700 11px var(--font);
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
+.dc-group-count {
+    margin-left: 7px;
+    color: var(--text-3);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
 .dc-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
     gap: 8px;
 }
 
@@ -4686,12 +5152,18 @@ body.shows-driver-card > :not(.driver-card-layer) {
     color: var(--text);
     text-align: left;
     cursor: pointer;
-    transition: background 0.2s, transform 0.25s var(--ease);
+    transition: background 0.2s, box-shadow 0.2s;
 }
 
-.dc-mini:hover {
+.dc-mini:hover,
+.dc-reg:hover {
     background: rgba(255, 255, 255, 0.1);
-    transform: var(--grow-control);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.dc-mini:active,
+.dc-reg:active {
+    background: rgba(255, 255, 255, 0.14);
 }
 
 .dc-mini-photo {
@@ -4725,5 +5197,273 @@ body.shows-driver-card > :not(.driver-card-layer) {
 
 .dc-mini-races {
     color: var(--text-3);
-    font-size: 10.5px;
+    font-size: 11.5px;
 }
+
+/* The Drivers tab's view switch, and its Cards view: each driver like the players' card */
+.drivers-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.drivers-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.drivers-count {
+    margin: 0;
+    color: var(--text-2);
+    font: 500 14px var(--font);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.drivers-view {
+    flex: none;
+}
+
+.drivers-view .mini-option {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 28px;
+    padding: 0;
+}
+
+.drivers-view svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dc-grid.is-cards {
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 10px;
+}
+
+.dc-reg {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 14px;
+    min-width: 0;
+    padding: 14px;
+    border: 0;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s;
+}
+
+.dc-reg.player-1 { --ring: var(--player-1); }
+.dc-reg.player-2 { --ring: var(--player-2); }
+
+.dc-reg-side {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+}
+
+.dc-reg-photo {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08) center / cover no-repeat;
+    box-shadow: 0 0 0 2px var(--ring, rgba(255, 255, 255, 0.3));
+    color: var(--text-2);
+    font: 800 18px var(--font-display);
+}
+
+.dc-reg-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dc-reg-number {
+    font: 800 19px/1 var(--font-display);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.dc-reg-details {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+
+.dc-reg-name-line {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    min-width: 0;
+}
+
+.dc-reg-name {
+    flex: 1;
+    min-width: 0;
+    font: 700 19px/1.2 var(--font-display);
+    letter-spacing: -0.01em;
+}
+
+.dc-reg-age {
+    display: inline-flex;
+    flex: none;
+    align-items: baseline;
+    gap: 5px;
+}
+
+.dc-reg-age-word {
+    color: var(--text-2);
+    font: 500 12px var(--font);
+}
+
+.dc-reg-age-value {
+    font: 600 15px var(--font);
+    font-variant-numeric: tabular-nums;
+}
+
+.dc-reg-form {
+    display: grid;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--recessed);
+}
+
+.dc-reg-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 30px;
+    padding: 0 12px;
+}
+
+.dc-reg-row + .dc-reg-row {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.dc-reg-label {
+    flex: none;
+    width: 52px;
+    color: var(--text-2);
+    font: 500 12px var(--font);
+}
+
+.dc-reg-value {
+    flex: 1;
+    min-width: 0;
+    font: 500 13px var(--font);
+}
+
+/* One driver opened in the Drivers or the Leaderboard glass: the card takes the glass's place,
+   two panes like a foldable's two screens. The picture and who they are on the left; the
+   switch, the figures and the activity on the right */
+.home-board-card.shows-detail > :not(.dc-detail) {
+    display: none;
+}
+
+.dc-detail {
+    display: grid;
+    flex: 1;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 10px;
+    min-height: 0;
+}
+
+.dc-detail[hidden] {
+    display: none;
+}
+
+.dc-back {
+    display: inline-flex;
+    justify-self: start;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 10px 4px 4px;
+    border: 0;
+    border-radius: var(--pill);
+    background: transparent;
+    color: var(--text-2);
+    font: 600 14px var(--font);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.dc-back svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dc-back:hover {
+    background: var(--fill);
+    color: var(--text);
+}
+
+.dc-split {
+    display: grid;
+    grid-template-columns: minmax(200px, 36%) minmax(0, 1fr);
+    gap: 14px;
+    min-height: 0;
+}
+
+.dc-split-left {
+    display: grid;
+    grid-auto-rows: max-content;      /* nothing on the left is squeezed to fit: it scrolls instead */
+    align-content: start;
+    min-width: 0;
+    overflow: hidden auto;
+    scrollbar-width: none;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.dc-split-left::-webkit-scrollbar {
+    display: none;
+}
+
+.dc-home {
+    margin: 0 18px 18px;
+    color: var(--text-3);
+    font-size: 12px;
+    text-align: center;
+}
+
+.dc-split-right {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-width: 0;
+    min-height: 0;
+}
+
+.dc-split-scroll {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+
+.dc-split-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+

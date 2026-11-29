@@ -372,6 +372,16 @@ NIGHT_START_TIMES = [
 for _track in TRACKS:
     _track["thumb"] = _track["photo"].replace("images/tracks/", "images/tracks/thumbs/")
 
+# Each track's time zone, so the feed can say what time it is anywhere else in the world
+ZONES = {"daytona": "America/New_York", "indianapolis": "America/Indiana/Indianapolis", "bristol": "America/New_York",
+         "martinsville": "America/New_York", "monaco": "Europe/Monaco", "silverstone": "Europe/London",
+         "spa": "Europe/Brussels", "monza": "Europe/Rome", "suzuka": "Asia/Tokyo", "interlagos": "America/Sao_Paulo",
+         "nurburgring": "Europe/Berlin", "cota": "America/Chicago", "singapore": "Asia/Singapore",
+         "lasvegas": "America/Los_Angeles", "baku": "Asia/Baku", "zandvoort": "Europe/Amsterdam", "shuto": "Asia/Tokyo",
+         "lofoten": "Europe/Oslo", "dunesea": "Africa/Casablanca", "outback": "Australia/Darwin"}
+for _track in TRACKS:
+    _track["zone"] = ZONES[_track["id"]]
+
 TRACK_IDS = {track["id"] for track in TRACKS}
 TRACK_BY_ID = {track["id"]: track for track in TRACKS}
 
@@ -411,6 +421,7 @@ def pick_race_day(rng=random, track_id=None, lap_count=267):
         "direction": track["direction"],
         "name": track["name"],
         "location": track["location"],
+        "zone": track["zone"],
         "outline": track["outline"],
         "photo": track["photo"],
         "start": track["start"],

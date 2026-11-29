@@ -1,7 +1,7 @@
 # Roadmap for RS24
 
 ## v1.0 - **Public Release** ✅
-- Initial release with core gameplay functionality.
+- Initial release with the core simulation.
 
 ---
 
@@ -14,7 +14,7 @@
 ---
 
 ## v1.1.1 - **Revival Fixes** ✅
-- Make the game playable from start to finish again (November 2026).
+- Make the simulator run from start to finish again (November 2026).
 - Fix dirty air, crashes, AI push levels, and the race running past the final lap.
 - Details in `changelog.md`.
 

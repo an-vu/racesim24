@@ -2,7 +2,9 @@
 
 Each finished race is added to a small JSON file (data/leaderboard.json, kept out of the
 repository): for every AI driver in it (the real ones, and the few from the films), where
-they finished. The players aren't on it; their names change from race to race.
+they finished. The two players keep a record of their own beside it, under "players": each is
+a saved driver (name, number, age, country, team, picture) and how they've done, kept by the
+player's id, "p1" or "p2", so a renamed player keeps their record.
 """
 
 import json
@@ -61,43 +63,97 @@ def estimate(line):
     return round(points, 1)
 
 
-def record_players(players, path=None, race=None):
+PLAYER_IDS = ("p1", "p2")
+PROFILE = ("name", "number", "age", "flag", "team", "picture")      # what's on a player's card
+
+
+def save(board, path=None):
+    path = path or PATH
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as file:
+        json.dump(board, file, ensure_ascii=False, indent=1)
+
+
+def new_record():
+    return {"races": 0, "wins": 0, "podiums": 0, "places": 0, "best": None, "points": 0, "finishes": []}
+
+
+def players(path=None, make=None):
+    """
+    The two players, "p1" and "p2": {id: {name, number, age, flag, team, picture, and their
+    record}}, and a hometown ("home": {place, coords}) where one was set in the file. A player who isn't there yet is made by make(id, the others so far), a dict of
+    their card, and saved, so the same two come back every time.
+    """
+    board = load(path)
+    kept = board.setdefault("players", {})
+    missing = [player_id for player_id in PLAYER_IDS if not (kept.get(player_id) or {}).get("name")]
+    if missing and make:
+        for player_id in missing:
+            kept[player_id] = {**new_record(), **(kept.get(player_id) or {}), **make(player_id, kept)}
+        save(board, path)
+    return {player_id: kept[player_id] for player_id in PLAYER_IDS if player_id in kept}
+
+
+def update_player(player_id, card, path=None):
+    """Saves what was changed on a player's card (any of PROFILE); their record stays. Returns the player."""
+    board = load(path)
+    line = board.setdefault("players", {}).setdefault(player_id, new_record())
+    keep_home(line, card)
+    line.update({key: card[key] for key in PROFILE if card.get(key) is not None})
+    save(board, path)
+    return line
+
+
+def keep_home(line, card):
+    """A saved player's hometown ({place, coords}) is in their country: a new country drops it."""
+    if card.get("flag") and card["flag"] != line.get("flag"):
+        line.pop("home", None)
+
+
+def player_named(name, board):
+    """The id and line of the player going by this name now, or (None, None)."""
+    for player_id, line in (board.get("players") or {}).items():
+        if line.get("name") == name:
+            return player_id, line
+    return None, None
+
+
+def record_players(finishes, path=None, race=None):
     """
     Adds the players' finishes to their own record, kept apart from the drivers' leaderboard
-    and by name: a name used again carries its record on.
+    and by the player's id, so it follows them through a change of name.
 
     Args:
-        players (list of tuple): (place, name, details) for each player car; details is a dict
-            of number, flag, age and team, and the race's figures led, fastest and gained.
+        finishes (list of tuple): (place, player id, details) for each player car; details is a
+            dict of their card as raced (name, number, flag, age, team, picture) and the race's
+            figures led, fastest and gained.
     """
-    path = path or PATH
     board = load(path)
-    for place, name, details in players:
-        line = board.setdefault("players", {}).setdefault(name, {"races": 0, "wins": 0, "podiums": 0, "places": 0,
-                                                                  "best": place, "points": 0, "finishes": []})
+    for place, player_id, details in finishes:
+        line = board.setdefault("players", {}).setdefault(player_id, new_record())
         line["races"] += 1
         line["wins"] += place == 1
         line["podiums"] += place <= 3
         line["places"] += place
-        line["best"] = min(line["best"], place)
+        line["best"] = place if line.get("best") is None else min(line["best"], place)
         line["points"] += points_for(place)
         line["finishes"].append(place)
         for key in ("led", "gained"):
             line[key] = line.get(key, 0) + details.get(key, 0)
         line["fastest"] = line.get("fastest", 0) + bool(details.get("fastest"))
-        line.update({key: details[key] for key in ("number", "flag", "age", "team", "picture") if details.get(key) is not None})
+        keep_home(line, details)
+        line.update({key: details[key] for key in PROFILE if details.get(key) is not None})
         remember(line, place, details, race)
-    with open(path, "w", encoding="utf-8") as file:
-        json.dump(board, file, ensure_ascii=False, indent=1)
+    save(board, path)
 
 
 def career(name, path=None):
     """
-    Someone's record in the game, for their card: a driver's from the leaderboard (with their
+    Someone's record in RS24, for their card: a driver's from the leaderboard (with their
     rank on it), or a player's from theirs. None if they haven't finished a race.
     """
     board = load(path)
-    line = board["drivers"].get(name) or board.get("players", {}).get(name)
+    line = board["drivers"].get(name) or player_named(name, board)[1]
     if not line or not line.get("races"):
         return None
     ranks = [driver["name"] for driver in ranked(board)]
@@ -141,9 +197,7 @@ def record(finishers, path=None, race=None):
         line["fastest"] = line.get("fastest", 0) + bool(extra.get("fastest"))
         line["gained"] = line.get("gained", 0) + extra.get("gained", 0)
         remember(line, place, extra, race)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as file:
-        json.dump(board, file, ensure_ascii=False, indent=1)
+    save(board, path)
     return board
 
 
@@ -242,10 +296,14 @@ def awards(board, drivers):
 
 
 def ranked(board):
-    """The drivers of a loaded record in leaderboard order, with their figures."""
+    """
+    The drivers of a loaded record in leaderboard order, with their figures: most points a
+    race first, but a driver with fewer than MIN_RACES races ("provisional") goes below
+    everyone who has that many, so one or two lucky races can't top the board.
+    """
     drivers = [{"name": name, "series": line["series"], "races": line["races"], "wins": line["wins"], "podiums": line["podiums"],
                 "best": line["best"], "average": round(line["places"] / line["races"], 1), "points": round(line["points"], 1),
-                "per_race": round(line["points"] / line["races"], 1)}
+                "per_race": round(line["points"] / line["races"], 1), "provisional": line["races"] < MIN_RACES}
                for name, line in board["drivers"].items() if line["races"]]
-    drivers.sort(key=lambda driver: (-driver["per_race"], driver["average"], -driver["wins"], driver["name"]))
+    drivers.sort(key=lambda driver: (driver["provisional"], -driver["per_race"], driver["average"], -driver["wins"], driver["name"]))
     return drivers

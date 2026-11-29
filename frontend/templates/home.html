@@ -5,7 +5,7 @@
 
 {% block content %}
 <main class="dashboard">
-    <!-- Left: track and weather widget, then the game menu -->
+    <!-- Left: track and weather widget, then the race menu -->
     <aside class="side side-left">
         <!-- Two tabs, like the right side: Track (the widgets) and Feed. The feed lies over
              the wall's place, so the column is the same size on both. -->
@@ -72,8 +72,8 @@
         </section>
 
         <!-- Two screens, like the weather card: the battle around each player's car, then the
-             game menu. Click the card to flip. -->
-        <section id="battle-card" class="card pager-card" data-page="battle">
+             race menu. Click the card to flip. -->
+        <section id="battle-card" class="card pager-card" data-page="battle" data-back="Race">
             <div class="pager-page battle-page">
                 <h2 class="card-title">Battle</h2>
                 <div id="battle" class="battle" aria-live="off"></div>
@@ -115,7 +115,7 @@
         </div>
 
         <!-- The feed: the commentary booth and the internet on the race, newest first -->
-        <section id="left-feed" class="card feed-card" aria-label="Feed" hidden>
+        <section id="left-feed" class="card feed-card" aria-label="Feed" data-back="Feed" hidden>
             <div class="card-header">
                 <h2 class="card-title">Feed</h2>
                 <p id="feed-count" class="feed-count"></p>
@@ -167,7 +167,7 @@
         </section>
 
         <!-- The timing tower, or flipped over, the race trace -->
-        <section class="card standings-card">
+        <section class="card standings-card" data-back="Standings">
             <header class="card-header">
                 <div class="card-heading">
                     <h2 id="standings-title" class="card-title status-lap">Lap 1<span class="status-of">/267</span></h2>
@@ -226,12 +226,16 @@
             <button id="autostrategy-button" class="btn" aria-pressed="false" title="Let the planner pick each car's push level every lap">Auto-strategy</button>
             <button id="lap-button" class="btn btn-primary">Advance Lap</button>
             <button id="nav-next-button" class="btn btn-ghost" aria-label="Next lap">&rsaquo;</button>
+            <!-- After the flag, looking back from the finished screen: the way back to it -->
+            <button id="results-button" class="btn btn-primary" hidden>Results
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
         </div>
     </section>
 
     <!-- Right: the player controls, the radio (the race log), and the race brief, with tabs underneath -->
     <aside class="side side-right">
-        <div id="panel-play" class="tab-panel play-panel" role="tabpanel" aria-labelledby="tab-play">
+        <div id="panel-play" class="tab-panel play-panel" role="tabpanel" aria-labelledby="tab-play" data-back="Race">
             {% for slot, number, name in players %}
             <section class="card player-card player-{{ slot }}" data-car="{{ number }}">
                 <!-- The picture, the name (first name small over the last name), and the car
@@ -288,7 +292,7 @@
             {% endfor %}
         </div>
 
-        <section id="panel-log" class="card tab-panel log-card" role="tabpanel" aria-labelledby="tab-log" hidden>
+        <section id="panel-log" class="card tab-panel log-card" role="tabpanel" aria-labelledby="tab-log" data-back="Radio" hidden>
             <header class="log-header">
                 <h2 class="card-title">Radio</h2>
                 <div class="mini-switch log-filter" role="group" aria-label="Show">

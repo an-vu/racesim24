@@ -3,7 +3,7 @@
 const LOW_TIRE = 15;                // percent: warn and pause auto-play at or below this
 const LOW_FUEL = 10;                // percent
 const AUTO_PLAY_DELAY_MS = 350;     // pause between laps while auto-play runs
-const PROFILE_IMAGES = Array.from({ length: 12 }, (_, i) => `profile${i + 1}.png`);
+const PROFILE_IMAGES = Array.from({ length: 14 }, (_, i) => `profile${i + 1}.png`);     // 13 and 14: Apple's 🏎️, for the two saved players
 const DEFAULT_LAP_TIME = 30.5;     // seconds, used on the map before any lap has run
 const MAP_MIN_SPACING = 0.018;     // share of a lap: keeps close cars from hiding each other on the map
 const MAP_GRID_SPACING = 0.009;    // share of a lap between grid slots before the start, two by two
@@ -1149,8 +1149,10 @@ async function postJSON(url, body = {}) {
     return response.json();
 }
 
+// Browsers keep images a week: a picture redrawn under the same name gets a new number here
+const PROFILE_VERSION = 2;
 function profileUrl(image) {
-    return `url('/static/images/profiles/${image}')`;
+    return `url('/static/images/profiles/${image}?v=${PROFILE_VERSION}')`;
 }
 
 function isPlayer(car) {
@@ -1266,10 +1268,13 @@ function el(tag, className, text) {
 }
 
 // ---------------------------------------------------------------------------
-// The driver card: anyone's, opened by clicking a name that carries data-driver. Who they
-// are (number, name, country, age, team) with a portrait, then two records kept apart: the
-// real one (a real driver's 2024 season, or what a film driver did on screen) and their
-// record in RS24. A player has only the RS24 one.
+// The driver card: anyone's, opened by clicking a name that carries data-driver, and the same
+// card everywhere. Two panes, like a foldable's two screens: on the left who they are (the
+// portrait, the name, country, age, number and team, where they're from); on the right two
+// records kept apart, the real one (a real driver's 2024 season, or what a film driver did on
+// screen) and their record in RS24 (a player has only that one). A back button on top names
+// where it was opened from. The home screen's Drivers and Leaderboard tabs open it in their own
+// glass; anywhere else it opens over the page.
 // ---------------------------------------------------------------------------
 
 const countryOfFlag = flag => {
@@ -1301,7 +1306,13 @@ const ACTIVITY_ICONS = {
     podium: '<path d="M4 20v-6h5v6M9 20V9h6v11M15 20v-8h5v8M3 20h18"/>',
     pole: '<circle cx="12" cy="13" r="7"/><path d="M12 13V9.5M10 3h4M12 3v3"/>',
     season: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
-    race: '<path d="M5 15.5h14l-1.6-4.6a2 2 0 0 0-1.9-1.4H8.5a2 2 0 0 0-1.9 1.4zM5 15.5V18h2v-2.5M17 15.5V18h2v-2.5"/><circle cx="8" cy="15.5" r=".1"/>'
+    race: '<path d="M5 15.5h14l-1.6-4.6a2 2 0 0 0-1.9-1.4H8.5a2 2 0 0 0-1.9 1.4zM5 15.5V18h2v-2.5M17 15.5V18h2v-2.5"/><circle cx="8" cy="15.5" r=".1"/>',
+    pace: '<path d="M4.5 16.5a8 8 0 1 1 15 0"/><path d="M12 13.5l4-4"/><circle cx="12" cy="13.5" r="1.2"/>',
+    push: '<path d="M12 3.5c.5 3-2.5 4.5-2.5 8a2.5 2.5 0 0 0 5 0c0-1-.4-1.8-.9-2.5 2.4 1.2 3.9 3.4 3.9 6a5.5 5.5 0 0 1-11 0c0-5 5-6.5 5.5-11.5z"/>',
+    traffic: '<path d="M3 17h7l-1-3H5zM14 12h7l-1-3h-4zM6 17v1.5M9 17v1.5M15 12v1.5M18 12v1.5"/>',
+    pit: '<path d="M14.5 6.5a3.5 3.5 0 0 0 4.4 4.4L13 16.8 7.2 11l5.9-5.9a3.5 3.5 0 0 0 1.4 1.4zM9.5 13.5 4.5 18.5"/>',
+    weather: '<path d="M7 15.5a4 4 0 1 1 1.2-7.8A5 5 0 0 1 17.5 9a3.3 3.3 0 0 1-.5 6.5z"/><path d="M9 18.5l-.8 2M13 18.5l-.8 2M17 18.5l-.8 2"/>',
+    luck: '<rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><circle cx="9" cy="9" r=".6"/><circle cx="15" cy="15" r=".6"/><circle cx="12" cy="12" r=".6"/>'
 };
 
 function activityIcon(kind) {
@@ -1385,17 +1396,172 @@ function statBlock(rows, tileLabels) {
     return block;
 }
 
-function driverCardBody(card, extra) {
-    const body = el('article', 'card driver-card');
-    body.setAttribute('role', 'dialog');
-    body.setAttribute('aria-modal', 'true');
-    body.setAttribute('aria-label', `${card.name}'s driver card`);
-    const close = el('button', 'driver-card-close');
-    close.type = 'button';
-    close.setAttribute('aria-label', 'Close');
-    close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
-    close.addEventListener('click', closeDriverCard);
+// The activity under a heading, or a line saying there's none yet
+function activityParts(moments, empty) {
+    return [el('h3', 'dc-heading', 'Activity'), moments.length ? activityList(moments) : el('p', 'dc-empty', empty)];
+}
 
+// The three ratings, each with its own color
+const RATINGS = [['pace', 'Pace'], ['passing', 'Passing'], ['defending', 'Defending']];
+const ordinal = n => `${n}${[, 'st', 'nd', 'rd'][(n % 100 >> 3 ^ 1) && n % 10] || 'th'}`;
+const seconds = value => `${value.toFixed(2)} s`;
+const SCALE = [40, 100];                                  // the scores' scale on the gauges and the strips
+const along = score => Math.max(0, Math.min(1, (score - SCALE[0]) / (SCALE[1] - SCALE[0])));
+const median = list => list.length ? list[Math.floor(list.length / 2)] : null;
+
+// The ratings as one shape, like a footballer's card radar: Pace at the top,
+// Passing (attack) and Defending (defence) at the bottom corners, on the 40–100 scale. Rings
+// every 15 points, the field's average as a dashed outline, and the driver's own shape over it.
+function ratingRadar(numbers) {
+    const box = el('button', 'dc-radar');
+    box.type = 'button';
+    box.title = 'The ratings the race runs this driver with; the dashed outline is the field\'s average';
+    const cx = 150, cy = 116, R = 74;
+    const corners = { pace: -90, passing: 30, defending: 150 };
+    const at = (key, share) => {
+        const angle = corners[key] * Math.PI / 180;
+        return [cx + R * share * Math.cos(angle), cy + R * share * Math.sin(angle)];
+    };
+    const shape = shares => RATINGS.map(([key]) => at(key, shares[key]).map(value => value.toFixed(1)).join(',')).join(' ');
+    const average = key => {
+        const field = (numbers.field || {})[key] || [];
+        return field.length ? field.reduce((sum, value) => sum + value, 0) / field.length : null;
+    };
+    let grid = '';
+    [55, 70, 85, 100].forEach(level => {
+        const share = along(level);
+        grid += `<polygon class="dc-radar-ring${level === 100 ? ' is-outer' : ''}" points="${shape({ pace: share, passing: share, defending: share })}"/>`;
+    });
+    RATINGS.forEach(([key]) => {
+        const [x, y] = at(key, 1);
+        grid += `<line class="dc-radar-axis" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+    });
+    const averages = Object.fromEntries(RATINGS.map(([key]) => [key, average(key)]));
+    const field = RATINGS.every(([key]) => averages[key] !== null)
+        ? `<polygon class="dc-radar-field" points="${shape(Object.fromEntries(RATINGS.map(([key]) => [key, along(averages[key])])))}"/>` : '';
+    const own = Object.fromEntries(RATINGS.map(([key]) => [key, along(numbers[key].score)]));
+    const dots = RATINGS.map(([key]) => {
+        const [x, y] = at(key, own[key]);
+        return `<circle class="dc-radar-dot is-${key}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6"/>`;
+    }).join('');
+    // each corner's score (with its place in the field) and name: above the top corner, beside the bottom two
+    const labels = RATINGS.map(([key, label]) => {
+        const [x, y] = at(key, 1);
+        const anchor = key === 'passing' ? 'start' : key === 'defending' ? 'end' : 'middle';
+        const lx = key === 'passing' ? x + 10 : key === 'defending' ? x - 10 : x;
+        const scoreY = key === 'pace' ? y - 22 : y + 2, nameY = key === 'pace' ? y - 9 : y + 15;
+        return `<text class="dc-radar-score is-${key}" x="${lx.toFixed(1)}" y="${scoreY.toFixed(1)}" text-anchor="${anchor}">${numbers[key].score}`
+            + `<tspan class="dc-radar-rank"> ${ordinal(numbers[key].rank)}</tspan></text>`
+            + `<text class="dc-radar-name is-${key}" x="${lx.toFixed(1)}" y="${nameY.toFixed(1)}" text-anchor="${anchor}">${label.toUpperCase()}</text>`;
+    }).join('');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 300 176');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = `<defs><linearGradient id="dc-radar-fill" x1="0" y1="0" x2="1" y2="1">`
+        + `<stop offset="0" stop-color="#ff9f0a"/><stop offset="0.5" stop-color="#30d158"/><stop offset="1" stop-color="#64d2ff"/></linearGradient></defs>`
+        + grid + field + `<polygon class="dc-radar-shape" points="${shape(own)}"/>` + dots + labels;
+    box.append(svg);
+    const legend = el('p', 'dc-radar-legend');
+    legend.append(el('span', 'dc-radar-key is-own', 'This driver'), el('span', 'dc-radar-key is-field', 'Field average'));
+    box.append(legend);
+    return box;
+}
+
+// Where a score sits in the field: a hairline for every AI driver, the field's range shaded,
+// and this driver's marker, on the gauges' scale
+function ratingStrip(key, rating, field) {
+    const strip = el('div', `dc-strip is-${key}`);
+    const track = el('span', 'dc-strip-track');
+    strip.append(track);
+    if (field && field.length) {
+        const range = el('span', 'dc-strip-range');
+        range.style.left = `${along(field[0]) * 100}%`;
+        range.style.width = `${(along(field[field.length - 1]) - along(field[0])) * 100}%`;
+        strip.append(range);
+        field.forEach(score => {
+            const tick = el('i', 'dc-strip-tick');
+            tick.style.left = `${along(score) * 100}%`;
+            strip.append(tick);
+        });
+    }
+    const mark = el('b', 'dc-strip-mark');
+    mark.style.left = `${along(rating.score) * 100}%`;
+    strip.append(mark);
+    const scale = el('div', 'dc-strip-scale');
+    scale.append(el('span', '', SCALE[0]), el('span', '', field && field.length ? `field middle ${median(field)}` : ''), el('span', '', SCALE[1]));
+    return [strip, scale];
+}
+
+// The Ratings tab: each rating's score, where it sits in the field, the engine's numbers and
+// what they're worth in seconds; then what else decides a race in RS24
+function ratingParts(numbers, player) {
+    const group = el('div', 'dc-ratings');
+    const signed = value => (value < 0 ? `−${Math.abs(value).toFixed(2)}` : value.toFixed(2));
+    // each figure: a label, the value, and for the seconds which way is better (fewer lost is
+    // better for pace and passing; more cost to the passer is better for defending)
+    const LOWER = 'lower', HIGHER = 'higher';
+    const specs = {
+        pace: [['Base lap', `${numbers.pace.value.toFixed(3)} s`],
+            ['Off the quickest', numbers.pace.gap ? `+${seconds(numbers.pace.gap)}/lap` : '0.00 s/lap', LOWER],
+            ['Field, best–worst', `${numbers.pace.best.toFixed(2)}–${seconds(numbers.pace.worst)}/lap`, LOWER],
+            ['Form on the day', player || numbers.form === null ? 'none' : `costs up to ${seconds(numbers.form)}/lap`]],
+        passing: [['Rating', signed(numbers.passing.value)], ['Lost, stuck behind', `≤ ${seconds(numbers.passing.lost)}/lap`, LOWER],
+            ['Field, best–worst', `${numbers.passing.best.toFixed(2)}–${seconds(numbers.passing.worst)}/lap`, LOWER]],
+        defending: [['Rating', signed(numbers.defending.value)], ['Costs a passer', `≤ ${seconds(numbers.defending.costs)}/lap`, HIGHER],
+            ['Field, best–worst', `${numbers.defending.best.toFixed(2)}–${seconds(numbers.defending.worst)}/lap`, HIGHER]]
+    };
+    const words = {
+        pace: player ? 'A player\'s car always starts from the quickest base lap: the race is won on strategy.'
+            : 'Every lap starts from the base lap; tires, push level and weather move it from there.',
+        passing: 'How much time is lost each lap stuck within reach of an average defender. Lower is better.',
+        defending: 'How much time an average passer loses each lap stuck behind them. Higher is better.'
+    };
+    RATINGS.forEach(([key, label]) => {
+        const rating = numbers[key];
+        const row = el('div', `dc-rating is-${key}`);
+        const head = el('div', 'dc-rating-head');
+        const title = el('div', 'dc-rating-title');
+        title.append(el('span', 'dc-rating-name', label), el('span', 'dc-rating-rank', `${ordinal(rating.rank)} of ${rating.of}`));
+        head.append(title, el('span', 'dc-rating-score', rating.score));
+        const spec = el('dl', 'dc-spec');
+        specs[key].forEach(([name, value, better]) => {
+            const item = el('div');
+            const label = el('dt', '', name);
+            if (better) {
+                const cue = el('span', `dc-better is-${better}`, better === LOWER ? '↓ better' : '↑ better');
+                cue.title = better === LOWER ? 'Lower is better' : 'Higher is better';
+                label.append(cue);
+            }
+            item.append(label, el('dd', '', value));
+            spec.append(item);
+        });
+        row.append(head, ...ratingStrip(key, rating, (numbers.field || {})[key]), spec, el('p', 'dc-rating-text', words[key]));
+        group.append(row);
+    });
+    const note = el('p', 'dc-note', `Scores out of 99. Seconds on a ${numbers.reference_lap}-second lap; the engine's own numbers in the base lap and ratings.`);
+
+    const race = numbers.race;
+    const how = el('ol', 'dc-activity dc-how');
+    [['pace', 'Pace', 'Each lap starts from the base lap and slows as the tires wear. New tires at a stop bring it back.'],
+        ['push', 'Push', `Flat out is ${seconds(race.push)} a lap quicker than the middle level, and wears the tires ${race.push_wear}% faster.`],
+        ['traffic', 'Traffic', `Within ${race.gap} s of the car ahead, a car loses a random bit of time each lap. Passing, the defending ahead and pushing harder decide how much.`],
+        ['pit', 'Pit stops', 'A stop costs time, less behind the safety car. Run out of tires or fuel and the stop is forced, and costs more.'],
+        ['weather', 'Weather', 'Rain slows everyone, some cars a little more than others, and changes how fast the tires go.'],
+        ['luck', 'Luck', `The grid is drawn, so is each AI driver's form on the day, and about ${race.crash}% of laps bring a crash and the safety car.`]
+    ].forEach(([kind, title, text]) => {
+        const row = el('li', `dc-moment is-${kind}`);
+        const body = el('div', 'dc-moment-body');
+        const head = el('p', 'dc-moment-head');
+        head.append(el('span', 'dc-moment-title', title));
+        body.append(head, el('p', 'dc-moment-text', text));
+        row.append(activityIcon(kind), body);
+        how.append(row);
+    });
+    return [group, note, el('h3', 'dc-heading', 'How a race is decided'), how];
+}
+
+// The card's two panes (the back button goes above them)
+function driverCardBody(card, extra = {}) {
     // the hero: the portrait in a circle, the name, where they're from, and pills
     const hero = el('header', 'dc-hero');
     if (card.number !== null && card.number !== undefined) hero.append(el('span', 'dc-watermark', String(card.number)));
@@ -1426,7 +1592,9 @@ function driverCardBody(card, extra) {
     const name = el('h2', 'dc-name');
     name.append(el('span', 'dc-first', words.length && words[0] !== last ? words.join(' ') : ''), el('span', 'dc-last', last));
     const country = card.country || countryOfFlag(card.flag);
-    const meta = [card.flag && country ? `${card.flag} ${country}` : card.flag || country, card.age ? `Age ${card.age}` : '']
+    // a legend who has died: their years, not an age
+    const lived = card.died && card.born ? `${card.born.slice(0, 4)}–${card.died.slice(0, 4)}` : '';
+    const meta = [card.flag && country ? `${card.flag} ${country}` : card.flag || country, lived || (card.age ? `Age ${card.age}` : '')]
         .filter(Boolean).join('  ·  ');
     const chips = el('div', 'dc-chips');
     if (card.number !== null && card.number !== undefined) chips.append(el('span', 'dc-chip is-number', `#${card.number}`));
@@ -1436,56 +1604,112 @@ function driverCardBody(card, extra) {
     if (meta) hero.append(el('p', 'dc-meta', meta));
     if (chips.childElementCount) hero.append(chips);
 
-    // the two records, apart: the real one (a season, or the films) and the one in RS24
+    // Three tabs: the record in RS24 (first, and open), the ratings the race runs them with,
+    // and their career (a real driver's, with their 2024 season's figures, or a film driver's
+    // on screen). A player has only the first two.
     const sides = [];
-    if (card.season) {
-        const tiles = card.series === 'Formula 1' ? ['Championship', 'Wins', 'Podiums', 'Poles'] : ['Championship', 'Wins', 'Top fives', 'Laps led'];
-        sides.push({ key: 'real', label: `${card.season_year} Season`, stats: statBlock(card.season, tiles), activity: card.activity || [] });
-    } else if (card.screen) {
-        sides.push({ key: 'real', label: 'On Screen', stats: statBlock(card.screen, []), activity: card.activity || [] });
-    }
     const career = card.career;
-    const gameRows = career ? [['Races', career.races], ['Wins', career.wins], ['Podiums', career.podiums], ['Avg finish', `P${career.average}`],
+    const recordRows = career ? [['Races', career.races], ['Wins', career.wins], ['Podiums', career.podiums], ['Avg finish', `P${career.average}`],
         ['Best finish', `P${career.best}`], ['Points a race', career.per_race], ...(career.rank ? [['Leaderboard', `#${career.rank} of ${career.of}`]] : []),
         ['Laps led', career.led.toLocaleString('en-US')], ['Fastest laps', career.fastest], ['Places gained', career.gained]]
         .map(([label, value]) => [label, String(value)]) : [];
-    const gameStats = career ? statBlock(gameRows, ['Races', 'Wins', 'Podiums', 'Avg finish'])
-        : el('p', 'dc-empty', 'No finished races yet. Every race finished adds to this.');
-    sides.push({ key: 'game', label: 'RS24', stats: gameStats, activity: career ? (career.history || []).map(raceMoment) : [] });
+    sides.push({ key: 'rs24', label: 'RS24', parts: () => [
+        career ? statBlock(recordRows, ['Races', 'Wins', 'Podiums', 'Avg finish'])
+            : el('p', 'dc-empty', 'No finished races yet. Every race finished adds to this.'),
+        ...activityParts(career ? (career.history || []).map(raceMoment) : [], 'Races run from now on show up here, newest first.')] });
+    if (card.ratings) sides.push({ key: 'ratings', label: 'Ratings', parts: () => ratingParts(card.ratings, card.kind === 'player') });
+    if (card.season) {
+        // a legend's whole career, or a driver's 2024 season
+        const legend = card.kind === 'legend';
+        const tiles = legend ? ['World titles', 'Wins', 'Poles', 'Podiums']
+            : card.series === 'Formula 1' ? ['Championship', 'Wins', 'Podiums', 'Poles'] : ['Championship', 'Wins', 'Top fives', 'Laps led'];
+        const heading = legend && card.seasons ? `Formula 1, ${card.seasons[0]}–${card.seasons[1]}` : `${card.season_year} Season`;
+        sides.push({ key: 'real', label: 'Career', parts: () => [el('h3', 'dc-heading is-first', heading),
+            statBlock(card.season, tiles), ...activityParts(card.activity || [], 'Nothing to show yet.')] });
+    } else if (card.screen) {
+        // a film driver's career is the one on screen, laid out the same way: their films, then the moments
+        sides.push({ key: 'real', label: 'Career', parts: () => [el('h3', 'dc-heading is-first', card.film || 'On Screen'),
+            statBlock(card.screen, ['Films', 'Wins on screen', 'First film', 'Latest film']),
+            ...activityParts(card.activity || [], 'Nothing to show yet.')] });
+    }
 
     const views = sides.map(side => {
         const view = el('section', `dc-side is-${side.key}`);
-        view.append(side.stats);
-        view.append(el('h3', 'dc-heading', 'Activity'));
-        view.append(side.activity.length ? activityList(side.activity)
-            : el('p', 'dc-empty', side.key === 'game' ? 'Races run from now on show up here, newest first.' : 'Nothing to show yet.'));
+        view.append(...side.parts());
         return view;
     });
-    body.append(close, hero);
+    let bar = null;
+    let showSide = () => {};
     if (sides.length > 1) {
-        // a segmented control, pinned while the card scrolls
-        const bar = el('div', 'dc-switch-bar');
+        // a segmented control above the records
+        bar = el('div', 'dc-switch-bar');
         const toggle = el('div', 'mini-switch dc-switch');
         toggle.setAttribute('role', 'tablist');
+        showSide = index => {
+            toggle.querySelectorAll('.mini-option').forEach((other, i) => other.setAttribute('aria-pressed', String(i === index)));
+            views.forEach((view, i) => { view.hidden = i !== index; });
+        };
         sides.forEach((side, index) => {
             const option = el('button', 'mini-option', side.label);
             option.type = 'button';
             option.setAttribute('role', 'tab');
             option.setAttribute('aria-pressed', String(index === 0));
-            option.addEventListener('click', () => {
-                toggle.querySelectorAll('.mini-option').forEach((other, i) => other.setAttribute('aria-pressed', String(i === index)));
-                views.forEach((view, i) => { view.hidden = i !== index; });
-            });
+            option.addEventListener('click', () => showSide(index));
             toggle.append(option);
         });
         bar.append(toggle);
-        body.append(bar);
     }
     views.forEach((view, index) => { view.hidden = index !== 0; });
-    body.append(...views);
-    return body;
+    const split = el('div', 'dc-split');
+    const left = el('div', 'dc-split-left');
+    left.append(hero);
+    if (card.home && card.home.place) left.append(el('p', 'dc-home', card.home.place));
+    // the ratings as one radar; a click opens the Ratings tab
+    if (card.ratings) {
+        const radar = ratingRadar(card.ratings);
+        radar.addEventListener('click', () => showSide(sides.findIndex(side => side.key === 'ratings')));
+        left.append(radar);
+    }
+    const right = el('div', 'dc-split-right');
+    if (bar) right.append(bar);
+    const scroll = el('div', 'dc-split-scroll');
+    scroll.append(...views);
+    right.append(scroll);
+    split.append(left, right);
+    return split;
 }
 
+// Someone's card from the server; for a player being set up, what the page has (number, flag,
+// age, team) goes along. Null if it can't be had (a server from before the cards).
+async function fetchDriverCard(name, extra = {}) {
+    const query = new URLSearchParams({ name });
+    ['number', 'flag', 'age', 'team'].forEach(key => {
+        if (extra[key] !== undefined && extra[key] !== null && extra[key] !== '') query.set(key, extra[key]);
+    });
+    try {
+        const card = await getJSON(`/api/driver?${query}`);
+        return card.error ? null : card;
+    } catch (error) {
+        console.error(`Couldn't open ${name}'s card:`, error);
+        return null;
+    }
+}
+
+// The card in a box: "‹ Leaderboard" (where it came from) above the two panes
+function fillDriverDetail(box, card, extra, backLabel, onBack) {
+    const back = el('button', 'dc-back');
+    back.type = 'button';
+    back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+    back.append(backLabel);
+    back.addEventListener('click', onBack);
+    box.replaceChildren(back, driverCardBody(card, extra));
+    box.hidden = false;
+    fitNames(box);
+    return back;
+}
+
+// Over the page (the race and finished screens): the same card in a glass of its own. Its back
+// button names the panel it was opened from (data-back), else just "Back".
 async function openDriverCard(name, extra = {}, opener = null) {
     if (!driverLayer) {
         driverLayer = el('div', 'driver-card-layer');
@@ -1499,21 +1723,24 @@ async function openDriverCard(name, extra = {}, opener = null) {
         document.body.append(driverLayer);
     }
     driverCardOpener = opener;
-    const query = new URLSearchParams({ name });
-    ['number', 'flag', 'age', 'team'].forEach(key => {
-        if (extra[key] !== undefined && extra[key] !== null && extra[key] !== '') query.set(key, extra[key]);
-    });
-    try {
-        const card = await getJSON(`/api/driver?${query}`);
-        if (card.error) return;
-        driverLayer.replaceChildren(driverCardBody(card, extra));
-        driverLayer.hidden = false;
-        document.body.classList.add('shows-driver-card');
-        driverLayer.querySelector('.driver-card-close').focus({ preventScroll: true });
-    } catch (error) {
-        console.error(`Couldn't open ${name}'s card:`, error);   // a server from before the cards: nothing opens
-    }
+    const card = await fetchDriverCard(name, extra);
+    if (!card) return;
+    const panel = el('article', 'card driver-card dc-detail');
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-label', `${card.name}'s driver card`);
+    panel.tabIndex = -1;                  // focus goes to the card (Tab reaches the back button), with no ring on a click
+    driverLayer.replaceChildren(panel);
+    driverLayer.hidden = false;           // shown before it's filled, so the long names measure their room
+    document.body.classList.add('shows-driver-card');
+    const label = (opener && opener.closest('[data-back]') || {}).dataset?.back || 'Back';
+    fillDriverDetail(panel, card, extra, label, closeDriverCard);
+    panel.focus({ preventScroll: true });
 }
+
+// Where a page opens a driver in its own glass instead (the home screen's Leaderboard tab):
+// given the clicked element, it opens the card and says true, or says false to leave it
+let openDriverInPlace = null;
 
 // A name that opens a driver card: data-driver, and for a player their own picture
 function linkDriver(element, car) {
@@ -1529,7 +1756,9 @@ function linkDriver(element, car) {
 document.addEventListener('click', event => {
     const target = event.target.closest('[data-driver]');
     if (!target || event.target.closest('a, input')) return;
-    openDriverCard(target.dataset.driver, { picture: target.dataset.picture }, target);
+    const extra = { picture: target.dataset.picture };
+    if (openDriverInPlace && openDriverInPlace(target.dataset.driver, extra, target)) return;
+    openDriverCard(target.dataset.driver, extra, target);
 });
 
 // Each AI car keeps one team color; the players use their own colors
@@ -1748,8 +1977,7 @@ function timingContext(cars) {
 }
 
 // ---------------------------------------------------------------------------
-// Globe on the setup page, the Earth floating as a
-// volume: a satellite image of the planet (NASA's Blue Marble) drawn with WebGL,
+// Globe on the setup page, the Earth floating as a volume: a satellite image of the planet (NASA's Blue Marble) drawn with WebGL,
 // lit from the top left, the sun glinting off the oceans, a thin blue atmosphere.
 // Track pins and labels go on a canvas over it. It spins on Random and turns to
 // face a chosen track. Drag or scroll to spin it, pinch to zoom, click a pin to
@@ -1909,7 +2137,9 @@ function distanceKm(a, b) {
     return 6371 * 2 * Math.asin(Math.sqrt(h));
 }
 
-function createGlobe(canvas, earthCanvas, hit, markers, onPick) {
+function createGlobe(canvas, earthCanvas, hit, initialMarkers, initialPick) {
+    let markers = initialMarkers;            // the pins: tracks, or (in the Drivers tab) where the drivers are from
+    let onPick = initialPick;
     const ctx = canvas.getContext('2d');
     const earth = createEarth(earthCanvas);
     const rad = Math.PI / 180;
@@ -2021,17 +2251,21 @@ function createGlobe(canvas, earthCanvas, hit, markers, onPick) {
         ctx.restore();
     }
 
-    // A glass label beside a point
-    function label(x, y, text) {
+    // A glass label above a point: the name, and under it in small grey text a second line
+    // when there is one (a driver's hometown)
+    function label(x, y, text, sub) {
+        ctx.font = `500 10.5px ${font}`;
+        const subWidth = sub ? ctx.measureText(sub).width : 0;
         ctx.font = `600 12px ${font}`;
-        const width = ctx.measureText(text).width + 20;
+        const width = Math.max(ctx.measureText(text).width, subWidth) + 20;
+        const height = sub ? 36 : 24;
         const lx = Math.min(size - width - 4, Math.max(4, x - width / 2));
-        const ly = y - 34;
+        const ly = y - 10 - height;
         ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
         ctx.shadowBlur = 10;
         ctx.fillStyle = 'rgba(28, 30, 40, 0.8)';
         ctx.beginPath();
-        ctx.roundRect(lx, ly, width, 24, 12);
+        ctx.roundRect(lx, ly, width, height, 12);
         ctx.fill();
         ctx.shadowColor = 'transparent';
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
@@ -2041,6 +2275,11 @@ function createGlobe(canvas, earthCanvas, hit, markers, onPick) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(text, lx + width / 2, ly + 12.5);
+        if (sub) {
+            ctx.font = `500 10.5px ${font}`;
+            ctx.fillStyle = 'rgba(235, 235, 245, 0.6)';
+            ctx.fillText(sub, lx + width / 2, ly + 25.5);
+        }
     }
 
     // The chosen track: an Apple Maps marker, a red balloon with a chequered flag in it,
@@ -2132,12 +2371,12 @@ function createGlobe(canvas, earthCanvas, hit, markers, onPick) {
             ctx.fill();
             ctx.globalAlpha = 1;
             if (big) {
-                label(x, y + 8, spot.short);
+                label(x, y + 8, spot.short, spot.sub);
             }
         });
         if (chosen) {
             const top = marker(chosen.x, chosen.y, now);
-            label(chosen.x, top + 2, chosen.spot.short);
+            label(chosen.x, top + 2, chosen.spot.short, chosen.spot.sub);
         }
 
         // Where you are, if you've shared it: a blue dot in a white ring, pulsing, like Apple Maps
@@ -2316,6 +2555,13 @@ function createGlobe(canvas, earthCanvas, hit, markers, onPick) {
             target = null;
             selected = null;
         },
+        // other pins, and what a click on one does
+        setMarkers(list, pick) {
+            markers = list;
+            onPick = pick;
+            selected = null;
+            hovered = null;
+        },
         focus(id) {
             const spot = markers.find(m => m.id === id);
             if (spot) {
@@ -2389,7 +2635,8 @@ function renderBoard(board, data, ids = { note: 'board-note', body: 'board-body'
         const row = el('tr', here.has(driver.name) ? 'is-here' : '');
         row.title = `${driver.name} · ${driver.series} · best finish P${driver.best}`;
         // the rank, and how it moved in the last race: up in green, down in red, or new
-        const rank = el('td', 'board-rank', index + 1);
+        const rank = el('td', `board-rank${driver.provisional ? ' is-provisional' : ''}`, index + 1);
+        if (driver.provisional) row.title += ` · fewer than 3 races, so ranked below everyone with 3 or more`;
         if (board.races > 1 && driver.moved !== undefined) {
             const moved = driver.moved;
             rank.append(el('span', `board-move ${moved === null ? 'is-new' : moved > 0 ? 'is-up' : moved < 0 ? 'is-down' : ''}`,
@@ -2422,9 +2669,16 @@ function initializeSetupPage() {
     const now = new Date();
     backdrop.setScene(now.getHours() + now.getMinutes() / 60, 'Partly Cloudy');
 
-    // The players start with two different pictures (clicking through to the same one is fine)
+    // The cards start as the two saved players, every time, and whatever's changed on one is
+    // saved to it, so their record carries on (by the player, through a change of name). The
+    // shuffle deals someone new for one race instead: raced, they aren't recorded, and the next
+    // visit starts with the saved two again.
+    const saved = JSON.parse(document.getElementById('saved-players')?.textContent || '[]');
+    // without them (an older server), two different pictures (clicking through to the same one is fine)
     const firstPicture = Math.floor(Math.random() * PROFILE_IMAGES.length);
     const secondPicture = (firstPicture + 1 + Math.floor(Math.random() * (PROFILE_IMAGES.length - 1))) % PROFILE_IMAGES.length;
+    const savedPicture = (n, fallback) => (saved[n - 1] && PROFILE_IMAGES.includes(saved[n - 1].picture)
+        ? PROFILE_IMAGES.indexOf(saved[n - 1].picture) : fallback);
     const players = [1, 2].map(n => ({
         picture: document.getElementById(`player${n}-picture`),
         name: document.getElementById(`player${n}-name`),
@@ -2434,7 +2688,10 @@ function initializeSetupPage() {
         flagText: document.getElementById(`player${n}-flag`),
         teamText: document.getElementById(`player${n}-team`),
         teamShown: document.getElementById(`player${n}-team-text`),
-        imageIndex: n === 1 ? firstPicture : secondPicture
+        nameShown: document.getElementById(`player${n}-name-text`),
+        id: saved[n - 1] ? saved[n - 1].id : null,
+        saved: Boolean(saved[n - 1]),          // false once shuffled
+        imageIndex: savedPicture(n, n === 1 ? firstPicture : secondPicture)
     }));
 
     // Suggested names: a random legend's first name with a random legend's last name
@@ -2459,7 +2716,35 @@ function initializeSetupPage() {
     function suggestName(player) {
         const others = players.filter(other => other !== player).map(nameOf);
         player.name.placeholder = randomName(others);
+        showName(player);
     }
+
+    // a long name scrolls (like the team) until you click in to type, where the card shows it
+    // in a row; where it's the card's big title, a long one shrinks to fit its line instead
+    function showName(player) {
+        if (player.nameShown) {
+            setMarquee(player.nameShown, nameOf(player));
+            fitMarquee(player.nameShown);
+        }
+        fitPlayerName(player);
+    }
+    const measure = document.createElement('canvas').getContext('2d');
+    function fitPlayerName(player) {
+        const input = player.name;
+        if (!input.classList.contains('setup-name-input')) return;
+        input.style.fontSize = '';
+        const style = getComputedStyle(input);
+        const room = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const text = input.value || input.placeholder;
+        let size = parseFloat(style.fontSize);
+        while (size > 15 && room > 0) {
+            measure.font = `${style.fontWeight} ${size}px ${style.fontFamily}`;
+            if (measure.measureText(text).width <= room) break;
+            size -= 1;
+        }
+        input.style.fontSize = `${size}px`;
+    }
+
 
     // Each player also gets a car number (one no real driver has, and not the other
     // player's), an age and a country: any flag there is an emoji for. The shuffle button
@@ -2482,13 +2767,9 @@ function initializeSetupPage() {
         const name = countryOfFlag(player.flag);
         setMarquee(player.flagText, name ? `${player.flag} ${name}` : player.flag);   // a long name scrolls
     };
-    // a team, made up from racing talk
-    const TEAM_WORDS = ['Late Brake', 'Redline', 'Apex', 'Full Lock', 'Slipstream', 'Heel-Toe', 'Lift-Off', 'Blue Flag',
-        'Pit Wall', 'Night Shift', 'Overcut', 'Undercut', 'Dirty Air', 'Box Box', 'Flat Out', 'Sideways', 'Last Lap',
-        'Green Flag', 'Tire Smoke', 'Backmarker', 'Kerb Hopper', 'Rev Limiter', 'Turbo Lag', 'Short Shift', 'Rumble Strip',
-        'Fuel Saving', 'Push Mode', 'Two Tires', 'Track Limits', 'Chicane', 'Parc Fermé', 'Burnout', 'Rolling Start'];
-    const TEAM_KINDS = ['Racing', 'Motorsport', 'Autosport', 'Racing Team', 'Garage', 'Speed Shop', 'Works', 'GP', 'Competition'];
-    const randomTeam = () => `${pick(TEAM_WORDS)} ${pick(TEAM_KINDS)}`;
+    // a team, made up from racing talk (the server's words, the ones the saved players got theirs from)
+    const teamWords = JSON.parse(document.getElementById('team-words')?.textContent || '{"words": ["Flat Out"], "kinds": ["Racing"]}');
+    const randomTeam = () => `${pick(teamWords.words)} ${pick(teamWords.kinds)}`;
     const teamOf = player => (player.teamText ? player.teamText.value.trim() || player.teamText.placeholder : '');
     // what the field shows when it isn't being typed in: the team, scrolling if it's long
     const showTeam = player => {
@@ -2514,6 +2795,64 @@ function initializeSetupPage() {
         }
     }
 
+    // a saved player's card, as it was left
+    function showSaved(player, card) {
+        player.name.value = card.name;
+        player.name.placeholder = card.name;           // a cleared name goes back to it
+        player.number = card.number;
+        player.age = card.age;
+        player.flag = card.flag;
+        player.home = card.home || null;               // a hometown, if one was saved with this country
+        player.numberText.value = card.number;
+        player.ageText.value = card.age;
+        fitNumber(player);
+        showCountry(player);
+        if (player.teamText) {
+            player.teamText.value = card.team || '';
+            player.teamText.placeholder = card.team || randomTeam();
+            showTeam(player);
+        }
+        showName(player);
+    }
+
+    // What's changed on a saved player is saved a moment later (so typing doesn't send every
+    // letter). What the server won't take, the other player's name or an AI driver's, comes
+    // back as it was, with a shake.
+    const cardOf = player => ({ name: nameOf(player), number: player.number, age: player.age, flag: player.flag,
+        team: teamOf(player), picture: PROFILE_IMAGES[player.imageIndex] });
+    const saveTimers = new Map();
+    const shake = field => {
+        field.classList.remove('is-wrong');
+        void field.offsetWidth;                    // lets the shake play again
+        field.classList.add('is-wrong');
+    };
+    function save(player) {
+        if (!player.saved) return;
+        clearTimeout(saveTimers.get(player));
+        saveTimers.set(player, setTimeout(async () => {
+            const sent = cardOf(player);
+            try {
+                const answer = await postJSON(`/api/players/${player.id}`, sent);
+                const kept = answer.player;
+                if (!kept || !player.saved) return;
+                if (kept.name !== sent.name && nameOf(player) === sent.name) {
+                    player.name.value = kept.name;
+                    player.name.placeholder = kept.name;
+                    showName(player);
+                    shake(player.name);
+                }
+                if (kept.number !== sent.number && player.number === sent.number) {
+                    player.number = kept.number;
+                    player.numberText.value = kept.number;
+                    fitNumber(player);
+                    shake(player.numberText);
+                }
+            } catch (error) {
+                console.error('Could not save the player:', error);
+            }
+        }, 300));
+    }
+
     // The number and the age can be typed over, like the name. A number has to be free (0 to
     // 99, no real driver's, not the other player's) and an age 16 to 80; anything else puts
     // back what was there. Clicking the flag deals another country.
@@ -2528,10 +2867,9 @@ function initializeSetupPage() {
             const value = /^\d{1,2}$/.test(field.value.trim()) ? Number(field.value) : NaN;
             if (allowed(value)) {
                 player[key] = value;
+                save(player);
             } else {
-                field.classList.remove('is-wrong');
-                void field.offsetWidth;                // lets the shake play again
-                field.classList.add('is-wrong');
+                shake(field);
             }
             field.value = player[key];
         });
@@ -2543,10 +2881,15 @@ function initializeSetupPage() {
         player.picture.addEventListener('click', () => {
             player.imageIndex = (player.imageIndex + 1) % PROFILE_IMAGES.length;
             player.picture.style.backgroundImage = profileUrl(PROFILE_IMAGES[player.imageIndex]);
+            save(player);
         });
         // one shuffle deals the whole card again: a picture (not the other player's), the number,
-        // the country, the name, the age and the team
+        // the country, the name, the age and the team; someone new, for this race only
         player.shuffle.addEventListener('click', () => {
+            player.saved = false;
+            player.home = null;
+            clearTimeout(saveTimers.get(player));
+            player.shuffle.title = 'Shuffle: a new driver for this race only (not recorded). Reload for your saved driver.';
             const other = players.find(item => item !== player);
             do {
                 player.imageIndex = Math.floor(Math.random() * PROFILE_IMAGES.length);
@@ -2562,13 +2905,19 @@ function initializeSetupPage() {
         typed(player, player.ageText, 'age', value => value >= 16 && value <= 80);
         player.flagText.addEventListener('click', () => {
             player.flag = flagOf(pick(COUNTRIES));
+            player.home = null;                        // another country: the hometown goes
             showCountry(player);
+            save(player);
         });
         player.teamText?.addEventListener('keydown', event => {
             if (event.key === 'Enter') player.teamText.blur();
         });
         player.teamText?.addEventListener('blur', () => showTeam(player));
+        player.teamText?.addEventListener('change', () => save(player));
 
+        player.name.addEventListener('blur', () => showName(player));
+        player.name.addEventListener('change', () => save(player));
+        player.name.addEventListener('input', () => fitPlayerName(player));
         player.name.addEventListener('keydown', event => {
             if (event.key === 'Enter') {
                 startRace();
@@ -2579,11 +2928,11 @@ function initializeSetupPage() {
     // Track picker: one choice at a time, remembered for next time. The globe
     // spins on Random and turns to show where a chosen track is.
     const trackOptions = [...document.querySelectorAll('.track-option')];
+    const trackMarkers = trackOptions
+        .filter(option => option.dataset.lat)
+        .map(option => ({ id: option.dataset.track, short: option.dataset.short, lat: Number(option.dataset.lat), lon: Number(option.dataset.lon) }));
     const globe = createGlobe(document.getElementById('globe'), document.getElementById('globe-earth'),
-        document.getElementById('globe-hit'), trackOptions
-            .filter(option => option.dataset.lat)
-            .map(option => ({ id: option.dataset.track, short: option.dataset.short, lat: Number(option.dataset.lat), lon: Number(option.dataset.lon) })),
-        id => chooseTrack(id));
+        document.getElementById('globe-hit'), trackMarkers, id => chooseTrack(id));
     let chosenTrack = localStorage.getItem('track') || 'random';
 
     // The locate button shows where you are on the globe. Once you've allowed it, it comes
@@ -2751,63 +3100,191 @@ function initializeSetupPage() {
         }
         return photo;
     }
+    // A tile: the name, then the number and team, then the flag and country
     function miniCard(driver, picture) {
         const card = el('button', 'dc-mini');
         card.type = 'button';
         const sub = [driver.number !== null && driver.number !== undefined ? `#${driver.number}` : '', driver.team].filter(Boolean).join(' · ');
-        card.append(miniPhoto(driver, picture), scrollingName('dc-mini-name', `${driver.flag ? `${driver.flag} ` : ''}${driver.name}`),
+        const country = driver.country || countryOfFlag(driver.flag);
+        card.append(miniPhoto(driver, picture), scrollingName('dc-mini-name', driver.name),
             scrollingName('dc-mini-sub', sub || 'No team yet'),
-            el('span', 'dc-mini-races', driver.races ? `${driver.races} race${driver.races === 1 ? '' : 's'} in RS24` : 'No races yet'));
+            scrollingName('dc-mini-races', [driver.flag, country].filter(Boolean).join(' ') || ' '));
         return card;
     }
-    const DRIVER_GROUPS = [['players', 'Players'], ['f1', 'Formula 1'], ['cup', 'NASCAR Cup Series'], ['film', 'From the films']];
+    // Cards: each driver as the card the players edit on this screen, in view mode: the picture
+    // in its ring with the number under it; the name big with the age; then Country and Team
+    function regCard(driver, picture, slot) {
+        const card = el('button', `dc-reg${slot ? ` player-${slot}` : ''}`);
+        card.type = 'button';
+        const side = el('span', 'dc-reg-side');
+        const photo = miniPhoto(driver, picture);
+        photo.className = 'dc-reg-photo';
+        side.append(photo, el('span', 'dc-reg-number', driver.number !== null && driver.number !== undefined ? String(driver.number) : ''));
+        const details = el('span', 'dc-reg-details');
+        const nameLine = el('span', 'dc-reg-name-line');
+        nameLine.append(scrollingName('dc-reg-name', driver.name));
+        if (driver.age) {
+            const age = el('span', 'dc-reg-age');
+            age.append(el('span', 'dc-reg-age-word', 'Age'), el('span', 'dc-reg-age-value', String(driver.age)));
+            nameLine.append(age);
+        }
+        const form = el('span', 'dc-reg-form');
+        const row = (label, value) => {
+            const line = el('span', 'dc-reg-row');
+            line.append(el('span', 'dc-reg-label', label), scrollingName('dc-reg-value', value));
+            return line;
+        };
+        const country = driver.country || countryOfFlag(driver.flag);
+        form.append(row('Country', [driver.flag, country].filter(Boolean).join(' ') || '–'), row('Team', driver.team || 'No team yet'));
+        details.append(nameLine, form);
+        card.append(side, details);
+        return card;
+    }
+    let driversView = localStorage.getItem('driversView') === 'cards' ? 'cards' : 'grid';
+    let driversShown = [];
+    // RS24's own first (the players, then the drivers from the films: their stats and records are
+    // made here), then the two real series
+    const DRIVER_GROUPS = [['rs24', 'RS24'], ['f1', 'Formula 1'], ['cup', 'NASCAR Cup Series']];
+    const inGroup = (driver, group) => (group === 'rs24' ? driver.group === 'players' || driver.group === 'film' : driver.group === group);
     function renderDrivers(list) {
+        driversShown = list;
         const box = document.getElementById('home-drivers-list');
+        const make = driversView === 'cards' ? regCard : miniCard;
+        box.classList.toggle('is-cards', driversView === 'cards');
+        document.querySelectorAll('.drivers-view .mini-option').forEach(option =>
+            option.setAttribute('aria-pressed', String(option.dataset.view === driversView)));
         const here = players.map(player => ({ player, name: nameOf(player) }));
         const sections = DRIVER_GROUPS.map(([group, title]) => {
             const section = el('section', 'dc-group');
             section.append(el('h3', 'dc-group-title', title));
-            const grid = el('div', 'dc-grid');
-            if (group === 'players') {
+            const grid = el('div', driversView === 'cards' ? 'dc-grid is-cards' : 'dc-grid');
+            if (group === 'rs24') {
                 // the two set up here, as they are now (opening one shows their record under this name)
-                here.forEach(({ player, name }) => {
+                here.forEach(({ player, name }, index) => {
                     const known = list.find(driver => driver.name === name) || {};
-                    const card = miniCard({ ...known, name, number: player.number, team: teamOf(player), flag: player.flag,
-                        races: known.races || 0 }, PROFILE_IMAGES[player.imageIndex]);
-                    card.addEventListener('click', () => openDriverCard(name, { number: player.number, age: player.age, flag: player.flag,
-                        team: teamOf(player), picture: PROFILE_IMAGES[player.imageIndex] }, card));
+                    const card = make({ ...known, name, number: player.number, team: teamOf(player), flag: player.flag, age: player.age,
+                        races: known.races || 0 }, PROFILE_IMAGES[player.imageIndex], index + 1);
+                    card.addEventListener('click', () => showDriverDetail(name));
                     grid.append(card);
                 });
             }
-            list.filter(driver => driver.group === group && !(group === 'players' && here.some(item => item.name === driver.name)))
+            list.filter(driver => inGroup(driver, group) && !(group === 'rs24' && here.some(item => item.name === driver.name)))
                 .forEach(driver => {
-                    const card = miniCard(driver, driver.picture);
-                    card.dataset.driver = driver.name;
-                    if (driver.picture) card.dataset.picture = driver.picture;
+                    const card = make(driver, driver.picture);
+                    card.addEventListener('click', () => showDriverDetail(driver.name));
                     grid.append(card);
                 });
             section.append(grid);
-            return section;
-        });
+            // the group's name and how many drivers are in it: "FORMULA 1  26"
+            section.querySelector('.dc-group-title').append(el('span', 'dc-group-count', grid.childElementCount));
+            return grid.childElementCount ? section : null;          // a group with nobody in it isn't shown
+        }).filter(Boolean);
         box.replaceChildren(...sections);
         fitNames(box);
         const count = document.getElementById('home-drivers-count');
-        if (count) count.textContent = `${box.querySelectorAll('.dc-mini').length} drivers`;
+        if (count) count.textContent = `${box.querySelectorAll('.dc-mini, .dc-reg').length} drivers`;
     }
+    // The globe in the Drivers tab: a pin where each driver is from (the players at their country's
+    // middle), and a click on one opens that driver. The ornament under it names who's picked.
+    let driverCountries = {};
+    const codeOfFlag = flag => [...(flag || '')].map(letter => String.fromCharCode(letter.codePointAt(0) - 0x1F1E6 + 65)).join('');
+    const extraFor = name => {
+        const player = players.find(item => nameOf(item) === name);
+        return player ? { number: player.number, age: player.age, flag: player.flag, team: teamOf(player), picture: PROFILE_IMAGES[player.imageIndex] } : {};
+    };
+    function driverPins(list) {
+        const here = players.map(player => ({ name: nameOf(player), flag: player.flag,
+            home: player.home || { coords: driverCountries[codeOfFlag(player.flag)] } }));
+        // the label: the last name, and under it the hometown (or the country, for a player without one)
+        return [...here, ...list.filter(driver => !here.some(item => item.name === driver.name))]
+            .filter(driver => driver.home && driver.home.coords)
+            .map(driver => ({ id: driver.name, short: driver.name.split(/\s+/).pop(), sub: driver.home.place || countryOfFlag(driver.flag),
+                lat: driver.home.coords[0], lon: driver.home.coords[1] }));
+    }
+    function showGlobeDriver(card) {
+        document.getElementById('globe-series').textContent = card ? (card.series ? card.series.replace(' Series', '') : 'Player') : 'Drivers';
+        // nobody picked: how many drivers, and from how many countries
+        const here = players.map(player => ({ name: nameOf(player), flag: player.flag }));
+        const flags = new Set([...here, ...driversShown.filter(driver => !here.some(item => item.name === driver.name))]
+            .map(driver => driver.flag).filter(Boolean));
+        setMarquee(document.getElementById('globe-name'), card ? card.name : `${driverPins(driversShown).length} drivers`);
+        document.getElementById('globe-place').textContent = card
+            ? (card.home && card.home.place) || countryOfFlag(card.flag) || ''
+            : `from ${flags.size} ${flags.size === 1 ? 'country' : 'countries'}`;
+    }
+
+    // One driver, opened in place in the Drivers glass: two panes, the picture and who they are on
+    // the left, the records on the right; the globe turns to where they're from
+    async function showDriverDetail(name) {
+        const extra = extraFor(name);
+        const card = await fetchDriverCard(name, extra);
+        if (!card) return;
+        document.getElementById('home-drivers-card').classList.add('shows-detail');
+        fillDriverDetail(document.getElementById('home-driver-detail'), card, extra, 'Drivers', closeDriverDetail);
+        globe.focus(name);
+        showGlobeDriver(card);
+    }
+
+    // The Leaderboard tab opens a driver the same way, in its own glass, and goes back to the board
+    async function showBoardDetail(name, extra) {
+        const card = await fetchDriverCard(name, extra);
+        if (!card) return;
+        document.getElementById('home-board-card').classList.add('shows-detail');
+        fillDriverDetail(document.getElementById('home-board-detail'), card, extra, 'Leaderboard', closeBoardDetail);
+    }
+    function closeBoardDetail() {
+        const detail = document.getElementById('home-board-detail');
+        if (!detail || detail.hidden) return;
+        detail.hidden = true;
+        detail.replaceChildren();
+        document.getElementById('home-board-card').classList.remove('shows-detail');
+    }
+    openDriverInPlace = (name, extra, opener) => {
+        if (!opener.closest('#home-board-card') || !document.getElementById('home-board-detail')) return false;
+        showBoardDetail(name, extra);
+        return true;
+    };
+    function closeDriverDetail() {
+        const detail = document.getElementById('home-driver-detail');
+        if (!detail || detail.hidden) return;
+        detail.hidden = true;
+        detail.replaceChildren();
+        document.getElementById('home-drivers-card').classList.remove('shows-detail');
+        globe.spin();
+        showGlobeDriver(null);
+    }
+
     function showDrivers(on) {
         if (!driversButton) return;
         if (on) {
             showSettings(false);
             showHomeBoard(false);
         }
+        const was = driversButton.getAttribute('aria-pressed') === 'true';
         driversButton.setAttribute('aria-pressed', String(on));
         document.getElementById('home-drivers-card').hidden = !on;
         cover();
         if (on) {
-            getJSON('/api/drivers').then(data => renderDrivers(data.drivers || [])).catch(() => renderDrivers([]));
+            getJSON('/api/drivers').then(data => {
+                driverCountries = data.countries || {};
+                renderDrivers(data.drivers || []);
+                globe.setMarkers(driverPins(data.drivers || []), name => showDriverDetail(name));
+                globe.spin();
+                showGlobeDriver(null);
+            }).catch(() => renderDrivers([]));
+        } else if (was) {
+            // back to the tracks: their pins, and the track that was picked
+            closeDriverDetail();
+            globe.setMarkers(trackMarkers, id => chooseTrack(id));
+            chooseTrack(chosenTrack);
         }
     }
     driversButton?.addEventListener('click', () => showDrivers(driversButton.getAttribute('aria-pressed') !== 'true'));
+    document.querySelectorAll('.drivers-view .mini-option').forEach(option => option.addEventListener('click', () => {
+        driversView = option.dataset.view;
+        localStorage.setItem('driversView', driversView);
+        renderDrivers(driversShown);
+    }));
     settingsButton.addEventListener('click', () => showSettings(settingsButton.getAttribute('aria-pressed') !== 'true'));
     boardButton?.addEventListener('click', () => showHomeBoard(boardButton.getAttribute('aria-pressed') !== 'true'));
     document.querySelectorAll('.setting .mini-switch').forEach(group => {
@@ -2827,8 +3304,15 @@ function initializeSetupPage() {
         show();
     });
 
-    players.forEach(suggestName);
-    players.forEach(rollDriver);
+    // the saved players as they were left (a missing one is dealt, like a shuffle)
+    players.forEach((player, i) => saved[i] && showSaved(player, saved[i]));
+    players.filter(player => !player.saved).forEach(player => {
+        suggestName(player);
+        rollDriver(player);
+    });
+    // the names re-fit when the window changes or the fonts arrive
+    window.addEventListener('resize', () => players.forEach(fitPlayerName));
+    if (document.fonts) document.fonts.ready.then(() => players.forEach(player => { showName(player); showTeam(player); }));
 
     async function startRace() {
         players.forEach((player, i) => {
@@ -2843,7 +3327,9 @@ function initializeSetupPage() {
                 player2_name: nameOf(players[1]),
                 ...Object.fromEntries(players.flatMap((player, i) => [
                     [`player${i + 1}_number`, player.number], [`player${i + 1}_age`, player.age], [`player${i + 1}_flag`, player.flag],
-                    [`player${i + 1}_team`, teamOf(player)], [`player${i + 1}_picture`, PROFILE_IMAGES[player.imageIndex]]])),
+                    [`player${i + 1}_team`, teamOf(player)], [`player${i + 1}_picture`, PROFILE_IMAGES[player.imageIndex]],
+                    // a saved player's race goes on their record; a shuffled one's doesn't
+                    [`player${i + 1}_id`, player.saved ? player.id : null]])),
                 track: chosenTrack,
                 mode: chosenMode,
                 laps: sandboxLaps()            // only Sandbox goes by it
@@ -2868,6 +3354,9 @@ function initializeSetupPage() {
 
 function initializeHomePage() {
     raceMotion.synced = true;            // the cars drive only while laps are being run
+    const lookingBack = new URLSearchParams(window.location.search).has('review');     // from the finished screen
+    let viewing = null;              // the lap being looked back at with the arrows (its data.lap), or null for now
+    let shownData = null;            // what's on screen: the race now, or the lap being looked back at
     const title = document.getElementById('standings-title');
     const feed = document.getElementById('race-feed');
     const autoPlayButton = document.getElementById('autoplay-button');
@@ -2925,10 +3414,16 @@ function initializeHomePage() {
     // ---- Rendering ----
 
     function render(data) {
+        shownData = data;
         title.replaceChildren(`Lap ${Math.min(data.lap, data.lap_count)}`, el('span', 'status-of', `/${data.lap_count}`));
         renderStatus(data);
 
-        if (data.lap !== deltasForLap) {
+        // a lap looked back at brings the places its own lap gained and lost; the race now works them out
+        if (data.past) {
+            const moved = new Map(Object.entries(data.moved || {}).map(([number, places]) => [Number(number), places]));
+            fillStandings(data.cars, { ...timingContext(data.cars), fastest: data.fastest_lap, bestSectors: data.best_sectors, deltas: moved,
+                badges: lapBadges(data) });
+        } else if (data.lap !== deltasForLap) {
             deltas = new Map();
             data.cars.forEach((car, index) => {
                 if (lastPlaces.has(car.number)) {
@@ -2939,14 +3434,10 @@ function initializeHomePage() {
             deltasForLap = data.lap;
         }
 
-        // Badges for what happened to each car on the lap just run
-        const badges = new Map();
-        (data.events || []).filter(event => event.car !== null && event.lap === data.lap - 1
-            && ['pit', 'crash', 'penalty'].includes(event.kind)).forEach(event => {
-            badges.set(event.car, [...(badges.get(event.car) || []), event.kind]);
-        });
-
-        fillStandings(data.cars, { ...timingContext(data.cars), fastest: data.fastest_lap, bestSectors: data.best_sectors, deltas, badges });
+        if (!data.past) {
+            fillStandings(data.cars, { ...timingContext(data.cars), fastest: data.fastest_lap, bestSectors: data.best_sectors, deltas,
+                badges: lapBadges(data) });
+        }
         renderPlayerCards(data.cars);
         renderBattle(data.battles || []);
         renderReadouts(data);
@@ -2969,6 +3460,16 @@ function initializeHomePage() {
         }
     }
 
+    // Badges for what happened to each car on the lap just run
+    function lapBadges(data) {
+        const badges = new Map();
+        (data.events || []).filter(event => event.car !== null && event.lap === data.lap - 1
+            && ['pit', 'crash', 'penalty'].includes(event.kind)).forEach(event => {
+            badges.set(event.car, [...(badges.get(event.car) || []), event.kind]);
+        });
+        return badges;
+    }
+
     // ---- Status bar ----
     // Laps to go, when the race should finish (local time at the track, from the leader's
     // average lap), the air and the track temperature (the sun heats the track, cloud keeps
@@ -2984,8 +3485,11 @@ function initializeHomePage() {
     const short = count => count >= 1e6 ? `${(count / 1e6).toFixed(1)}M` : count >= 1e3 ? `${(count / 1e3).toFixed(count >= 1e5 ? 0 : 1)}K` : String(count);
     let feedCount = -1;
 
-    // the race clock now: the leader's time (the cars come sorted, leader first)
-    const raceClock = () => (raceData && raceData.cars && raceData.cars.length ? raceData.cars[0].total_race_time : 0);
+    // the race clock on screen: the leader's time (the cars come sorted, leader first)
+    const raceClock = () => {
+        const data = shownData || raceData;
+        return data && data.cars && data.cars.length ? data.cars[0].total_race_time : 0;
+    };
 
     function feedRow(item) {
         const row = el('li', `feed-item is-${item.kind}${item.reply_to ? ' is-reply' : ''}`);
@@ -5225,11 +5729,14 @@ function initializeHomePage() {
         try {
             const data = await getJSON('/api/race');
             raceData = data;
-            if (data.finished) {
+            if (data.finished && !lookingBack) {
                 stopAutoPlay();
                 window.location.href = '/end';
             } else {
+                viewing = null;              // anything that changes the race brings the page back to now
+                if (data.finished) showFinished();
                 render(data);
+                showViewing();
             }
         } catch (error) {
             console.error('Error fetching race data:', error);
@@ -5407,6 +5914,64 @@ function initializeHomePage() {
         };
     }
 
+    // ---- Looking back: the pit wall as the race ended, opened from the finished screen
+    // (/home?review). It stays on the last lap; the race's controls step aside for the way back. ----
+    function showFinished() {
+        if (document.body.classList.contains('is-looking-back')) return;
+        document.body.classList.add('is-looking-back');
+        stopAutoPlay();
+        document.querySelectorAll('.lap-controls > .btn:not(#results-button):not(.btn-ghost)').forEach(button => { button.hidden = true; });
+        const back = document.getElementById('results-button');
+        if (back) back.hidden = false;
+        document.querySelectorAll('#panel-play button, #panel-play input, #lapx10-button, #skip-button')
+            .forEach(control => { control.disabled = true; });
+
+    }
+    document.getElementById('results-button')?.addEventListener('click', () => { window.location.href = '/end'; });
+
+    // ---- Going back through the laps: ‹ and › step a lap at a time, from the grid to now. While
+    // an earlier lap is on screen the badge says Replay; › past the last one is the race now. ----
+    const prevButton = document.getElementById('nav-prev-button');
+    const nextButton = document.getElementById('nav-next-button');
+    function showViewing() {
+        const kept = raceData && raceData.laps_kept;
+        const shown = viewing ?? (raceData ? raceData.lap : 0);
+        prevButton.disabled = !kept || shown <= kept[0];
+        nextButton.disabled = viewing === null;
+        const live = document.querySelector('.map-card .live');
+        if (live) {
+            const word = viewing !== null ? 'Replay' : raceData && raceData.finished ? 'Final' : 'Live';
+            live.classList.toggle('is-final', word !== 'Live');
+            live.lastChild.textContent = word;
+        }
+    }
+    async function showLap(lap) {
+        const kept = raceData && raceData.laps_kept;
+        if (!kept || lap < kept[0]) return;
+        if (lap >= raceData.lap) {           // caught up: the race now
+            viewing = null;
+            render(raceData);
+            showViewing();
+            return;
+        }
+        try {
+            const data = await getJSON(`/api/race?lap=${lap}`);
+            if (data.error) return;
+            viewing = lap;
+            render(data);
+            showViewing();
+        } catch (error) {
+            console.error(`Couldn't show lap ${lap}:`, error);
+        }
+    }
+    prevButton.addEventListener('click', () => {
+        stopAutoPlay();                      // Auto Play would only bring it straight back
+        showLap((viewing ?? raceData.lap) - 1);
+    });
+    nextButton.addEventListener('click', () => {
+        if (viewing !== null) showLap(viewing + 1);
+    });
+
     // ---- Other controls ----
 
     function skipToFinalLap() {
@@ -5500,6 +6065,7 @@ function initializeEndPage() {
     ]);
 
     document.getElementById('reset-button-2').addEventListener('click', resetAndGoToSetup);
+    document.getElementById('pitwall-button')?.addEventListener('click', () => { window.location.href = '/home?review'; });
 
     // Players keep the picture they chose. AI drivers get pictures nobody else has, in
     // finishing order, so no two drivers on the podium share one by chance. (16 drivers and
@@ -5792,11 +6358,23 @@ function initializeEndPage() {
 
     // ---- Export: the results as a spreadsheet (CSV), or the race written up (Markdown) ----
     let raceForExport = null;
+    // a menu that opens over the button, like a pull-down button's on Apple's platforms
     const exportButton = document.getElementById('export-button');
-    const exportChoices = document.getElementById('export-choices');
-    exportButton.addEventListener('click', () => {
-        exportChoices.hidden = !exportChoices.hidden;
-        exportButton.setAttribute('aria-expanded', String(!exportChoices.hidden));
+    const exportMenu = document.getElementById('export-menu');
+    function showExportMenu(open) {
+        exportMenu.hidden = !open;
+        exportButton.setAttribute('aria-expanded', String(open));
+        if (open) exportMenu.querySelector('.export-item').focus({ preventScroll: true });
+    }
+    exportButton.addEventListener('click', () => exportMenu && showExportMenu(exportMenu.hidden));
+    document.addEventListener('click', event => {
+        if (exportMenu && !exportMenu.hidden && !event.target.closest('.export-wrap')) showExportMenu(false);
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && exportMenu && !exportMenu.hidden) {
+            showExportMenu(false);
+            exportButton.focus({ preventScroll: true });
+        }
     });
     function download(name, type, text) {
         const link = el('a');
@@ -5858,10 +6436,11 @@ function initializeEndPage() {
         ].join('\n');
         download(`${file}.md`, 'text/markdown;charset=utf-8', text);
     }
-    exportChoices.addEventListener('click', event => {
-        const option = event.target.closest('.mini-option');
-        if (option) {
-            exportRace(option.dataset.export);
+    exportMenu?.addEventListener('click', event => {
+        const item = event.target.closest('.export-item');
+        if (item) {
+            exportRace(item.dataset.export);
+            showExportMenu(false);
         }
     });
 

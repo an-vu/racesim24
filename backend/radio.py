@@ -1,5 +1,5 @@
 """ Team radio: what drivers (and your race engineers) say when things happen.
-Rated M for language, with nods to racing movies, games, and famous F1 radio moments. """
+Rated M for language, with nods to racing films and famous F1 radio moments. """
 
 import random
 from collections import Counter, deque
@@ -580,7 +580,7 @@ LINES = {
         ("funny", "To my cat: I know you don't care. I won anyway."),
         ("funny", "Goodnight, everybody! I'm here all season! Tip your mechanics!"),
         ("cocky", "I'm the final boss and none of you had the cheat codes."),
-        ("cocky", "Game over, man. Game over. For you. I'm on New Game Plus."),
+        ("cocky", "That's it, man. That's it. For you. I'm just getting started."),
         ("cocky", "Achievement unlocked: humiliate the entire grid."),
         ("cocky", "Speedrun complete. World record. Unverified, but trust me."),
         ("funny", "Buying a boat. Naming it Second Place so {rival} has something to look at."),
@@ -684,7 +684,7 @@ LINES = {
         ("funny", "You talking to me? You talking to ME? ...oh, box box. Okay."),
         ("funny", "I'll be back. After this pit stop."),
         ("funny", "Wake up, samurai. We have a race to win."),
-        ("funny", "Mission passed. Respect plus. ...wait, wrong game."),
+        ("funny", "Mission passed. Respect plus. ...wait, wrong channel."),
         ("funny", "Wasted. ...nope, still alive. Fuck yeah."),
         ("funny", "Ah shit, here we go again."),
         ("angry", "All we had to do was follow the damn racing line!"),
@@ -766,7 +766,7 @@ LINES = {
         ("funny", "Somebody in the crowd's holding a sign. Can't read it. Assuming it's about me."),
         ("calm", "Traffic ahead. Being patient."),
         ("angry", "Patience is gone. I've used all of it. There's none left."),
-        ("funny", "Fun game: count how many times {rival} misses the apex. I'm at forty."),
+        ("funny", "Fun fact: count how many times {rival} misses the apex. I'm at forty."),
         ("funny", "I'd like to file a complaint about the seat, the sun, and {rival}."),
         ("funny", "My mirrors are full of angry people. Love that for me."),
         ("cocky", "Tell the engineers the car's fine. It's the driver that's special."),

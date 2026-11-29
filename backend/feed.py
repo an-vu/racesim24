@@ -410,7 +410,6 @@ POSTERS = {
     "jackblack": ("Jack Black", "jackblack", "star"),
     "chalamet": ("Timothée Chalamet", "tchalamet", "star"),
     "ludacris": ("Ludacris", "Ludacris", "star"),
-    "kendrick": ("Kendrick Lamar", "kendricklamar", "star"),
     "tyler": ("Tyler, the Creator", "tylerthecreator", "star"),
     "eilish": ("Billie Eilish", "billieeilish", "star"),
     "sheeran": ("Ed Sheeran", "edsheeran", "star"),
@@ -418,7 +417,7 @@ POSTERS = {
     "martha": ("Martha Stewart", "MarthaStewart", "star"),
     "nike": ("Nike", "Nike", "brand"),
     "wendys": ("Wendy's", "Wendys", "brand"),
-    "duo": ("Duolingo", "duolingo", "brand"),
+    "pirelli": ("Pirelli", "pirellisport", "brand"),
     "ikea": ("IKEA", "IKEA", "brand"),
     "waffle": ("Waffle House", "WaffleHouse", "brand"),
     "wd40": ("WD-40", "WD40Brand", "brand"),
@@ -511,7 +510,6 @@ POSTS = {
         ("samuel", "I have had it with slow starts at this fast track. {leader}, you're on pole. Go get it."),
         ("sandler", "{temp} degrees in {city}. Wore the big shorts. Go get 'em, {p2}, you're doing great, buddy."),
         ("tyler", "{track} is beautiful under {sky}. Somebody let me paint a car. One car. Pastel."),
-        ("kendrick", "{leader} on pole at {track}. Sit down. Be humble. Then go win."),
         ("eilish", "at {track}. {Sky}. it's so loud. i love it. i think"),
         ("chalamet", "{track}. {time}. I've prepared for this for six months. I'm not in it. I just prepare."),
         ("hawk", "At {track}. Security checked my pass and said 'you look like Tony Hawk.' Should be fun."),
@@ -600,7 +598,7 @@ POSTS = {
         ("fan2", "that pass by {leader} cured my back pain"),
         ("vin", "{leader} out front. But it's a long race, and you never turn your back on family."),
         ("fan7", "I've done that exact move on {rival} in the sim. You're welcome, {leader}."),
-        ("duo", "{rival} lost the lead. You know what you haven't lost? Your streak. Yet."),
+        ("pirelli", "{rival} lost the lead. Whatever the radio says, it wasn't the tires."),
         ("bieber", "{leader} past {rival} for the lead on lap {lap}. Is it too late now to say sorry? Yes."),
         ("bieber", "New leader. {leader}. I called it. I have witnesses. They're my friends, but still."),
         ("bieber", "bro. {leader} just went around {rival} like nobody was there. Lap {lap}. Crazy."),
@@ -616,7 +614,6 @@ POSTS = {
         ("lebron", "{leader}!!! Lap {lap}! That's a grown-up move on {rival}."),
         ("brady", "{leader} leads on lap {lap}. Long way to go. I've seen bigger leads than {gap} seconds disappear. I caused some."),
         ("ludacris", "{rival} did not move. {leader} went around. Lap {lap}. Move, get out the way."),
-        ("kendrick", "{leader} took it on lap {lap}. {rival}, sit down."),
         ("weeknd", "{leader} out front. Blinding. I had to say it."),
         ("taylor", "{rival} and the lead: we are never ever getting back together. (It's lap {lap}. They might.)"),
         ("owen", "{leader} just passed {rival} for the lead. Wow."),
@@ -750,7 +747,7 @@ POSTS = {
         ("ramsay", "{driver} ran those tires until they were BURNT. Burnt! Where's the lamb sauce and where's the strategy?!"),
         ("fan4", "They told {driver} to pit. I told {driver} to pit. My dog told {driver} to pit."),
         ("fan7", "tire management is literally the first thing they teach you in the sim, {driver}"),
-        ("duo", "{driver} ignored the warning. We know how that ends."),
+        ("pirelli", "{driver} ignored the warning. The tires did try to tell you."),
         ("wendys", "{driver}'s tires are more cooked than anything at the other guys."),
         ("bieber", "{driver}... what do you mean? You had to pit, bro."),
         ("posty", "{driver} ran it till it broke. been there. not in a car. but been there"),
@@ -809,7 +806,6 @@ POSTS = {
         ("ludacris", "{driver} to {rival}: move. {rival} to {driver}: no."),
         ("lebron", "{driver} vs {rival}. This is what it's all about. Neither one backing down."),
         ("brady", "{driver} and {rival}. I love a rivalry. Somebody's going to be mad for ten years."),
-        ("kendrick", "{driver} and {rival}. One of them has to sit down. Neither will."),
         ("taylor", "{driver} and {rival} have bad blood now. I'd know."),
         ("samuel", "{driver} is all over {rival}. Somebody's about to make a decision."),
         ("owen", "{driver}. {rival}. Side by side. Wow wow wow."),
@@ -841,7 +837,6 @@ POSTS = {
         ("ferrell", "{driver} is first! Which means everyone else is last! That's the rule!"),
         ("owen", "{driver} is leading. Wow. Ka-chow."),
         ("sandler", "{driver}! Look at you! Leading! I'm so proud and I don't even know you!"),
-        ("kendrick", "{driver} out front. Be humble about it. Later. Not now."),
         ("travis", "{driver} P1. sicko mode"),
         ("mcconaughey", "{driver} out front. Somebody said it couldn't be done. {driver} wasn't listening. Alright."),
         ("arnold", "{driver} leads. Nobody believed. I believed. I always believe. It costs nothing."),
@@ -892,7 +887,7 @@ POSTS = {
         ("hawk", "Rain at {track}. I don't skate in the rain. These people race in it."),
         ("dolly", "It's coming down at {track}. Y'all be careful. Slick as a peeled onion out there."),
         ("sheeran", "Rain at {track}. Feels like home, honestly."),
-        ("lebron", "Rain at {track}. {grip} percent grip. Whole different game now."),
+        ("lebron", "Rain at {track}. {grip} percent grip. Whole different race now."),
         ("mcconaughey", "Rain at {track}. Track's {surface}. You don't fight the rain, man. You dance with it. At two hundred."),
         ("arnold", "Rain at {track}. Grip {grip} percent. It is only water. Stop whining and drive."),
     ],
@@ -1029,7 +1024,7 @@ POSTS = {
         ("ye", "I could design a better race car. I could design a better race."),
         ("beast", "Last driver to pit wins $1,000,000. I'm not in charge of this race. I should be."),
         ("fan6", "{leader} leading at {track} and my heart rate is 140. I am sitting down"),
-        ("duo", "{togo} laps to go. That's {togo} Spanish lessons. Just an idea."),
+        ("pirelli", "{togo} laps to go and not a cloud in sight. Perfect day to find out how long a set really lasts."),
         ("fan4", "Racing was better when I was young. It wasn't. But I say it every week."),
         ("netflix", "Are you still watching? Lap {lap} of {laps}."),
         ("posty", "{leader} is driving so good right now I'm getting it tattooed"),
@@ -1095,7 +1090,6 @@ POSTS = {
         ("arnold", "Lap {lap}. {leader} does not stop. {leader} does not feel pity. {leader} does feel tire wear."),
         ("ludacris", "{gap} seconds. {rival} wants {leader} to move. {leader} will not be moving."),
         ("tyler", "{track} at {temp} degrees. The colors on these cars. Somebody was brave. I respect it."),
-        ("kendrick", "Lap {lap}. {leader} leading. Quiet work."),
         ("eilish", "lap {lap}. {leader} is winning i think. everyone is yelling. it's kind of nice"),
         ("chalamet", "{leader}'s focus at lap {lap}. That's craft. That's the work."),
         ("hawk", "Lap {lap}. Woman behind me: 'Anyone ever tell you that you look like Tony Hawk?' Yes."),
@@ -1285,7 +1279,6 @@ POSTS = {
         ("ludacris", "{leader} wins. Everybody moved. Eventually."),
         ("weeknd", "{leader} takes {track}. Earned it."),
         ("rihanna", "{leader} wins {track}. Pour it up."),
-        ("kendrick", "{leader} wins. {laps} laps. Now be humble. Tomorrow."),
         ("tyler", "{leader} won. Great race. Trophy's ugly though. Let me fix the trophy."),
         ("eilish", "{leader} won!! i screamed. i don't scream"),
         ("chalamet", "{leader} wins at {track}. In pursuit of greatness. Got there today."),
@@ -1465,7 +1458,7 @@ LATE_POSTS = [
     ("drake", "{second}. You were right there. Hold on, we're going home."),
     ("nike", "{mover}. Started at the back. Didn't stay there."),
     ("wendys", "{winner} gets a Frosty. {second} gets a Frosty and a hug."),
-    ("duo", "{winner} practiced every day. Just saying."),
+    ("pirelli", "{winner} won it on our rubber. You're welcome."),
     ("ikea", "We're naming a shelf after {winner}. It will be called WINNÅR."),
     ("waffle", "{winner}'s crew just walked in. All fourteen of them. We're going to need more hashbrowns."),
     ("wd40", "Not a single squeak from {winner}'s car in {laps} laps. We'd like to think we helped."),
@@ -1505,7 +1498,6 @@ LATE_POSTS = [
     ("weeknd", "Drove home from {track} with the windows down. {winner}'s race is still in my head."),
     ("rihanna", "{winner}, congratulations. {third} on the podium too. Everybody ate."),
     ("tyler", "{track} was great. {winner} drove beautiful. I have notes on the podium hats."),
-    ("kendrick", "{winner}. {margin} seconds. Nothing more to say."),
     ("eilish", "that was my first race. {winner} won. i get it now. i totally get it"),
     ("chalamet", "{mover}, {gained} places gained. Nobody will remember it but me. I'll remember it."),
     ("hawk", "At the airport. Agent: 'Hawk... like the skateboarder?' Yes. 'Cool, I heard he was at {track} today.'"),
@@ -1538,7 +1530,7 @@ REPLIES = {
         ("fan5", "@{to} I said this an hour ago and got two likes"),
         ("rick", "@{to} they PAID you to say that. I can tell."),
         ("mom", "@{to} that's my son you're talking about and yes he is doing wonderfully, thank you"),
-        ("duo", "@{to} you have time to post this but not for your lesson?"),
+        ("pirelli", "@{to} love the confidence. Shame about the grip."),
         ("fan8", "@{to} oh I know you! I don't know anyone else here"),
         ("odds", "@{to} put your money where your post is. Lines are open."),
         ("fan6", "@{to} correct. no notes. first good celebrity take in history"),
@@ -1561,7 +1553,7 @@ REPLIES = {
         ("wendys", "@{to} cute. Stay in your lane. We'll stay in ours. Ours has fries."),
         ("fan1", "@{to} the intern cooked with this one"),
         ("fan7", "@{to} sponsor a sim racer. I'm available. I'm very available."),
-        ("duo", "@{to} we see you. We see everything."),
+        ("pirelli", "@{to} we've been making tires since 1872. Sit down."),
         ("fan5", "@{to} ratio"),
         ("fan8", "@{to} are brands allowed to talk like this"),
         ("lotf", "@{to} bring some of that to Lot F and we'll talk"),
@@ -1654,7 +1646,7 @@ ARGUE_LENGTH = (3, 5)         # comments in a fight: from, to
 # Who gets into fights: the regulars, some loud celebrities, and the brands with no fear
 ARGUERS = ["fan1", "fan2", "fan3", "fan4", "fan5", "fan6", "fan7", "fan8", "rick", "vern", "tires", "lotf", "mom",
            "marshal", "ye", "snoop", "ramsay", "statham", "samuel", "ludacris", "rogan", "steiner", "dalejr", "wendys",
-           "duo", "khaled", "ferrell", "jackblack"]
+           "pirelli", "khaled", "ferrell", "jackblack"]
 ARGUMENT = {
     # the first comment: that post is wrong
     "open": [
@@ -1742,13 +1734,186 @@ REPLY_CHANCE = 0.3        # a post draws a reply this often, and that reply anot
 # How likely each moment is to make the booth or the internet speak, most important first.
 # The booth says at most BOOTH_PER_LAP things a lap and the internet POSTS_PER_LAP.
 PRE_RACE = (3, 5)             # how many things the feed has to say before the start: from, to
+# The day and the world around the race, each said when it happens: the weather on its way
+# (race control's warning: {coming} in words, {mins} minutes away; {wasword} what's clearing),
+# the track's clock passing the golden hour, sunset, midnight and sunrise, and the time
+# elsewhere: {owl} a big city where it's the middle of the night ({owltime} there), and the
+# leader's hometown {home} at {hometime}, late at night or first thing in the morning.
+BOOTH_LINES.update({
+    "forecast_wet": [
+        ("lead", "Race control's warning: {coming} in about {mins} minutes here in {city}. That changes everything for the strategists."),
+        ("analyst", "When {coming} is {mins} minutes out, you don't pit now. You wait for the first drops and you make sure you're the first one in."),
+        ("pit", "Crews are pulling the wet tires out of the garages. They've seen the radar: {coming}, about {mins} minutes away."),
+        ("stats", "Humidity's up to {humid} percent and the wind's swung round to {wind} miles an hour. {Coming} due in about {mins} minutes."),
+        ("color", "{mins} minutes until {coming}. You can smell it, Murray. That's not a figure of speech. You can actually smell it."),
+        ("ramsay", "{Coming} in {mins} minutes and half these strategists are standing around like a raw risotto. MOVE."),
+        ("chuck", "They say {coming} in {mins} minutes. Where I'm from, we call that Tuesday."),
+    ],
+    "forecast": [
+        ("lead", "Race control says {coming} in about {mins} minutes. Nobody here has a plan for that. Nobody."),
+        ("analyst", "{Coming} in {mins} minutes. Whoever's leading when it arrives gets the clear view. Everyone behind is guessing."),
+        ("stats", "Forecast for {city}: {coming} within about {mins} minutes. It's {temp} degrees and {sky} right now. Enjoy it."),
+        ("pit", "The teams have seen the warning: {coming} in {mins} minutes. Lots of people staring at radar screens down here."),
+        ("snoop", "{Coming} in {mins} minutes? Man, {city} wildin' today."),
+    ],
+    "clearing": [
+        ("lead", "Good news from race control: the {wasword} moves on in about {mins} minutes. Then it's a proper race again."),
+        ("analyst", "Conditions improving in {mins} minutes. The brave ones go back to normal tires a lap early. The smart ones go a lap after them."),
+        ("stats", "The {wasword} is due to clear in about {mins} minutes. {temp} degrees now, humidity {humid} percent."),
+        ("color", "The {wasword} is leaving in {mins} minutes and I've never been happier to see weather leave."),
+    ],
+    "golden": [
+        ("lead", "Golden hour at {track}. It's {time} in {city}, the sun's low, and every car out there looks like a painting."),
+        ("color", "Look at that light, Murray. {time} in {city}, the sun's sitting right on the horizon. Gorgeous. The drivers can't see a thing, mind you."),
+        ("analyst", "Hardest light of the day. Sun low in your eyes, long shadows across the braking zones. You brake off memory now."),
+        ("snoop", "It's {time}, sun going down slow over {city}, cars all glowing. This the best part of the day, believe that."),
+    ],
+    "dusk": [
+        ("lead", "The sun's down over {city}. It's {time}, the floodlights are on, and we've still got {togo} laps to race."),
+        ("analyst", "Track's cooling now the sun's gone. Cooler air, cooler asphalt, more grip. Watch the lap times come down."),
+        ("pit", "Crews are swapping the drivers' tinted visors for clear ones. Sun's down, lights up, {togo} laps to go."),
+        ("stats", "Sunset at {track}: {time} local. It's {temp} degrees, with a low tonight around {low}."),
+        ("color", "The lights just came on and the whole place went WOOOO. {togo} laps under the lights. This is what it's about."),
+        ("shaq", "Lights on in {city}! Shaq loves it under the lights. Big stage. Big man. Big race."),
+    ],
+    "midnight": [
+        ("lead", "Midnight in {city}. Tomorrow has officially started and {leader} is still leading. {togo} laps to go."),
+        ("color", "It's midnight, Murray. MIDNIGHT. I've had three coffees and I'd race these guys for a sandwich."),
+        ("analyst", "Midnight's where races like this are won. Concentration slips. The ones who stay sharp now are on the podium in the morning."),
+        ("stats", "The clock's past midnight at {track}. {Sky}, {temp} degrees, {togo} laps to go."),
+    ],
+    "dawn": [
+        ("lead", "The sun's coming up over {city}. It's {time}, and after a whole night of racing {leader} is still out front."),
+        ("analyst", "Dawn is cruel. Your body thinks it's bedtime and the sun's right in your mirrors. {togo} laps of that."),
+        ("color", "Sunrise at {track}! These people have raced all night and the sky just went pink. I'm getting emotional."),
+        ("pit", "Breakfast in pit lane: crews eating standing up, eyes on the monitors. Sun's up, {togo} laps to go."),
+    ],
+    "world_clock": [
+        ("lead", "It's {time} here in {city} and {owltime} in {owl}. If you're watching from {owl}: thank you, and get some sleep."),
+        ("stats", "A note on the audience: it's {owltime} in {owl} right now, and we're told plenty of them are still up watching."),
+        ("color", "Shout out to everybody in {owl} watching at {owltime}! You're the real ones!"),
+        ("sas", "It's {owltime} in {owl}! You got WORK in the morning! But I understand. I UNDERSTAND. This is RACING!"),
+    ],
+    "home_late": [
+        ("lead", "It's {hometime} back in {home}, so {leader}'s hometown is either fast asleep or very, very awake."),
+        ("color", "{hometime} in {home}! Somebody in {home} just woke the whole house up because {leader} is leading!"),
+        ("pit", "{leader}'s crew tell me the family back in {home} are up watching. It's {hometime} there."),
+    ],
+    "home_early": [
+        ("lead", "Breakfast time in {home}: {hometime}, and {leader}'s leading at {track}. Good morning, {home}."),
+        ("color", "It's {hometime} in {home}. People are eating cereal and watching {leader} lead. What a way to start the day."),
+    ],
+})
+BOOTH_LINES["heat"] += [
+    ("analyst", "{humid} percent humidity and {temp} degrees. Inside the car it's well past a hundred. Drivers lose pounds of sweat in a race like this."),
+    ("stats", "Today's high is {high}. We're at {temp} now, and the track surface runs a lot hotter than the air."),
+]
+BOOTH_LINES["rain"] += [
+    ("stats", "Humidity's at {humid} percent and the wind's {wind} miles an hour. This rain isn't going anywhere fast."),
+    ("analyst", "In the wet you leave the dry line and drive round the outside of the corners. That's where the grip is when it rains."),
+]
+BOOTH_LINES["fog"] += [
+    ("analyst", "In fog like this you race the rear light of the car ahead. Lose that and you're guessing where the corner is."),
+]
+BOOTH_LINES["night"] += [
+    ("stats", "{time} in {city}. {Sky}, {temp} degrees, and a low tonight of {low}."),
+]
+
+POSTS.update({
+    "forecast_wet": [
+        ("wx", "FIRST ALERT: {coming} moving toward {city}, reaching {track} in about {mins} minutes. Wind {wind} mph. Stay weather aware, race fans."),
+        ("nws", "Radar update for {city}: {coming} expected within about {mins} minutes. Currently {temp}°F, humidity {humid}%."),
+        ("tires", "{mins} minutes to {coming}. If your team isn't warming the wets right now, they're guessing."),
+        ("lotf", "Lot F update: tarps are going up. {coming} in {mins} minutes. The grill stays lit. Non-negotiable."),
+        ("dogs", "Stand C is moving the condiments under cover. {Coming} in {mins} minutes. Hot dogs remain dry and available."),
+        ("fan5", "calling it now: whoever pits first when the {coming} hits wins this. remember I said it at {time}."),
+        ("rick", "Knee's been aching since breakfast. Told everybody. {Coming} in {mins} minutes and nobody listens to Uncle Rick."),
+        ("heli", "From up here you can see it: {coming} rolling in over {city}. About {mins} minutes out. Beautiful and terrifying."),
+        ("pirelli", "{Coming} in {mins} minutes. Our wet tires have been waiting for this all day."),
+        ("odds", "PitBet live: odds on {leader} just drifted. {Coming} due in {mins} minutes. Markets hate weather."),
+    ],
+    "forecast": [
+        ("wx", "WEATHER ALERT for {city}: {coming} expected in about {mins} minutes. It's {temp}°F and {sky} right now. Don't get comfortable."),
+        ("nws", "Advisory for the {city} area: {coming} within about {mins} minutes. Use caution."),
+        ("heli", "We can see it from up here: {coming} on the way, about {mins} minutes out. Get your photos of the track now."),
+        ("fan3", "race control says {coming} in {mins} minutes. strategists everywhere just put their heads in their hands"),
+        ("odds", "PitBet live: {coming} in {mins} minutes. We've suspended the bets on the weather. All of them."),
+        ("rick", "Said this morning something was coming. {Coming} in {mins} minutes. Nobody asked Uncle Rick."),
+    ],
+    "clearing": [
+        ("wx", "Good news, {city}: the {wasword} clears in about {mins} minutes. Better conditions for the rest of the race."),
+        ("tires", "{wasword} clears in {mins} minutes. The first one back on normal tires either wins this or ends up in the gravel."),
+        ("lotf", "Lot F hears the {wasword} is leaving in {mins} minutes. Chairs are coming back out."),
+        ("fan2", "{wasword} done in {mins} minutes?? pit lane about to be CHAOS"),
+    ],
+    "golden": [
+        ("heli", "Golden hour over {city}. From up here the whole track's lit orange. {leader} leading into the sun."),
+        ("dempsey", "{time} at {track}. The light right now is why people fall in love with this sport."),
+        ("fan6", "golden hour at {track} and I'm standing in it with a warm drink. peak life"),
+        ("nike", "The sun's going down at {track}. {leader} isn't."),
+        ("taylor", "{city} at golden hour, {leader} in the lead. Writing this one down."),
+    ],
+    "dusk": [
+        ("pa", "Ladies and gentlemen, the track lights are now on. Please mind the steps in the grandstands. {togo} laps to go!"),
+        ("radio", "{time} in {city}, the sun's down and the track's lit. Trackside 98.7, with you all the way to the flag."),
+        ("weeknd", "Sun's down at {track}. Now it's my time."),
+        ("fan4", "sun just went down. kids asked if the race is over. no. {togo} laps. we stay."),
+        ("lotf", "Lot F is switching to the night menu. Headlamps on, grill on, {leader} in front."),
+        ("wx", "Sunset in {city} at {time}. {Sky}, {temp}°F, falling toward {low}°F tonight."),
+    ],
+    "midnight": [
+        ("pa", "It is now midnight at {track}. Quiet hours in the campground have begun. They will be ignored."),
+        ("mom", "It's midnight. I'm not going to bed until this is over. {togo} laps. I've made tea."),
+        ("waffle", "It's midnight in {city}. We're open. You know we're open."),
+        ("dogs", "Midnight hot dogs at Stand C. Same hot dogs. Somehow they taste better now."),
+        ("fan8", "is it normal for a race to still be going at midnight or did something go wrong"),
+    ],
+    "dawn": [
+        ("heli", "First light over {city}. The track's steaming as it warms up. {leader} leading into the sunrise."),
+        ("waffle", "Good morning, {city}. Breakfast is ready. So is {leader}, apparently."),
+        ("rick", "Watched the sun come up over turn one. Haven't done that since 1987. Worth it."),
+        ("lotf", "Lot F has survived the night. Bacon's on. {togo} laps to go."),
+        ("dolly", "Sunrise at {track}. Working nine to five's got nothing on racing through the night. Bless 'em all."),
+    ],
+    "world_clock": [
+        ("fan7", "{owltime} in {owl} and I'm watching {track} instead of sleeping. no regrets"),
+        ("netflix", "It's {owltime} in {owl}. We know you're up. At least it's not another episode this time."),
+        ("ikea", "{owltime} in {owl}. If you're up watching {leader}, maybe it's the mattress. Just saying."),
+        ("redbull", "{owltime} in {owl}. You know what to do."),
+        ("timing", "Live audience check: it's {owltime} in {owl}. {leader} leads by {gap}s."),
+    ],
+    "home_late": [
+        ("mom", "It's {hometime} here in {home} and every light on the street is on. Go {leader}."),
+        ("news", "Back in {home}, where it's {hometime}, fans are up watching {leader} lead at {track}."),
+        ("fan1", "shoutout to {home} staying up till {hometime} for {leader}. respect"),
+    ],
+    "home_early": [
+        ("mom", "{hometime} in {home}. Coffee's on, {leader}'s leading. Best morning of the year."),
+        ("news", "Good morning, {home}! It's {hometime}, and {leader} is leading at {track}."),
+        ("waffle", "{hometime} in {home}. Waffles taste better when {leader}'s in front."),
+    ],
+})
+POSTS["heat"] += [
+    ("nws", "Heat advisory for {city}: {temp}°F with {humid}% humidity. Drink water. Yes, even the drivers."),
+    ("dogs", "Stand C is now selling frozen lemonade. It's {temp} degrees. You're welcome."),
+]
+POSTS["rain"] += [
+    ("wx", "Steady rain over {city} at {time}. {temp}°F, wind {wind} mph. The spray down the straights is going to be a problem."),
+]
+POSTS["night"] += [
+    ("radio", "It's {time} in {city}. {Sky}, {temp} degrees. You're listening to Trackside 98.7, live at {track}."),
+]
+
 FEED_CHANCE = {
     "pre": 1.0, "finish": 1.0, "start": 1.0, "crash": 0.9, "lead_change": 0.8, "safety_car": 0.9, "restart": 0.8,
-    "blunder": 0.9, "odd": 0.9, "arrival": 0.8, "player_lead": 0.8, "final": 0.7, "halfway": 0.9, "stage_end": 1.0,
+    "blunder": 0.9, "odd": 0.9, "arrival": 0.8, "forecast_wet": 0.9, "forecast": 0.9, "clearing": 0.8,
+    "player_lead": 0.8, "final": 0.7, "halfway": 0.9, "stage_end": 1.0,
+    "dusk": 0.9, "dawn": 0.9, "midnight": 0.9, "golden": 0.7,
     "profile": 0.07,
     "fastest_lap": 0.35, "big_gain": 0.25, "pit": 0.15, "battle": 0.12,
     "storm": 0.08, "snow": 0.08, "rain": 0.08, "fog": 0.08, "sand": 0.08, "heat": 0.08, "night": 0.05, "dry": 0.03,
     "fair": 0.2,
+    "home_late": 0.06, "home_early": 0.05, "world_clock": 0.04,
 }
 BOOTH_PER_LAP = 2
 POSTS_PER_LAP = 2

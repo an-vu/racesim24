@@ -2,7 +2,7 @@
 
 """ Module to run the flask api """
 
-import csv, os, random, re
+import copy, csv, os, random, re
 from datetime import datetime
 from flask import Flask, render_template, jsonify, redirect, request, send_from_directory, url_for
 from backend.car import COMPOUNDS, Car
@@ -11,10 +11,10 @@ from backend.race import Race, restart
 from backend.tracks import TRACKS, TRACK_BY_ID, TRACK_IDS, pick_race_day
 from backend.modes import (ENDURANCE_START, ENGINE_LAP, MODES, SANDBOX_CHOICES, SANDBOX_LAPS, lap_seconds, race_laps, rules,
                            setup_modes)
-from backend.drivers import (FICTIONAL, FICTION_CHANCE, HISTORY, PORTRAITS, PROFILES, REAL_NUMBERS, SCREEN, SCREEN_TIMELINE,
-                             flag_and_age, headline, profile_of)
-from backend import leaderboard
-from backend.names import F1_DRIVERS, FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, random_names, surname
+from backend.drivers import (FICTIONAL, FICTION_CHANCE, HISTORY, LEGEND_CHANCE, LEGENDS, PLACES, PORTRAITS, PROFILES, REAL_NUMBERS, SCREEN,
+                             SCREEN_TIMELINE, flag_and_age, headline, place_of, profile_of)
+from backend import leaderboard, ratings
+from backend.names import F1_DRIVERS, FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, TEAM_KINDS, TEAM_WORDS, random_names, random_team, surname
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 AI_CAR_INFO = os.path.join(BASE_DIR, "ai_car_info.csv")
@@ -23,6 +23,9 @@ FIELD_SIZE = 14          # AI cars in a race
 VERSION_FILE = os.path.join(BASE_DIR, "VERSION")
 PLAYER_CAR_NUMBERS = (2, 3)      # when the page doesn't say
 FLAG_EMOJI = re.compile("[\U0001F1E6-\U0001F1FF]{2}")     # a country's flag: two regional indicator letters
+PICTURE = re.compile(r"profile\d{1,2}\.png")                # one of RS24's own profile pictures
+PICTURES = sorted(name for name in os.listdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "frontend", "static", "images", "profiles"))
+                  if PICTURE.fullmatch(name))
 
 class RS24App(Flask):
     """Flask, letting browsers keep images and map data for a week instead of checking them on
@@ -121,14 +124,25 @@ def ai_field(mode, numbers=PLAYER_CAR_NUMBERS):
     grand_prix = read_field(F1_CAR_INFO, F1_DRIVERS)
     if mode == "nascar":
         return cup
+    # now and then a Formula 1 legend or two joins a Formula 1 or Sandbox field, first in the draw
+    legends = []
+    if LEGENDS and random.random() < LEGEND_CHANCE:
+        legends = [(name, legend["number"], *legend["ratings"])
+                   for name, legend in random.sample(list(LEGENDS.items()), min(len(LEGENDS), random.choice((1, 1, 2))))]
     if mode == "f1":
-        return grand_prix
+        field, taken = [], set(numbers)
+        for driver in legends + grand_prix:          # the back of the grid makes room for them
+            if driver[1] not in taken and len(field) < FIELD_SIZE:
+                field.append(driver)
+                taken.add(driver[1])
+        return field
     everyone = cup + grand_prix
     random.shuffle(everyone)
     # now and then, one or two drivers who never existed take the first places in the draw
     if random.random() < FICTION_CHANCE:
         guests = random.sample(list(FICTIONAL.items()), random.choice((1, 1, 2)))
         everyone = [(name, made_up["number"], *made_up["ratings"]) for name, made_up in guests] + everyone
+    everyone = legends + everyone
     field, taken = [], set(numbers)
     for driver in everyone:
         if driver[1] not in taken and len(field) < FIELD_SIZE:
@@ -137,19 +151,94 @@ def ai_field(mode, numbers=PLAYER_CAR_NUMBERS):
     return field
 
 
+def clean_card(raw):
+    """
+    A player's card as a page sent it, each thing checked: a name (24 letters at most), a
+    number 0 to 99 that no real driver has, a flag, an age 16 to 80, a team (28 letters at
+    most) and one of RS24's pictures. Anything that doesn't fit is None.
+    """
+    name, number, age, flag, team, picture = (raw.get(key) for key in leaderboard.PROFILE)
+    whole = lambda value: isinstance(value, int) and not isinstance(value, bool)
+    return {"name": name.strip()[:24] or None if isinstance(name, str) else None,
+            "number": number if whole(number) and 0 <= number <= 99 and number not in REAL_NUMBERS else None,
+            "flag": flag if isinstance(flag, str) and FLAG_EMOJI.fullmatch(flag) else None,
+            "age": age if whole(age) and 16 <= age <= 80 else None,
+            "team": team.strip()[:28] or None if isinstance(team, str) else None,
+            "picture": picture if isinstance(picture, str) and PICTURE.fullmatch(picture) else None}
+
+
+def flag_of(code):
+    """A country's flag from its two letters: "VN" is 🇻🇳."""
+    return "".join(chr(0x1F1E6 + ord(letter) - ord("A")) for letter in code)
+
+
+def make_player(player_id, kept):
+    """A new saved player, dealt like the shuffle button deals one: none of it the other player's."""
+    others = [line for other, line in kept.items() if other != player_id and other in leaderboard.PLAYER_IDS]
+    numbers = [n for n in range(100) if n not in REAL_NUMBERS and n not in {line.get("number") for line in others}]
+    pictures = [name for name in PICTURES if name not in {line.get("picture") for line in others}] or PICTURES
+    # not anyone else's name: the other player's, or an AI driver's
+    taken = {line.get("name") for line in others} | set(PROFILES) | set(FICTIONAL)
+    countries = [code for code in PLACES["countries"] if code != "XK"]       # Kosovo has no flag emoji
+    return {"name": random_names(1, taken=taken)[0], "number": random.choice(numbers), "age": random.randint(18, 45),
+            "flag": flag_of(random.choice(countries)), "team": random_team(), "picture": random.choice(pictures)}
+
+
+def default_players():
+    """The two saved players, {"p1": ..., "p2": ...}, made the first time they're asked for."""
+    return leaderboard.players(app.config.get("LEADERBOARD_PATH"), make_player)
+
+
+def save_player(player_id, card):
+    """
+    Saves a player's card (what's in it that fits: see clean_card). A name or a number the
+    other player has, or a name an AI driver has, isn't taken. Returns the player as saved.
+    """
+    other = next((line for other_id, line in default_players().items() if other_id != player_id), {})
+    card = {key: value for key, value in card.items() if value is not None}
+    if card.get("name") in {other.get("name")} | set(PROFILES) | set(FICTIONAL):
+        card.pop("name")
+    if card.get("number") == other.get("number"):
+        card.pop("number")
+    return leaderboard.update_player(player_id, card, app.config.get("LEADERBOARD_PATH"))
+
+
+def player_view(player_id, line):
+    """A saved player for the setup page: their card, their id and how many races they've run."""
+    return {"id": player_id, **{key: line.get(key) for key in leaderboard.PROFILE}, "home": line.get("home"), "races": line.get("races", 0)}
+
+
+@app.route('/api/players', methods=['GET'])
+def saved_players():
+    """The two saved players the setup page starts with."""
+    return jsonify({"players": [player_view(player_id, line) for player_id, line in default_players().items()]})
+
+
+@app.route('/api/players/<player_id>', methods=['POST'])
+def change_player(player_id):
+    """
+    Saves what was changed on a saved player's card (any of name, number, age, flag, team,
+    picture). What doesn't fit, or is the other player's, is left as it was; the answer is the
+    player as saved, so the page can put it back.
+    """
+    if player_id not in leaderboard.PLAYER_IDS:
+        return jsonify({"error": f"No player {player_id}"}), 404
+    card = clean_card(request.get_json(silent=True) or {})
+    return jsonify({"player": player_view(player_id, save_player(player_id, card))})
+
+
+# Every AI driver's (base lap, passing, defending), as the races use them: the Cup and Formula 1
+# drivers' from their files, the film drivers' made up
+RATED = {name: tuple(numbers) for name, _, *numbers in read_field(AI_CAR_INFO, REAL_DRIVERS) + read_field(F1_CAR_INFO, F1_DRIVERS)}
+RATED.update({name: tuple(film["ratings"]) for name, film in FICTIONAL.items()})
+RATED.update({name: tuple(legend["ratings"]) for name, legend in LEGENDS.items()})
+
+
 @app.route('/initialize_race', methods=['POST'])
 def initialize_race():
     """ Function to start a fresh race by adding AI cars and player cars """
 
     data = request.get_json(silent=True) or {}
-    player1_name = (data.get("player1_name") or "").strip()
-    player2_name = (data.get("player2_name") or "").strip()
-
-    # A blank name gets a made-up one, mixed from racing legends
-    if not player1_name:
-        player1_name = random_names(1, taken={player2_name})[0]
-    if not player2_name:
-        player2_name = random_names(1, taken={player1_name})[0]
 
     # The track the players picked, or None for a random one
     track_id = data.get("track") or None
@@ -178,37 +267,47 @@ def initialize_race():
         # six hours from the afternoon, so the race ends after dark
         race.track["start_time"] = random.randrange(ENDURANCE_START[0], ENDURANCE_START[1] + 1, 15)
 
-    # Each player's car number, flag and age, as picked on the setup page. A number has to be
-    # free: two digits at most, not a real driver's, and not the other player's. Anything
-    # missing or taken falls back (the numbers to 2 and 3, as they always were).
-    numbers, flags, ages, teams, pictures = [], [], [], [], []
+    # Each player's card, as set up on the setup page: name, number, flag, age, team and picture.
+    # A blank name gets a made-up one, mixed from racing legends. A number has to be free: two digits at most, not a real driver's, and not the other
+    # player's. Anything missing or taken falls back (the numbers to 2 and 3, as they always
+    # were). A player sent with an id is one of the two saved players: their card is kept as
+    # raced, and the race goes on their record.
+    numbers, cards, ids = [], [], []
+    saved = default_players() if any(data.get(f"player{slot}_id") for slot in (1, 2)) else {}
     for slot, fallback in enumerate(PLAYER_CAR_NUMBERS, start=1):
-        number = data.get(f"player{slot}_number")
-        free = isinstance(number, int) and not isinstance(number, bool) and 0 <= number <= 99 \
-            and number not in REAL_NUMBERS and number not in numbers
-        if not free:
+        card = clean_card({key: data.get(f"player{slot}_{key}") for key in leaderboard.PROFILE})
+        player_id = data.get(f"player{slot}_id")
+        player_id = player_id if player_id in saved and player_id not in ids else None
+        if player_id:
+            # what wasn't sent (or didn't fit) is what the saved player has
+            card = {**clean_card(saved[player_id]), **{key: value for key, value in card.items() if value is not None}}
+        number = card["number"]
+        if number is None or number in numbers:
             number = fallback if fallback not in numbers else next(n for n in range(2, 100) if n not in REAL_NUMBERS and n not in numbers)
         numbers.append(number)
-        flag = data.get(f"player{slot}_flag")
-        flags.append(flag if isinstance(flag, str) and FLAG_EMOJI.fullmatch(flag) else None)
-        age = data.get(f"player{slot}_age")
-        ages.append(age if isinstance(age, int) and not isinstance(age, bool) and 16 <= age <= 80 else None)
-        team = data.get(f"player{slot}_team")
-        teams.append(team.strip()[:28] if isinstance(team, str) and team.strip() else None)
-        picture = data.get(f"player{slot}_picture")
-        pictures.append(picture if isinstance(picture, str) and re.fullmatch(r"profile\d{1,2}\.png", picture) else None)
+        cards.append(card)
+        ids.append(player_id)
+    names = [card["name"] for card in cards]
+    for index, name in enumerate(names):
+        if not name:
+            names[index] = random_names(1, taken={other for other in names if other})[0]
 
     cars = []
     for name, number, lap_time, passing, defending in ai_field(mode, numbers):
         ai_car = AI(name, number, lap_time + random.randint(1, 30) / 1000, passing, defending, race, 3)
         ai_car.flag, ai_car.age = flag_and_age(name)
+        ai_car.home = place_of(name, ai_car.flag)          # where they're from, for the feed's clock back home
         cars.append(ai_car)
 
     # Create Car instances based on input
-    player_car_1 = Car(player1_name, numbers[0], 30.5, 22.45, -10.65, race, 1)
-    player_car_2 = Car(player2_name, numbers[1], 30.5, 22.45, -10.65, race, 2)
-    for car, flag, age, team, picture in zip((player_car_1, player_car_2), flags, ages, teams, pictures):
-        car.flag, car.age, car.team, car.picture = flag, age, team, picture
+    player_car_1 = Car(names[0], numbers[0], *ratings.PLAYER, race, 1)
+    player_car_2 = Car(names[1], numbers[1], *ratings.PLAYER, race, 2)
+    for car, card, player_id in zip((player_car_1, player_car_2), cards, ids):
+        car.flag, car.age, car.team, car.picture, car.player_id = card["flag"], card["age"], card["team"], card["picture"], player_id
+        kept = saved.get(player_id) or {}
+        car.home = kept.get("home") if player_id and kept.get("flag") == card["flag"] else None
+        if player_id:
+            save_player(player_id, {**card, "name": car.name, "number": car.number})
     cars.append(player_car_1)
     cars.append(player_car_2)
 
@@ -221,13 +320,45 @@ def initialize_race():
     weather = race.track["weather"]
     if weather["extreme"]:
         race.log_event(race.lap, f"{weather['condition']} warning: track {weather['surface'].lower()}", "weather")
+    snapshot()                       # the grid, before a lap is run
 
     return jsonify({"status": "success"}), 200
 
 # API route to get the current race state using the actual race object
 @app.route('/api/race', methods=['GET'])
 def get_race_state():
-    """Return the current state of the race using the actual race object."""
+    """
+    The race as it stands. ?lap=n: as it stood at lap n instead (a snapshot kept after each
+    lap, with the radio and the feed as they were then), for going back through the laps.
+    Both say which laps there are to go back to ("laps_kept": [first, last]).
+    """
+    kept = [min(race.snapshots), max(race.snapshots)] if race.snapshots else None
+    lap = request.args.get("lap")
+    if lap is None:
+        return jsonify({**race_state(), "laps_kept": kept})
+    try:
+        past = race.snapshots[int(lap)]
+    except (ValueError, KeyError):
+        return jsonify({"error": f"No lap {lap} to show"}), 404
+    return jsonify({**past["state"], "events": race.events[:past["events"]], "feed": race.feed[:past["feed"]],
+                    "aftermath": [], "awards": [], "past": True, "laps_kept": kept})
+
+
+def snapshot():
+    """Keeps the race as it stands now, for going back to it later (see get_race_state)."""
+    state = race_state()
+    for key in ("events", "feed", "aftermath", "awards"):
+        state.pop(key)
+    # places gained or lost on the lap just run, from the trace (the page works these out live)
+    places = lambda entry: {number: rank for rank, number in enumerate(sorted(entry["gaps"], key=entry["gaps"].get), start=1)}
+    if len(race.trace) > 1:
+        before, now = places(race.trace[-2]), places(race.trace[-1])
+        state["moved"] = {number: before[number] - now[number] for number in now if number in before}
+    race.snapshots[race.lap] = {"state": copy.deepcopy(state), "events": len(race.events), "feed": len(race.feed)}
+
+
+def race_state():
+    """Everything the pit wall shows of the race as it stands."""
     grid = race.grid()
     real = race.real                 # the engine's seconds as real ones at this track
     timed = lambda value: None if value is None else real(value)
@@ -273,7 +404,7 @@ def get_race_state():
     cars_data = sorted(cars_data, key=lambda car: car["total_race_time"])
     player_cars_data = sorted(cars_data, key=lambda car: car["ai_or_player"])
 
-    return jsonify({
+    return {
         "lap": race.lap,
         "lap_count": race.lap_count,
         "mode": race.mode,
@@ -304,7 +435,7 @@ def get_race_state():
         "lead_changes": race.lead_changes,
         "cars": cars_data,
         "player_cars_data": player_cars_data
-    })
+    }
 
 def record_result():
     """Adds the race to the leaderboard, once, when it has finished: each real driver's finishing place."""
@@ -312,7 +443,8 @@ def record_result():
         return
     race.recorded = True
     order = sorted(race.cars, key=lambda car: car.total_race_time)
-    series = lambda name: (profile_of(name) or {}).get("series") or (FICTIONAL.get(name) or {}).get("from")
+    series = lambda name: (profile_of(name) or {}).get("series") or (FICTIONAL.get(name) or {}).get("from") \
+        or ("Formula 1" if name in LEGENDS else None)
     grid = race.grid()
     fastest = (race.fastest_lap or {}).get("number")
     figures = lambda car, place: {"led": race.laps_led.get(car.number, 0), "fastest": car.number == fastest,
@@ -321,17 +453,18 @@ def record_result():
                "field": len(order), "date": datetime.now().isoformat(timespec="minutes")}
     leaderboard.record([(car.name, series(car.name), figures(car, place)) if series(car.name) else None
                         for place, car in enumerate(order, start=1)], app.config.get("LEADERBOARD_PATH"), details)
-    # the players have a record of their own, by name, for their cards
-    leaderboard.record_players([(place, car.name, {**figures(car, place), "number": car.number, "flag": getattr(car, "flag", None),
-                                                   "age": getattr(car, "age", None), "team": getattr(car, "team", None),
-                                                   "picture": getattr(car, "picture", None)})
-                                for place, car in enumerate(order, start=1) if not isinstance(car, AI)],
+    # the two saved players have a record of their own, for their cards (a shuffled one, raced
+    # once, doesn't: they'd fill it with names nobody uses again)
+    leaderboard.record_players([(place, car.player_id, {**figures(car, place), "name": car.name, "number": car.number,
+                                                        "flag": getattr(car, "flag", None), "age": getattr(car, "age", None),
+                                                        "team": getattr(car, "team", None), "picture": getattr(car, "picture", None)})
+                                for place, car in enumerate(order, start=1) if getattr(car, "player_id", None)],
                                app.config.get("LEADERBOARD_PATH"), details)
 
 
 def team_of(car):
     """Who a car races for: a real driver's team, a film driver's, or the one a player picked (None if not)."""
-    profile = profile_of(car.name) or FICTIONAL.get(car.name) or {}
+    profile = profile_of(car.name) or FICTIONAL.get(car.name) or LEGENDS.get(car.name) or {}
     return profile.get("team") or getattr(car, "team", None)
 
 
@@ -351,30 +484,64 @@ def season_rows(profile):
     return [list(row) for row in keys]
 
 
+def screen_rows(name):
+    """
+    A film driver's career on screen as (label, value) rows: four figures from their timeline
+    (how many films, the wins they had on screen, the first film and the latest), then what
+    the films show of them. None for anyone not from a film.
+    """
+    timeline = SCREEN_TIMELINE.get(name)
+    if not timeline:
+        return None
+    films = {text.split(" · ")[0] for _, _, _, text in timeline}
+    figures = [("Films", len(films)), ("Wins on screen", sum(kind == "win" for _, kind, _, _ in timeline)),
+               ("First film", min(year for year, *_ in timeline)), ("Latest film", max(year for year, *_ in timeline))]
+    return [[label, str(value)] for label, value in figures] + [list(row) for row in SCREEN.get(name, [])]
+
+
+def legend_rows(legend):
+    """A legend's whole Formula 1 career as (label, value) rows for their card."""
+    count = lambda value: f"{value:,}" if isinstance(value, int) else f"{value:g}"
+    years = ", ".join(str(year) for year in legend.get("title_years", []))
+    rows = [("World titles", count(legend["titles"])), ("Wins", count(legend["wins"])), ("Poles", count(legend["poles"])),
+            ("Podiums", count(legend["podiums"])), ("Starts", count(legend["starts"])), ("Points", count(legend["points"])),
+            ("Fastest laps", count(legend["fastest_laps"])), ("Average finish", count(legend["avg_finish"]))]
+    if years:
+        rows.append(("Title years", years))
+    return [list(row) for row in rows]
+
+
 @app.route('/api/driver', methods=['GET'])
 def driver_card():
     """
     Everything on someone's driver card: who they are (number, flag, country, age, team), a
     portrait with its credit, and two records kept apart: the real one (a real driver's 2024
-    season, or what a film driver did on screen) and their record in this game. A player has
-    only the game's. ?name= says whose; for a player, number, flag, age and team can be sent
+    season, or what a film driver did on screen) and their record in RS24. A player has
+    only the RS24 one. ?name= says whose; for a player, number, flag, age and team can be sent
     too (the setup page's, before the race), and win over what was kept.
     """
     name = (request.args.get("name") or "").strip()
     if not name:
         return jsonify({"error": "A name is required"}), 400
-    profile, film = profile_of(name), FICTIONAL.get(name)
+    profile, film, legend = profile_of(name), FICTIONAL.get(name), LEGENDS.get(name)
     car = next((car for car in race.cars if car.name == name), None)
     career = leaderboard.career(name, app.config.get("LEADERBOARD_PATH"))
-    kept = (leaderboard.load(app.config.get("LEADERBOARD_PATH")).get("players") or {}).get(name, {})
+    kept = leaderboard.player_named(name, leaderboard.load(app.config.get("LEADERBOARD_PATH")))[1] or {}
     flag, age = flag_and_age(name)
-    card = {"name": name, "kind": "real" if profile else "film" if film else "player", "flag": flag, "age": age,
-            "number": (profile or film or {}).get("number"), "country": (profile or film or {}).get("country"),
-            "team": (profile or film or {}).get("team"), "hometown": (profile or film or {}).get("hometown"),
-            "series": profile["series"] if profile else film["from"] if film else None,
-            "season": season_rows(profile) if profile else None, "season_year": profile["season"] if profile else None,
-            "screen": [list(row) for row in SCREEN.get(name, [])] or None, "career": career, "portrait": None}
-    if not profile and not film:
+    known = profile or film or legend or {}
+    card = {"name": name, "kind": "real" if profile else "legend" if legend else "film" if film else "player", "flag": flag,
+            "age": age, "number": known.get("number"), "country": known.get("country"), "team": known.get("team"),
+            "hometown": known.get("hometown") or known.get("birthplace"),
+            # a real driver's series (a legend's is Formula 1); the film drivers and the players are
+            # RS24's own (their stats and records are made here), the film they come from kept apart
+            "series": profile["series"] if profile else "Formula 1" if legend else "RS24", "film": film["from"] if film else None,
+            "season": season_rows(profile) if profile else legend_rows(legend) if legend else None,
+            "season_year": profile["season"] if profile else None,
+            # a legend's whole career: the seasons it spans, and when they were born (and died)
+            "seasons": legend["seasons"] if legend else None, "born": legend["born"] if legend else None,
+            "died": legend.get("died") if legend else None,
+            "screen": screen_rows(name), "career": career, "portrait": None}
+    if not profile and not film and not legend:
         # a player: what the race has, else what was kept, else nothing; what the page sends wins
         for key in ("number", "flag", "age", "team", "picture"):
             card[key] = getattr(car, key, None) if car is not None else kept.get(key)
@@ -386,9 +553,16 @@ def driver_card():
                 except ValueError:
                     pass
     card["portrait"] = portrait_of(name)
+    # the numbers the race runs them with, and what they're worth
+    card["ratings"] = ratings.card(RATED[name], RATED) if name in RATED else ratings.card(ratings.PLAYER, RATED, player=True)
+    # where they're from, for the globe: a saved player's hometown while they keep its country
+    card["home"] = kept["home"] if not profile and not film and kept.get("home") and kept.get("flag") == card["flag"] \
+        else place_of(name, card["flag"])
     # the real side's activity: a real driver's career, or a film driver's films
     if profile:
         card["activity"] = HISTORY.get(name, [])
+    elif legend:
+        card["activity"] = legend.get("history", [])
     elif film:
         card["activity"] = [{"date": f"{year}-01-01", "kind": kind, "title": title, "text": text, "year_only": True}
                             for year, kind, title, text in reversed(SCREEN_TIMELINE.get(name, []))]
@@ -444,23 +618,30 @@ def portrait_of(name):
 @app.route('/api/drivers', methods=['GET'])
 def drivers_list():
     """
-    Everyone with a card, for the home screen's Drivers tab: the players who have raced (by
-    name), the Formula 1 and Cup drivers, and the drivers from the films. Each with what a
-    small card shows: number, flag, team, series and portrait, and races run in RS24.
+    Everyone with a card, for the home screen's Drivers tab: the two players, the Formula 1
+    and Cup drivers, and the drivers from the films. Each with what a small card shows: number,
+    flag, team, series and portrait, and races run in RS24.
     """
     path = app.config.get("LEADERBOARD_PATH")
+    players = default_players()
     board = leaderboard.load(path)
-    races = lambda name: (board["drivers"].get(name) or board.get("players", {}).get(name) or {}).get("races", 0)
+    races = lambda name: (board["drivers"].get(name) or leaderboard.player_named(name, board)[1] or {}).get("races", 0)
     entry = lambda name, details, group: {"name": name, "number": details.get("number"), "team": details.get("team"),
                                           "flag": flag_and_age(name)[0] or details.get("flag"), "group": group,
-                                          "portrait": portrait_of(name), "picture": details.get("picture"), "races": races(name)}
-    players = sorted(board.get("players", {}).items(), key=lambda item: -item[1].get("races", 0))
-    groups = [entry(name, line, "players") for name, line in players]
+                                          "age": flag_and_age(name)[1] or details.get("age"), "country": details.get("country"),
+                                          "portrait": portrait_of(name), "picture": details.get("picture"), "races": races(name),
+                                          "home": details.get("home") or place_of(name, flag_and_age(name)[0] or details.get("flag"))}
+    groups = [{**entry(line["name"], line, "players"), "id": player_id} for player_id, line in players.items()]
     for series, group in (("Formula 1", "f1"), ("NASCAR Cup Series", "cup")):
         drivers = [(name, profile) for name, profile in PROFILES.items() if profile["series"] == series]
         groups += [entry(name, profile, group) for name, profile in sorted(drivers, key=lambda item: item[1]["rank"])]
     groups += [entry(name, film, "film") for name, film in FICTIONAL.items()]
-    return jsonify({"drivers": groups})
+    # the legends are Formula 1 drivers like the rest, after the 2024 grid: most titles first
+    legends = [entry(name, legend, "f1") for name, legend in sorted(LEGENDS.items(), key=lambda item: (-item[1]["titles"], -item[1]["wins"]))]
+    last_f1 = max((index for index, driver in enumerate(groups) if driver["group"] == "f1"), default=len(groups) - 1)
+    groups[last_f1 + 1:last_f1 + 1] = legends
+    # the middle of every country, for the players being set up (by their flag)
+    return jsonify({"drivers": groups, "countries": PLACES["countries"]})
 
 
 @app.route('/api/race/reaction', methods=['POST'])
@@ -525,6 +706,7 @@ def advance_lap():
         while laps_run < laps and not race.is_finished():
             race.next_lap()  # This will trigger all cars to advance their race time
             laps_run += 1
+            snapshot()
         record_result()
         return jsonify({
             "message": "Lap advanced" if laps_run else "Race is already finished",
@@ -654,8 +836,10 @@ def setup():
     """
     Function to bring user to setup.html when navigating to the root directory webpage
     """
+    players = [player_view(player_id, line) for player_id, line in default_players().items()]
     return render_template('setup.html', tracks=TRACKS, first_names=FIRST_NAMES, last_names=LAST_NAMES,
-                           modes=setup_modes(TRACKS), real_numbers=sorted(REAL_NUMBERS),
+                           modes=setup_modes(TRACKS), real_numbers=sorted(REAL_NUMBERS), players=players,
+                           teams={"words": TEAM_WORDS, "kinds": TEAM_KINDS},
                            sandbox_laps=SANDBOX_LAPS, sandbox_choices=SANDBOX_CHOICES)
 
 @app.route('/home')

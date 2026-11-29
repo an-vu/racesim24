@@ -3,6 +3,8 @@
 import math
 import random
 from collections import Counter
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from backend.car import FORCED_PIT_PENALTY, FUEL_PER_LAP, PIT_STOP_TIME, SC_PIT_TIME
 from backend.modes import STAGE_CAUTION_LAPS, STAGE_POINTS
 from backend.car_ai import AI
@@ -18,6 +20,47 @@ from backend.radio import (CHANCE, TRACK_LINES, WEATHER_TALK, WEATHER_WORDS, mes
 from backend import weather as weather_rules
 from backend.tracks import TRACKS
 from backend.weather import CALM, EFFECTS, WARNING_LAPS
+
+
+# The weather the forecast can bring: the wet kind (the teams reach for rain tires), and the calm
+# kind, which clears whatever was there; and what's clearing, in a word
+WET = {"Rain", "Downpour", "Thunderstorm", "Typhoon", "Hail"}
+CALM_SKIES = {"Sunny", "Partly Cloudy", "Cloudy"}
+CLEARING_WORDS = {"Rain": "rain", "Downpour": "rain", "Thunderstorm": "storm", "Typhoon": "typhoon", "Hail": "hail",
+                  "Snow": "snow", "Blizzard": "blizzard", "Fog": "fog", "Sandstorm": "sandstorm", "Heatwave": "heat"}
+# The day's moments the feed marks as the track's clock passes them (hours, local time)
+DAY_MARKS = ((18.5, "golden"), (19.75, "dusk"), (0.0, "midnight"), (6.0, "dawn"))
+# Big cities the feed checks the time in, for whoever's watching at a silly hour
+WORLD = (("New York", "America/New_York"), ("Los Angeles", "America/Los_Angeles"), ("London", "Europe/London"),
+         ("Paris", "Europe/Paris"), ("Dubai", "Asia/Dubai"), ("Tokyo", "Asia/Tokyo"), ("Sydney", "Australia/Sydney"),
+         ("São Paulo", "America/Sao_Paulo"), ("Ho Chi Minh City", "Asia/Ho_Chi_Minh"))
+# A country's time zone, for the drivers' hometowns (the United States, Canada and Australia go by longitude)
+COUNTRY_ZONES = {"NL": "Europe/Amsterdam", "GB": "Europe/London", "MC": "Europe/Monaco", "ES": "Europe/Madrid",
+                 "MX": "America/Mexico_City", "DE": "Europe/Berlin", "JP": "Asia/Tokyo", "FR": "Europe/Paris",
+                 "KR": "Asia/Seoul", "VN": "Asia/Ho_Chi_Minh", "IT": "Europe/Rome", "BE": "Europe/Brussels",
+                 "BR": "America/Sao_Paulo", "TH": "Asia/Bangkok", "FI": "Europe/Helsinki", "DK": "Europe/Copenhagen",
+                 "CN": "Asia/Shanghai", "NZ": "Pacific/Auckland", "AR": "America/Argentina/Buenos_Aires"}
+
+
+def clock_words(moment):
+    """A time as the feed says it: "3:14 am"."""
+    return f"{(moment.hour % 12) or 12}:{moment.minute:02d} {'am' if moment.hour < 12 else 'pm'}"
+
+
+def home_zone(home, flag):
+    """The time zone of a driver's hometown ({place, coords}) in their country (by flag); None if unknown."""
+    if not flag or len(flag) != 2:
+        return None
+    code = "".join(chr(ord(letter) - 0x1F1E6 + 65) for letter in flag)
+    lon = (home or {}).get("coords", [0, None])[1]
+    if code == "US" and lon is not None:
+        return ("America/New_York" if lon > -86.5 else "America/Chicago" if lon > -101 else
+                "America/Denver" if lon > -114 else "America/Los_Angeles")
+    if code == "CA" and lon is not None:
+        return "America/Toronto" if lon > -90 else "America/Winnipeg" if lon > -102 else "America/Edmonton" if lon > -120 else "America/Vancouver"
+    if code == "AU" and lon is not None:
+        return "Australia/Perth" if lon < 129 else "Australia/Adelaide" if lon < 141 else "Australia/Melbourne"
+    return COUNTRY_ZONES.get(code)
 
 CRASH_CHANCE_IN_1000 = 20  # rolls of 0-20 out of 0-1000: about 2% per lap, 5 or 6 crashes a race
 # A crash brings out the safety car for a few laps. Behind it the field closes up: every lap
@@ -113,6 +156,7 @@ class Race:
         self.odd_seen = set() # the odd events (radio_team.ODD_EVENTS) that have happened this race
         self.winner_quote = None # what the winner said crossing the line, for the podium
         self.trace = [] # every car's gap to the leader after each lap, for the race trace chart
+        self.snapshots = {} # the race as it stood at each lap, for going back through them (kept by routes)
         self.best_sectors = [None, None, None] # the race's best time in each sector: time and car
         self.safety_car = 0 # laps the safety car is still out for
         self.under_review = [] # incidents race control is looking at: (lap to answer, cars)
@@ -484,6 +528,66 @@ class Race:
         gaps = self.trace[0]["gaps"]
         return {number: place + 1 for place, number in enumerate(sorted(gaps, key=gaps.get))}
 
+    def local_time(self, seconds=0):
+        """
+        The time at the track (today's date, in the track's own time zone) so many engine
+        seconds into the race; None for a track without a zone.
+        """
+        track = self.track or {}
+        try:
+            zone = ZoneInfo(track["zone"])
+        except (KeyError, ValueError, OSError):
+            return None
+        midnight = datetime.now(zone).replace(hour=0, minute=0, second=0, microsecond=0)
+        return midnight + timedelta(minutes=track.get("start_time", 14 * 60), seconds=self.real(seconds))
+
+    def clock_moments(self, before, after, sky):
+        """
+        The moments of the day the track's clock passed on the lap just run, each said once:
+        the golden hour on a sunny evening, sunset, midnight and sunrise (DAY_MARKS).
+
+        Args:
+            before, after (float): The leader's engine seconds before and after the lap.
+            sky (str): The weather's condition.
+        """
+        start = (self.track or {}).get("start_time")
+        if start is None:
+            return []
+        hour = lambda seconds: (start + self.real(seconds) / 60) / 60
+        then, now = hour(before), hour(after)
+        passed = []
+        for mark, moment in DAY_MARKS:
+            # the mark today or tomorrow (a long race can run past midnight)
+            if any(then < mark + day <= now for day in (0, 24, 48)):
+                if moment == "golden" and (sky not in ("Sunny", "Partly Cloudy", "Heatwave") or (self.track or {}).get("night")):
+                    continue
+                passed.append(moment)
+        return passed
+
+    def world_fields(self, seconds, home=None, flag=None):
+        """
+        The time elsewhere, for the feed. "owl": a big city where it's the middle of the night
+        right now (and "owltime" there), if there's one; "hometime", "home" and "homepart" for
+        the leader's hometown when it's in another time zone. Empty without a zone.
+        """
+        here = self.local_time(seconds)
+        if here is None:
+            return {}
+        fields = {}
+        offset = here.utcoffset()
+        night = [(city, here.astimezone(ZoneInfo(zone))) for city, zone in WORLD
+                 if here.astimezone(ZoneInfo(zone)).utcoffset() != offset and here.astimezone(ZoneInfo(zone)).hour < 5]
+        if night:
+            city, there = min(night, key=lambda item: abs(item[1].hour + item[1].minute / 60 - 3))   # the one nearest 3 am
+            fields.update(owl=city, owltime=clock_words(there))
+        zone = home_zone(home, flag)
+        if zone and home and home.get("place"):
+            there = here.astimezone(ZoneInfo(zone))
+            if there.utcoffset() != offset:
+                part = "late" if there.hour >= 23 or there.hour < 6 else "early" if there.hour < 10 else "day"
+                fields.update(home=home["place"].split(",")[0], hometime=clock_words(there), homepart=part)
+        return fields
+
     def day_fields(self, seconds=0):
         """
         The day, in words for the feed: the town, the sky, the local time and the part of
@@ -709,15 +813,20 @@ class Race:
                 return None                      # one answer at a time
             named = [car for car in self.cars if surname(car.name) in last["text"] and car.name != last["who"]]
             lines = unsaid(DRIVER_REPLIES, lambda text: text)
-            if named and lines and rng.random() < DRIVER_REPLY_SHARE:
+
+            def driver_answers():
                 car, text = rng.choice(named), rng.choice(lines)
                 use(text)
                 return {"kind": "social", "who": car.name, "handle": f"{surname(car.name).replace(' ', '')}{car.number}",
                         "group": "driver", "text": text.format(to=last["handle"]), "reply_to": last["handle"]}
+
+            if named and lines and rng.random() < DRIVER_REPLY_SHARE:
+                return driver_answers()
             answers = [line for line in unsaid(REPLIES[last["group"] if last["group"] != "driver" else "star"], lambda line: line[1])
                        if POSTERS[line[0]][1] != last["handle"]]
             if not answers:
-                return None
+                # nobody else has anything left: a driver it named still can (so "nothing left" really is nothing)
+                return driver_answers() if named and lines else None
             who, text = rng.choice(answers)
             use(text)
             name, handle, group = POSTERS[who]
@@ -963,6 +1072,16 @@ class Race:
                     add("odd")
             elif event["kind"] == "weather" and event.get("code") == "change":
                 add("arrival")
+            elif event["kind"] == "weather" and event.get("code") == "forecast":
+                # race control's warning: what's coming and, at the leader's pace, how many minutes off
+                lap_time = cars[order[0]].last_lap_time or 30.5
+                mins = max(1, round(WARNING_LAPS * self.real(lap_time) / 60))
+                coming, was = event.get("condition"), event.get("was")
+                if coming in CALM_SKIES and was not in CALM_SKIES:
+                    add("clearing", mins=mins, wasword=CLEARING_WORDS.get(was, "weather"))
+                else:
+                    words = WEATHER_WORDS.get(coming, (coming or "a change").lower())
+                    add("forecast_wet" if coming in WET else "forecast", mins=mins, coming=words, Coming=words[0].upper() + words[1:])
             number = event["car"]
             if number not in cars:
                 continue
@@ -1009,6 +1128,17 @@ class Race:
                 add("night")
         if 1 < lap and 1 < to_go:   # not on the first or last lap: these lines count laps, and "1 laps" isn't English
             add("fair")
+        # the track's clock: the moments of the day it passed on this lap, and the time elsewhere
+        if len(self.trace) >= 2 and 0 < to_go:
+            for moment in self.clock_moments(self.trace[-2]["leader"], self.trace[-1]["leader"], condition):
+                add(moment)
+        if 1 < lap and 0 < to_go:
+            leader = cars[order[0]]
+            world = self.world_fields(leader.total_race_time, getattr(leader, "home", None), getattr(leader, "flag", None))
+            if "owl" in world:
+                add("world_clock", **world)
+            if world.get("homepart") in ("late", "early"):
+                add(f"home_{world['homepart']}", **world)
         season = profile_of(cars[order[0]].name)
         if season and 0 < to_go:
             # who the leader really is: their team, where they're from, and their 2024
@@ -1677,6 +1807,7 @@ def restart(race_instance):
     race_instance.lead_changes = 0
     race_instance.laps_led = Counter()
     race_instance.aftermath = []
+    race_instance.snapshots = {}
     race_instance.after_fields = {}
     race_instance.awards = []
     race_instance.recorded = False

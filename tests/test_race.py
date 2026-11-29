@@ -428,7 +428,10 @@ def test_feed_follows_the_race():
                   team="Hendrick Motorsports", home="Elk Grove, California", wins=6, rank=6, series="the Cup Series",
                   finish=12.9, led="1,700 laps led", pit=40, scpit=24, penalty=80,
                   city="Monza", sky="sunshine", Sky="Sunshine", time="2:00 pm", daypart="afternoon", Daypart="Afternoon",
-                  humid=50, high=81, low=60, stage=1)
+                  humid=50, high=81, low=60, stage=1,
+                  # the weather on its way, and the time elsewhere
+                  coming="a thunderstorm", Coming="A thunderstorm", mins=12, wasword="fog", owl="Tokyo", owltime="3:12 am",
+                  hometime="4:40 am")
     assert set(BOOTH_LINES) | set(POSTS) <= set(FEED_CHANCE)
     for situation, lines in BOOTH_LINES.items():
         assert all(voice in BOOTH and "{" not in text.format(**fields) for voice, text in lines), situation

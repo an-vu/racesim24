@@ -1,4 +1,4 @@
-""" Builds backend/driver_profiles.json: a profile of every real driver in the game, from
+""" Builds backend/driver_profiles.json: a profile of every real driver in RS24, from
 their 2024 season.
 
 Formula 1: the Jolpica F1 API (api.jolpi.ca, the open successor to the Ergast API): the
@@ -46,7 +46,7 @@ def fetch(url, name):
     return json.load(open(path, encoding="utf-8"))
 
 
-SPELLED = {"John H Nemechek": "John Hunter Nemechek"}     # how a feed spells a name: how the game does
+SPELLED = {"John H Nemechek": "John Hunter Nemechek"}     # how a feed spells a name: how RS24 does
 
 
 def plain(name):
@@ -143,7 +143,8 @@ def formula_1_ratings(profiles):
     the Cup drivers' file uses, worked out from their season:
       fast lap time  from the average grid position (best 30.500, worst 30.530)
       passing        from the average places gained from the grid to the flag (16 to 26)
-      defending      from the average finish (-9.5 for the best, -16.5 for the worst)
+      defending      from the average finish (-16.5 for the best, -9.5 for the worst: in the
+                     engine a more negative defending is harder to pass)
     """
     drivers = {name: profile for name, profile in profiles.items() if profile["series"] == "Formula 1"}
 
@@ -154,7 +155,7 @@ def formula_1_ratings(profiles):
 
     pace = scaled("avg_start", 30.5, 30.53)
     passing = scaled("places_gained", 26.0, 16.0, reverse=True)
-    defending = scaled("avg_finish", -9.5, -16.5)
+    defending = scaled("avg_finish", -16.5, -9.5)          # the best finisher defends hardest
     with open(F1_RATINGS, "w", encoding="utf-8") as file:
         file.write("name,number,fast lap time,passing,defending\n")
         for name, profile in sorted(drivers.items(), key=lambda item: item[1]["rank"]):

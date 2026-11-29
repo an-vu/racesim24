@@ -37,9 +37,11 @@ FILM = {"Dominic Toretto": ("file", "VinDieselMunich2005 (Cropped).jpg"),       
         "Ricky Bobby": ("file", "Will ferrell at premiere (cropped).JPG"),                      # at the Talladega Nights premiere
         "Cole Trickle": ("file", "Tom cruise 1989.jpg"),                                        # Tom Cruise, 1989
         "Lightning McQueen": ("file", "Lightning McQueen at Sonoma.jpg"),
-        "Takumi Fujiwara": ("file", "Toyota Corolla Trueno AE86 Initial D at Montlhéry front.jpg")}
+        "Takumi Fujiwara": ("file", "Toyota Corolla Trueno AE86 Initial D at Montlhéry front.jpg"),
+        "Sonny Hayes": ("file", "Brad Pitt at the F1's premiere in Mexico City 2025.jpg")}
 SHOWS = {"Dominic Toretto": "Vin Diesel in 2005", "Brian O'Conner": "Paul Walker in 2006", "Han Lue": "Sung Kang in 2007",
-         "Ricky Bobby": "Will Ferrell at the UK premiere of Talladega Nights, 2006", "Cole Trickle": "Tom Cruise in 1989"}
+         "Ricky Bobby": "Will Ferrell at the UK premiere of Talladega Nights, 2006", "Cole Trickle": "Tom Cruise in 1989",
+         "Sonny Hayes": "Brad Pitt at the F1 premiere in Mexico City, 2025"}
 # Photographers a file's page names in its text rather than in its author field
 AUTHORS = {"Ricky Bobby": "Robert Broadie"}
 # The film drivers now use the characters themselves, from the films and the manga (studio
@@ -47,7 +49,8 @@ AUTHORS = {"Ricky Bobby": "Robert Broadie"}
 KEEP = {"Dominic Toretto", "Brian O'Conner", "Han Lue", "Lightning McQueen", "Takumi Fujiwara", "Ricky Bobby", "Cole Trickle"}
 
 # Where the face (or the car's front) is in each photo, for the round crop: x% y% (default 50% 25%)
-FOCUS = {"Lightning McQueen": "62% 58%", "Takumi Fujiwara": "42% 62%", "Ricky Bobby": "50% 10%", "Han Lue": "50% 30%"}
+FOCUS = {"Lightning McQueen": "62% 58%", "Takumi Fujiwara": "42% 62%", "Ricky Bobby": "50% 10%", "Han Lue": "50% 30%",
+         "Sonny Hayes": "50% 28%"}
 # And how far to zoom in on the face, toward a point in the round frame, where the photo is a wide one
 ZOOM = {"Ricky Bobby": [1.6, "52% 22%"], "Brad Keselowski": [1.9, "50% 30%"],
         "Chris Buescher": [1.9, "55% 27%"],
