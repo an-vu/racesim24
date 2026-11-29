@@ -714,7 +714,9 @@ def test_driver_cards(client):
     assert ["Championship", "P1"] in real["season"] and real["career"] is None and real["screen"] is None
     film = client.get('/api/driver', query_string={"name": "Lightning McQueen"}).get_json()
     assert film["kind"] == "film" and film["number"] == 95 and film["team"] == "Rust-eze" and film["season"] is None
-    assert any("Piston Cup" in label for label, _ in film["screen"]) and film["portrait"] is None
+    assert any("Piston Cup" in label for label, _ in film["screen"]) and film["portrait"]["url"].endswith("lightning-mcqueen.jpg")
+    assert film["activity"] and all(item["year_only"] for item in film["activity"])
+    assert real["activity"][0]["date"] >= real["activity"][-1]["date"] and any(item["kind"] == "title" for item in real["activity"])
     # a player: what the setup page sends, and no real record
     fresh = client.get('/api/driver', query_string={"name": "Ann", "number": "12", "age": "29", "flag": "🇻🇳", "team": "Apex Racing"}).get_json()
     assert fresh["kind"] == "player" and (fresh["number"], fresh["age"], fresh["team"]) == (12, 29, "Apex Racing")
@@ -730,3 +732,27 @@ def test_driver_cards(client):
     assert client.get('/api/driver', query_string={"name": racer["name"]}).get_json()["career"]["races"] == 1
     board = client.get('/api/leaderboard').get_json()
     assert "Ann" not in {driver["name"] for driver in board["drivers"]}, "the players stay off the drivers' board"
+
+
+def test_cards_keep_an_activity(client):
+    """Each finished race goes into everyone's activity: when, where, the mode and how it went. A player's picture is
+    kept with their record. The drivers list has the players who've raced, both series' drivers and the film ones."""
+    assert client.post('/initialize_race', json={**PLAYERS, "player1_picture": "profile3.png", "player2_picture": "../x.png",
+                                                 "track": "monza", "mode": "f1"}).status_code == 200
+    client.post('/api/race/lap', json={"laps": 60})
+    order = sorted(client.get('/api/race').get_json()["cars"], key=lambda car: car["total_race_time"])
+    ann = client.get('/api/driver', query_string={"name": "Ann"}).get_json()
+    assert ann["picture"] == "profile3.png"
+    assert client.get('/api/driver', query_string={"name": "Bo"}).get_json()["picture"] is None, "only the game's own pictures"
+    moment = ann["career"]["history"][0]
+    assert moment["track"] == "Monza" and moment["mode"] == "Formula 1" and moment["laps"] == 53 and moment["field"] == 16
+    assert moment["place"] == next(place for place, car in enumerate(order, start=1) if car["name"] == "Ann") and moment["date"]
+    winner = client.get('/api/driver', query_string={"name": order[0]["name"]}).get_json()
+    if winner["kind"] == "real":
+        assert winner["career"]["history"][0]["place"] == 1
+    listed = client.get('/api/drivers').get_json()["drivers"]
+    groups = {driver["group"] for driver in listed}
+    assert groups == {"players", "f1", "cup", "film"}
+    assert {"Ann", "Bo"} <= {driver["name"] for driver in listed if driver["group"] == "players"}
+    assert all(driver["portrait"] for driver in listed if driver["group"] in ("f1", "cup", "film"))
+    assert [driver["name"] for driver in listed if driver["group"] == "f1"][0] == "Max Verstappen", "in championship order"

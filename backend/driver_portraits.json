@@ -2,13 +2,26 @@
  "Brad Keselowski": {
   "author": "TaurusEmerald",
   "file": "images/drivers/brad-keselowski.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Brad_Keselowski_Driver_Introductions_Las_Vegas_Fall_2026.jpg"
+  "origin": "50% 30%",
+  "source": "https://commons.wikimedia.org/wiki/File:Brad_Keselowski_Driver_Introductions_Las_Vegas_Fall_2026.jpg",
+  "zoom": 1.9
+ },
+ "Brian O'Conner": {
+  "author": "Andre Luis",
+  "file": "images/drivers/brian-oconner.jpg",
+  "focus": "50% 25%",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "shows": "Paul Walker",
+  "source": "https://commons.wikimedia.org/wiki/File:PaulWalkerEdit-1.jpg"
  },
  "Carlos Sainz": {
   "author": "LucaFazPhoto",
   "file": "images/drivers/carlos-sainz.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Carlos_Sainz_at_the_83rd_Venice_FILM_festival-9_(cropped).jpg"
@@ -16,6 +29,7 @@
  "Charles Leclerc": {
   "author": "Gabriel Hutchinson",
   "file": "images/drivers/charles-leclerc.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Charles_Leclerc_at_the_2026_Cannes_Film_Festival_(cropped).jpg"
@@ -23,6 +37,7 @@
  "Chase Elliott": {
   "author": "TaurusEmerald",
   "file": "images/drivers/chase-elliott.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Chase_Elliott_Las_Vegas_Fall_2026.jpg"
@@ -30,34 +45,61 @@
  "Chris Buescher": {
   "author": "TaurusEmerald",
   "file": "images/drivers/chris-buescher.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Chris_Buscher_Driver_Introductions_Las_Vegas_Fall_2026.jpg"
+  "origin": "55% 27%",
+  "source": "https://commons.wikimedia.org/wiki/File:Chris_Buscher_Driver_Introductions_Las_Vegas_Fall_2026.jpg",
+  "zoom": 1.9
  },
  "Christopher Bell": {
   "author": "TaurusEmerald",
   "file": "images/drivers/christopher-bell.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Christopher_Bell_Las_Vegas_Fall_2026.jpg"
  },
+ "Cole Trickle": {
+  "author": "Kevin Paul",
+  "file": "images/drivers/cole-trickle.jpg",
+  "focus": "50% 25%",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "shows": "Tom Cruise",
+  "source": "https://commons.wikimedia.org/wiki/File:Tom_Cruise_at_53rd_Saturn_Awards_2026-01.jpg"
+ },
  "Denny Hamlin": {
   "author": "TaurusEmerald",
   "file": "images/drivers/denny-hamlin.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Denny_Hamlin_Las_Vegas_Fall_2026.jpg"
  },
+ "Dominic Toretto": {
+  "author": "Gage Skidmore",
+  "file": "images/drivers/dominic-toretto.jpg",
+  "focus": "50% 25%",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "shows": "Vin Diesel",
+  "source": "https://commons.wikimedia.org/wiki/File:Vin_Diesel_by_Gage_Skidmore_2.jpg"
+ },
  "Esteban Ocon": {
   "author": "Rrtb505050",
   "file": "images/drivers/esteban-ocon.jpg",
+  "focus": "50% 25%",
   "license": "CC0",
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "source": "https://commons.wikimedia.org/wiki/File:Esteban_Ocon_2024_Suzuka_(cropped).jpg"
+  "origin": "50% 33%",
+  "source": "https://commons.wikimedia.org/wiki/File:Esteban_Ocon_2024_Suzuka_(cropped).jpg",
+  "zoom": 1.2
  },
  "Fernando Alonso": {
   "author": "United Autosports",
   "file": "images/drivers/fernando-alonso.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 2.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
   "source": "https://commons.wikimedia.org/wiki/File:Alonso-68_(24710447098).jpg"
@@ -65,13 +107,26 @@
  "George Russell": {
   "author": "Raph_PH",
   "file": "images/drivers/george-russell.jpg",
+  "focus": "50% 25%",
   "license": "CC BY 2.0",
   "license_url": "https://creativecommons.org/licenses/by/2.0",
-  "source": "https://commons.wikimedia.org/wiki/File:KingsLeonSilverstne040724_(28_of_112)_(53838006028)_(cropped).jpg"
+  "origin": "48% 30%",
+  "source": "https://commons.wikimedia.org/wiki/File:KingsLeonSilverstne040724_(28_of_112)_(53838006028)_(cropped).jpg",
+  "zoom": 1.2
+ },
+ "Han Lue": {
+  "author": "Kevin Paul",
+  "file": "images/drivers/han-lue.jpg",
+  "focus": "50% 25%",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "shows": "Sung Kang",
+  "source": "https://commons.wikimedia.org/wiki/File:Sung_Kang_at_IGN_Live_2026.jpg"
  },
  "Joey Logano": {
   "author": "TaurusEmerald",
   "file": "images/drivers/joey-logano.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Joey_Logano_Las_Vegas_Fall_2026.jpg"
@@ -79,6 +134,7 @@
  "John Hunter Nemechek": {
   "author": "TaurusEmerald",
   "file": "images/drivers/john-hunter-nemechek.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:John_Hunter_Nemechek_Las_Vegas_Fall_2026.jpg"
@@ -86,41 +142,65 @@
  "Kyle Larson": {
   "author": "Nascar9919",
   "file": "images/drivers/kyle-larson.jpg",
+  "focus": "50% 25%",
   "license": "CC BY 4.0",
   "license_url": "https://creativecommons.org/licenses/by/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Kyle_Larson,_2026_fall_Las_Vegas_portrait.jpg"
+  "origin": "50% 22%",
+  "source": "https://commons.wikimedia.org/wiki/File:Kyle_Larson,_2026_fall_Las_Vegas_portrait.jpg",
+  "zoom": 1.6
  },
  "Lance Stroll": {
   "author": "Liauzh",
   "file": "images/drivers/lance-stroll.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:2025_Japan_GP_-_Aston_Martin_-_Lance_Stroll_-_Fanzone_Stage_(cropped).jpg"
+  "origin": "50% 30%",
+  "source": "https://commons.wikimedia.org/wiki/File:2025_Japan_GP_-_Aston_Martin_-_Lance_Stroll_-_Fanzone_Stage_(cropped).jpg",
+  "zoom": 1.3
  },
  "Lando Norris": {
   "author": "Original: Steffen Prößdorf; Derivative work: Mb2437",
   "file": "images/drivers/lando-norris.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:2024-08-25_Motorsport,_Formel_1,_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3968_by_Stepro_(cropped2).jpg"
+  "origin": "45% 30%",
+  "source": "https://commons.wikimedia.org/wiki/File:2024-08-25_Motorsport,_Formel_1,_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3968_by_Stepro_(cropped2).jpg",
+  "zoom": 1.5
  },
  "Lewis Hamilton": {
   "author": "Picture by Lauren Hurley / No 10 Downing Street",
   "file": "images/drivers/lewis-hamilton.jpg",
+  "focus": "50% 25%",
   "license": "OGL 3",
   "license_url": "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3",
-  "source": "https://commons.wikimedia.org/wiki/File:Prime_Minister_Keir_Starmer_meets_Sir_Lewis_Hamilton_(54566928382)_(cropped).jpg"
+  "origin": "50% 34%",
+  "source": "https://commons.wikimedia.org/wiki/File:Prime_Minister_Keir_Starmer_meets_Sir_Lewis_Hamilton_(54566928382)_(cropped).jpg",
+  "zoom": 1.7
+ },
+ "Lightning McQueen": {
+  "author": "Broadbandito",
+  "file": "images/drivers/lightning-mcqueen.jpg",
+  "focus": "62% 58%",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Lightning_McQueen_at_Sonoma.jpg"
  },
  "Martin Truex Jr.": {
   "author": "TaurusEmerald",
   "file": "images/drivers/martin-truex-jr.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Martin_Truex_Jr._Driver_Introductions_Las_Vegas_Fall_2024.jpg"
+  "origin": "55% 30%",
+  "source": "https://commons.wikimedia.org/wiki/File:Martin_Truex_Jr._Driver_Introductions_Las_Vegas_Fall_2024.jpg",
+  "zoom": 1.8
  },
  "Max Verstappen": {
   "author": "Steffen Prößdorf",
   "file": "images/drivers/max-verstappen.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:2024-08-25_Motorsport,_Formel_1,_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3973_by_Stepro_(medium_crop).jpg"
@@ -128,6 +208,7 @@
  "Nico Hülkenberg": {
   "author": "Marc Alvarado",
   "file": "images/drivers/nico-hulkenberg.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 2.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
   "source": "https://commons.wikimedia.org/wiki/File:2019_Formula_One_tests_Barcelona,_Hulkenberg_(40287128313).jpg"
@@ -135,20 +216,36 @@
  "Oscar Piastri": {
   "author": "Liauzh",
   "file": "images/drivers/oscar-piastri.jpg",
+  "focus": "50% 25%",
   "license": "CC BY 4.0",
   "license_url": "https://creativecommons.org/licenses/by/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Oscar_Piastri_(cropped)_(cropped).jpg"
+  "origin": "45% 33%",
+  "source": "https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Oscar_Piastri_(cropped)_(cropped).jpg",
+  "zoom": 1.3
  },
  "Pierre Gasly": {
   "author": "Morio",
   "file": "images/drivers/pierre-gasly.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Pierre_Gasly_2017_Malaysia.jpg"
+  "origin": "50% 35%",
+  "source": "https://commons.wikimedia.org/wiki/File:Pierre_Gasly_2017_Malaysia.jpg",
+  "zoom": 1.2
+ },
+ "Ricky Bobby": {
+  "author": "Adam Chitayat",
+  "file": "images/drivers/ricky-bobby.jpg",
+  "focus": "50% 25%",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "shows": "Will Ferrell",
+  "source": "https://commons.wikimedia.org/wiki/File:Will_Ferrell_at_the_2024_Toronto_International_Film_Festival_5_(cropped).jpg"
  },
  "Ross Chastain": {
   "author": "TaurusEmerald",
   "file": "images/drivers/ross-chastain.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Ross_Chastain_Las_Vegas_Fall_2026.jpg"
@@ -156,20 +253,33 @@
  "Ryan Blaney": {
   "author": "TaurusEmerald",
   "file": "images/drivers/ryan-blaney.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Ryan_Blaney_Driver_Introductions_Las_Vegas_Fall_2026.jpg"
+  "origin": "57% 33%",
+  "source": "https://commons.wikimedia.org/wiki/File:Ryan_Blaney_Driver_Introductions_Las_Vegas_Fall_2026.jpg",
+  "zoom": 1.7
  },
  "Sergio Pérez": {
   "author": "XaviYuahanda",
   "file": "images/drivers/sergio-perez.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Sergio_P%C3%A9rez_2019_(cropped).jpg"
  },
+ "Takumi Fujiwara": {
+  "author": "crash71100",
+  "file": "images/drivers/takumi-fujiwara.jpg",
+  "focus": "42% 62%",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Toyota_Corolla_Trueno_AE86_Initial_D_at_Montlh%C3%A9ry_front.jpg"
+ },
  "Ty Gibbs": {
   "author": "TaurusEmerald",
   "file": "images/drivers/ty-gibbs.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Ty_Gibbs_Las_Vegas_Fall_2026.jpg"
@@ -177,6 +287,7 @@
  "Tyler Reddick": {
   "author": "TaurusEmerald",
   "file": "images/drivers/tyler-reddick.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Tyler_Reddick_Driver_Introductions_Las_Vegas_Fall_2026.jpg"
@@ -184,13 +295,17 @@
  "William Byron": {
   "author": "TaurusEmerald",
   "file": "images/drivers/william-byron.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:William_Byron_Las_Vegas_Fall_2026.jpg"
+  "origin": "55% 30%",
+  "source": "https://commons.wikimedia.org/wiki/File:William_Byron_Las_Vegas_Fall_2026.jpg",
+  "zoom": 1.15
  },
  "Yuki Tsunoda": {
   "author": "Yu Chu Chin",
   "file": "images/drivers/yuki-tsunoda.jpg",
+  "focus": "50% 25%",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Yuki_Tsunoda_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_(028A8096).jpg"

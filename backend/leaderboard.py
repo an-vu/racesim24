@@ -7,11 +7,23 @@ they finished. The players aren't on it; their names change from race to race.
 
 import json
 import os
+from datetime import datetime
 
 PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "leaderboard.json")
 
 # Points for a finishing place, first to sixteenth. A driver's points a race is the number to beat.
 POINTS = (25, 18, 15, 12, 10, 8, 6, 5, 4, 3, 2, 1, 0, 0, 0, 0)
+HISTORY = 100        # the races kept for a card's activity, newest first
+
+
+def remember(line, place, figures, race):
+    """Adds one race to a driver's or player's history: when and where, and how it went."""
+    if not race:
+        return
+    entry = {"date": race.get("date") or datetime.now().isoformat(timespec="minutes"), "track": race.get("track"),
+             "mode": race.get("mode"), "laps": race.get("laps"), "field": race.get("field"), "place": place,
+             "led": figures.get("led", 0), "fastest": bool(figures.get("fastest")), "gained": figures.get("gained", 0)}
+    line["history"] = ([entry] + line.get("history", []))[:HISTORY]
 
 
 def points_for(place):
@@ -49,7 +61,7 @@ def estimate(line):
     return round(points, 1)
 
 
-def record_players(players, path=None):
+def record_players(players, path=None, race=None):
     """
     Adds the players' finishes to their own record, kept apart from the drivers' leaderboard
     and by name: a name used again carries its record on.
@@ -73,7 +85,8 @@ def record_players(players, path=None):
         for key in ("led", "gained"):
             line[key] = line.get(key, 0) + details.get(key, 0)
         line["fastest"] = line.get("fastest", 0) + bool(details.get("fastest"))
-        line.update({key: details[key] for key in ("number", "flag", "age", "team") if details.get(key) is not None})
+        line.update({key: details[key] for key in ("number", "flag", "age", "team", "picture") if details.get(key) is not None})
+        remember(line, place, details, race)
     with open(path, "w", encoding="utf-8") as file:
         json.dump(board, file, ensure_ascii=False, indent=1)
 
@@ -92,10 +105,10 @@ def career(name, path=None):
             "average": round(line["places"] / line["races"], 1), "points": round(line["points"], 1),
             "per_race": round(line["points"] / line["races"], 1), "rank": ranks.index(name) + 1 if name in ranks else None,
             "of": len(ranks), "led": line.get("led", 0), "fastest": line.get("fastest", 0), "gained": line.get("gained", 0),
-            "last": line.get("finishes", [])[-5:], "player": name not in board["drivers"]}
+            "last": line.get("finishes", [])[-5:], "player": name not in board["drivers"], "history": line.get("history", [])}
 
 
-def record(finishers, path=None):
+def record(finishers, path=None, race=None):
     """
     Adds a finished race to the record.
 
@@ -127,6 +140,7 @@ def record(finishers, path=None):
         line["led"] = line.get("led", 0) + extra.get("led", 0)
         line["fastest"] = line.get("fastest", 0) + bool(extra.get("fastest"))
         line["gained"] = line.get("gained", 0) + extra.get("gained", 0)
+        remember(line, place, extra, race)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as file:
         json.dump(board, file, ensure_ascii=False, indent=1)

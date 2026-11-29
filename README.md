@@ -36,7 +36,7 @@ On the left, under the weather and the clock, three **readouts** give what a pit
 
 Two tabs under the left column switch it between those widgets (**Track**) and the **Feed**: a commentary booth of eleven voices calling the race, and made-up posts from about fifty celebrities, brands, local stations, fans, and the drivers themselves, replying to each other. All of it is tied to what is happening on track and in the weather, and it starts before the green flag. Every post and every radio message shows how long ago it was said on the race's own clock (now, 40s ago, 1h 5m ago); point at the time for the local time at the track and the weather then. Names too long for their space scroll, the way song titles do in Apple Music. Now and then a post starts a fight in the replies: three to five comments of back and forth, rated R. While you're on another tab, a red dot blinks on Feed or Radio when something new comes in.
 
-**Driver cards**: click any driver's name (the standings, the leaderboards, the awards, the podium, Battle, the Brief, your own name on the Play card) for their card: portrait, number, country, age, team, and two records kept apart. A real driver's real 2024 season sits beside their record in RS24; a film driver's record is what they did on screen. Players get the RS24 record only, kept under their name, so a name you keep racing under builds a career; the Card button on the setup screen shows it before the race. The portraits are from Wikimedia Commons, with each photographer and licence on the card (`tools/fetch_driver_portraits.py` fetches them again).
+**Driver cards**: click any driver's name (the standings, the leaderboards, the awards, the podium, Battle, the Brief, your own name on the Play card), or open the **Drivers** tab on the home screen, for their card: the face in a circle, the number, country, age and team, then a switch between two records kept apart. A real driver's real side is their 2024 season in figures and their whole career as an activity feed, newest first: the debut, team moves, the first podium and pole, every win, each season's end and each title, dated (Formula 1 from the Jolpica F1 API; NASCAR from its feeds back to 2015, with each driver's Cup debut, first win and titles from earlier years). A film driver's real side is what they did on screen. The RS24 side is their record in the game and every race they've finished in it, when and where. Players get the RS24 side only, kept under their name, with their picture. `tools/build_driver_history.py` and `tools/fetch_driver_portraits.py` build the careers and the portraits again.
 
 When the race ends, the **Finished!** board says who won under fireworks and confetti that keep going. The podium stays on the left; on the right, four tabs: **Results**, **Feed** (the booth, your team boss, the driver who came second, and the internet, with more coming in every few seconds for as long as you stay), **Stats** (the race in numbers, its awards such as Driver of the Day and Hard Charger, and for every driver the grid place, places gained, laps led, stops, and best lap), and a **Leaderboard** of how every AI driver has done over all the races finished on your machine, ranked by points a race, with the best of them as the number to beat (kept in `data/leaderboard.json`, which isn't in the repository). **Export data** saves the results as CSV or the whole race written up as Markdown.
 
@@ -126,3 +126,42 @@ tests/               Pytest suite
 - [roadmap.md](roadmap.md): planned versions
 - [TODO.md](TODO.md): known gaps and unfinished features
 
+## Photo credits
+
+The driver portraits are from Wikimedia Commons, used under their licences. The film drivers are shown by the actor who played them, or by a photo of the car.
+
+- Brad Keselowski: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Brad_Keselowski_Driver_Introductions_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
+- Brian O'Conner (Paul Walker): [Andre Luis](https://commons.wikimedia.org/wiki/File:PaulWalkerEdit-1.jpg), CC BY-SA 3.0
+- Carlos Sainz: [LucaFazPhoto](https://commons.wikimedia.org/wiki/File:Carlos_Sainz_at_the_83rd_Venice_FILM_festival-9_(cropped).jpg), CC BY-SA 4.0
+- Charles Leclerc: [Gabriel Hutchinson](https://commons.wikimedia.org/wiki/File:Charles_Leclerc_at_the_2026_Cannes_Film_Festival_(cropped).jpg), CC BY-SA 4.0
+- Chase Elliott: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Chase_Elliott_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
+- Chris Buescher: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Chris_Buscher_Driver_Introductions_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
+- Christopher Bell: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Christopher_Bell_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
+- Cole Trickle (Tom Cruise): [Kevin Paul](https://commons.wikimedia.org/wiki/File:Tom_Cruise_at_53rd_Saturn_Awards_2026-01.jpg), CC BY 4.0
+- Denny Hamlin: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Denny_Hamlin_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
+- Dominic Toretto (Vin Diesel): [Gage Skidmore](https://commons.wikimedia.org/wiki/File:Vin_Diesel_by_Gage_Skidmore_2.jpg), CC BY-SA 3.0
+- Esteban Ocon: [Rrtb505050](https://commons.wikimedia.org/wiki/File:Esteban_Ocon_2024_Suzuka_(cropped).jpg), CC0
+- Fernando Alonso: [United Autosports](https://commons.wikimedia.org/wiki/File:Alonso-68_(24710447098).jpg), CC BY-SA 2.0
+- George Russell: [Raph_PH](https://commons.wikimedia.org/wiki/File:KingsLeonSilverstne040724_(28_of_112)_(53838006028)_(cropped).jpg), CC BY 2.0
+- Han Lue (Sung Kang): [Kevin Paul](https://commons.wikimedia.org/wiki/File:Sung_Kang_at_IGN_Live_2026.jpg), CC BY 4.0
+- Joey Logano: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Joey_Logano_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
+- John Hunter Nemechek: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:John_Hunter_Nemechek_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
+- Kyle Larson: [Nascar9919](https://commons.wikimedia.org/wiki/File:Kyle_Larson,_2026_fall_Las_Vegas_portrait.jpg), CC BY 4.0
+- Lance Stroll: [Liauzh](https://commons.wikimedia.org/wiki/File:2025_Japan_GP_-_Aston_Martin_-_Lance_Stroll_-_Fanzone_Stage_(cropped).jpg), CC BY-SA 4.0
+- Lando Norris: [Original: Steffen Prößdorf; Derivative work: Mb2437](https://commons.wikimedia.org/wiki/File:2024-08-25_Motorsport,_Formel_1,_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3968_by_Stepro_(cropped2).jpg), CC BY-SA 4.0
+- Lewis Hamilton: [Picture by Lauren Hurley / No 10 Downing Street](https://commons.wikimedia.org/wiki/File:Prime_Minister_Keir_Starmer_meets_Sir_Lewis_Hamilton_(54566928382)_(cropped).jpg), OGL 3
+- Lightning McQueen: [Broadbandito](https://commons.wikimedia.org/wiki/File:Lightning_McQueen_at_Sonoma.jpg), CC BY 2.0
+- Martin Truex Jr.: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Martin_Truex_Jr._Driver_Introductions_Las_Vegas_Fall_2024.jpg), CC BY-SA 4.0
+- Max Verstappen: [Steffen Prößdorf](https://commons.wikimedia.org/wiki/File:2024-08-25_Motorsport,_Formel_1,_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3973_by_Stepro_(medium_crop).jpg), CC BY-SA 4.0
+- Nico Hülkenberg: [Marc Alvarado](https://commons.wikimedia.org/wiki/File:2019_Formula_One_tests_Barcelona,_Hulkenberg_(40287128313).jpg), CC BY-SA 2.0
+- Oscar Piastri: [Liauzh](https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Oscar_Piastri_(cropped)_(cropped).jpg), CC BY 4.0
+- Pierre Gasly: [Morio](https://commons.wikimedia.org/wiki/File:Pierre_Gasly_2017_Malaysia.jpg), CC BY-SA 4.0
+- Ricky Bobby (Will Ferrell): [Adam Chitayat](https://commons.wikimedia.org/wiki/File:Will_Ferrell_at_the_2024_Toronto_International_Film_Festival_5_(cropped).jpg), CC BY-SA 4.0
+- Ross Chastain: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Ross_Chastain_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
+- Ryan Blaney: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Ryan_Blaney_Driver_Introductions_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
+- Sergio Pérez: [XaviYuahanda](https://commons.wikimedia.org/wiki/File:Sergio_P%C3%A9rez_2019_(cropped).jpg), CC BY-SA 4.0
+- Takumi Fujiwara: [crash71100](https://commons.wikimedia.org/wiki/File:Toyota_Corolla_Trueno_AE86_Initial_D_at_Montlh%C3%A9ry_front.jpg), CC0
+- Ty Gibbs: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Ty_Gibbs_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
+- Tyler Reddick: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Tyler_Reddick_Driver_Introductions_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
+- William Byron: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:William_Byron_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
+- Yuki Tsunoda: [Yu Chu Chin](https://commons.wikimedia.org/wiki/File:Yuki_Tsunoda_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_(028A8096).jpg), CC BY-SA 4.0

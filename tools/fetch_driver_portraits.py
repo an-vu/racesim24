@@ -2,7 +2,8 @@
 
 For each driver in backend/driver_profiles.json, it takes the lead photo of their Wikipedia
 article, but only when that photo is on Wikimedia Commons (so it's freely licensed), as a
-small thumbnail. It saves the photos to frontend/static/images/drivers/ and who took each one
+small thumbnail. The drivers from the films get the actor who played them, or for the
+animated ones a photo of the car (FILM below). It saves the photos to frontend/static/images/drivers/ and who took each one
 and under what licence to backend/driver_portraits.json; the cards show that credit.
 
 Run it from the repository's root: python tools/fetch_driver_portraits.py
@@ -27,6 +28,28 @@ CREDITS = os.path.join(ROOT, "backend", "driver_portraits.json")
 AGENT = {"User-Agent": "driver-portrait-fetch/1.0 (python-urllib)"}
 WIDTH = 320                      # pixels: plenty for a card
 MAX_BYTES = 2_000_000
+
+# The film drivers: the Wikipedia article of the actor who played them, or a Commons file of the car
+FILM = {"Dominic Toretto": ("page", "Vin Diesel"), "Brian O'Conner": ("page", "Paul Walker"), "Han Lue": ("page", "Sung Kang"),
+        "Ricky Bobby": ("page", "Will Ferrell"), "Cole Trickle": ("page", "Tom Cruise"),
+        "Lightning McQueen": ("file", "Lightning McQueen at Sonoma.jpg"),
+        "Takumi Fujiwara": ("file", "Toyota Corolla Trueno AE86 Initial D at Montlhéry front.jpg")}
+# Where the face (or the car's front) is in each photo, for the round crop: x% y% (default 50% 25%)
+FOCUS = {"Lightning McQueen": "62% 58%", "Takumi Fujiwara": "42% 62%"}
+# And how far to zoom in on the face, toward a point in the round frame, where the photo is a wide one
+ZOOM = {"Brad Keselowski": [1.9, "50% 30%"],
+        "Chris Buescher": [1.9, "55% 27%"],
+        "Martin Truex Jr.": [1.8, "55% 30%"],
+        "Ryan Blaney": [1.7, "57% 33%"],
+        "Lewis Hamilton": [1.7, "50% 34%"],
+        "Lando Norris": [1.5, "45% 30%"],
+        "Kyle Larson": [1.6, "50% 22%"],
+        "Lance Stroll": [1.3, "50% 30%"],
+        "Esteban Ocon": [1.2, "50% 33%"],
+        "George Russell": [1.2, "48% 30%"],
+        "Oscar Piastri": [1.3, "45% 33%"],
+        "Pierre Gasly": [1.2, "50% 35%"],
+        "William Byron": [1.15, "55% 30%"]}
 
 # Wikipedia's titles where they aren't just the name
 TITLES = {"George Russell": "George Russell (racing driver)", "Carlos Sainz": "Carlos Sainz Jr.",
@@ -55,11 +78,14 @@ def get_json(url):
 
 
 def lead_image(name):
-    """The Commons file name of the lead photo of the driver's Wikipedia article, or None."""
-    title = TITLES.get(name, name)
-    for attempt in (title, f"{name} (racing driver)"):
+    """The Commons file name of the lead photo of the driver's Wikipedia article (or the film driver's), or None."""
+    kind, source = FILM.get(name, ("driver", name))
+    if kind == "file":
+        return source
+    title = source if kind == "page" else TITLES.get(name, name)
+    for attempt in (title, f"{name} (racing driver)") if kind == "driver" else (title,):
         summary = get_json("https://en.wikipedia.org/api/rest_v1/page/summary/" + urllib.parse.quote(attempt.replace(" ", "_")))
-        if summary.get("type") == "disambiguation" or "driver" not in (summary.get("description") or "").lower():
+        if summary.get("type") == "disambiguation" or (kind == "driver" and "driver" not in (summary.get("description") or "").lower()):
             continue
         source = (summary.get("originalimage") or {}).get("source", "").split("?")[0]   # without tracking text
         if "/wikipedia/commons/" not in source:
@@ -97,12 +123,12 @@ def is_image(path):
 
 
 def slug(name):
-    return re.sub(r"[^a-z0-9]+", "-", name.lower().replace("é", "e").replace("ü", "u")).strip("-")
+    return re.sub(r"[^a-z0-9]+", "-", name.lower().replace("é", "e").replace("ü", "u").replace("'", "")).strip("-")
 
 
 def main():
     with open(PROFILES, encoding="utf-8") as file:
-        drivers = sorted(json.load(file))
+        drivers = sorted(json.load(file)) + sorted(FILM)
     os.makedirs(OUT_DIR, exist_ok=True)
     download_dir = tempfile.mkdtemp(prefix="portraits-")     # downloads land here first, apart from everything else
     credits, missing = {}, []
@@ -123,7 +149,12 @@ def main():
                 continue
             shutil.move(target, os.path.join(OUT_DIR, os.path.basename(target)))
             credits[name] = {"file": f"images/drivers/{os.path.basename(target)}", "author": info["author"],
-                             "license": info["license"], "license_url": info["license_url"], "source": info["page"]}
+                             "license": info["license"], "license_url": info["license_url"], "source": info["page"],
+                             "focus": FOCUS.get(name, "50% 25%")}
+            if name in ZOOM:
+                credits[name]["zoom"], credits[name]["origin"] = ZOOM[name]
+            if FILM.get(name, ("",))[0] == "page":
+                credits[name]["shows"] = FILM[name][1]         # who's in the photo
             print(f"{name}: {info['license']} · {info['author'][:60]}")
         except Exception as error:          # one driver's trouble shouldn't stop the rest
             print(f"{name}: skipped ({error})", file=sys.stderr)

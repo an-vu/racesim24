@@ -1292,14 +1292,97 @@ function closeDriverCard() {
     if (driverCardOpener && document.contains(driverCardOpener)) driverCardOpener.focus({ preventScroll: true });
 }
 
-function recordList(rows) {
-    const list = el('dl', 'driver-record');
-    rows.forEach(([label, value]) => {
-        const row = el('div', 'driver-record-row');
-        row.append(el('dt', '', label), el('dd', '', value));
+// Small symbols for the activity, drawn like SF Symbols
+const ACTIVITY_ICONS = {
+    win: '<path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4.5a2.5 2.5 0 0 0 2.7 3.6M17 6h2.5a2.5 2.5 0 0 1-2.7 3.6M12 13v4M8.5 20h7M10 17h4"/>',
+    title: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+    debut: '<path d="M6 21V4M6 4.5h11l-2.5 4 2.5 4H6"/>',
+    team: '<path d="M4 12h14M13 6l6 6-6 6"/>',
+    podium: '<path d="M4 20v-6h5v6M9 20V9h6v11M15 20v-8h5v8M3 20h18"/>',
+    pole: '<circle cx="12" cy="13" r="7"/><path d="M12 13V9.5M10 3h4M12 3v3"/>',
+    season: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    race: '<path d="M5 15.5h14l-1.6-4.6a2 2 0 0 0-1.9-1.4H8.5a2 2 0 0 0-1.9 1.4zM5 15.5V18h2v-2.5M17 15.5V18h2v-2.5"/><circle cx="8" cy="15.5" r=".1"/>'
+};
+
+function activityIcon(kind) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = ACTIVITY_ICONS[kind] || ACTIVITY_ICONS.race;
+    const badge = el('span', `dc-icon is-${kind}`);
+    badge.append(svg);
+    return badge;
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// When a moment happened: "May 15, 2016", nothing when only the year is known (its heading says), and for
+// a race in RS24 "12m ago", "3h ago", then "Yesterday" and the date
+function momentDate(item) {
+    const [year, month, day] = item.date.slice(0, 10).split('-').map(Number);
+    if (item.year_only) return '';           // the year's heading says it already
+    if (item.date.length > 10) {
+        const then = new Date(item.date);
+        const minutes = Math.floor((Date.now() - then) / 60000);
+        if (minutes < 1) return 'Just now';
+        if (minutes < 60) return `${minutes}m ago`;
+        if (minutes < 24 * 60) return `${Math.floor(minutes / 60)}h ago`;
+        if (minutes < 48 * 60) return 'Yesterday';
+    }
+    return `${MONTHS[month - 1]} ${day}, ${year}`;
+}
+
+// A race run in RS24, as a moment: won it, a podium, or where they finished
+function raceMoment(race) {
+    const where = race.track ? ` at ${race.track}` : '';
+    const details = [race.mode, race.laps ? `${race.laps} laps` : '', race.led ? `led ${race.led}` : '',
+        race.fastest ? 'fastest lap' : '', race.gained ? `+${race.gained} places` : ''].filter(Boolean).join(' · ');
+    const kind = race.place === 1 ? 'win' : race.place <= 3 ? 'podium' : 'race';
+    const title = race.place === 1 ? `Won${where}` : `P${race.place}${where}`;
+    return { date: race.date, kind, title, text: details };
+}
+
+// The activity: newest first, a heading for each year, each moment like a post
+function activityList(moments) {
+    const list = el('ol', 'dc-activity');
+    let year = null;
+    moments.forEach(item => {
+        const itemYear = item.date.slice(0, 4);
+        if (itemYear !== year) {
+            year = itemYear;
+            list.append(el('li', 'dc-year', year));
+        }
+        const row = el('li', `dc-moment is-${item.kind}`);
+        const body = el('div', 'dc-moment-body');
+        const head = el('p', 'dc-moment-head');
+        head.append(el('span', 'dc-moment-title', item.title), el('span', 'dc-moment-date', momentDate(item)));
+        body.append(head);
+        if (item.text) body.append(el('p', 'dc-moment-text', item.text));
+        row.append(activityIcon(item.kind), body);
         list.append(row);
     });
     return list;
+}
+
+// Four figures big, like a scoreboard, and the rest as a list
+function statBlock(rows, tileLabels) {
+    const block = el('div', 'dc-stats');
+    const tiles = el('div', 'dc-tiles');
+    const more = el('dl', 'dc-more');
+    rows.forEach(([label, value]) => {
+        if (tileLabels.includes(label)) {
+            const tile = el('div', 'dc-tile');
+            tile.append(el('span', 'dc-tile-value', value), el('span', 'dc-tile-label', label));
+            tiles.append(tile);
+        } else {
+            const row = el('div', 'dc-row');
+            row.append(el('dt', '', label), el('dd', '', value));
+            more.append(row);
+        }
+    });
+    if (tiles.childElementCount) block.append(tiles);
+    if (more.childElementCount) block.append(more);
+    return block;
 }
 
 function driverCardBody(card, extra) {
@@ -1307,78 +1390,97 @@ function driverCardBody(card, extra) {
     body.setAttribute('role', 'dialog');
     body.setAttribute('aria-modal', 'true');
     body.setAttribute('aria-label', `${card.name}'s driver card`);
-    const close = el('button', 'driver-card-close', '×');
+    const close = el('button', 'driver-card-close');
     close.type = 'button';
     close.setAttribute('aria-label', 'Close');
+    close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
     close.addEventListener('click', closeDriverCard);
 
-    // the portrait: the real photo, the player's own picture, or initials
-    const photo = el('div', 'driver-card-photo');
+    // the hero: the portrait in a circle, the name, where they're from, and pills
+    const hero = el('header', 'dc-hero');
+    if (card.number !== null && card.number !== undefined) hero.append(el('span', 'dc-watermark', String(card.number)));
+    const photo = el('div', 'dc-photo');
+    const picture = extra.picture || card.picture;
     if (card.portrait) {
         const image = el('img');
         image.src = card.portrait.url;
-        image.alt = `${card.name}`;
+        image.alt = card.name;
+        image.style.objectPosition = card.portrait.focus || '50% 25%';
+        if (card.portrait.zoom) {
+            image.style.transform = `scale(${card.portrait.zoom})`;
+            image.style.transformOrigin = card.portrait.origin || '50% 30%';
+        }
         photo.append(image);
-    } else if (extra.picture) {
-        photo.classList.add('is-avatar');
-        photo.style.backgroundImage = profileUrl(extra.picture);
+        // the photographer and the licence, there for whoever points at the photo
+        photo.title = `${card.portrait.shows ? `${card.portrait.shows}. ` : ''}Photo: ${card.portrait.author}, ${card.portrait.license}, Wikimedia Commons`;
+    } else if (picture) {
+        photo.style.backgroundImage = profileUrl(picture);
     } else {
         photo.classList.add('is-initials');
         photo.textContent = card.name.split(/\s+/).map(word => word[0]).join('').slice(0, 2).toUpperCase();
     }
-
     const words = card.name.trim().split(/\s+/);
     const last = words.length > 1 ? words.pop() : words[0];
-    const name = el('h2', 'driver-card-name');
-    name.append(el('span', 'driver-card-first', words.length && words[0] !== last ? words.join(' ') : ''), el('span', 'driver-card-last', last));
+    const name = el('h2', 'dc-name');
+    name.append(el('span', 'dc-first', words.length && words[0] !== last ? words.join(' ') : ''), el('span', 'dc-last', last));
     const country = card.country || countryOfFlag(card.flag);
-    const meta = [card.flag && country ? `${card.flag} ${country}` : card.flag || country, card.age ? `Age ${card.age}` : '', card.team || '']
-        .filter(Boolean).join(' · ');
-    const who = el('div', 'driver-card-who');
-    who.append(name, el('p', 'driver-card-meta', meta || 'Racing for nobody yet'));
-    if (card.series || card.hometown) {
-        who.append(el('p', 'driver-card-series', [card.series, card.hometown].filter(Boolean).join(' · ')));
-    }
-    const head = el('header', 'driver-card-head');
-    head.append(photo, who, el('span', 'driver-card-number', card.number ?? ''));
+    const meta = [card.flag && country ? `${card.flag} ${country}` : card.flag || country, card.age ? `Age ${card.age}` : '']
+        .filter(Boolean).join('  ·  ');
+    const chips = el('div', 'dc-chips');
+    if (card.number !== null && card.number !== undefined) chips.append(el('span', 'dc-chip is-number', `#${card.number}`));
+    if (card.team) chips.append(el('span', 'dc-chip', card.team));
+    if (card.series) chips.append(el('span', 'dc-chip is-quiet', card.series));
+    hero.append(photo, name);
+    if (meta) hero.append(el('p', 'dc-meta', meta));
+    if (chips.childElementCount) hero.append(chips);
 
-    // the two records, apart
-    const records = el('div', 'driver-card-records');
+    // the two records, apart: the real one (a season, or the films) and the one in RS24
+    const sides = [];
     if (card.season) {
-        const real = el('section', 'driver-card-section');
-        real.append(el('h3', '', `Real record · ${card.season_year} season`), recordList(card.season));
-        records.append(real);
+        const tiles = card.series === 'Formula 1' ? ['Championship', 'Wins', 'Podiums', 'Poles'] : ['Championship', 'Wins', 'Top fives', 'Laps led'];
+        sides.push({ key: 'real', label: `${card.season_year} Season`, stats: statBlock(card.season, tiles), activity: card.activity || [] });
     } else if (card.screen) {
-        const screen = el('section', 'driver-card-section');
-        screen.append(el('h3', '', 'On screen'), recordList(card.screen));
-        records.append(screen);
+        sides.push({ key: 'real', label: 'On Screen', stats: statBlock(card.screen, []), activity: card.activity || [] });
     }
-    const game = el('section', 'driver-card-section is-game');
-    game.append(el('h3', '', 'In RS24'));
     const career = card.career;
-    if (career) {
-        const rows = [['Races', career.races], ['Wins', career.wins], ['Podiums', career.podiums],
-            ['Average finish', `P${career.average}`], ['Best finish', `P${career.best}`], ['Points a race', career.per_race]];
-        if (career.rank) rows.push(['Leaderboard', `#${career.rank} of ${career.of}`]);
-        rows.push(['Laps led', career.led.toLocaleString('en-US')], ['Fastest laps', career.fastest], ['Places gained', career.gained]);
-        if (career.last && career.last.length) rows.push(['Lately', career.last.map(place => `P${place}`).join(' ')]);
-        game.append(recordList(rows.map(([label, value]) => [label, String(value)])));
-    } else {
-        game.append(el('p', 'driver-card-empty', 'No finished races yet. Every race finished adds to this.'));
-    }
-    records.append(game);
+    const gameRows = career ? [['Races', career.races], ['Wins', career.wins], ['Podiums', career.podiums], ['Avg finish', `P${career.average}`],
+        ['Best finish', `P${career.best}`], ['Points a race', career.per_race], ...(career.rank ? [['Leaderboard', `#${career.rank} of ${career.of}`]] : []),
+        ['Laps led', career.led.toLocaleString('en-US')], ['Fastest laps', career.fastest], ['Places gained', career.gained]]
+        .map(([label, value]) => [label, String(value)]) : [];
+    const gameStats = career ? statBlock(gameRows, ['Races', 'Wins', 'Podiums', 'Avg finish'])
+        : el('p', 'dc-empty', 'No finished races yet. Every race finished adds to this.');
+    sides.push({ key: 'game', label: 'RS24', stats: gameStats, activity: career ? (career.history || []).map(raceMoment) : [] });
 
-    body.append(close, head, records);
-    if (card.portrait) {
-        // the photographer and the licence, as Wikimedia Commons asks
-        const credit = el('p', 'driver-card-credit', 'Photo: ');
-        const source = el('a', '', card.portrait.author);
-        source.href = card.portrait.source;
-        source.target = '_blank';
-        source.rel = 'noopener';
-        credit.append(source, ` · ${card.portrait.license} · Wikimedia Commons`);
-        body.append(credit);
+    const views = sides.map(side => {
+        const view = el('section', `dc-side is-${side.key}`);
+        view.append(side.stats);
+        view.append(el('h3', 'dc-heading', 'Activity'));
+        view.append(side.activity.length ? activityList(side.activity)
+            : el('p', 'dc-empty', side.key === 'game' ? 'Races run from now on show up here, newest first.' : 'Nothing to show yet.'));
+        return view;
+    });
+    body.append(close, hero);
+    if (sides.length > 1) {
+        // a segmented control, pinned while the card scrolls
+        const bar = el('div', 'dc-switch-bar');
+        const toggle = el('div', 'mini-switch dc-switch');
+        toggle.setAttribute('role', 'tablist');
+        sides.forEach((side, index) => {
+            const option = el('button', 'mini-option', side.label);
+            option.type = 'button';
+            option.setAttribute('role', 'tab');
+            option.setAttribute('aria-pressed', String(index === 0));
+            option.addEventListener('click', () => {
+                toggle.querySelectorAll('.mini-option').forEach((other, i) => other.setAttribute('aria-pressed', String(i === index)));
+                views.forEach((view, i) => { view.hidden = i !== index; });
+            });
+            toggle.append(option);
+        });
+        bar.append(toggle);
+        body.append(bar);
     }
+    views.forEach((view, index) => { view.hidden = index !== 0; });
+    body.append(...views);
     return body;
 }
 
@@ -2330,7 +2432,6 @@ function initializeSetupPage() {
         flagText: document.getElementById(`player${n}-flag`),
         teamText: document.getElementById(`player${n}-team`),
         teamShown: document.getElementById(`player${n}-team-text`),
-        cardButton: document.getElementById(`player${n}-card`),
         imageIndex: n === 1 ? firstPicture : secondPicture
     }));
 
@@ -2447,10 +2548,7 @@ function initializeSetupPage() {
             if (event.key === 'Enter') player.teamText.blur();
         });
         player.teamText?.addEventListener('blur', () => showTeam(player));
-        // the player's card: their record in RS24 under this name, with what's set here
-        player.cardButton?.addEventListener('click', () => openDriverCard(nameOf(player), {
-            number: player.number, age: player.age, flag: player.flag, team: teamOf(player), picture: PROFILE_IMAGES[player.imageIndex]
-        }, player.cardButton));
+
         player.name.addEventListener('keydown', event => {
             if (event.key === 'Enter') {
                 startRace();
@@ -2565,6 +2663,7 @@ function initializeSetupPage() {
     modeOptions.forEach(option => option.addEventListener('click', () => {
         showSettings(false);
         showHomeBoard(false);
+        showDrivers(false);
         chooseMode(option.dataset.mode);
     }));
     chooseMode(localStorage.getItem('mode'));
@@ -2574,7 +2673,8 @@ function initializeSetupPage() {
     const settingsButton = document.getElementById('settings-button');
     const boardButton = document.getElementById('board-button');
     // Settings and the leaderboard each take the track picker's place; one at a time
-    const covering = () => [settingsButton, boardButton].some(button => button && button.getAttribute('aria-pressed') === 'true');
+    const driversButton = document.getElementById('drivers-button');
+    const covering = () => [settingsButton, boardButton, driversButton].some(button => button && button.getAttribute('aria-pressed') === 'true');
     function cover() {
         settingsButton.closest('.mode-switch').classList.toggle('shows-settings', covering());   // the mode isn't lit meanwhile
         const stack = document.getElementById('picker-stack');
@@ -2587,14 +2687,20 @@ function initializeSetupPage() {
         }
     }
     function showSettings(on) {
-        if (on) showHomeBoard(false);
+        if (on) {
+            showHomeBoard(false);
+            showDrivers(false);
+        }
         settingsButton.setAttribute('aria-pressed', String(on));
         document.getElementById('settings-card').hidden = !on;
         cover();
     }
     function showHomeBoard(on) {
         if (!boardButton) return;   // a page from before the leaderboard was here
-        if (on) showSettings(false);
+        if (on) {
+            showSettings(false);
+            showDrivers(false);
+        }
         boardButton.setAttribute('aria-pressed', String(on));
         document.getElementById('home-board-card').hidden = !on;
         cover();
@@ -2604,6 +2710,82 @@ function initializeSetupPage() {
                 .catch(() => { document.getElementById('home-board-note').textContent = "Couldn't load the leaderboard."; });
         }
     }
+    // Drivers: everyone's card, small, in groups; the two players here first, as they're set now
+    function miniPhoto(driver, picture) {
+        const photo = el('span', 'dc-mini-photo');
+        if (driver.portrait) {
+            const image = el('img');
+            image.src = driver.portrait.url;
+            image.alt = '';
+            image.loading = 'lazy';
+            image.style.objectPosition = driver.portrait.focus || '50% 25%';
+            if (driver.portrait.zoom) {
+                image.style.transform = `scale(${driver.portrait.zoom})`;
+                image.style.transformOrigin = driver.portrait.origin || '50% 30%';
+            }
+            photo.append(image);
+        } else if (picture) {
+            photo.style.backgroundImage = profileUrl(picture);
+        } else {
+            photo.textContent = driver.name.split(/\s+/).map(word => word[0]).join('').slice(0, 2).toUpperCase();
+        }
+        return photo;
+    }
+    function miniCard(driver, picture) {
+        const card = el('button', 'dc-mini');
+        card.type = 'button';
+        const sub = [driver.number !== null && driver.number !== undefined ? `#${driver.number}` : '', driver.team].filter(Boolean).join(' · ');
+        card.append(miniPhoto(driver, picture), scrollingName('dc-mini-name', `${driver.flag ? `${driver.flag} ` : ''}${driver.name}`),
+            scrollingName('dc-mini-sub', sub || 'No team yet'),
+            el('span', 'dc-mini-races', driver.races ? `${driver.races} race${driver.races === 1 ? '' : 's'} in RS24` : 'No races yet'));
+        return card;
+    }
+    const DRIVER_GROUPS = [['players', 'Players'], ['f1', 'Formula 1'], ['cup', 'NASCAR Cup Series'], ['film', 'From the films']];
+    function renderDrivers(list) {
+        const box = document.getElementById('home-drivers-list');
+        const here = players.map(player => ({ player, name: nameOf(player) }));
+        const sections = DRIVER_GROUPS.map(([group, title]) => {
+            const section = el('section', 'dc-group');
+            section.append(el('h3', 'dc-group-title', title));
+            const grid = el('div', 'dc-grid');
+            if (group === 'players') {
+                // the two set up here, as they are now (opening one shows their record under this name)
+                here.forEach(({ player, name }) => {
+                    const known = list.find(driver => driver.name === name) || {};
+                    const card = miniCard({ ...known, name, number: player.number, team: teamOf(player), flag: player.flag,
+                        races: known.races || 0 }, PROFILE_IMAGES[player.imageIndex]);
+                    card.addEventListener('click', () => openDriverCard(name, { number: player.number, age: player.age, flag: player.flag,
+                        team: teamOf(player), picture: PROFILE_IMAGES[player.imageIndex] }, card));
+                    grid.append(card);
+                });
+            }
+            list.filter(driver => driver.group === group && !(group === 'players' && here.some(item => item.name === driver.name)))
+                .forEach(driver => {
+                    const card = miniCard(driver, driver.picture);
+                    card.dataset.driver = driver.name;
+                    if (driver.picture) card.dataset.picture = driver.picture;
+                    grid.append(card);
+                });
+            section.append(grid);
+            return section;
+        });
+        box.replaceChildren(...sections);
+        fitNames(box);
+    }
+    function showDrivers(on) {
+        if (!driversButton) return;
+        if (on) {
+            showSettings(false);
+            showHomeBoard(false);
+        }
+        driversButton.setAttribute('aria-pressed', String(on));
+        document.getElementById('home-drivers-card').hidden = !on;
+        cover();
+        if (on) {
+            getJSON('/api/drivers').then(data => renderDrivers(data.drivers || [])).catch(() => renderDrivers([]));
+        }
+    }
+    driversButton?.addEventListener('click', () => showDrivers(driversButton.getAttribute('aria-pressed') !== 'true'));
     settingsButton.addEventListener('click', () => showSettings(settingsButton.getAttribute('aria-pressed') !== 'true'));
     boardButton?.addEventListener('click', () => showHomeBoard(boardButton.getAttribute('aria-pressed') !== 'true'));
     document.querySelectorAll('.setting .mini-switch').forEach(group => {
@@ -2639,7 +2821,7 @@ function initializeSetupPage() {
                 player2_name: nameOf(players[1]),
                 ...Object.fromEntries(players.flatMap((player, i) => [
                     [`player${i + 1}_number`, player.number], [`player${i + 1}_age`, player.age], [`player${i + 1}_flag`, player.flag],
-                    [`player${i + 1}_team`, teamOf(player)]])),
+                    [`player${i + 1}_team`, teamOf(player)], [`player${i + 1}_picture`, PROFILE_IMAGES[player.imageIndex]]])),
                 track: chosenTrack,
                 mode: chosenMode,
                 laps: sandboxLaps()            // only Sandbox goes by it

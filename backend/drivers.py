@@ -10,6 +10,14 @@ import os
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "driver_profiles.json"), encoding="utf-8") as _file:
     PROFILES = json.load(_file)
 
+# Each real driver's career as a timeline, newest first, through 2024: built by
+# tools/build_driver_history.py from the Jolpica F1 API and NASCAR's feeds (see there)
+try:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "driver_history.json"), encoding="utf-8") as _file:
+        HISTORY = json.load(_file)
+except OSError:
+    HISTORY = {}
+
 # Each real driver's portrait, from Wikimedia Commons, with who took it and under what licence:
 # built by tools/fetch_driver_portraits.py. The driver cards show the credit with the photo.
 try:
@@ -46,6 +54,35 @@ FICTIONAL = {
                         "ratings": (30.502, 23.5, -9.5)},
 }
 FICTION_CHANCE = 0.4          # how often a Sandbox field has any of them in it
+
+# The film drivers' careers on screen, for their cards' activity: (year, kind, title, what happened)
+SCREEN_TIMELINE = {
+    "Dominic Toretto": [(2001, "debut", "The Fast and the Furious", "Runs the Los Angeles street racing scene in his father's Charger"),
+                        (2009, "season", "Fast & Furious", "Back in Los Angeles, racing Brian again"),
+                        (2011, "win", "Fast Five", "The vault, dragged through the streets of Rio"),
+                        (2015, "season", "Furious 7", "A Lykan HyperSport through the towers of Abu Dhabi"),
+                        (2023, "season", "Fast X", "Still at the wheel")],
+    "Brian O'Conner": [(2001, "debut", "The Fast and the Furious", "Undercover in the street scene; races Dom in an orange Supra"),
+                       (2003, "win", "2 Fast 2 Furious", "Miami street races in a Nissan Skyline GT-R R34"),
+                       (2009, "season", "Fast & Furious", "Back with Dom, on the right side of the law for once"),
+                       (2015, "season", "Furious 7", "His last ride with the family")],
+    "Han Lue": [(2006, "debut", "The Fast and the Furious: Tokyo Drift", "Teaches Sean to drift in Tokyo, in a VeilSide RX-7"),
+                (2009, "season", "Fast & Furious", "Joins Dom's crew"),
+                (2011, "win", "Fast Five", "The Rio job"),
+                (2021, "season", "F9", "Back, and nobody saw it coming")],
+    "Lightning McQueen": [(2006, "debut", "Cars", "A rookie tied for the Piston Cup; stops before the line to push The King home"),
+                          (2011, "title", "Cars 2", "A four-time Piston Cup champion, racing the World Grand Prix"),
+                          (2017, "season", "Cars 3", "A comeback against Jackson Storm; hands the wheel to Cruz Ramirez")],
+    "Ricky Bobby": [(2006, "title", "Talladega Nights", "Rises to the top of NASCAR with Cal Naughton Jr.; if you ain't first, you're last"),
+                    (2006, "season", "Talladega Nights", "A crash, a comeback, and a last-lap fight with Jean Girard at Talladega")],
+    "Cole Trickle": [(1990, "debut", "Days of Thunder", "An open-wheel racer arrives in stock cars"),
+                     (1990, "season", "Days of Thunder", "A rivalry with Rowdy Burns, then a crash at Daytona"),
+                     (1990, "win", "Days of Thunder", "Comes back to win the Daytona 500")],
+    "Takumi Fujiwara": [(1995, "debut", "Initial D", "Delivers tofu down Mount Akina every morning in his father's AE86"),
+                        (1995, "win", "Initial D", "Beats the Akina SpeedStars' rivals on the downhill"),
+                        (2001, "season", "Initial D: Project D", "Becomes Project D's downhill driver")],
+}
+
 
 # What the film drivers did on screen, for their cards (they have no real season)
 SCREEN = {

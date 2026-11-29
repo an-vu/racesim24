@@ -484,7 +484,7 @@ p {
 .setup-team {
     display: flex;
     flex: 1;
-    align-items: baseline;
+    align-items: center;
     gap: 6px;
     min-width: 0;
     color: var(--text-3);
@@ -540,35 +540,6 @@ p {
 .setup-team-input:focus {
     background: var(--recessed);
     outline: none;
-}
-
-.setup-card-button {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 10px 4px 8px;
-    border: 0;
-    border-radius: var(--pill);
-    background: var(--recessed);
-    color: var(--text-2);
-    font: 600 12px var(--font);
-    cursor: pointer;
-    transition: color 0.2s, transform 0.25s var(--ease);
-}
-
-.setup-card-button svg {
-    width: 15px;
-    height: 15px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-}
-
-.setup-card-button:hover {
-    color: var(--text);
-    transform: var(--grow-control);
 }
 
 .setup-card .card-title {
@@ -1083,7 +1054,8 @@ p {
 /* Settings and the leaderboard don't need the players: they grow up over the players' place
    (--lift, set by the page), and the players step out of the way */
 .picker-stack .settings-card,
-.picker-stack .home-board-card {
+.picker-stack .home-board-card,
+.picker-stack .home-drivers-card {
     top: calc(-1 * var(--lift, 0px));
 }
 
@@ -4313,7 +4285,9 @@ p {
 }
 
 /* ==========================================================================
-   The driver card (openDriverCard in main.js): over everything, on the clear glass
+   The driver card (openDriverCard in main.js): a sheet over everything, after a
+   trading card and Apple's profile pages: the face in a circle, the number big and
+   faint behind, a switch between the real record and RS24, figures, then activity
    ========================================================================== */
 
 [data-driver] {
@@ -4328,9 +4302,6 @@ p {
     place-items: center;
     padding: 24px;
     background: rgba(0, 0, 0, 0.4);
-    /* like a sheet: the page behind steps back, blurred and dimmed, so the card reads */
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    backdrop-filter: blur(18px) saturate(140%);
     animation: driver-card-in 0.25s ease;
 }
 
@@ -4350,12 +4321,18 @@ body.shows-driver-card > :not(.driver-card-layer) {
 
 .driver-card {
     position: relative;
-    width: min(620px, 100%);
-    background: rgba(26, 28, 42, 0.86);       /* a sheet: solid enough to read over anything */
-    max-height: calc(100vh - 48px);
+    width: min(460px, 100%);
+    max-height: min(780px, calc(100vh - 48px));
     overflow-y: auto;
-    padding: 22px 24px 18px;
+    overscroll-behavior: contain;
+    padding: 0 0 18px;
+    background: rgba(26, 28, 42, 0.88);       /* a sheet: solid enough to read over anything */
+    scrollbar-width: none;
     animation: driver-card-rise 0.35s var(--ease);
+}
+
+.driver-card::-webkit-scrollbar {
+    display: none;
 }
 
 .driver-card:hover {
@@ -4368,167 +4345,383 @@ body.shows-driver-card > :not(.driver-card-layer) {
 
 .driver-card-close {
     position: absolute;
-    top: 12px;
-    right: 12px;
+    top: 14px;
+    right: 14px;
+    z-index: 3;
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: var(--recessed);
+    background: rgba(255, 255, 255, 0.1);
     color: var(--text-2);
-    font: 500 18px/1 var(--font);
     cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.driver-card-close svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
 }
 
 .driver-card-close:hover {
+    background: rgba(255, 255, 255, 0.18);
     color: var(--text);
 }
 
-.driver-card-head {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding-right: 30px;
+/* The hero */
+.dc-hero {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    padding: 30px 24px 16px;
+    overflow: hidden;
+    text-align: center;
 }
 
-.driver-card-photo {
-    flex: none;
-    width: 96px;
+.dc-watermark {
+    position: absolute;
+    top: -14px;
+    right: 18px;
+    color: rgba(255, 255, 255, 0.06);
+    font: 900 150px/1 var(--font-display);
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+}
+
+.dc-photo {
+    position: relative;
+    width: 116px;
     height: 116px;
     overflow: hidden;
-    border-radius: 18px;
+    border-radius: 50%;
     background: var(--recessed) center / cover no-repeat;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14), 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
-.driver-card-photo img {
+.dc-photo img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 20%;
 }
 
-.driver-card-photo.is-avatar {
-    border-radius: 50%;
-    width: 96px;
-    height: 96px;
-}
-
-.driver-card-photo.is-initials {
+.dc-photo.is-initials {
     display: grid;
     place-items: center;
     color: var(--text-2);
-    font: 800 34px var(--font-display);
+    font: 800 40px var(--font-display);
 }
 
-.driver-card-who {
-    flex: 1;
-    min-width: 0;
-}
-
-.driver-card-name {
+.dc-name {
     display: grid;
-    margin: 0;
+    margin: 14px 0 0;
     line-height: 1.05;
 }
 
-.driver-card-first {
+.dc-first {
     color: var(--text-2);
-    font: 600 14px var(--font);
+    font: 600 15px var(--font);
 }
 
-.driver-card-last {
-    font: 800 28px var(--font-display);
+.dc-last {
+    font: 800 30px var(--font-display);
     letter-spacing: -0.02em;
     overflow-wrap: anywhere;
 }
 
-.driver-card-meta {
+.dc-meta {
     margin-top: 6px;
-    color: var(--text);
-    font-size: 13px;
-}
-
-.driver-card-series {
-    margin-top: 3px;
-    color: var(--text-3);
-    font-size: 12px;
-}
-
-.driver-card-number {
-    flex: none;
-    align-self: flex-start;
-    margin-top: 4px;
     color: var(--text-2);
-    font: 800 40px/1 var(--font-display);
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    white-space: pre;
 }
 
-.driver-card-records {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 10px;
-    margin-top: 18px;
-}
-
-.driver-card-section {
-    padding: 12px 14px;
-    border-radius: 14px;
-    background: var(--recessed);
-}
-
-.driver-card-section h3 {
-    margin: 0 0 8px;
-    color: var(--timing-yellow);
-    font: 700 10px var(--font);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.driver-card-section.is-game h3 {
-    color: var(--timing-cyan, #64d2ff);
-}
-
-.driver-record {
-    display: grid;
-    gap: 5px;
-    margin: 0;
-}
-
-.driver-record-row {
+.dc-chips {
     display: flex;
-    justify-content: space-between;
-    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.dc-chip {
+    padding: 4px 10px;
+    border-radius: var(--pill);
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+    font: 600 12px var(--font);
+}
+
+.dc-chip.is-number {
+    font-family: var(--mono);
+    font-weight: 800;
+}
+
+.dc-chip.is-quiet {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    color: var(--text-2);
+}
+
+/* The switch, pinned while the card scrolls */
+.dc-switch-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    padding: 8px 24px 10px;
+    background: rgba(26, 28, 42, 0.92);
+}
+
+.dc-switch {
+    width: 100%;
+}
+
+.dc-switch .mini-option {
+    flex: 1;
+    padding: 5px 10px;
     font-size: 12.5px;
 }
 
-.driver-record dt {
+.dc-side {
+    padding: 6px 20px 0;
+}
+
+.dc-side[hidden] {
+    display: none;
+}
+
+/* Four figures, big */
+.dc-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.dc-tile {
+    display: grid;
+    gap: 3px;
+    padding: 12px 8px 10px;
+    border-radius: 16px;
+    background: var(--recessed);
+    text-align: center;
+}
+
+.dc-tile-value {
+    font: 800 22px/1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+}
+
+.dc-tile-label {
+    color: var(--text-2);
+    font: 600 10.5px var(--font);
+}
+
+.dc-more {
+    display: grid;
+    margin: 10px 0 0;
+    padding: 4px 14px;
+    border-radius: 16px;
+    background: var(--recessed);
+}
+
+.dc-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 7px 0;
+    font-size: 13px;
+}
+
+.dc-row + .dc-row {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.dc-row dt {
     flex: none;
     color: var(--text-2);
 }
 
-.driver-record dd {
+.dc-row dd {
     margin: 0;
     font-weight: 600;
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
 
-.driver-card-empty {
+.dc-heading {
+    margin: 20px 4px 4px;
+    font: 700 17px var(--font-display);
+}
+
+.dc-empty {
+    margin: 8px 4px 0;
     color: var(--text-2);
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 1.4;
 }
 
-.driver-card-credit {
-    margin-top: 12px;
-    color: var(--text-3);
-    font-size: 10.5px;
+/* The activity: a year, then the moments, each like a post */
+.dc-activity {
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
-.driver-card-credit a {
-    color: inherit;
+.dc-year {
+    margin: 14px 4px 6px;
+    color: var(--text-3);
+    font: 700 11px var(--font);
+    letter-spacing: 0.08em;
+}
+
+.dc-moment {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 12px;
+    padding: 9px 4px;
+}
+
+.dc-moment + .dc-moment {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.dc-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-2);
+}
+
+.dc-icon svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dc-icon.is-win    { background: rgba(255, 214, 10, 0.16);  color: var(--timing-yellow); }
+.dc-icon.is-title  { background: rgba(255, 214, 10, 0.24);  color: var(--timing-yellow); }
+.dc-icon.is-podium { background: rgba(100, 210, 255, 0.14); color: #64d2ff; }
+.dc-icon.is-pole   { background: rgba(191, 90, 242, 0.16);  color: #bf5af2; }
+.dc-icon.is-debut  { background: rgba(48, 209, 88, 0.15);   color: var(--timing-green); }
+.dc-icon.is-team   { background: rgba(255, 159, 10, 0.15);  color: #ff9f0a; }
+
+.dc-moment-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.dc-moment-title {
+    min-width: 0;
+    font: 600 13.5px var(--font);
+}
+
+.dc-moment-date {
+    flex: none;
+    color: var(--text-3);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.dc-moment-text {
+    margin-top: 2px;
+    color: var(--text-2);
+    font-size: 12.5px;
+    line-height: 1.35;
+}
+
+/* The Drivers tab on the home screen: everyone's card, small, in groups */
+.home-drivers-list {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+}
+
+.dc-group-title {
+    margin: 2px 2px 8px;
+    color: var(--text-2);
+    font: 700 11px var(--font);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.dc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px;
+}
+
+.dc-mini {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 10px;
+    row-gap: 1px;
+    align-items: center;
+    min-width: 0;
+    padding: 10px 12px 10px 10px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--recessed);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.25s var(--ease);
+}
+
+.dc-mini:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: var(--grow-control);
+}
+
+.dc-mini-photo {
+    display: grid;
+    grid-row: 1 / span 3;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08) center / cover no-repeat;
+    color: var(--text-2);
+    font: 800 15px var(--font-display);
+}
+
+.dc-mini-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dc-mini-name {
+    font: 600 13px var(--font);
+}
+
+.dc-mini-sub {
+    color: var(--text-2);
+    font-size: 11.5px;
+}
+
+.dc-mini-races {
+    color: var(--text-3);
+    font-size: 10.5px;
 }

@@ -1,0 +1,4115 @@
+{
+ "Brad Keselowski": [
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "text": "1 win, 9 top fives, 318 laps led",
+   "title": "2024: P13 in the standings"
+  },
+  {
+   "date": "2024-05-12",
+   "kind": "win",
+   "text": "Darlington Raceway",
+   "title": "Won the Goodyear 400"
+  },
+  {
+   "date": "2021-04-25",
+   "kind": "win",
+   "text": "Talladega Superspeedway",
+   "title": "Won the GEICO 500"
+  },
+  {
+   "date": "2020-09-12",
+   "kind": "win",
+   "text": "Richmond Raceway",
+   "title": "Won the Federated Auto Parts 400"
+  },
+  {
+   "date": "2020-08-02",
+   "kind": "win",
+   "text": "New Hampshire Motor Speedway",
+   "title": "Won the Foxwoods Resort Casino 301"
+  },
+  {
+   "date": "2020-05-31",
+   "kind": "win",
+   "text": "Bristol Motor Speedway",
+   "title": "Won the Food City presents the Supermarket Heroes 500"
+  },
+  {
+   "date": "2020-05-24",
+   "kind": "win",
+   "text": "Charlotte Motor Speedway",
+   "title": "Won the Coca-Cola 600"
+  },
+  {
+   "date": "2019-05-11",
+   "kind": "win",
+   "text": "Kansas Speedway",
+   "title": "Won the Digital Ally 400"
+  },
+  {
+   "date": "2019-03-24",
+   "kind": "win",
+   "text": "Martinsville Speedway",
+   "title": "Won the STP 500"
+  },
+  {
+   "date": "2019-02-24",
+   "kind": "win",
+   "text": "Atlanta Motor Speedway",
+   "title": "Won the Folds of Honor QuikTrip 500"
+  },
+  {
+   "date": "2018-09-16",
+   "kind": "win",
+   "text": "Las Vegas Motor Speedway",
+   "title": "Won the South Point 400"
+  },
+  {
+   "date": "2018-09-10",
+   "kind": "win",
+   "text": "Indianapolis Motor Speedway",
+   "title": "Won the Big Machine Vodka 400 at the Brickyard"
+  },
+  {
+   "date": "2018-09-02",
+   "kind": "win",
+   "text": "Darlington Raceway",
+   "title": "Won the Bojangles' Southern 500"
+  },
+  {
+   "date": "2017-10-15",
+   "kind": "win",
+   "text": "Talladega Superspeedway",
+   "title": "Won the Alabama 500"
+  },
+  {
+   "date": "2017-04-02",
+   "kind": "win",
+   "text": "Martinsville Speedway",
+   "title": "Won the STP 500"
+  },
+  {
+   "date": "2017-03-12",
+   "kind": "pole",
+   "text": "Kobalt 400 at Las Vegas Motor Speedway",
+   "title": "First Cup pole"
+  },
+  {
+   "date": "2017-03-05",
+   "kind": "win",
+   "text": "Atlanta Motor Speedway",
+   "title": "Won the Folds of Honor QuikTrip 500"
+  },
+  {
+   "date": "2012-11-20",
+   "kind": "title",
+   "text": "Won the Cup Series title",
+   "title": "Cup Series champion, 2012",
+   "year_only": true
+  },
+  {
+   "date": "2009-01-02",
+   "kind": "win",
+   "text": "Aaron's 499 at Talladega",
+   "title": "First Cup win",
+   "year_only": true
+  },
+  {
+   "date": "2008-01-01",
+   "kind": "debut",
+   "text": "Dickies 500 at Texas",
+   "title": "Cup Series debut",
+   "year_only": true
+  }
+ ],
+ "Carlos Sainz": [
+  {
+   "date": "2024-12-08",
+   "kind": "season",
+   "text": "290 points, 2 wins",
+   "title": "2024: P5 in the championship"
+  },
+  {
+   "date": "2024-10-27",
+   "kind": "win",
+   "text": "Ferrari, from pole",
+   "title": "Won the Mexico City Grand Prix"
+  },
+  {
+   "date": "2024-03-24",
+   "kind": "win",
+   "text": "Ferrari, from P2 on the grid",
+   "title": "Won the Australian Grand Prix"
+  },
+  {
+   "date": "2023-11-26",
+   "kind": "season",
+   "text": "200 points, 1 win",
+   "title": "2023: P7 in the championship"
+  },
+  {
+   "date": "2023-09-17",
+   "kind": "win",
+   "text": "Ferrari, from pole",
+   "title": "Won the Singapore Grand Prix"
+  },
+  {
+   "date": "2022-11-20",
+   "kind": "season",
+   "text": "246 points, 1 win",
+   "title": "2022: P5 in the championship"
+  },
+  {
+   "date": "2022-07-03",
+   "kind": "pole",
+   "text": "British Grand Prix, Ferrari",
+   "title": "First pole position"
+  },
+  {
+   "date": "2022-07-03",
+   "kind": "win",
+   "text": "British Grand Prix, Ferrari, from pole",
+   "title": "First win"
+  },
+  {
+   "date": "2021-12-12",
+   "kind": "season",
+   "text": "164.5 points, 0 wins",
+   "title": "2021: P5 in the championship"
+  },
+  {
+   "date": "2021-03-28",
+   "kind": "team",
+   "text": "First race for them: the Bahrain Grand Prix",
+   "title": "Joined Ferrari"
+  },
+  {
+   "date": "2020-12-13",
+   "kind": "season",
+   "text": "105 points, 0 wins",
+   "title": "2020: P6 in the championship"
+  },
+  {
+   "date": "2019-12-01",
+   "kind": "season",
+   "text": "96 points, 0 wins",
+   "title": "2019: P6 in the championship"
+  },
+  {
+   "date": "2019-11-17",
+   "kind": "podium",
+   "text": "P3 at the Brazilian Grand Prix",
+   "title": "First podium"
+  },
+  {
+   "date": "2019-03-17",
+   "kind": "team",
+   "text": "First race for them: the Australian Grand Prix",
+   "title": "Joined McLaren"
+  },
+  {
+   "date": "2018-11-25",
+   "kind": "season",
+   "text": "53 points, 0 wins",
+   "title": "2018: P10 in the championship"
+  },
+  {
+   "date": "2017-11-26",
+   "kind": "season",
+   "text": "54 points, 0 wins",
+   "title": "2017: P9 in the championship"
+  },
+  {
+   "date": "2017-10-22",
+   "kind": "team",
+   "text": "First race for them: the United States Grand Prix",
+   "title": "Joined Renault"
+  },
+  {
+   "date": "2016-11-27",
+   "kind": "season",
+   "text": "46 points, 0 wins",
+   "title": "2016: P12 in the championship"
+  },
+  {
+   "date": "2015-11-29",
+   "kind": "season",
+   "text": "18 points, 0 wins",
+   "title": "2015: P15 in the championship"
+  },
+  {
+   "date": "2015-03-15",
+   "kind": "debut",
+   "text": "Australian Grand Prix in Melbourne, for Toro Rosso",
+   "title": "Formula 1 debut"
+  }
+ ],
+ "Charles Leclerc": [
+  {
+   "date": "2024-12-08",
+   "kind": "season",
+   "text": "356 points, 3 wins",
+   "title": "2024: P3 in the championship"
+  },
+  {
+   "date": "2024-10-20",
+   "kind": "win",
+   "text": "Ferrari, from P4 on the grid",
+   "title": "Won the United States Grand Prix"
+  },
+  {
+   "date": "2024-09-01",
+   "kind": "win",
+   "text": "Ferrari, from P4 on the grid",
+   "title": "Won the Italian Grand Prix"
+  },
+  {
+   "date": "2024-05-26",
+   "kind": "win",
+   "text": "Ferrari, from pole",
+   "title": "Won the Monaco Grand Prix"
+  },
+  {
+   "date": "2023-11-26",
+   "kind": "season",
+   "text": "206 points, 0 wins",
+   "title": "2023: P5 in the championship"
+  },
+  {
+   "date": "2022-11-20",
+   "kind": "season",
+   "text": "308 points, 3 wins",
+   "title": "2022: P2 in the championship"
+  },
+  {
+   "date": "2022-07-10",
+   "kind": "win",
+   "text": "Ferrari, from P2 on the grid",
+   "title": "Won the Austrian Grand Prix"
+  },
+  {
+   "date": "2022-04-10",
+   "kind": "win",
+   "text": "Ferrari, from pole",
+   "title": "Won the Australian Grand Prix"
+  },
+  {
+   "date": "2022-03-20",
+   "kind": "win",
+   "text": "Ferrari, from pole",
+   "title": "Won the Bahrain Grand Prix"
+  },
+  {
+   "date": "2021-12-12",
+   "kind": "season",
+   "text": "159 points, 0 wins",
+   "title": "2021: P7 in the championship"
+  },
+  {
+   "date": "2020-12-13",
+   "kind": "season",
+   "text": "98 points, 0 wins",
+   "title": "2020: P8 in the championship"
+  },
+  {
+   "date": "2019-12-01",
+   "kind": "season",
+   "text": "264 points, 2 wins",
+   "title": "2019: P4 in the championship"
+  },
+  {
+   "date": "2019-09-08",
+   "kind": "win",
+   "text": "Ferrari, from pole",
+   "title": "Won the Italian Grand Prix"
+  },
+  {
+   "date": "2019-09-01",
+   "kind": "win",
+   "text": "Belgian Grand Prix, Ferrari, from pole",
+   "title": "First win"
+  },
+  {
+   "date": "2019-03-31",
+   "kind": "pole",
+   "text": "Bahrain Grand Prix, Ferrari",
+   "title": "First pole position"
+  },
+  {
+   "date": "2019-03-31",
+   "kind": "podium",
+   "text": "P3 at the Bahrain Grand Prix",
+   "title": "First podium"
+  },
+  {
+   "date": "2019-03-17",
+   "kind": "team",
+   "text": "First race for them: the Australian Grand Prix",
+   "title": "Joined Ferrari"
+  },
+  {
+   "date": "2018-11-25",
+   "kind": "season",
+   "text": "39 points, 0 wins",
+   "title": "2018: P13 in the championship"
+  },
+  {
+   "date": "2018-03-25",
+   "kind": "debut",
+   "text": "Australian Grand Prix in Melbourne, for Sauber",
+   "title": "Formula 1 debut"
+  }
+ ],
+ "Chase Elliott": [
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "text": "1 win, 11 top fives, 431 laps led",
+   "title": "2024: P7 in the standings"
+  },
+  {
+   "date": "2024-04-14",
+   "kind": "win",
+   "text": "Texas Motor Speedway",
+   "title": "Won the Autotrader EchoPark Automotive 400"
+  },
+  {
+   "date": "2022-10-02",
+   "kind": "win",
+   "text": "Talladega Superspeedway",
+   "title": "Won the YellaWood 500"
+  },
+  {
+   "date": "2022-07-24",
+   "kind": "win",
+   "text": "Pocono Raceway",
+   "title": "Won the M&M's Fan Appreciation 400"
+  },
+  {
+   "date": "2022-07-10",
+   "kind": "win",
+   "text": "Atlanta Motor Speedway",
+   "title": "Won the Quaker State 400 Presented by Walmart"
+  },
+  {
+   "date": "2022-06-26",
+   "kind": "win",
+   "text": "Nashville Superspeedway",
+   "title": "Won the Ally 400"
+  },
+  {
+   "date": "2022-05-01",
+   "kind": "win",
+   "text": "Dover Motor Speedway",
+   "title": "Won the DuraMAX Drydene 400 presented by RelaDyne"
+  },
+  {
+   "date": "2021-07-04",
+   "kind": "win",
+   "text": "Road America",
+   "title": "Won the Jockey Made in America 250 Presented by Kwik Trip"
+  },
+  {
+   "date": "2021-05-23",
+   "kind": "win",
+   "text": "Circuit of The Americas",
+   "title": "Won the EchoPark Texas Grand Prix"
+  },
+  {
+   "date": "2020-11-08",
+   "kind": "win",
+   "text": "Phoenix Raceway",
+   "title": "Won the Season Finale 500"
+  },
+  {
+   "date": "2020-11-08",
+   "kind": "title",
+   "text": "Won the title at Phoenix Raceway",
+   "title": "Cup Series champion, 2020"
+  },
+  {
+   "date": "2020-11-01",
+   "kind": "win",
+   "text": "Martinsville Speedway",
+   "title": "Won the Xfinity 500"
+  },
+  {
+   "date": "2020-10-11",
+   "kind": "win",
+   "text": "Charlotte Motor Speedway Road Course",
+   "title": "Won the Bank of America ROVAL 400"
+  },
+  {
+   "date": "2020-08-16",
+   "kind": "win",
+   "text": "DAYTONA Road Course",
+   "title": "Won the Go Bowling 235 at the DAYTONA Road Course"
+  },
+  {
+   "date": "2020-05-28",
+   "kind": "win",
+   "text": "Charlotte Motor Speedway",
+   "title": "Won the Alsco Uniforms 500"
+  },
+  {
+   "date": "2019-09-29",
+   "kind": "win",
+   "text": "Charlotte Motor Speedway Road Course",
+   "title": "Won the Bank of America ROVAL 400"
+  },
+  {
+   "date": "2019-08-04",
+   "kind": "win",
+   "text": "Watkins Glen International",
+   "title": "Won the Go Bowling at The Glen"
+  },
+  {
+   "date": "2019-04-28",
+   "kind": "win",
+   "text": "Talladega Superspeedway",
+   "title": "Won the GEICO 500"
+  },
+  {
+   "date": "2018-10-21",
+   "kind": "win",
+   "text": "Kansas Speedway",
+   "title": "Won the Hollywood Casino 400"
+  },
+  {
+   "date": "2018-10-07",
+   "kind": "win",
+   "text": "Dover International Speedway",
+   "title": "Won the Gander Outdoors 400"
+  },
+  {
+   "date": "2018-08-05",
+   "kind": "win",
+   "text": "Go Bowling at The Glen at Watkins Glen International",
+   "title": "First Cup win"
+  },
+  {
+   "date": "2017-02-26",
+   "kind": "pole",
+   "text": "DAYTONA 500 at Daytona International Speedway",
+   "title": "First Cup pole"
+  },
+  {
+   "date": "2015-01-01",
+   "kind": "debut",
+   "text": "STP 500 at Martinsville",
+   "title": "Cup Series debut",
+   "year_only": true
+  }
+ ],
+ "Chris Buescher": [
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "text": "1 win, 6 top fives, 208 laps led",
+   "title": "2024: P17 in the standings"
+  },
+  {
+   "date": "2024-09-15",
+   "kind": "win",
+   "text": "Watkins Glen International",
+   "title": "Won the Go Bowling at The Glen"
+  },
+  {
+   "date": "2023-08-26",
+   "kind": "win",
+   "text": "Daytona International Speedway",
+   "title": "Won the Coke Zero Sugar 400"
+  },
+  {
+   "date": "2023-08-06",
+   "kind": "win",
+   "text": "Michigan International Speedway",
+   "title": "Won the FireKeepers Casino 400"
+  },
+  {
+   "date": "2023-07-30",
+   "kind": "win",
+   "text": "Richmond Raceway",
+   "title": "Won the Cook Out 400"
+  },
+  {
+   "date": "2022-09-17",
+   "kind": "win",
+   "text": "Bass Pro Shops Night Race at Bristol Motor Speedway",
+   "title": "First Cup win"
+  },
+  {
+   "date": "2022-05-01",
+   "kind": "pole",
+   "text": "DuraMAX Drydene 400 presented by RelaDyne at Dover Motor Speedway",
+   "title": "First Cup pole"
+  },
+  {
+   "date": "2015-01-01",
+   "kind": "debut",
+   "text": "Auto Club 400 at California",
+   "title": "Cup Series debut",
+   "year_only": true
+  }
+ ],
+ "Christopher Bell": [
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "text": "3 wins, 15 top fives, 1,145 laps led",
+   "title": "2024: P5 in the standings"
+  },
+  {
+   "date": "2024-06-23",
+   "kind": "win",
+   "text": "New Hampshire Motor Speedway",
+   "title": "Won the USA TODAY 301"
+  },
+  {
+   "date": "2024-05-26",
+   "kind": "win",
+   "text": "Charlotte Motor Speedway",
+   "title": "Won the Coca-Cola 600"
+  },
+  {
+   "date": "2024-03-10",
+   "kind": "win",
+   "text": "Phoenix Raceway",
+   "title": "Won the Shriners Children’s 500"
+  },
+  {
+   "date": "2023-10-22",
+   "kind": "win",
+   "text": "Homestead-Miami Speedway",
+   "title": "Won the 4EVER 400 Presented by Mobil 1"
+  },
+  {
+   "date": "2023-04-09",
+   "kind": "win",
+   "text": "Bristol Motor Speedway Dirt",
+   "title": "Won the Food City Dirt Race"
+  },
+  {
+   "date": "2022-10-30",
+   "kind": "win",
+   "text": "Martinsville Speedway",
+   "title": "Won the Xfinity 500"
+  },
+  {
+   "date": "2022-10-09",
+   "kind": "win",
+   "text": "Charlotte Motor Speedway Road Course",
+   "title": "Won the Bank of America ROVAL 400"
+  },
+  {
+   "date": "2022-07-17",
+   "kind": "win",
+   "text": "New Hampshire Motor Speedway",
+   "title": "Won the Ambetter 301"
+  },
+  {
+   "date": "2022-03-06",
+   "kind": "pole",
+   "text": "Pennzoil 400 presented by Jiffy Lube at Las Vegas Motor Speedway",
+   "title": "First Cup pole"
+  },
+  {
+   "date": "2021-02-21",
+   "kind": "win",
+   "text": "O’Reilly Auto Parts 253 At DAYTONA at DAYTONA Road Course",
+   "title": "First Cup win"
+  },
+  {
+   "date": "2020-01-01",
+   "kind": "debut",
+   "text": "Daytona 500 at Daytona",
+   "title": "Cup Series debut",
+   "year_only": true
+  }
+ ],
+ "Denny Hamlin": [
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "text": "3 wins, 12 top fives, 943 laps led",
+   "title": "2024: P8 in the standings"
+  },
+  {
+   "date": "2024-04-28",
+   "kind": "win",
+   "text": "Dover Motor Speedway",
+   "title": "Won the Würth 400"
+  },
+  {
+   "date": "2024-03-31",
+   "kind": "win",
+   "text": "Richmond Raceway",
+   "title": "Won the Toyota Owners 400"
+  },
+  {
+   "date": "2024-03-17",
+   "kind": "win",
+   "text": "Bristol Motor Speedway",
+   "title": "Won the Food City 500"
+  },
+  {
+   "date": "2023-09-16",
+   "kind": "win",
+   "text": "Bristol Motor Speedway",
+   "title": "Won the Bass Pro Shops Night Race"
+  },
+  {
+   "date": "2023-07-23",
+   "kind": "win",
+   "text": "Pocono Raceway",
+   "title": "Won the HighPoint.com 400"
+  },
+  {
+   "date": "2023-05-07",
+   "kind": "win",
+   "text": "Kansas Speedway",
+   "title": "Won the AdventHealth 400"
+  },
+  {
+   "date": "2022-05-29",
+   "kind": "win",
+   "text": "Charlotte Motor Speedway",
+   "title": "Won the Coca-Cola 600"
+  },
+  {
+   "date": "2022-04-03",
+   "kind": "win",
+   "text": "Richmond Raceway",
+   "title": "Won the Toyota Owners 400"
+  },
+  {
+   "date": "2021-09-26",
+   "kind": "win",
+   "text": "Las Vegas Motor Speedway",
+   "title": "Won the South Point 400"
+  },
+  {
+   "date": "2021-09-05",
+   "kind": "win",
+   "text": "Darlington Raceway",
+   "title": "Won the Cook Out Southern 500"
+  },
+  {
+   "date": "2020-10-04",
+   "kind": "win",
+   "text": "Talladega Superspeedway",
+   "title": "Won the YellaWood 500"
+  },
+  {
+   "date": "2020-08-22",
+   "kind": "win",
+   "text": "Dover International Speedway",
+   "title": "Won the Drydene 311 (1)"
+  },
+  {
+   "date": "2020-07-23",
+   "kind": "win",
+   "text": "Kansas Speedway",
+   "title": "Won the Super Start Batteries 400 Presented by O'Reilly Auto Parts"
+  },
+  {
+   "date": "2020-06-28",
+   "kind": "win",
+   "text": "Pocono Raceway",
+   "title": "Won the Pocono 350"
+  },
+  {
+   "date": "2020-06-14",
+   "kind": "win",
+   "text": "Homestead-Miami Speedway",
+   "title": "Won the Dixie Vodka 400"
+  },
+  {
+   "date": "2020-05-20",
+   "kind": "win",
+   "text": "Darlington Raceway",
+   "title": "Won the Toyota 500"
+  },
+  {
+   "date": "2020-02-17",
+   "kind": "win",
+   "text": "Daytona International Speedway",
+   "title": "Won the DAYTONA 500"
+  },
+  {
+   "date": "2019-11-10",
+   "kind": "win",
+   "text": "Phoenix Raceway",
+   "title": "Won the Bluegreen Vacations 500"
+  },
+  {
+   "date": "2019-10-20",
+   "kind": "win",
+   "text": "Kansas Speedway",
+   "title": "Won the Hollywood Casino 400"
+  },
+  {
+   "date": "2019-08-17",
+   "kind": "win",
+   "text": "Bristol Motor Speedway",
+   "title": "Won the Bass Pro Shops NRA Night Race"
+  },
+  {
+   "date": "2019-07-28",
+   "kind": "win",
+   "text": "Pocono Raceway",
+   "title": "Won the Gander RV 400"
+  },
+  {
+   "date": "2019-03-31",
+   "kind": "win",
+   "text": "Texas Motor Speedway",
+   "title": "Won the O'Reilly Auto Parts 500"
+  },
+  {
+   "date": "2019-02-17",
+   "kind": "win",
+   "text": "Daytona International Speedway",
+   "title": "Won the DAYTONA 500"
+  },
+  {
+   "date": "2017-10-08",
+   "kind": "pole",
+   "text": "Bank of America 500 at Charlotte Motor Speedway",
+   "title": "First Cup pole"
+  },
+  {
+   "date": "2017-09-03",
+   "kind": "win",
+   "text": "Darlington Raceway",
+   "title": "Won the Bojangles' Southern 500"
+  },
+  {
+   "date": "2017-07-16",
+   "kind": "win",
+   "text": "New Hampshire Motor Speedway",
+   "title": "Won the Overton's 301"
+  },
+  {
+   "date": "2006-01-02",
+   "kind": "win",
+   "text": "Pocono 500 at Pocono",
+   "title": "First Cup win",
+   "year_only": true
+  },
+  {
+   "date": "2005-01-01",
+   "kind": "debut",
+   "text": "Banquet 400 at Kansas",
+   "title": "Cup Series debut",
+   "year_only": true
+  }
+ ],
+ "Esteban Ocon": [
+  {
+   "date": "2024-12-01",
+   "kind": "season",
+   "text": "23 points, 0 wins",
+   "title": "2024: P14 in the championship"
+  },
+  {
+   "date": "2023-11-26",
+   "kind": "season",
+   "text": "58 points, 0 wins",
+   "title": "2023: P12 in the championship"
+  },
+  {
+   "date": "2022-11-20",
+   "kind": "season",
+   "text": "92 points, 0 wins",
+   "title": "2022: P8 in the championship"
+  },
+  {
+   "date": "2021-12-12",
+   "kind": "season",
+   "text": "74 points, 1 win",
+   "title": "2021: P11 in the championship"
+  },
+  {
+   "date": "2021-08-01",
+   "kind": "win",
+   "text": "Hungarian Grand Prix, Alpine F1 Team, from P8 on the grid",
+   "title": "First win"
+  },
+  {
+   "date": "2021-03-28",
+   "kind": "team",
+   "text": "First race for them: the Bahrain Grand Prix",
+   "title": "Joined Alpine F1 Team"
+  },
+  {
+   "date": "2020-12-13",
+   "kind": "season",
+   "text": "62 points, 0 wins",
+   "title": "2020: P12 in the championship"
+  },
+  {
+   "date": "2020-12-06",
+   "kind": "podium",
+   "text": "P2 at the Sakhir Grand Prix",
+   "title": "First podium"
+  },
+  {
+   "date": "2020-07-05",
+   "kind": "team",
+   "text": "First race for them: the Austrian Grand Prix",
+   "title": "Joined Renault"
+  },
+  {
+   "date": "2018-11-25",
+   "kind": "season",
+   "text": "49 points, 0 wins",
+   "title": "2018: P12 in the championship"
+  },
+  {
+   "date": "2017-11-26",
+   "kind": "season",
+   "text": "87 points, 0 wins",
+   "title": "2017: P8 in the championship"
+  },
+  {
+   "date": "2017-03-26",
+   "kind": "team",
+   "text": "First race for them: the Australian Grand Prix",
+   "title": "Joined Force India"
+  },
+  {
+   "date": "2016-11-27",
+   "kind": "season",
+   "text": "0 points, 0 wins",
+   "title": "2016: P23 in the championship"
+  },
+  {
+   "date": "2016-08-28",
+   "kind": "debut",
+   "text": "Belgian Grand Prix in Spa, for Manor Marussia",
+   "title": "Formula 1 debut"
+  }
+ ],
+ "Fernando Alonso": [
+  {
+   "date": "2024-12-08",
+   "kind": "season",
+   "text": "70 points, 0 wins",
+   "title": "2024: P9 in the championship"
+  },
+  {
+   "date": "2023-11-26",
+   "kind": "season",
+   "text": "206 points, 0 wins",
+   "title": "2023: P4 in the championship"
+  },
+  {
+   "date": "2023-03-05",
+   "kind": "team",
+   "text": "First race for them: the Bahrain Grand Prix",
+   "title": "Joined Aston Martin"
+  },
+  {
+   "date": "2022-11-20",
+   "kind": "season",
+   "text": "81 points, 0 wins",
+   "title": "2022: P9 in the championship"
+  },
+  {
+   "date": "2021-12-12",
+   "kind": "season",
+   "text": "81 points, 0 wins",
+   "title": "2021: P10 in the championship"
+  },
+  {
+   "date": "2021-03-28",
+   "kind": "team",
+   "text": "First race for them: the Bahrain Grand Prix",
+   "title": "Joined Alpine F1 Team"
+  },
+  {
+   "date": "2018-11-25",
+   "kind": "season",
+   "text": "50 points, 0 wins",
+   "title": "2018: P11 in the championship"
+  },
+  {
+   "date": "2017-11-26",
+   "kind": "season",
+   "text": "17 points, 0 wins",
+   "title": "2017: P15 in the championship"
+  },
+  {
+   "date": "2016-11-27",
+   "kind": "season",
+   "text": "54 points, 0 wins",
+   "title": "2016: P10 in the championship"
+  },
+  {
+   "date": "2015-11-29",
+   "kind": "season",
+   "text": "11 points, 0 wins",
+   "title": "2015: P17 in the championship"
+  },
+  {
+   "date": "2015-03-29",
+   "kind": "team",
+   "text": "First race for them: the Malaysian Grand Prix",
+   "title": "Joined McLaren"
+  },
+  {
+   "date": "2014-11-23",
+   "kind": "season",
+   "text": "161 points, 0 wins",
+   "title": "2014: P6 in the championship"
+  },
+  {
+   "date": "2013-11-24",
+   "kind": "season",
+   "text": "242 points, 2 wins",
+   "title": "2013: P2 in the championship"
+  },
+  {
+   "date": "2013-05-12",
+   "kind": "win",
+   "text": "Ferrari, from P5 on the grid",
+   "title": "Won the Spanish Grand Prix"
+  },
+  {
+   "date": "2013-04-14",
+   "kind": "win",
+   "text": "Ferrari, from P3 on the grid",
+   "title": "Won the Chinese Grand Prix"
+  },
+  {
+   "date": "2012-11-25",
+   "kind": "season",
+   "text": "278 points, 3 wins",
+   "title": "2012: P2 in the championship"
+  },
+  {
+   "date": "2012-07-22",
+   "kind": "win",
+   "text": "Ferrari, from pole",
+   "title": "Won the German Grand Prix"
+  },
+  {
+   "date": "2012-06-24",
+   "kind": "win",
+   "text": "Ferrari, from P11 on the grid",
+   "title": "Won the European Grand Prix"
+  },
+  {
+   "date": "2012-03-25",
+   "kind": "win",
+   "text": "Ferrari, from P8 on the grid",
+   "title": "Won the Malaysian Grand Prix"
+  },
+  {
+   "date": "2011-11-27",
+   "kind": "season",
+   "text": "257 points, 1 win",
+   "title": "2011: P4 in the championship"
+  },
+  {
+   "date": "2011-07-10",
+   "kind": "win",
+   "text": "Ferrari, from P3 on the grid",
+   "title": "Won the British Grand Prix"
+  },
+  {
+   "date": "2010-11-14",
+   "kind": "season",
+   "text": "252 points, 5 wins",
+   "title": "2010: P2 in the championship"
+  },
+  {
+   "date": "2010-10-24",
+   "kind": "win",
+   "text": "Ferrari, from P3 on the grid",
+   "title": "Won the Korean Grand Prix"
+  },
+  {
+   "date": "2010-09-26",
+   "kind": "win",
+   "text": "Ferrari, from pole",
+   "title": "Won the Singapore Grand Prix"
+  },
+  {
+   "date": "2010-09-12",
+   "kind": "win",
+   "text": "Ferrari, from pole",
+   "title": "Won the Italian Grand Prix"
+  },
+  {
+   "date": "2010-07-25",
+   "kind": "win",
+   "text": "Ferrari, from P2 on the grid",
+   "title": "Won the German Grand Prix"
+  },
+  {
+   "date": "2010-03-14",
+   "kind": "team",
+   "text": "First race for them: the Bahrain Grand Prix",
+   "title": "Joined Ferrari"
+  },
+  {
+   "date": "2010-03-14",
+   "kind": "win",
+   "text": "Ferrari, from P3 on the grid",
+   "title": "Won the Bahrain Grand Prix"
+  },
+  {
+   "date": "2009-11-01",
+   "kind": "season",
+   "text": "26 points, 0 wins",
+   "title": "2009: P9 in the championship"
+  },
+  {
+   "date": "2008-11-02",
+   "kind": "season",
+   "text": "61 points, 2 wins",
+   "title": "2008: P5 in the championship"
+  },
+  {
+   "date": "2008-10-12",
+   "kind": "win",
+   "text": "Renault, from P4 on the grid",
+   "title": "Won the Japanese Grand Prix"
+  },
+  {
+   "date": "2008-09-28",
+   "kind": "win",
+   "text": "Renault, from P15 on the grid",
+   "title": "Won the Singapore Grand Prix"
+  },
+  {
+   "date": "2008-03-16",
+   "kind": "team",
+   "text": "First race for them: the Australian Grand Prix",
+   "title": "Joined Renault"
+  },
+  {
+   "date": "2007-10-21",
+   "kind": "season",
+   "text": "109 points, 4 wins",
+   "title": "2007: P3 in the championship"
+  },
+  {
+   "date": "2007-09-09",
+   "kind": "win",
+   "text": "McLaren, from pole",
+   "title": "Won the Italian Grand Prix"
+  },
+  {
+   "date": "2007-07-22",
+   "kind": "win",
+   "text": "McLaren, from P2 on the grid",
+   "title": "Won the European Grand Prix"
+  },
+  {
+   "date": "2007-05-27",
+   "kind": "win",
+   "text": "McLaren, from pole",
+   "title": "Won the Monaco Grand Prix"
+  },
+  {
+   "date": "2007-04-08",
+   "kind": "win",
+   "text": "McLaren, from P2 on the grid",
+   "title": "Won the Malaysian Grand Prix"
+  },
+  {
+   "date": "2007-03-18",
+   "kind": "team",
+   "text": "First race for them: the Australian Grand Prix",
+   "title": "Joined McLaren"
+  },
+  {
+   "date": "2006-10-22",
+   "kind": "title",
+   "text": "134 points, 7 wins",
+   "title": "World Champion, 2006"
+  },
+  {
+   "date": "2006-10-08",
+   "kind": "win",
+   "text": "Renault, from P5 on the grid",
+   "title": "Won the Japanese Grand Prix"
+  },
+  {
+   "date": "2006-06-25",
+   "kind": "win",
+   "text": "Renault, from pole",
+   "title": "Won the Canadian Grand Prix"
+  },
+  {
+   "date": "2006-06-11",
+   "kind": "win",
+   "text": "Renault, from pole",
+   "title": "Won the British Grand Prix"
+  },
+  {
+   "date": "2006-05-28",
+   "kind": "win",
+   "text": "Renault, from pole",
+   "title": "Won the Monaco Grand Prix"
+  },
+  {
+   "date": "2006-05-14",
+   "kind": "win",
+   "text": "Renault, from pole",
+   "title": "Won the Spanish Grand Prix"
+  },
+  {
+   "date": "2006-04-02",
+   "kind": "win",
+   "text": "Renault, from P3 on the grid",
+   "title": "Won the Australian Grand Prix"
+  },
+  {
+   "date": "2006-03-12",
+   "kind": "win",
+   "text": "Renault, from P4 on the grid",
+   "title": "Won the Bahrain Grand Prix"
+  },
+  {
+   "date": "2005-10-16",
+   "kind": "win",
+   "text": "Renault, from pole",
+   "title": "Won the Chinese Grand Prix"
+  },
+  {
+   "date": "2005-10-16",
+   "kind": "title",
+   "text": "133 points, 7 wins",
+   "title": "World Champion, 2005"
+  },
+  {
+   "date": "2005-07-24",
+   "kind": "win",
+   "text": "Renault, from P3 on the grid",
+   "title": "Won the German Grand Prix"
+  },
+  {
+   "date": "2005-07-03",
+   "kind": "win",
+   "text": "Renault, from pole",
+   "title": "Won the French Grand Prix"
+  },
+  {
+   "date": "2005-05-29",
+   "kind": "win",
+   "text": "Renault, from P6 on the grid",
+   "title": "Won the European Grand Prix"
+  },
+  {
+   "date": "2005-04-24",
+   "kind": "win",
+   "text": "Renault, from P2 on the grid",
+   "title": "Won the San Marino Grand Prix"
+  },
+  {
+   "date": "2005-04-03",
+   "kind": "win",
+   "text": "Renault, from pole",
+   "title": "Won the Bahrain Grand Prix"
+  },
+  {
+   "date": "2005-03-20",
+   "kind": "win",
+   "text": "Renault, from pole",
+   "title": "Won the Malaysian Grand Prix"
+  },
+  {
+   "date": "2004-10-24",
+   "kind": "season",
+   "text": "59 points, 0 wins",
+   "title": "2004: P4 in the championship"
+  },
+  {
+   "date": "2003-10-12",
+   "kind": "season",
+   "text": "55 points, 1 win",
+   "title": "2003: P6 in the championship"
+  },
+  {
+   "date": "2003-08-24",
+   "kind": "win",
+   "text": "Hungarian Grand Prix, Renault, from pole",
+   "title": "First win"
+  },
+  {
+   "date": "2003-03-23",
+   "kind": "pole",
+   "text": "Malaysian Grand Prix, Renault",
+   "title": "First pole position"
+  },
+  {
+   "date": "2003-03-23",
+   "kind": "podium",
+   "text": "P3 at the Malaysian Grand Prix",
+   "title": "First podium"
+  },
+  {
+   "date": "2003-03-09",
+   "kind": "team",
+   "text": "First race for them: the Australian Grand Prix",
+   "title": "Joined Renault"
+  },
+  {
+   "date": "2001-03-04",
+   "kind": "debut",
+   "text": "Australian Grand Prix in Melbourne, for Minardi",
+   "title": "Formula 1 debut"
+  }
+ ],
+ "George Russell": [
+  {
+   "date": "2024-12-08",
+   "kind": "season",
+   "text": "245 points, 2 wins",
+   "title": "2024: P6 in the championship"
+  },
+  {
+   "date": "2024-11-23",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Las Vegas Grand Prix"
+  },
+  {
+   "date": "2024-06-30",
+   "kind": "win",
+   "text": "Mercedes, from P3 on the grid",
+   "title": "Won the Austrian Grand Prix"
+  },
+  {
+   "date": "2023-11-26",
+   "kind": "season",
+   "text": "175 points, 0 wins",
+   "title": "2023: P8 in the championship"
+  },
+  {
+   "date": "2022-11-20",
+   "kind": "season",
+   "text": "275 points, 1 win",
+   "title": "2022: P4 in the championship"
+  },
+  {
+   "date": "2022-11-13",
+   "kind": "win",
+   "text": "São Paulo Grand Prix, Mercedes, from pole",
+   "title": "First win"
+  },
+  {
+   "date": "2022-07-31",
+   "kind": "pole",
+   "text": "Hungarian Grand Prix, Mercedes",
+   "title": "First pole position"
+  },
+  {
+   "date": "2022-03-20",
+   "kind": "team",
+   "text": "First race for them: the Bahrain Grand Prix",
+   "title": "Joined Mercedes"
+  },
+  {
+   "date": "2021-12-12",
+   "kind": "season",
+   "text": "16 points, 0 wins",
+   "title": "2021: P15 in the championship"
+  },
+  {
+   "date": "2021-08-29",
+   "kind": "podium",
+   "text": "P2 at the Belgian Grand Prix",
+   "title": "First podium"
+  },
+  {
+   "date": "2020-12-13",
+   "kind": "team",
+   "text": "First race for them: the Abu Dhabi Grand Prix",
+   "title": "Joined Williams"
+  },
+  {
+   "date": "2020-12-13",
+   "kind": "season",
+   "text": "3 points, 0 wins",
+   "title": "2020: P18 in the championship"
+  },
+  {
+   "date": "2020-12-06",
+   "kind": "team",
+   "text": "First race for them: the Sakhir Grand Prix",
+   "title": "Joined Mercedes"
+  },
+  {
+   "date": "2019-12-01",
+   "kind": "season",
+   "text": "0 points, 0 wins",
+   "title": "2019: P20 in the championship"
+  },
+  {
+   "date": "2019-03-17",
+   "kind": "debut",
+   "text": "Australian Grand Prix in Melbourne, for Williams",
+   "title": "Formula 1 debut"
+  }
+ ],
+ "Joey Logano": [
+  {
+   "date": "2024-11-10",
+   "kind": "win",
+   "text": "Phoenix Raceway",
+   "title": "Won the NASCAR Cup Series Championship"
+  },
+  {
+   "date": "2024-11-10",
+   "kind": "title",
+   "text": "Won the title at Phoenix Raceway",
+   "title": "Cup Series champion, 2024"
+  },
+  {
+   "date": "2024-10-20",
+   "kind": "win",
+   "text": "Las Vegas Motor Speedway",
+   "title": "Won the South Point 400"
+  },
+  {
+   "date": "2024-09-08",
+   "kind": "win",
+   "text": "Atlanta Motor Speedway",
+   "title": "Won the Quaker State 400 Available at Walmart"
+  },
+  {
+   "date": "2024-06-30",
+   "kind": "win",
+   "text": "Nashville Superspeedway",
+   "title": "Won the Ally 400"
+  },
+  {
+   "date": "2023-03-19",
+   "kind": "win",
+   "text": "Atlanta Motor Speedway",
+   "title": "Won the Ambetter Health 400"
+  },
+  {
+   "date": "2022-11-06",
+   "kind": "win",
+   "text": "Phoenix Raceway",
+   "title": "Won the NASCAR Cup Series Championship"
+  },
+  {
+   "date": "2022-11-06",
+   "kind": "title",
+   "text": "Won the title at Phoenix Raceway",
+   "title": "Cup Series champion, 2022"
+  },
+  {
+   "date": "2022-10-16",
+   "kind": "win",
+   "text": "Las Vegas Motor Speedway",
+   "title": "Won the South Point 400"
+  },
+  {
+   "date": "2022-06-05",
+   "kind": "win",
+   "text": "World Wide Technology Raceway",
+   "title": "Won the Enjoy Illinois 300 presented by TicketSmarter"
+  },
+  {
+   "date": "2022-05-08",
+   "kind": "win",
+   "text": "Darlington Raceway",
+   "title": "Won the Goodyear 400"
+  },
+  {
+   "date": "2021-03-29",
+   "kind": "win",
+   "text": "Bristol Motor Speedway Dirt",
+   "title": "Won the Food City Dirt Race"
+  },
+  {
+   "date": "2020-10-18",
+   "kind": "win",
+   "text": "Kansas Speedway",
+   "title": "Won the Hollywood Casino 400"
+  },
+  {
+   "date": "2020-03-08",
+   "kind": "win",
+   "text": "Phoenix Raceway",
+   "title": "Won the FanShield 500"
+  },
+  {
+   "date": "2020-02-23",
+   "kind": "win",
+   "text": "Las Vegas Motor Speedway",
+   "title": "Won the Pennzoil 400 presented by Jiffy Lube"
+  },
+  {
+   "date": "2019-06-10",
+   "kind": "win",
+   "text": "Michigan International Speedway",
+   "title": "Won the FireKeepers Casino 400"
+  },
+  {
+   "date": "2019-03-03",
+   "kind": "win",
+   "text": "Las Vegas Motor Speedway",
+   "title": "Won the Pennzoil 400 presented by Jiffy Lube"
+  },
+  {
+   "date": "2018-11-18",
+   "kind": "win",
+   "text": "Homestead-Miami Speedway",
+   "title": "Won the Ford EcoBoost 400"
+  },
+  {
+   "date": "2018-11-18",
+   "kind": "title",
+   "text": "Won the title at Homestead-Miami Speedway",
+   "title": "Cup Series champion, 2018"
+  },
+  {
+   "date": "2018-10-28",
+   "kind": "win",
+   "text": "Martinsville Speedway",
+   "title": "Won the First Data 500"
+  },
+  {
+   "date": "2018-04-29",
+   "kind": "win",
+   "text": "Talladega Superspeedway",
+   "title": "Won the GEICO 500"
+  },
+  {
+   "date": "2017-04-30",
+   "kind": "win",
+   "text": "Richmond Raceway",
+   "title": "Won the Toyota Owners 400"
+  },
+  {
+   "date": "2017-03-19",
+   "kind": "pole",
+   "text": "Camping World 500 at ISM Raceway",
+   "title": "First Cup pole"
+  },
+  {
+   "date": "2009-01-02",
+   "kind": "win",
+   "text": "Lenox Industrial Tools 301 at New Hampshire",
+   "title": "First Cup win",
+   "year_only": true
+  },
+  {
+   "date": "2008-01-01",
+   "kind": "debut",
+   "text": "Sylvania 300 at New Hampshire",
+   "title": "Cup Series debut",
+   "year_only": true
+  }
+ ],
+ "John Hunter Nemechek": [
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "text": "0 wins, 0 top fives, 36 laps led",
+   "title": "2024: P34 in the standings"
+  },
+  {
+   "date": "2019-01-01",
+   "kind": "debut",
+   "text": "AAA Texas 500 at Texas",
+   "title": "Cup Series debut",
+   "year_only": true
+  }
+ ],
+ "Kyle Larson": [
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "text": "6 wins, 15 top fives, 1,700 laps led",
+   "title": "2024: P6 in the standings"
+  },
+  {
+   "date": "2024-10-13",
+   "kind": "win",
+   "text": "Charlotte Motor Speedway Road Course",
+   "title": "Won the Bank of America ROVAL 400"
+  },
+  {
+   "date": "2024-09-21",
+   "kind": "win",
+   "text": "Bristol Motor Speedway",
+   "title": "Won the Bass Pro Shops Night Race"
+  },
+  {
+   "date": "2024-07-21",
+   "kind": "win",
+   "text": "Indianapolis Motor Speedway",
+   "title": "Won the Brickyard 400 Presented by PPG"
+  },
+  {
+   "date": "2024-06-09",
+   "kind": "win",
+   "text": "Sonoma Raceway",
+   "title": "Won the Toyota / Save Mart 350"
+  },
+  {
+   "date": "2024-05-05",
+   "kind": "win",
+   "text": "Kansas Speedway",
+   "title": "Won the AdventHealth 400"
+  },
+  {
+   "date": "2024-03-03",
+   "kind": "win",
+   "text": "Las Vegas Motor Speedway",
+   "title": "Won the Pennzoil 400 presented by Jiffy Lube"
+  },
+  {
+   "date": "2023-10-15",
+   "kind": "win",
+   "text": "Las Vegas Motor Speedway",
+   "title": "Won the South Point 400"
+  },
+  {
+   "date": "2023-09-03",
+   "kind": "win",
+   "text": "Darlington Raceway",
+   "title": "Won the Cook Out Southern 500"
+  },
+  {
+   "date": "2023-04-16",
+   "kind": "win",
+   "text": "Martinsville Speedway",
+   "title": "Won the NOCO 400"
+  },
+  {
+   "date": "2023-04-02",
+   "kind": "win",
+   "text": "Richmond Raceway",
+   "title": "Won the Toyota Owners 400"
+  },
+  {
+   "date": "2022-10-23",
+   "kind": "win",
+   "text": "Homestead-Miami Speedway",
+   "title": "Won the Dixie Vodka 400"
+  },
+  {
+   "date": "2022-08-21",
+   "kind": "win",
+   "text": "Watkins Glen International",
+   "title": "Won the Go Bowling at The Glen"
+  },
+  {
+   "date": "2022-02-27",
+   "kind": "win",
+   "text": "Auto Club Speedway",
+   "title": "Won the Wise Power 400"
+  },
+  {
+   "date": "2021-11-07",
+   "kind": "win",
+   "text": "Phoenix Raceway",
+   "title": "Won the NASCAR Cup Series Championship"
+  },
+  {
+   "date": "2021-11-07",
+   "kind": "title",
+   "text": "Won the title at Phoenix Raceway",
+   "title": "Cup Series champion, 2021"
+  },
+  {
+   "date": "2021-10-24",
+   "kind": "win",
+   "text": "Kansas Speedway",
+   "title": "Won the Hollywood Casino 400"
+  },
+  {
+   "date": "2021-10-17",
+   "kind": "win",
+   "text": "Texas Motor Speedway",
+   "title": "Won the Autotrader EchoPark Automotive 500"
+  },
+  {
+   "date": "2021-10-10",
+   "kind": "win",
+   "text": "Charlotte Motor Speedway Road Course",
+   "title": "Won the Bank of America ROVAL 400"
+  },
+  {
+   "date": "2021-09-18",
+   "kind": "win",
+   "text": "Bristol Motor Speedway",
+   "title": "Won the Bass Pro Shops Night Race"
+  },
+  {
+   "date": "2021-08-08",
+   "kind": "win",
+   "text": "Watkins Glen International",
+   "title": "Won the Go Bowling at The Glen"
+  },
+  {
+   "date": "2021-06-20",
+   "kind": "win",
+   "text": "Nashville Superspeedway",
+   "title": "Won the Ally 400"
+  },
+  {
+   "date": "2021-06-06",
+   "kind": "win",
+   "text": "Sonoma Raceway",
+   "title": "Won the Toyota / Save Mart 350"
+  },
+  {
+   "date": "2021-05-30",
+   "kind": "win",
+   "text": "Charlotte Motor Speedway",
+   "title": "Won the Coca-Cola 600"
+  },
+  {
+   "date": "2021-03-07",
+   "kind": "win",
+   "text": "Las Vegas Motor Speedway",
+   "title": "Won the Pennzoil 400 presented by Jiffy Lube"
+  },
+  {
+   "date": "2019-10-06",
+   "kind": "win",
+   "text": "Dover International Speedway",
+   "title": "Won the Drydene 400"
+  },
+  {
+   "date": "2017-09-09",
+   "kind": "win",
+   "text": "Richmond Raceway",
+   "title": "Won the Federated Auto Parts 400"
+  },
+  {
+   "date": "2017-08-13",
+   "kind": "win",
+   "text": "Michigan International Speedway",
+   "title": "Won the Pure Michigan 400"
+  },
+  {
+   "date": "2017-06-18",
+   "kind": "win",
+   "text": "Michigan International Speedway",
+   "title": "Won the FireKeepers Casino 400"
+  },
+  {
+   "date": "2017-03-26",
+   "kind": "win",
+   "text": "Auto Club 400 at Auto Club Speedway",
+   "title": "First Cup win"
+  },
+  {
+   "date": "2017-03-26",
+   "kind": "pole",
+   "text": "Auto Club 400 at Auto Club Speedway",
+   "title": "First Cup pole"
+  },
+  {
+   "date": "2013-01-01",
+   "kind": "debut",
+   "text": "Bank of America 500 at Charlotte",
+   "title": "Cup Series debut",
+   "year_only": true
+  }
+ ],
+ "Lance Stroll": [
+  {
+   "date": "2024-12-08",
+   "kind": "season",
+   "text": "24 points, 0 wins",
+   "title": "2024: P13 in the championship"
+  },
+  {
+   "date": "2023-11-26",
+   "kind": "season",
+   "text": "74 points, 0 wins",
+   "title": "2023: P10 in the championship"
+  },
+  {
+   "date": "2022-11-20",
+   "kind": "season",
+   "text": "18 points, 0 wins",
+   "title": "2022: P15 in the championship"
+  },
+  {
+   "date": "2021-12-12",
+   "kind": "season",
+   "text": "34 points, 0 wins",
+   "title": "2021: P13 in the championship"
+  },
+  {
+   "date": "2021-03-28",
+   "kind": "team",
+   "text": "First race for them: the Bahrain Grand Prix",
+   "title": "Joined Aston Martin"
+  },
+  {
+   "date": "2020-12-13",
+   "kind": "season",
+   "text": "75 points, 0 wins",
+   "title": "2020: P11 in the championship"
+  },
+  {
+   "date": "2020-11-15",
+   "kind": "pole",
+   "text": "Turkish Grand Prix, Racing Point",
+   "title": "First pole position"
+  },
+  {
+   "date": "2019-12-01",
+   "kind": "season",
+   "text": "21 points, 0 wins",
+   "title": "2019: P15 in the championship"
+  },
+  {
+   "date": "2019-03-17",
+   "kind": "team",
+   "text": "First race for them: the Australian Grand Prix",
+   "title": "Joined Racing Point"
+  },
+  {
+   "date": "2018-11-25",
+   "kind": "season",
+   "text": "6 points, 0 wins",
+   "title": "2018: P18 in the championship"
+  },
+  {
+   "date": "2017-11-26",
+   "kind": "season",
+   "text": "40 points, 0 wins",
+   "title": "2017: P12 in the championship"
+  },
+  {
+   "date": "2017-06-25",
+   "kind": "podium",
+   "text": "P3 at the Azerbaijan Grand Prix",
+   "title": "First podium"
+  },
+  {
+   "date": "2017-03-26",
+   "kind": "debut",
+   "text": "Australian Grand Prix in Melbourne, for Williams",
+   "title": "Formula 1 debut"
+  }
+ ],
+ "Lando Norris": [
+  {
+   "date": "2024-12-08",
+   "kind": "win",
+   "text": "McLaren, from pole",
+   "title": "Won the Abu Dhabi Grand Prix"
+  },
+  {
+   "date": "2024-12-08",
+   "kind": "season",
+   "text": "374 points, 4 wins",
+   "title": "2024: P2 in the championship"
+  },
+  {
+   "date": "2024-09-22",
+   "kind": "win",
+   "text": "McLaren, from pole",
+   "title": "Won the Singapore Grand Prix"
+  },
+  {
+   "date": "2024-08-25",
+   "kind": "win",
+   "text": "McLaren, from pole",
+   "title": "Won the Dutch Grand Prix"
+  },
+  {
+   "date": "2024-05-05",
+   "kind": "win",
+   "text": "Miami Grand Prix, McLaren, from P5 on the grid",
+   "title": "First win"
+  },
+  {
+   "date": "2023-11-26",
+   "kind": "season",
+   "text": "205 points, 0 wins",
+   "title": "2023: P6 in the championship"
+  },
+  {
+   "date": "2022-11-20",
+   "kind": "season",
+   "text": "122 points, 0 wins",
+   "title": "2022: P7 in the championship"
+  },
+  {
+   "date": "2021-12-12",
+   "kind": "season",
+   "text": "160 points, 0 wins",
+   "title": "2021: P6 in the championship"
+  },
+  {
+   "date": "2021-09-26",
+   "kind": "pole",
+   "text": "Russian Grand Prix, McLaren",
+   "title": "First pole position"
+  },
+  {
+   "date": "2020-12-13",
+   "kind": "season",
+   "text": "97 points, 0 wins",
+   "title": "2020: P9 in the championship"
+  },
+  {
+   "date": "2020-07-05",
+   "kind": "podium",
+   "text": "P3 at the Austrian Grand Prix",
+   "title": "First podium"
+  },
+  {
+   "date": "2019-12-01",
+   "kind": "season",
+   "text": "49 points, 0 wins",
+   "title": "2019: P11 in the championship"
+  },
+  {
+   "date": "2019-03-17",
+   "kind": "debut",
+   "text": "Australian Grand Prix in Melbourne, for McLaren",
+   "title": "Formula 1 debut"
+  }
+ ],
+ "Lewis Hamilton": [
+  {
+   "date": "2024-12-08",
+   "kind": "season",
+   "text": "223 points, 2 wins",
+   "title": "2024: P7 in the championship"
+  },
+  {
+   "date": "2024-07-28",
+   "kind": "win",
+   "text": "Mercedes, from P3 on the grid",
+   "title": "Won the Belgian Grand Prix"
+  },
+  {
+   "date": "2024-07-07",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the British Grand Prix"
+  },
+  {
+   "date": "2023-11-26",
+   "kind": "season",
+   "text": "234 points, 0 wins",
+   "title": "2023: P3 in the championship"
+  },
+  {
+   "date": "2022-11-20",
+   "kind": "season",
+   "text": "240 points, 0 wins",
+   "title": "2022: P6 in the championship"
+  },
+  {
+   "date": "2021-12-12",
+   "kind": "season",
+   "text": "387.5 points, 8 wins",
+   "title": "2021: P2 in the championship"
+  },
+  {
+   "date": "2021-12-05",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Saudi Arabian Grand Prix"
+  },
+  {
+   "date": "2021-11-21",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Qatar Grand Prix"
+  },
+  {
+   "date": "2021-11-14",
+   "kind": "win",
+   "text": "Mercedes, from P10 on the grid",
+   "title": "Won the São Paulo Grand Prix"
+  },
+  {
+   "date": "2021-09-26",
+   "kind": "win",
+   "text": "Mercedes, from P4 on the grid",
+   "title": "Won the Russian Grand Prix"
+  },
+  {
+   "date": "2021-07-18",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the British Grand Prix"
+  },
+  {
+   "date": "2021-05-09",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Spanish Grand Prix"
+  },
+  {
+   "date": "2021-05-02",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the Portuguese Grand Prix"
+  },
+  {
+   "date": "2021-03-28",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the Bahrain Grand Prix"
+  },
+  {
+   "date": "2020-12-13",
+   "kind": "title",
+   "text": "347 points, 11 wins",
+   "title": "World Champion, 2020"
+  },
+  {
+   "date": "2020-11-29",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Bahrain Grand Prix"
+  },
+  {
+   "date": "2020-11-15",
+   "kind": "win",
+   "text": "Mercedes, from P6 on the grid",
+   "title": "Won the Turkish Grand Prix"
+  },
+  {
+   "date": "2020-11-01",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the Emilia Romagna Grand Prix"
+  },
+  {
+   "date": "2020-10-25",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Portuguese Grand Prix"
+  },
+  {
+   "date": "2020-10-11",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the Eifel Grand Prix"
+  },
+  {
+   "date": "2020-09-13",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Tuscan Grand Prix"
+  },
+  {
+   "date": "2020-08-30",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Belgian Grand Prix"
+  },
+  {
+   "date": "2020-08-16",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Spanish Grand Prix"
+  },
+  {
+   "date": "2020-08-02",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the British Grand Prix"
+  },
+  {
+   "date": "2020-07-19",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Hungarian Grand Prix"
+  },
+  {
+   "date": "2020-07-12",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Styrian Grand Prix"
+  },
+  {
+   "date": "2019-12-01",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Abu Dhabi Grand Prix"
+  },
+  {
+   "date": "2019-12-01",
+   "kind": "title",
+   "text": "413 points, 11 wins",
+   "title": "World Champion, 2019"
+  },
+  {
+   "date": "2019-10-27",
+   "kind": "win",
+   "text": "Mercedes, from P3 on the grid",
+   "title": "Won the Mexican Grand Prix"
+  },
+  {
+   "date": "2019-09-29",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the Russian Grand Prix"
+  },
+  {
+   "date": "2019-08-04",
+   "kind": "win",
+   "text": "Mercedes, from P3 on the grid",
+   "title": "Won the Hungarian Grand Prix"
+  },
+  {
+   "date": "2019-07-14",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the British Grand Prix"
+  },
+  {
+   "date": "2019-06-23",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the French Grand Prix"
+  },
+  {
+   "date": "2019-06-09",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the Canadian Grand Prix"
+  },
+  {
+   "date": "2019-05-26",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Monaco Grand Prix"
+  },
+  {
+   "date": "2019-05-12",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the Spanish Grand Prix"
+  },
+  {
+   "date": "2019-04-14",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the Chinese Grand Prix"
+  },
+  {
+   "date": "2019-03-31",
+   "kind": "win",
+   "text": "Mercedes, from P3 on the grid",
+   "title": "Won the Bahrain Grand Prix"
+  },
+  {
+   "date": "2018-11-25",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Abu Dhabi Grand Prix"
+  },
+  {
+   "date": "2018-11-25",
+   "kind": "title",
+   "text": "408 points, 11 wins",
+   "title": "World Champion, 2018"
+  },
+  {
+   "date": "2018-11-11",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Brazilian Grand Prix"
+  },
+  {
+   "date": "2018-10-07",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Japanese Grand Prix"
+  },
+  {
+   "date": "2018-09-30",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the Russian Grand Prix"
+  },
+  {
+   "date": "2018-09-16",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Singapore Grand Prix"
+  },
+  {
+   "date": "2018-09-02",
+   "kind": "win",
+   "text": "Mercedes, from P3 on the grid",
+   "title": "Won the Italian Grand Prix"
+  },
+  {
+   "date": "2018-07-29",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Hungarian Grand Prix"
+  },
+  {
+   "date": "2018-07-22",
+   "kind": "win",
+   "text": "Mercedes, from P14 on the grid",
+   "title": "Won the German Grand Prix"
+  },
+  {
+   "date": "2018-06-24",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the French Grand Prix"
+  },
+  {
+   "date": "2018-05-13",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Spanish Grand Prix"
+  },
+  {
+   "date": "2018-04-29",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the Azerbaijan Grand Prix"
+  },
+  {
+   "date": "2017-11-26",
+   "kind": "title",
+   "text": "363 points, 9 wins",
+   "title": "World Champion, 2017"
+  },
+  {
+   "date": "2017-10-22",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the United States Grand Prix"
+  },
+  {
+   "date": "2017-10-08",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Japanese Grand Prix"
+  },
+  {
+   "date": "2017-09-17",
+   "kind": "win",
+   "text": "Mercedes, from P5 on the grid",
+   "title": "Won the Singapore Grand Prix"
+  },
+  {
+   "date": "2017-09-03",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Italian Grand Prix"
+  },
+  {
+   "date": "2017-08-27",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Belgian Grand Prix"
+  },
+  {
+   "date": "2017-07-16",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the British Grand Prix"
+  },
+  {
+   "date": "2017-06-11",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Canadian Grand Prix"
+  },
+  {
+   "date": "2017-05-14",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Spanish Grand Prix"
+  },
+  {
+   "date": "2017-04-09",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Chinese Grand Prix"
+  },
+  {
+   "date": "2016-11-27",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Abu Dhabi Grand Prix"
+  },
+  {
+   "date": "2016-11-27",
+   "kind": "season",
+   "text": "380 points, 10 wins",
+   "title": "2016: P2 in the championship"
+  },
+  {
+   "date": "2016-11-13",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Brazilian Grand Prix"
+  },
+  {
+   "date": "2016-10-30",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Mexican Grand Prix"
+  },
+  {
+   "date": "2016-10-23",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the United States Grand Prix"
+  },
+  {
+   "date": "2016-07-31",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the German Grand Prix"
+  },
+  {
+   "date": "2016-07-24",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the Hungarian Grand Prix"
+  },
+  {
+   "date": "2016-07-10",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the British Grand Prix"
+  },
+  {
+   "date": "2016-07-03",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Austrian Grand Prix"
+  },
+  {
+   "date": "2016-06-12",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Canadian Grand Prix"
+  },
+  {
+   "date": "2016-05-29",
+   "kind": "win",
+   "text": "Mercedes, from P3 on the grid",
+   "title": "Won the Monaco Grand Prix"
+  },
+  {
+   "date": "2015-11-29",
+   "kind": "title",
+   "text": "381 points, 10 wins",
+   "title": "World Champion, 2015"
+  },
+  {
+   "date": "2015-10-25",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the United States Grand Prix"
+  },
+  {
+   "date": "2015-10-11",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the Russian Grand Prix"
+  },
+  {
+   "date": "2015-09-27",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the Japanese Grand Prix"
+  },
+  {
+   "date": "2015-09-06",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Italian Grand Prix"
+  },
+  {
+   "date": "2015-08-23",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Belgian Grand Prix"
+  },
+  {
+   "date": "2015-07-05",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the British Grand Prix"
+  },
+  {
+   "date": "2015-06-07",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Canadian Grand Prix"
+  },
+  {
+   "date": "2015-04-19",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Bahrain Grand Prix"
+  },
+  {
+   "date": "2015-04-12",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Chinese Grand Prix"
+  },
+  {
+   "date": "2015-03-15",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Australian Grand Prix"
+  },
+  {
+   "date": "2014-11-23",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the Abu Dhabi Grand Prix"
+  },
+  {
+   "date": "2014-11-23",
+   "kind": "title",
+   "text": "384 points, 11 wins",
+   "title": "World Champion, 2014"
+  },
+  {
+   "date": "2014-11-02",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the United States Grand Prix"
+  },
+  {
+   "date": "2014-10-12",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Russian Grand Prix"
+  },
+  {
+   "date": "2014-10-05",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the Japanese Grand Prix"
+  },
+  {
+   "date": "2014-09-21",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Singapore Grand Prix"
+  },
+  {
+   "date": "2014-09-07",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Italian Grand Prix"
+  },
+  {
+   "date": "2014-07-06",
+   "kind": "win",
+   "text": "Mercedes, from P6 on the grid",
+   "title": "Won the British Grand Prix"
+  },
+  {
+   "date": "2014-05-11",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Spanish Grand Prix"
+  },
+  {
+   "date": "2014-04-20",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Chinese Grand Prix"
+  },
+  {
+   "date": "2014-04-06",
+   "kind": "win",
+   "text": "Mercedes, from P2 on the grid",
+   "title": "Won the Bahrain Grand Prix"
+  },
+  {
+   "date": "2014-03-30",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Malaysian Grand Prix"
+  },
+  {
+   "date": "2013-11-24",
+   "kind": "season",
+   "text": "189 points, 1 win",
+   "title": "2013: P4 in the championship"
+  },
+  {
+   "date": "2013-07-28",
+   "kind": "win",
+   "text": "Mercedes, from pole",
+   "title": "Won the Hungarian Grand Prix"
+  },
+  {
+   "date": "2013-03-17",
+   "kind": "team",
+   "text": "First race for them: the Australian Grand Prix",
+   "title": "Joined Mercedes"
+  },
+  {
+   "date": "2012-11-25",
+   "kind": "season",
+   "text": "190 points, 4 wins",
+   "title": "2012: P4 in the championship"
+  },
+  {
+   "date": "2012-11-18",
+   "kind": "win",
+   "text": "McLaren, from P2 on the grid",
+   "title": "Won the United States Grand Prix"
+  },
+  {
+   "date": "2012-09-09",
+   "kind": "win",
+   "text": "McLaren, from pole",
+   "title": "Won the Italian Grand Prix"
+  },
+  {
+   "date": "2012-07-29",
+   "kind": "win",
+   "text": "McLaren, from pole",
+   "title": "Won the Hungarian Grand Prix"
+  },
+  {
+   "date": "2012-06-10",
+   "kind": "win",
+   "text": "McLaren, from P2 on the grid",
+   "title": "Won the Canadian Grand Prix"
+  },
+  {
+   "date": "2011-11-27",
+   "kind": "season",
+   "text": "227 points, 3 wins",
+   "title": "2011: P5 in the championship"
+  },
+  {
+   "date": "2011-11-13",
+   "kind": "win",
+   "text": "McLaren, from P2 on the grid",
+   "title": "Won the Abu Dhabi Grand Prix"
+  },
+  {
+   "date": "2011-07-24",
+   "kind": "win",
+   "text": "McLaren, from P2 on the grid",
+   "title": "Won the German Grand Prix"
+  },
+  {
+   "date": "2011-04-17",
+   "kind": "win",
+   "text": "McLaren, from P3 on the grid",
+   "title": "Won the Chinese Grand Prix"
+  },
+  {
+   "date": "2010-11-14",
+   "kind": "season",
+   "text": "240 points, 3 wins",
+   "title": "2010: P4 in the championship"
+  },
+  {
+   "date": "2010-08-29",
+   "kind": "win",
+   "text": "McLaren, from P2 on the grid",
+   "title": "Won the Belgian Grand Prix"
+  },
+  {
+   "date": "2010-06-13",
+   "kind": "win",
+   "text": "McLaren, from pole",
+   "title": "Won the Canadian Grand Prix"
+  },
+  {
+   "date": "2010-05-30",
+   "kind": "win",
+   "text": "McLaren, from P2 on the grid",
+   "title": "Won the Turkish Grand Prix"
+  },
+  {
+   "date": "2009-11-01",
+   "kind": "season",
+   "text": "49 points, 2 wins",
+   "title": "2009: P5 in the championship"
+  },
+  {
+   "date": "2009-09-27",
+   "kind": "win",
+   "text": "McLaren, from pole",
+   "title": "Won the Singapore Grand Prix"
+  },
+  {
+   "date": "2009-07-26",
+   "kind": "win",
+   "text": "McLaren, from P4 on the grid",
+   "title": "Won the Hungarian Grand Prix"
+  },
+  {
+   "date": "2008-11-02",
+   "kind": "title",
+   "text": "98 points, 5 wins",
+   "title": "World Champion, 2008"
+  },
+  {
+   "date": "2008-10-19",
+   "kind": "win",
+   "text": "McLaren, from pole",
+   "title": "Won the Chinese Grand Prix"
+  },
+  {
+   "date": "2008-07-20",
+   "kind": "win",
+   "text": "McLaren, from pole",
+   "title": "Won the German Grand Prix"
+  },
+  {
+   "date": "2008-07-06",
+   "kind": "win",
+   "text": "McLaren, from P4 on the grid",
+   "title": "Won the British Grand Prix"
+  },
+  {
+   "date": "2008-05-25",
+   "kind": "win",
+   "text": "McLaren, from P3 on the grid",
+   "title": "Won the Monaco Grand Prix"
+  },
+  {
+   "date": "2008-03-16",
+   "kind": "win",
+   "text": "McLaren, from pole",
+   "title": "Won the Australian Grand Prix"
+  },
+  {
+   "date": "2007-10-21",
+   "kind": "season",
+   "text": "109 points, 4 wins",
+   "title": "2007: P2 in the championship"
+  },
+  {
+   "date": "2007-09-30",
+   "kind": "win",
+   "text": "McLaren, from pole",
+   "title": "Won the Japanese Grand Prix"
+  },
+  {
+   "date": "2007-08-05",
+   "kind": "win",
+   "text": "McLaren, from pole",
+   "title": "Won the Hungarian Grand Prix"
+  },
+  {
+   "date": "2007-06-17",
+   "kind": "win",
+   "text": "McLaren, from pole",
+   "title": "Won the United States Grand Prix"
+  },
+  {
+   "date": "2007-06-10",
+   "kind": "pole",
+   "text": "Canadian Grand Prix, McLaren",
+   "title": "First pole position"
+  },
+  {
+   "date": "2007-06-10",
+   "kind": "win",
+   "text": "Canadian Grand Prix, McLaren, from pole",
+   "title": "First win"
+  },
+  {
+   "date": "2007-03-18",
+   "kind": "debut",
+   "text": "Australian Grand Prix in Melbourne, for McLaren",
+   "title": "Formula 1 debut"
+  },
+  {
+   "date": "2007-03-18",
+   "kind": "podium",
+   "text": "P3 at the Australian Grand Prix",
+   "title": "First podium"
+  }
+ ],
+ "Martin Truex Jr.": [
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "text": "0 wins, 5 top fives, 555 laps led",
+   "title": "2024: P10 in the standings"
+  },
+  {
+   "date": "2023-07-17",
+   "kind": "win",
+   "text": "New Hampshire Motor Speedway",
+   "title": "Won the Crayon 301"
+  },
+  {
+   "date": "2023-06-11",
+   "kind": "win",
+   "text": "Sonoma Raceway",
+   "title": "Won the Toyota / Save Mart 350"
+  },
+  {
+   "date": "2023-05-01",
+   "kind": "win",
+   "text": "Dover Motor Speedway",
+   "title": "Won the Würth 400"
+  },
+  {
+   "date": "2021-09-11",
+   "kind": "win",
+   "text": "Richmond Raceway",
+   "title": "Won the Federated Auto Parts 400 Salute to First Responders"
+  },
+  {
+   "date": "2021-05-09",
+   "kind": "win",
+   "text": "Darlington Raceway",
+   "title": "Won the Goodyear 400"
+  },
+  {
+   "date": "2021-04-10",
+   "kind": "win",
+   "text": "Martinsville Speedway",
+   "title": "Won the Blue-Emu Maximum Pain Relief 500"
+  },
+  {
+   "date": "2021-03-14",
+   "kind": "win",
+   "text": "Phoenix Raceway",
+   "title": "Won the Instacart 500"
+  },
+  {
+   "date": "2020-06-10",
+   "kind": "win",
+   "text": "Martinsville Speedway",
+   "title": "Won the Blue-Emu Maximum Pain Relief 500"
+  },
+  {
+   "date": "2019-10-27",
+   "kind": "win",
+   "text": "Martinsville Speedway",
+   "title": "Won the First Data 500"
+  },
+  {
+   "date": "2019-09-21",
+   "kind": "win",
+   "text": "Richmond Raceway",
+   "title": "Won the Federated Auto Parts 400"
+  },
+  {
+   "date": "2019-09-15",
+   "kind": "win",
+   "text": "Las Vegas Motor Speedway",
+   "title": "Won the South Point 400"
+  },
+  {
+   "date": "2019-06-23",
+   "kind": "win",
+   "text": "Sonoma Raceway",
+   "title": "Won the Toyota / Save Mart 350"
+  },
+  {
+   "date": "2019-05-26",
+   "kind": "win",
+   "text": "Charlotte Motor Speedway",
+   "title": "Won the Coca-Cola 600"
+  },
+  {
+   "date": "2019-05-06",
+   "kind": "win",
+   "text": "Dover International Speedway",
+   "title": "Won the Gander RV 400"
+  },
+  {
+   "date": "2019-04-13",
+   "kind": "win",
+   "text": "Richmond Raceway",
+   "title": "Won the Toyota Owners 400"
+  },
+  {
+   "date": "2018-07-14",
+   "kind": "win",
+   "text": "Kentucky Speedway",
+   "title": "Won the Quaker State 400"
+  },
+  {
+   "date": "2018-06-24",
+   "kind": "win",
+   "text": "Sonoma Raceway",
+   "title": "Won the Toyota / Save Mart 350"
+  },
+  {
+   "date": "2018-06-03",
+   "kind": "win",
+   "text": "Pocono Raceway",
+   "title": "Won the Pocono 400"
+  },
+  {
+   "date": "2018-03-18",
+   "kind": "win",
+   "text": "Auto Club Speedway",
+   "title": "Won the Auto Club 400"
+  },
+  {
+   "date": "2017-11-19",
+   "kind": "win",
+   "text": "Homestead-Miami Speedway",
+   "title": "Won the Ford EcoBoost 400"
+  },
+  {
+   "date": "2017-11-19",
+   "kind": "title",
+   "text": "Won the title at Homestead-Miami Speedway",
+   "title": "Cup Series champion, 2017"
+  },
+  {
+   "date": "2017-10-22",
+   "kind": "win",
+   "text": "Kansas Speedway",
+   "title": "Won the Hollywood Casino 400"
+  },
+  {
+   "date": "2017-10-08",
+   "kind": "win",
+   "text": "Charlotte Motor Speedway",
+   "title": "Won the Bank of America 500"
+  },
+  {
+   "date": "2017-09-17",
+   "kind": "win",
+   "text": "Chicagoland Speedway",
+   "title": "Won the Tales of the Turtles 400"
+  },
+  {
+   "date": "2017-08-06",
+   "kind": "win",
+   "text": "Watkins Glen International",
+   "title": "Won the I LOVE NEW YORK 355 at The Glen"
+  },
+  {
+   "date": "2017-07-16",
+   "kind": "pole",
+   "text": "Overton's 301 at New Hampshire Motor Speedway",
+   "title": "First Cup pole"
+  },
+  {
+   "date": "2017-07-08",
+   "kind": "win",
+   "text": "Kentucky Speedway",
+   "title": "Won the Quaker State 400 Presented by Advance Auto Parts"
+  },
+  {
+   "date": "2017-05-13",
+   "kind": "win",
+   "text": "Kansas Speedway",
+   "title": "Won the Go Bowling 400"
+  },
+  {
+   "date": "2017-03-12",
+   "kind": "win",
+   "text": "Las Vegas Motor Speedway",
+   "title": "Won the Kobalt 400"
+  },
+  {
+   "date": "2007-01-02",
+   "kind": "win",
+   "text": "Autism Speaks 400 at Dover",
+   "title": "First Cup win",
+   "year_only": true
+  },
+  {
+   "date": "2004-01-01",
+   "kind": "debut",
+   "text": "Bass Pro Shops MBNA 500 at Atlanta",
+   "title": "Cup Series debut",
+   "year_only": true
+  }
+ ],
+ "Max Verstappen": [
+  {
+   "date": "2024-12-08",
+   "kind": "title",
+   "text": "437 points, 9 wins",
+   "title": "World Champion, 2024"
+  },
+  {
+   "date": "2024-12-01",
+   "kind": "win",
+   "text": "Red Bull, from P2 on the grid",
+   "title": "Won the Qatar Grand Prix"
+  },
+  {
+   "date": "2024-11-03",
+   "kind": "win",
+   "text": "Red Bull, from P17 on the grid",
+   "title": "Won the São Paulo Grand Prix"
+  },
+  {
+   "date": "2024-06-23",
+   "kind": "win",
+   "text": "Red Bull, from P2 on the grid",
+   "title": "Won the Spanish Grand Prix"
+  },
+  {
+   "date": "2024-06-09",
+   "kind": "win",
+   "text": "Red Bull, from P2 on the grid",
+   "title": "Won the Canadian Grand Prix"
+  },
+  {
+   "date": "2024-05-19",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Emilia Romagna Grand Prix"
+  },
+  {
+   "date": "2024-04-21",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Chinese Grand Prix"
+  },
+  {
+   "date": "2024-04-07",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Japanese Grand Prix"
+  },
+  {
+   "date": "2024-03-09",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Saudi Arabian Grand Prix"
+  },
+  {
+   "date": "2024-03-02",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Bahrain Grand Prix"
+  },
+  {
+   "date": "2023-11-26",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Abu Dhabi Grand Prix"
+  },
+  {
+   "date": "2023-11-26",
+   "kind": "title",
+   "text": "575 points, 19 wins",
+   "title": "World Champion, 2023"
+  },
+  {
+   "date": "2023-11-19",
+   "kind": "win",
+   "text": "Red Bull, from P2 on the grid",
+   "title": "Won the Las Vegas Grand Prix"
+  },
+  {
+   "date": "2023-11-05",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the São Paulo Grand Prix"
+  },
+  {
+   "date": "2023-10-29",
+   "kind": "win",
+   "text": "Red Bull, from P3 on the grid",
+   "title": "Won the Mexico City Grand Prix"
+  },
+  {
+   "date": "2023-10-22",
+   "kind": "win",
+   "text": "Red Bull, from P6 on the grid",
+   "title": "Won the United States Grand Prix"
+  },
+  {
+   "date": "2023-10-08",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Qatar Grand Prix"
+  },
+  {
+   "date": "2023-09-24",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Japanese Grand Prix"
+  },
+  {
+   "date": "2023-09-03",
+   "kind": "win",
+   "text": "Red Bull, from P2 on the grid",
+   "title": "Won the Italian Grand Prix"
+  },
+  {
+   "date": "2023-08-27",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Dutch Grand Prix"
+  },
+  {
+   "date": "2023-07-30",
+   "kind": "win",
+   "text": "Red Bull, from P6 on the grid",
+   "title": "Won the Belgian Grand Prix"
+  },
+  {
+   "date": "2023-07-23",
+   "kind": "win",
+   "text": "Red Bull, from P2 on the grid",
+   "title": "Won the Hungarian Grand Prix"
+  },
+  {
+   "date": "2023-07-09",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the British Grand Prix"
+  },
+  {
+   "date": "2023-07-02",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Austrian Grand Prix"
+  },
+  {
+   "date": "2023-06-18",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Canadian Grand Prix"
+  },
+  {
+   "date": "2023-06-04",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Spanish Grand Prix"
+  },
+  {
+   "date": "2023-05-28",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Monaco Grand Prix"
+  },
+  {
+   "date": "2023-05-07",
+   "kind": "win",
+   "text": "Red Bull, from P9 on the grid",
+   "title": "Won the Miami Grand Prix"
+  },
+  {
+   "date": "2023-04-02",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Australian Grand Prix"
+  },
+  {
+   "date": "2023-03-05",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Bahrain Grand Prix"
+  },
+  {
+   "date": "2022-11-20",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Abu Dhabi Grand Prix"
+  },
+  {
+   "date": "2022-11-20",
+   "kind": "title",
+   "text": "454 points, 15 wins",
+   "title": "World Champion, 2022"
+  },
+  {
+   "date": "2022-10-30",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Mexico City Grand Prix"
+  },
+  {
+   "date": "2022-10-23",
+   "kind": "win",
+   "text": "Red Bull, from P2 on the grid",
+   "title": "Won the United States Grand Prix"
+  },
+  {
+   "date": "2022-10-09",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Japanese Grand Prix"
+  },
+  {
+   "date": "2022-09-11",
+   "kind": "win",
+   "text": "Red Bull, from P7 on the grid",
+   "title": "Won the Italian Grand Prix"
+  },
+  {
+   "date": "2022-09-04",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Dutch Grand Prix"
+  },
+  {
+   "date": "2022-08-28",
+   "kind": "win",
+   "text": "Red Bull, from P14 on the grid",
+   "title": "Won the Belgian Grand Prix"
+  },
+  {
+   "date": "2022-07-31",
+   "kind": "win",
+   "text": "Red Bull, from P10 on the grid",
+   "title": "Won the Hungarian Grand Prix"
+  },
+  {
+   "date": "2022-07-24",
+   "kind": "win",
+   "text": "Red Bull, from P2 on the grid",
+   "title": "Won the French Grand Prix"
+  },
+  {
+   "date": "2022-06-19",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Canadian Grand Prix"
+  },
+  {
+   "date": "2022-06-12",
+   "kind": "win",
+   "text": "Red Bull, from P3 on the grid",
+   "title": "Won the Azerbaijan Grand Prix"
+  },
+  {
+   "date": "2022-05-22",
+   "kind": "win",
+   "text": "Red Bull, from P2 on the grid",
+   "title": "Won the Spanish Grand Prix"
+  },
+  {
+   "date": "2022-05-08",
+   "kind": "win",
+   "text": "Red Bull, from P3 on the grid",
+   "title": "Won the Miami Grand Prix"
+  },
+  {
+   "date": "2022-04-24",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Emilia Romagna Grand Prix"
+  },
+  {
+   "date": "2022-03-27",
+   "kind": "win",
+   "text": "Red Bull, from P4 on the grid",
+   "title": "Won the Saudi Arabian Grand Prix"
+  },
+  {
+   "date": "2021-12-12",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Abu Dhabi Grand Prix"
+  },
+  {
+   "date": "2021-12-12",
+   "kind": "title",
+   "text": "395.5 points, 10 wins",
+   "title": "World Champion, 2021"
+  },
+  {
+   "date": "2021-11-07",
+   "kind": "win",
+   "text": "Red Bull, from P3 on the grid",
+   "title": "Won the Mexico City Grand Prix"
+  },
+  {
+   "date": "2021-10-24",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the United States Grand Prix"
+  },
+  {
+   "date": "2021-09-05",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Dutch Grand Prix"
+  },
+  {
+   "date": "2021-08-29",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Belgian Grand Prix"
+  },
+  {
+   "date": "2021-07-04",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Austrian Grand Prix"
+  },
+  {
+   "date": "2021-06-27",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Styrian Grand Prix"
+  },
+  {
+   "date": "2021-06-20",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the French Grand Prix"
+  },
+  {
+   "date": "2021-05-23",
+   "kind": "win",
+   "text": "Red Bull, from P2 on the grid",
+   "title": "Won the Monaco Grand Prix"
+  },
+  {
+   "date": "2021-04-18",
+   "kind": "win",
+   "text": "Red Bull, from P3 on the grid",
+   "title": "Won the Emilia Romagna Grand Prix"
+  },
+  {
+   "date": "2020-12-13",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Abu Dhabi Grand Prix"
+  },
+  {
+   "date": "2020-12-13",
+   "kind": "season",
+   "text": "214 points, 2 wins",
+   "title": "2020: P3 in the championship"
+  },
+  {
+   "date": "2020-08-09",
+   "kind": "win",
+   "text": "Red Bull, from P4 on the grid",
+   "title": "Won the 70th Anniversary Grand Prix"
+  },
+  {
+   "date": "2019-12-01",
+   "kind": "season",
+   "text": "278 points, 3 wins",
+   "title": "2019: P3 in the championship"
+  },
+  {
+   "date": "2019-11-17",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Brazilian Grand Prix"
+  },
+  {
+   "date": "2019-08-04",
+   "kind": "pole",
+   "text": "Hungarian Grand Prix, Red Bull",
+   "title": "First pole position"
+  },
+  {
+   "date": "2019-07-28",
+   "kind": "win",
+   "text": "Red Bull, from P2 on the grid",
+   "title": "Won the German Grand Prix"
+  },
+  {
+   "date": "2019-06-30",
+   "kind": "win",
+   "text": "Red Bull, from P2 on the grid",
+   "title": "Won the Austrian Grand Prix"
+  },
+  {
+   "date": "2018-11-25",
+   "kind": "season",
+   "text": "249 points, 2 wins",
+   "title": "2018: P4 in the championship"
+  },
+  {
+   "date": "2018-10-28",
+   "kind": "win",
+   "text": "Red Bull, from P2 on the grid",
+   "title": "Won the Mexican Grand Prix"
+  },
+  {
+   "date": "2018-07-01",
+   "kind": "win",
+   "text": "Red Bull, from P4 on the grid",
+   "title": "Won the Austrian Grand Prix"
+  },
+  {
+   "date": "2017-11-26",
+   "kind": "season",
+   "text": "168 points, 2 wins",
+   "title": "2017: P6 in the championship"
+  },
+  {
+   "date": "2017-10-29",
+   "kind": "win",
+   "text": "Red Bull, from P2 on the grid",
+   "title": "Won the Mexican Grand Prix"
+  },
+  {
+   "date": "2017-10-01",
+   "kind": "win",
+   "text": "Red Bull, from P3 on the grid",
+   "title": "Won the Malaysian Grand Prix"
+  },
+  {
+   "date": "2016-11-27",
+   "kind": "season",
+   "text": "204 points, 1 win",
+   "title": "2016: P5 in the championship"
+  },
+  {
+   "date": "2016-05-15",
+   "kind": "team",
+   "text": "First race for them: the Spanish Grand Prix",
+   "title": "Joined Red Bull"
+  },
+  {
+   "date": "2016-05-15",
+   "kind": "win",
+   "text": "Spanish Grand Prix, Red Bull, from P4 on the grid",
+   "title": "First win"
+  },
+  {
+   "date": "2015-11-29",
+   "kind": "season",
+   "text": "49 points, 0 wins",
+   "title": "2015: P12 in the championship"
+  },
+  {
+   "date": "2015-03-15",
+   "kind": "debut",
+   "text": "Australian Grand Prix in Melbourne, for Toro Rosso",
+   "title": "Formula 1 debut"
+  }
+ ],
+ "Nico Hülkenberg": [
+  {
+   "date": "2024-12-08",
+   "kind": "season",
+   "text": "41 points, 0 wins",
+   "title": "2024: P11 in the championship"
+  },
+  {
+   "date": "2023-11-26",
+   "kind": "season",
+   "text": "9 points, 0 wins",
+   "title": "2023: P16 in the championship"
+  },
+  {
+   "date": "2023-03-05",
+   "kind": "team",
+   "text": "First race for them: the Bahrain Grand Prix",
+   "title": "Joined Haas F1 Team"
+  },
+  {
+   "date": "2022-03-27",
+   "kind": "season",
+   "text": "0 points, 0 wins",
+   "title": "2022: P22 in the championship"
+  },
+  {
+   "date": "2022-03-20",
+   "kind": "team",
+   "text": "First race for them: the Bahrain Grand Prix",
+   "title": "Joined Aston Martin"
+  },
+  {
+   "date": "2020-10-11",
+   "kind": "season",
+   "text": "10 points, 0 wins",
+   "title": "2020: P15 in the championship"
+  },
+  {
+   "date": "2020-08-02",
+   "kind": "team",
+   "text": "First race for them: the British Grand Prix",
+   "title": "Joined Racing Point"
+  },
+  {
+   "date": "2019-12-01",
+   "kind": "season",
+   "text": "37 points, 0 wins",
+   "title": "2019: P14 in the championship"
+  },
+  {
+   "date": "2018-11-25",
+   "kind": "season",
+   "text": "69 points, 0 wins",
+   "title": "2018: P7 in the championship"
+  },
+  {
+   "date": "2017-11-26",
+   "kind": "season",
+   "text": "43 points, 0 wins",
+   "title": "2017: P10 in the championship"
+  },
+  {
+   "date": "2017-03-26",
+   "kind": "team",
+   "text": "First race for them: the Australian Grand Prix",
+   "title": "Joined Renault"
+  },
+  {
+   "date": "2016-11-27",
+   "kind": "season",
+   "text": "72 points, 0 wins",
+   "title": "2016: P9 in the championship"
+  },
+  {
+   "date": "2015-11-29",
+   "kind": "season",
+   "text": "58 points, 0 wins",
+   "title": "2015: P10 in the championship"
+  },
+  {
+   "date": "2014-11-23",
+   "kind": "season",
+   "text": "96 points, 0 wins",
+   "title": "2014: P9 in the championship"
+  },
+  {
+   "date": "2014-03-16",
+   "kind": "team",
+   "text": "First race for them: the Australian Grand Prix",
+   "title": "Joined Force India"
+  },
+  {
+   "date": "2013-11-24",
+   "kind": "season",
+   "text": "51 points, 0 wins",
+   "title": "2013: P10 in the championship"
+  },
+  {
+   "date": "2013-03-17",
+   "kind": "team",
+   "text": "First race for them: the Australian Grand Prix",
+   "title": "Joined Sauber"
+  },
+  {
+   "date": "2012-11-25",
+   "kind": "season",
+   "text": "63 points, 0 wins",
+   "title": "2012: P11 in the championship"
+  },
+  {
+   "date": "2012-03-18",
+   "kind": "team",
+   "text": "First race for them: the Australian Grand Prix",
+   "title": "Joined Force India"
+  },
+  {
+   "date": "2010-11-14",
+   "kind": "season",
+   "text": "22 points, 0 wins",
+   "title": "2010: P14 in the championship"
+  },
+  {
+   "date": "2010-11-07",
+   "kind": "pole",
+   "text": "Brazilian Grand Prix, Williams",
+   "title": "First pole position"
+  },
+  {
+   "date": "2010-03-14",
+   "kind": "debut",
+   "text": "Bahrain Grand Prix in Sakhir, for Williams",
+   "title": "Formula 1 debut"
+  }
+ ],
+ "Oscar Piastri": [
+  {
+   "date": "2024-12-08",
+   "kind": "season",
+   "text": "292 points, 2 wins",
+   "title": "2024: P4 in the championship"
+  },
+  {
+   "date": "2024-09-15",
+   "kind": "win",
+   "text": "McLaren, from P2 on the grid",
+   "title": "Won the Azerbaijan Grand Prix"
+  },
+  {
+   "date": "2024-07-21",
+   "kind": "win",
+   "text": "Hungarian Grand Prix, McLaren, from P2 on the grid",
+   "title": "First win"
+  },
+  {
+   "date": "2023-11-26",
+   "kind": "season",
+   "text": "97 points, 0 wins",
+   "title": "2023: P9 in the championship"
+  },
+  {
+   "date": "2023-09-24",
+   "kind": "podium",
+   "text": "P3 at the Japanese Grand Prix",
+   "title": "First podium"
+  },
+  {
+   "date": "2023-03-05",
+   "kind": "debut",
+   "text": "Bahrain Grand Prix in Sakhir, for McLaren",
+   "title": "Formula 1 debut"
+  }
+ ],
+ "Pierre Gasly": [
+  {
+   "date": "2024-12-08",
+   "kind": "season",
+   "text": "42 points, 0 wins",
+   "title": "2024: P10 in the championship"
+  },
+  {
+   "date": "2023-11-26",
+   "kind": "season",
+   "text": "62 points, 0 wins",
+   "title": "2023: P11 in the championship"
+  },
+  {
+   "date": "2023-03-05",
+   "kind": "team",
+   "text": "First race for them: the Bahrain Grand Prix",
+   "title": "Joined Alpine F1 Team"
+  },
+  {
+   "date": "2022-11-20",
+   "kind": "season",
+   "text": "23 points, 0 wins",
+   "title": "2022: P14 in the championship"
+  },
+  {
+   "date": "2021-12-12",
+   "kind": "season",
+   "text": "110 points, 0 wins",
+   "title": "2021: P9 in the championship"
+  },
+  {
+   "date": "2020-12-13",
+   "kind": "season",
+   "text": "75 points, 1 win",
+   "title": "2020: P10 in the championship"
+  },
+  {
+   "date": "2020-09-06",
+   "kind": "win",
+   "text": "Italian Grand Prix, AlphaTauri, from P10 on the grid",
+   "title": "First win"
+  },
+  {
+   "date": "2020-07-05",
+   "kind": "team",
+   "text": "First race for them: the Austrian Grand Prix",
+   "title": "Joined AlphaTauri"
+  },
+  {
+   "date": "2019-12-01",
+   "kind": "season",
+   "text": "95 points, 0 wins",
+   "title": "2019: P7 in the championship"
+  },
+  {
+   "date": "2019-11-17",
+   "kind": "podium",
+   "text": "P2 at the Brazilian Grand Prix",
+   "title": "First podium"
+  },
+  {
+   "date": "2019-09-01",
+   "kind": "team",
+   "text": "First race for them: the Belgian Grand Prix",
+   "title": "Joined Toro Rosso"
+  },
+  {
+   "date": "2019-03-17",
+   "kind": "team",
+   "text": "First race for them: the Australian Grand Prix",
+   "title": "Joined Red Bull"
+  },
+  {
+   "date": "2018-11-25",
+   "kind": "season",
+   "text": "29 points, 0 wins",
+   "title": "2018: P15 in the championship"
+  },
+  {
+   "date": "2017-11-26",
+   "kind": "season",
+   "text": "0 points, 0 wins",
+   "title": "2017: P21 in the championship"
+  },
+  {
+   "date": "2017-10-01",
+   "kind": "debut",
+   "text": "Malaysian Grand Prix in Kuala Lumpur, for Toro Rosso",
+   "title": "Formula 1 debut"
+  }
+ ],
+ "Ross Chastain": [
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "text": "1 win, 6 top fives, 311 laps led",
+   "title": "2024: P19 in the standings"
+  },
+  {
+   "date": "2024-09-29",
+   "kind": "win",
+   "text": "Kansas Speedway",
+   "title": "Won the Hollywood Casino 400 Presented by ESPN Bet"
+  },
+  {
+   "date": "2023-11-05",
+   "kind": "win",
+   "text": "Phoenix Raceway",
+   "title": "Won the NASCAR Cup Series Championship"
+  },
+  {
+   "date": "2023-06-25",
+   "kind": "win",
+   "text": "Nashville Superspeedway",
+   "title": "Won the Ally 400"
+  },
+  {
+   "date": "2023-06-25",
+   "kind": "pole",
+   "text": "Ally 400 at Nashville Superspeedway",
+   "title": "First Cup pole"
+  },
+  {
+   "date": "2022-04-24",
+   "kind": "win",
+   "text": "Talladega Superspeedway",
+   "title": "Won the GEICO 500"
+  },
+  {
+   "date": "2022-03-27",
+   "kind": "win",
+   "text": "EchoPark Automotive Grand Prix at Circuit of The Americas",
+   "title": "First Cup win"
+  },
+  {
+   "date": "2017-01-01",
+   "kind": "debut",
+   "text": "AAA 400 Drive for Autism at Dover",
+   "title": "Cup Series debut",
+   "year_only": true
+  }
+ ],
+ "Ryan Blaney": [
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "text": "3 wins, 12 top fives, 567 laps led",
+   "title": "2024: P2 in the standings"
+  },
+  {
+   "date": "2024-11-03",
+   "kind": "win",
+   "text": "Martinsville Speedway",
+   "title": "Won the XFINITY 500"
+  },
+  {
+   "date": "2024-07-14",
+   "kind": "win",
+   "text": "Pocono Raceway",
+   "title": "Won the The Great American Getaway 400 Presented by VisitPA.com"
+  },
+  {
+   "date": "2024-06-16",
+   "kind": "win",
+   "text": "Iowa Speedway",
+   "title": "Won the Iowa Corn 350 Powered by Ethanol"
+  },
+  {
+   "date": "2023-11-05",
+   "kind": "title",
+   "text": "Won the title at Phoenix Raceway",
+   "title": "Cup Series champion, 2023"
+  },
+  {
+   "date": "2023-10-29",
+   "kind": "win",
+   "text": "Martinsville Speedway",
+   "title": "Won the Xfinity 500"
+  },
+  {
+   "date": "2023-10-01",
+   "kind": "win",
+   "text": "Talladega Superspeedway",
+   "title": "Won the YellaWood 500"
+  },
+  {
+   "date": "2023-05-29",
+   "kind": "win",
+   "text": "Charlotte Motor Speedway",
+   "title": "Won the Coca-Cola 600"
+  },
+  {
+   "date": "2021-08-28",
+   "kind": "win",
+   "text": "Daytona International Speedway",
+   "title": "Won the Coke Zero Sugar 400"
+  },
+  {
+   "date": "2021-08-22",
+   "kind": "win",
+   "text": "Michigan International Speedway",
+   "title": "Won the FireKeepers Casino 400"
+  },
+  {
+   "date": "2021-03-21",
+   "kind": "win",
+   "text": "Atlanta Motor Speedway",
+   "title": "Won the Folds of Honor QuikTrip 500"
+  },
+  {
+   "date": "2020-06-22",
+   "kind": "win",
+   "text": "Talladega Superspeedway",
+   "title": "Won the GEICO 500"
+  },
+  {
+   "date": "2019-10-13",
+   "kind": "win",
+   "text": "Talladega Superspeedway",
+   "title": "Won the 1000Bulbs.com 500"
+  },
+  {
+   "date": "2018-09-30",
+   "kind": "win",
+   "text": "Charlotte Motor Speedway Road Course",
+   "title": "Won the Bank of America ROVAL 400"
+  },
+  {
+   "date": "2017-06-11",
+   "kind": "win",
+   "text": "Axalta presents the Pocono 400 at Pocono Raceway",
+   "title": "First Cup win"
+  },
+  {
+   "date": "2017-05-13",
+   "kind": "pole",
+   "text": "Go Bowling 400 at Kansas Speedway",
+   "title": "First Cup pole"
+  },
+  {
+   "date": "2014-01-01",
+   "kind": "debut",
+   "text": "5-hour Energy 400 at Kansas",
+   "title": "Cup Series debut",
+   "year_only": true
+  }
+ ],
+ "Sergio Pérez": [
+  {
+   "date": "2024-12-08",
+   "kind": "season",
+   "text": "152 points, 0 wins",
+   "title": "2024: P8 in the championship"
+  },
+  {
+   "date": "2023-11-26",
+   "kind": "season",
+   "text": "285 points, 2 wins",
+   "title": "2023: P2 in the championship"
+  },
+  {
+   "date": "2023-04-30",
+   "kind": "win",
+   "text": "Red Bull, from P3 on the grid",
+   "title": "Won the Azerbaijan Grand Prix"
+  },
+  {
+   "date": "2023-03-19",
+   "kind": "win",
+   "text": "Red Bull, from pole",
+   "title": "Won the Saudi Arabian Grand Prix"
+  },
+  {
+   "date": "2022-11-20",
+   "kind": "season",
+   "text": "305 points, 2 wins",
+   "title": "2022: P3 in the championship"
+  },
+  {
+   "date": "2022-10-02",
+   "kind": "win",
+   "text": "Red Bull, from P2 on the grid",
+   "title": "Won the Singapore Grand Prix"
+  },
+  {
+   "date": "2022-05-29",
+   "kind": "win",
+   "text": "Red Bull, from P3 on the grid",
+   "title": "Won the Monaco Grand Prix"
+  },
+  {
+   "date": "2022-03-27",
+   "kind": "pole",
+   "text": "Saudi Arabian Grand Prix, Red Bull",
+   "title": "First pole position"
+  },
+  {
+   "date": "2021-12-12",
+   "kind": "season",
+   "text": "190 points, 1 win",
+   "title": "2021: P4 in the championship"
+  },
+  {
+   "date": "2021-06-06",
+   "kind": "win",
+   "text": "Red Bull, from P6 on the grid",
+   "title": "Won the Azerbaijan Grand Prix"
+  },
+  {
+   "date": "2021-03-28",
+   "kind": "team",
+   "text": "First race for them: the Bahrain Grand Prix",
+   "title": "Joined Red Bull"
+  },
+  {
+   "date": "2020-12-13",
+   "kind": "season",
+   "text": "125 points, 1 win",
+   "title": "2020: P4 in the championship"
+  },
+  {
+   "date": "2020-12-06",
+   "kind": "win",
+   "text": "Sakhir Grand Prix, Racing Point, from P5 on the grid",
+   "title": "First win"
+  },
+  {
+   "date": "2019-12-01",
+   "kind": "season",
+   "text": "52 points, 0 wins",
+   "title": "2019: P10 in the championship"
+  },
+  {
+   "date": "2019-03-17",
+   "kind": "team",
+   "text": "First race for them: the Australian Grand Prix",
+   "title": "Joined Racing Point"
+  },
+  {
+   "date": "2018-11-25",
+   "kind": "season",
+   "text": "62 points, 0 wins",
+   "title": "2018: P8 in the championship"
+  },
+  {
+   "date": "2017-11-26",
+   "kind": "season",
+   "text": "100 points, 0 wins",
+   "title": "2017: P7 in the championship"
+  },
+  {
+   "date": "2016-11-27",
+   "kind": "season",
+   "text": "101 points, 0 wins",
+   "title": "2016: P7 in the championship"
+  },
+  {
+   "date": "2015-11-29",
+   "kind": "season",
+   "text": "78 points, 0 wins",
+   "title": "2015: P9 in the championship"
+  },
+  {
+   "date": "2014-11-23",
+   "kind": "season",
+   "text": "59 points, 0 wins",
+   "title": "2014: P10 in the championship"
+  },
+  {
+   "date": "2014-03-16",
+   "kind": "team",
+   "text": "First race for them: the Australian Grand Prix",
+   "title": "Joined Force India"
+  },
+  {
+   "date": "2013-11-24",
+   "kind": "season",
+   "text": "49 points, 0 wins",
+   "title": "2013: P11 in the championship"
+  },
+  {
+   "date": "2013-03-17",
+   "kind": "team",
+   "text": "First race for them: the Australian Grand Prix",
+   "title": "Joined McLaren"
+  },
+  {
+   "date": "2012-11-25",
+   "kind": "season",
+   "text": "66 points, 0 wins",
+   "title": "2012: P10 in the championship"
+  },
+  {
+   "date": "2012-03-25",
+   "kind": "podium",
+   "text": "P2 at the Malaysian Grand Prix",
+   "title": "First podium"
+  },
+  {
+   "date": "2011-11-27",
+   "kind": "season",
+   "text": "14 points, 0 wins",
+   "title": "2011: P16 in the championship"
+  },
+  {
+   "date": "2011-03-27",
+   "kind": "debut",
+   "text": "Australian Grand Prix in Melbourne, for Sauber",
+   "title": "Formula 1 debut"
+  }
+ ],
+ "Ty Gibbs": [
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "text": "0 wins, 8 top fives, 417 laps led",
+   "title": "2024: P15 in the standings"
+  },
+  {
+   "date": "2024-05-26",
+   "kind": "pole",
+   "text": "Coca-Cola 600 at Charlotte Motor Speedway",
+   "title": "First Cup pole"
+  },
+  {
+   "date": "2022-01-01",
+   "kind": "debut",
+   "text": "M&M's Fan Appreciation 400 at Pocono",
+   "title": "Cup Series debut",
+   "year_only": true
+  }
+ ],
+ "Tyler Reddick": [
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "text": "3 wins, 12 top fives, 597 laps led",
+   "title": "2024: P4 in the standings"
+  },
+  {
+   "date": "2024-10-27",
+   "kind": "win",
+   "text": "Homestead-Miami Speedway",
+   "title": "Won the Straight Talk Wireless 400"
+  },
+  {
+   "date": "2024-08-18",
+   "kind": "win",
+   "text": "Michigan International Speedway",
+   "title": "Won the FireKeepers Casino 400"
+  },
+  {
+   "date": "2024-04-21",
+   "kind": "win",
+   "text": "Talladega Superspeedway",
+   "title": "Won the GEICO 500"
+  },
+  {
+   "date": "2023-09-10",
+   "kind": "win",
+   "text": "Kansas Speedway",
+   "title": "Won the Hollywood Casino 400"
+  },
+  {
+   "date": "2023-03-26",
+   "kind": "win",
+   "text": "Circuit of The Americas",
+   "title": "Won the EchoPark Automotive Grand Prix"
+  },
+  {
+   "date": "2022-09-25",
+   "kind": "win",
+   "text": "Texas Motor Speedway",
+   "title": "Won the AutoTrader EchoPark Automotive 500"
+  },
+  {
+   "date": "2022-07-31",
+   "kind": "win",
+   "text": "Indianapolis Motor Speedway Road Course",
+   "title": "Won the Verizon 200 at the Brickyard"
+  },
+  {
+   "date": "2022-07-03",
+   "kind": "win",
+   "text": "Kwik Trip 250 presented by JOCKEY Made in America at Road America",
+   "title": "First Cup win"
+  },
+  {
+   "date": "2021-05-23",
+   "kind": "pole",
+   "text": "EchoPark Texas Grand Prix at Circuit of The Americas",
+   "title": "First Cup pole"
+  },
+  {
+   "date": "2019-01-01",
+   "kind": "debut",
+   "text": "Daytona 500 at Daytona",
+   "title": "Cup Series debut",
+   "year_only": true
+  }
+ ],
+ "William Byron": [
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "text": "3 wins, 13 top fives, 357 laps led",
+   "title": "2024: P3 in the standings"
+  },
+  {
+   "date": "2024-04-07",
+   "kind": "win",
+   "text": "Martinsville Speedway",
+   "title": "Won the Cook Out 400"
+  },
+  {
+   "date": "2024-03-24",
+   "kind": "win",
+   "text": "Circuit of The Americas",
+   "title": "Won the EchoPark Automotive Grand Prix"
+  },
+  {
+   "date": "2024-02-19",
+   "kind": "win",
+   "text": "Daytona International Speedway",
+   "title": "Won the DAYTONA 500"
+  },
+  {
+   "date": "2023-09-24",
+   "kind": "win",
+   "text": "Texas Motor Speedway",
+   "title": "Won the AutoTrader EchoPark Automotive 400"
+  },
+  {
+   "date": "2023-08-20",
+   "kind": "win",
+   "text": "Watkins Glen International",
+   "title": "Won the Go Bowling at The Glen"
+  },
+  {
+   "date": "2023-07-09",
+   "kind": "win",
+   "text": "Atlanta Motor Speedway",
+   "title": "Won the Quaker State 400 available at Walmart"
+  },
+  {
+   "date": "2023-05-14",
+   "kind": "win",
+   "text": "Darlington Raceway",
+   "title": "Won the Goodyear 400"
+  },
+  {
+   "date": "2023-03-12",
+   "kind": "win",
+   "text": "Phoenix Raceway",
+   "title": "Won the United Rentals Work United 500"
+  },
+  {
+   "date": "2023-03-05",
+   "kind": "win",
+   "text": "Las Vegas Motor Speedway",
+   "title": "Won the Pennzoil 400 presented by Jiffy Lube"
+  },
+  {
+   "date": "2022-04-09",
+   "kind": "win",
+   "text": "Martinsville Speedway",
+   "title": "Won the Blue-Emu Maximum Pain Relief 400"
+  },
+  {
+   "date": "2022-03-20",
+   "kind": "win",
+   "text": "Atlanta Motor Speedway",
+   "title": "Won the Folds of Honor QuikTrip 500"
+  },
+  {
+   "date": "2021-02-28",
+   "kind": "win",
+   "text": "Homestead-Miami Speedway",
+   "title": "Won the Dixie Vodka 400"
+  },
+  {
+   "date": "2020-08-29",
+   "kind": "win",
+   "text": "Coke Zero Sugar 400 at Daytona International Speedway",
+   "title": "First Cup win"
+  },
+  {
+   "date": "2019-02-17",
+   "kind": "pole",
+   "text": "DAYTONA 500 at Daytona International Speedway",
+   "title": "First Cup pole"
+  },
+  {
+   "date": "2018-01-01",
+   "kind": "debut",
+   "text": "The first full season in the Cup Series",
+   "title": "Cup Series rookie season, 2018",
+   "year_only": true
+  }
+ ],
+ "Yuki Tsunoda": [
+  {
+   "date": "2024-12-08",
+   "kind": "season",
+   "text": "30 points, 0 wins",
+   "title": "2024: P12 in the championship"
+  },
+  {
+   "date": "2024-03-02",
+   "kind": "team",
+   "text": "First race for them: the Bahrain Grand Prix",
+   "title": "Joined RB F1 Team"
+  },
+  {
+   "date": "2023-11-26",
+   "kind": "season",
+   "text": "17 points, 0 wins",
+   "title": "2023: P14 in the championship"
+  },
+  {
+   "date": "2022-11-20",
+   "kind": "season",
+   "text": "12 points, 0 wins",
+   "title": "2022: P17 in the championship"
+  },
+  {
+   "date": "2021-12-12",
+   "kind": "season",
+   "text": "32 points, 0 wins",
+   "title": "2021: P14 in the championship"
+  },
+  {
+   "date": "2021-03-28",
+   "kind": "debut",
+   "text": "Bahrain Grand Prix in Sakhir, for AlphaTauri",
+   "title": "Formula 1 debut"
+  }
+ ]
+}
