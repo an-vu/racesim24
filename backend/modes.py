@@ -1,6 +1,6 @@
 """ Race modes: what kind of race it is, where that kind of racing goes, and how long it runs.
 
-Sandbox is the open one: any track, a fixed number of laps. NASCAR and Formula 1 count by
+Sandbox is the open one: any track, and as many laps as the player picks. NASCAR and Formula 1 count by
 laps too, but the number comes from a distance: a Cup race is a set number of miles (or, at
 the short tracks, a set number of laps), and a Grand Prix is the fewest laps that cover 305
 km. Where a real race is run at a track, its real lap count is used. Endurance races run to
@@ -9,7 +9,8 @@ the clock in real life; that part isn't built yet, so it runs to Sandbox's lengt
 
 import math
 
-SANDBOX_LAPS = 267            # 400 miles at a mile-and-a-half oval, where the game started
+SANDBOX_LAPS = 60             # a Sandbox race, unless the player picks another length
+SANDBOX_CHOICES = (30, 60, 100, 267)   # the lengths on offer; 267 is 400 miles at a 1.5-mile oval, where the game started
 CUP_MILES = 400
 GRAND_PRIX_KM = 305
 KM_PER_MILE = 1.609344
@@ -34,13 +35,15 @@ MODES = {
 }
 
 
-def race_laps(mode, track):
+def race_laps(mode, track, asked=None):
     """
     How many laps a race of this kind runs at a track.
 
     Args:
         mode (str): A key of MODES.
         track (dict): The track, with its "id" and its "km" (the length of a lap).
+        asked (int, optional): The length the player picked. It only counts in Sandbox, and
+            only if it's a whole number from 10 to 500.
 
     Returns:
         int: The real race's lap count where there is one, otherwise the mode's distance
@@ -50,6 +53,8 @@ def race_laps(mode, track):
         return CUP_LAPS.get(track["id"]) or round(CUP_MILES * KM_PER_MILE / track["km"])
     if mode == "f1":
         return GRAND_PRIX_LAPS.get(track["id"]) or math.ceil(GRAND_PRIX_KM / track["km"])
+    if mode == "sandbox" and isinstance(asked, int) and not isinstance(asked, bool) and 10 <= asked <= 500:
+        return asked
     return SANDBOX_LAPS
 
 

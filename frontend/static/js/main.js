@@ -2063,9 +2063,32 @@ function initializeSetupPage() {
         } while (realNumbers.has(player.number) || taken.includes(player.number));
         player.age = 18 + Math.floor(Math.random() * 28);          // 18 to 45
         player.flag = flagOf(pick(COUNTRIES));
-        player.numberText.textContent = `#${player.number}`;
-        player.ageText.textContent = player.age;
+        player.numberText.value = player.number;
+        player.ageText.value = player.age;
         player.flagText.textContent = player.flag;
+    }
+
+    // The number and the age can be typed over, like the name. A number has to be free (0 to
+    // 99, no real driver's, not the other player's) and an age 16 to 80; anything else puts
+    // back what was there. Clicking the flag deals another country.
+    function typed(player, field, key, allowed) {
+        field.addEventListener('focus', () => field.select());
+        field.addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                field.blur();
+            }
+        });
+        field.addEventListener('change', () => {
+            const value = /^\d{1,2}$/.test(field.value.trim()) ? Number(field.value) : NaN;
+            if (allowed(value)) {
+                player[key] = value;
+            } else {
+                field.classList.remove('is-wrong');
+                void field.offsetWidth;                // lets the shake play again
+                field.classList.add('is-wrong');
+            }
+            field.value = player[key];
+        });
     }
 
     // Clicking a picture cycles through the profile images
@@ -2079,6 +2102,13 @@ function initializeSetupPage() {
             player.name.value = '';
             suggestName(player);
             rollDriver(player);
+        });
+        typed(player, player.numberText, 'number', value => value >= 0 && value <= 99 && !realNumbers.has(value)
+            && !players.some(other => other !== player && other.number === value));
+        typed(player, player.ageText, 'age', value => value >= 16 && value <= 80);
+        player.flagText.addEventListener('click', () => {
+            player.flag = flagOf(pick(COUNTRIES));
+            player.flagText.textContent = player.flag;
         });
         player.name.addEventListener('keydown', event => {
             if (event.key === 'Enter') {
@@ -2170,11 +2200,13 @@ function initializeSetupPage() {
     const MODES = JSON.parse(document.getElementById('race-modes').textContent);
     const modeOptions = [...document.querySelectorAll('.mode-option')];
     let chosenMode = 'sandbox';
+    // How long a Sandbox race is: the length picked in Settings, or the usual one
+    const sandboxLaps = () => Number(localStorage.getItem('sandboxLaps')) || MODES.sandbox.at[Object.keys(MODES.sandbox.at)[0]].laps;
     function showModeLine() {
         const mode = MODES[chosenMode];
         const here = mode.at[chosenTrack];
-        const parts = !here || chosenMode === 'endurance' ? [mode.distance, mode.rules]
-            : chosenMode === 'sandbox' ? [`${here.laps} laps`, here.length]
+        const parts = chosenMode === 'sandbox' ? (here ? [`${sandboxLaps()} laps`, here.length] : [mode.distance, `${sandboxLaps()} laps`])
+            : !here || chosenMode === 'endurance' ? [mode.distance, mode.rules]
             : [`${here.laps} laps`, here.length, mode.rules];
         document.getElementById('mode-line').textContent = parts.join(' · ');
     }
@@ -2206,13 +2238,17 @@ function initializeSetupPage() {
     }
     settingsButton.addEventListener('click', () => showSettings(settingsButton.getAttribute('aria-pressed') !== 'true'));
     document.querySelectorAll('.setting .mini-switch').forEach(group => {
+        // an on/off setting is kept as "true" or "false"; one with a default (the race length) as its value
+        const now = () => group.dataset.default ? localStorage.getItem(group.dataset.setting) || group.dataset.default
+            : String(localStorage.getItem(group.dataset.setting) === 'true');
         const show = () => group.querySelectorAll('.mini-option').forEach(option =>
-            option.setAttribute('aria-pressed', String(option.dataset.value === String(localStorage.getItem(group.dataset.setting) === 'true'))));
+            option.setAttribute('aria-pressed', String(option.dataset.value === now())));
         group.addEventListener('click', event => {
             const option = event.target.closest('.mini-option');
             if (option) {
                 localStorage.setItem(group.dataset.setting, option.dataset.value);
                 show();
+                showModeLine();
             }
         });
         show();
@@ -2235,7 +2271,8 @@ function initializeSetupPage() {
                 ...Object.fromEntries(players.flatMap((player, i) => [
                     [`player${i + 1}_number`, player.number], [`player${i + 1}_age`, player.age], [`player${i + 1}_flag`, player.flag]])),
                 track: chosenTrack,
-                mode: chosenMode
+                mode: chosenMode,
+                laps: sandboxLaps()            // only Sandbox goes by it
             });
             if (data.status === 'success') {
                 window.location.href = '/home';

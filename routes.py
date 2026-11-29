@@ -8,7 +8,7 @@ from backend.car import Car
 from backend.car_ai import AI
 from backend.race import Race, restart
 from backend.tracks import TRACKS, TRACK_BY_ID, TRACK_IDS, pick_race_day
-from backend.modes import MODES, race_laps, setup_modes
+from backend.modes import MODES, SANDBOX_CHOICES, SANDBOX_LAPS, race_laps, setup_modes
 from backend.drivers import REAL_NUMBERS, flag_and_age, headline
 from backend.names import F1_DRIVERS, FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, random_names
 
@@ -151,7 +151,7 @@ def initialize_race():
     # Always start from a clean race, so pressing START twice can't stack a second field on top
     restart(race)
     race.mode = mode
-    race.lap_count = race_laps(mode, TRACK_BY_ID[track_id])
+    race.lap_count = race_laps(mode, TRACK_BY_ID[track_id], data.get("laps"))
     race.set_track(pick_race_day(track_id=track_id, lap_count=race.lap_count))
 
     # Each player's car number, flag and age, as picked on the setup page. A number has to be
@@ -387,7 +387,8 @@ def setup():
     Function to bring user to setup.html when navigating to the root directory webpage
     """
     return render_template('setup.html', tracks=TRACKS, first_names=FIRST_NAMES, last_names=LAST_NAMES,
-                           modes=setup_modes(TRACKS), real_numbers=sorted(REAL_NUMBERS))
+                           modes=setup_modes(TRACKS), real_numbers=sorted(REAL_NUMBERS),
+                           sandbox_laps=SANDBOX_LAPS, sandbox_choices=SANDBOX_CHOICES)
 
 @app.route('/home')
 def home():

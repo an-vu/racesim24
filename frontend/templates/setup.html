@@ -24,7 +24,11 @@
                 {% for n in (1, 2) %}
                 <section class="card setup-card">
                     <button type="button" class="avatar avatar-lg" id="player{{ n }}-picture" title="Click to change picture" aria-label="Change Player {{ n }} picture"></button>
-                    <h2 class="card-title">Player {{ n }}<span class="setup-who" title="Shuffle rolls a new number, name, age and country"><b id="player{{ n }}-number">#--</b><span id="player{{ n }}-age"></span><span id="player{{ n }}-flag" class="setup-flag"></span></span></h2>
+                    <h2 class="card-title">Player {{ n }}<span class="setup-who">
+                        <label class="setup-field" title="Car number: click to change it">#<input type="text" id="player{{ n }}-number" class="setup-input" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Player {{ n }} car number"></label>
+                        <label class="setup-field" title="Age: click to change it"><span class="setup-word">Age</span><input type="text" id="player{{ n }}-age" class="setup-input" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Player {{ n }} age"></label>
+                        <button type="button" id="player{{ n }}-flag" class="setup-flag" title="Click for another country" aria-label="Player {{ n }} country"></button>
+                    </span></h2>
                     <div class="floating-label">
                         <input type="text" id="player{{ n }}-name" class="input-field" placeholder="" maxlength="24" autocomplete="off">
                         <label for="player{{ n }}-name">Name</label>
@@ -67,6 +71,14 @@
                 <!-- Settings, in the track picker's place while the gear is on -->
                 <section id="settings-card" class="card settings-card" aria-label="Settings" hidden>
                     <h2 class="card-title">Settings</h2>
+                    <div class="setting">
+                        <p class="setting-text"><b>Sandbox race length</b><span>How many laps a Sandbox race runs. NASCAR and Formula 1 use the real race's laps.</span></p>
+                        <div class="mini-switch" role="group" aria-label="Sandbox race length" data-setting="sandboxLaps" data-default="{{ sandbox_laps }}">
+                            {% for laps in sandbox_choices %}
+                            <button type="button" class="mini-option" data-value="{{ laps }}">{{ laps }}</button>
+                            {% endfor %}
+                        </div>
+                    </div>
                     <div class="setting">
                         <p class="setting-text"><b>Auto-pit</b><span>Pit by itself when a car runs low, without pausing to ask</span></p>
                         <div class="mini-switch" role="group" aria-label="Auto-pit" data-setting="autoPit">

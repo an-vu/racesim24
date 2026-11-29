@@ -400,7 +400,7 @@ def test_team_voices_and_odd_events():
     # over a race the players hear from all four, and only the players do
     random.seed(24)                      # the race rolls the shared dice; the radio has its own
     client = routes.app.test_client()
-    client.post('/initialize_race', json={"player1_name": "Han Senna", "player2_name": "Lara Hunt", "track": "singapore"})
+    client.post('/initialize_race', json={"player1_name": "Han Senna", "player2_name": "Lara Hunt", "track": "singapore", "laps": 267})
     race = routes.race
     race.radio_rng = random.Random(11)
     client.post('/api/race/lap', json={"laps": 267})
@@ -438,7 +438,7 @@ def test_feed_follows_the_race():
 
     random.seed(24)
     client = routes.app.test_client()
-    client.post('/initialize_race', json={"player1_name": "Han Senna", "player2_name": "Lara Hunt", "track": "monza"})
+    client.post('/initialize_race', json={"player1_name": "Han Senna", "player2_name": "Lara Hunt", "track": "monza", "laps": 267})
     race = routes.race
     race.radio_rng = random.Random(11)
     client.post('/api/race/lap', json={"laps": 267})

@@ -272,7 +272,7 @@ def test_race_trace_records_every_lap(client):
     client.post('/api/race/lap', json={"laps": 5})
     trace = client.get('/api/race/trace').get_json()
     assert [entry["lap"] for entry in trace["laps"]] == [0, 1, 2, 3, 4, 5]
-    assert trace["lap_count"] == 267
+    assert trace["lap_count"] == 60        # a Sandbox race, when nothing else is asked for
     latest = trace["laps"][-1]["gaps"]
     assert len(latest) == 16 and min(latest.values()) == 0
     assert trace["laps"][-1]["leader"] > trace["laps"][1]["leader"] > 0
@@ -312,7 +312,8 @@ def test_tire_age_counts_laps_on_the_tires(client):
     assert ann["tire_age"] == 1
 
 def test_modes_set_the_race_length(client):
-    """NASCAR and Formula 1 run the real race's laps at the track; Sandbox runs 267 anywhere; Random stays in the mode."""
+    """NASCAR and Formula 1 run the real race's laps at the track; Sandbox runs the length that was picked (60 unless
+    told otherwise); Random stays in the mode."""
     from backend.modes import MODES, lap_length, race_laps, setup_modes
     from backend.tracks import TRACK_BY_ID, TRACKS
 
@@ -323,9 +324,15 @@ def test_modes_set_the_race_length(client):
 
     assert laps("f1", "monza") == ("f1", "monza", 53) and laps("f1", "monaco")[2] == 78
     assert laps("nascar", "daytona")[2] == 200 and laps("nascar", "bristol")[2] == 500
-    assert laps("sandbox", "monza")[2] == 267 and laps("endurance", "spa")[2] == 267
+    assert laps("sandbox", "monza")[2] == 60 and laps("endurance", "spa")[2] == 60
     assert client.post('/initialize_race', json={**PLAYERS, "track": "monza"}).status_code == 200      # no mode: Sandbox
-    assert client.get('/api/race').get_json()["lap_count"] == 267
+    assert client.get('/api/race').get_json()["lap_count"] == 60
+    # Sandbox runs as long as it's asked to, within reason; the real modes don't take requests
+    for asked, runs in ((30, 30), (267, 267), (100, 100), (5, 60), (9000, 60), ("lots", 60)):
+        assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "laps": asked}).status_code == 200
+        assert client.get('/api/race').get_json()["lap_count"] == runs
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1", "laps": 30}).status_code == 200
+    assert client.get('/api/race').get_json()["lap_count"] == 53
     for _ in range(12):
         assert laps("nascar", "random")[1] in MODES["nascar"]["tracks"]
     assert client.post('/initialize_race', json={**PLAYERS, "mode": "karts"}).status_code == 400

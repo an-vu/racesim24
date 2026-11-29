@@ -1,6 +1,6 @@
 # RS24
 
-**RS24** is a race strategy game that runs in your browser. Two players each manage a car through a 267-lap race against 14 AI drivers, deciding how hard to push and when to pit.
+**RS24** is a race strategy game that runs in your browser. Two players each manage a car through a race against 14 AI drivers, deciding how hard to push and when to pit.
 
 It is built with Flask and plain JavaScript.
 
@@ -8,7 +8,7 @@ It is built with Flask and plain JavaScript.
 
 ## How the Game Works
 
-1. Pick profile pictures, a mode, and a track, then press **Start Race**. Sandbox runs 267 laps at any track; NASCAR and Formula 1 light the tracks they race at and run the real race's lap count there (200 at Daytona, 53 at Monza), shown with the lap length beside the Track title. Each player gets a suggested name mixed from racing legends and car culture: Fast & Furious, Cars, Initial D, the people who built the cars, and driving games (shuffle for another, or type your own), along with a car number, an age, and a country's flag, rolled again by the same shuffle. The 14 AI cars are real drivers under their own names and numbers: 2024 NASCAR Cup drivers in NASCAR, the top fourteen of the 2024 Formula 1 season in Formula 1, and a mix of both in Sandbox. Each has a profile built from their real 2024 season (team, home, wins, poles, average finish, laps led); point at a name in the standings to see it. `tools/build_driver_profiles.py` rebuilds the profiles from the Jolpica F1 API and NASCAR's public data feeds.
+1. Pick profile pictures, a mode, and a track, then press **Start Race**. Sandbox runs at any track for as long as you like (60 laps, or 30, 100, or 267 from Settings); NASCAR and Formula 1 light the tracks they race at and run the real race's lap count there (200 at Daytona, 53 at Monza), shown with the lap length beside the Track title. Each player gets a suggested name mixed from racing legends and car culture: Fast & Furious, Cars, Initial D, the people who built the cars, and driving games (shuffle for another, or type your own), along with a car number, an age, and a country's flag, rolled again by the same shuffle; click the number or the age to type your own, or the flag for another country. The 14 AI cars are real drivers under their own names and numbers: 2024 NASCAR Cup drivers in NASCAR, the top fourteen of the 2024 Formula 1 season in Formula 1, and a mix of both in Sandbox. Each has a profile built from their real 2024 season (team, home, wins, poles, average finish, laps led); point at a name in the standings to see it. `tools/build_driver_profiles.py` rebuilds the profiles from the Jolpica F1 API and NASCAR's public data feeds.
 2. Press **Auto Play** to run the race, or **Advance Lap** to go one lap at a time. Auto-play pauses when a player car runs low on tires or fuel and offers **Pit & continue**; turn on **Auto-pit** to have it pit for you without stopping, and **Auto-strategy** to have it pick the push level every lap. **Advance Lap x10** and **Skip to Final Lap** move faster.
 3. On the right, **Play** has the car controls, **Log** lists everything that has happened, and **Brief** sums up the race and each car's plan.
 4. Manage each car from its control card:
