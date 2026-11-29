@@ -24,34 +24,33 @@
             </div>
             <div class="players">
                 {% for n in (1, 2) %}
-                <!-- A player, like a card being registered: the picture, the car number and the
-                     country, then the name with the age beside it, and the team. One shuffle deals
-                     all of it again; each part can be typed over or clicked for another. -->
+                <!-- A player, like a card being registered: the picture (ringed
+                     in the player's colour) with the car number and the country beside it, then one
+                     grouped platter of rows (name and age, team), and one shuffle for all of it -->
                 <section class="card setup-card player-{{ n }}">
-                    <button type="button" class="avatar avatar-lg" id="player{{ n }}-picture" title="Click for another picture" aria-label="Change Player {{ n }} picture"></button>
-                    <div class="setup-id">
-                        <h2 class="setup-number"><label title="Car number: click to change it">#<input type="text" id="player{{ n }}-number" class="setup-number-input" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Player {{ n }} car number"></label></h2>
-                        <button type="button" id="player{{ n }}-flag" class="setup-country" title="Click for another country" aria-label="Player {{ n }} country"></button>
-                    </div>
-                    <div class="setup-fields">
-                        <div class="setup-row">
-                            <div class="floating-label setup-name">
-                                <input type="text" id="player{{ n }}-name" class="input-field" placeholder="" maxlength="24" autocomplete="off">
-                                <label for="player{{ n }}-name">Name</label>
-                            </div>
-                            <div class="floating-label setup-age">
-                                <input type="text" id="player{{ n }}-age" class="input-field" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Player {{ n }} age">
-                                <label for="player{{ n }}-age">Age</label>
-                            </div>
+                    <header class="setup-head">
+                        <button type="button" class="avatar setup-avatar" id="player{{ n }}-picture" title="Click for another picture" aria-label="Change Player {{ n }} picture"></button>
+                        <div class="setup-id">
+                            <h2 class="setup-number"><label title="Car number: click to change it"><span aria-hidden="true">#</span><input type="text" id="player{{ n }}-number" class="setup-number-input" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Player {{ n }} car number"></label></h2>
+                            <button type="button" id="player{{ n }}-flag" class="setup-country" title="Click for another country" aria-label="Player {{ n }} country"></button>
                         </div>
-                        <div class="floating-label setup-team-box">
-                            <input type="text" id="player{{ n }}-team" class="input-field" maxlength="28" autocomplete="off">
-                            <label for="player{{ n }}-team">Team</label>
+                        <button type="button" class="setup-shuffle" id="player{{ n }}-shuffle" title="Shuffle: a new picture, number, country, name, age and team" aria-label="Shuffle Player {{ n }}">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                        </button>
+                    </header>
+                    <div class="setup-form">
+                        <div class="setup-form-row">
+                            <label class="setup-form-label" for="player{{ n }}-name">Name</label>
+                            <input type="text" id="player{{ n }}-name" class="setup-form-input" placeholder="" maxlength="24" autocomplete="off">
+                            <span class="setup-form-divider" aria-hidden="true"></span>
+                            <label class="setup-form-label" for="player{{ n }}-age">Age</label>
+                            <input type="text" id="player{{ n }}-age" class="setup-form-input setup-form-age" inputmode="numeric" maxlength="2" autocomplete="off">
+                        </div>
+                        <div class="setup-form-row">
+                            <label class="setup-form-label" for="player{{ n }}-team">Team</label>
+                            <input type="text" id="player{{ n }}-team" class="setup-form-input" maxlength="28" autocomplete="off">
                         </div>
                     </div>
-                    <button type="button" class="shuffle-button setup-shuffle" id="player{{ n }}-shuffle" title="Shuffle: a new picture, number, country, name, age and team" aria-label="Shuffle Player {{ n }}">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-                    </button>
                 </section>
                 {% endfor %}
             </div>

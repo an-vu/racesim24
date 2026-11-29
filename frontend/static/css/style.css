@@ -457,76 +457,84 @@ p {
     width: 100%;
 }
 
-/* A player, like a card being registered: picture on the left; the car number big with the
-   country under it; then the name with the age at its right, and the team; one shuffle */
+/* A player, like a card being registered: a header (picture, number, country,
+   shuffle) on one centre line, then one grouped platter of rows, label left, value right of it */
 .setup-card {
-    position: relative;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    column-gap: 20px;
-    padding: 18px 22px 20px;
+    gap: 16px;
+    padding: 20px;
 }
 
-.setup-card .avatar-lg {
-    grid-row: 1;
-    align-self: center;
+.setup-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.setup-card .setup-avatar {
+    flex: none;
+    width: 64px;
+    height: 64px;
     margin: 0;
+    cursor: pointer;
+    box-shadow: 0 0 0 2.5px var(--ring, rgba(255, 255, 255, 0.5)), 0 8px 18px -8px rgba(0, 0, 0, 0.5);
+    transition: transform 0.25s var(--ease);
+}
+
+.setup-card.player-1 { --ring: var(--player-1); }
+.setup-card.player-2 { --ring: var(--player-2); }
+
+.setup-card .setup-avatar:hover {
+    transform: var(--grow-control);
 }
 
 .setup-id {
     display: grid;
-    align-content: center;
-    gap: 2px;
+    flex: 1;
+    gap: 3px;
     min-width: 0;
 }
 
 .setup-number {
-    display: flex;
-    align-items: baseline;
     margin: 0;
-    color: var(--text-2);
-    font: 800 30px/1 var(--font-display);
-    letter-spacing: -0.02em;
+    color: var(--text);
+    font: 700 28px/1 var(--font-display);
+    letter-spacing: -0.01em;
 }
 
 .setup-number label {
-    display: flex;
+    display: inline-flex;
     align-items: baseline;
     cursor: text;
 }
 
 .setup-number-input {
-    width: 1.5em;
-    padding: 0 2px;
+    width: 2ch;                      /* sized to its digits by the page */
+    margin-left: 1px;
+    padding: 0;
     border: 0;
-    border-radius: 8px;
+    border-radius: 6px;
     background: transparent;
-    color: var(--text);
+    color: inherit;
     font: inherit;
     font-variant-numeric: tabular-nums;
-    transition: background 0.2s;
+    caret-color: var(--text);
 }
 
-.player-1 .setup-number-input { color: var(--player-1); }
-.player-2 .setup-number-input { color: var(--player-2); }
-
-.setup-number-input:hover,
 .setup-number-input:focus {
-    background: var(--recessed);
     outline: none;
+    background: var(--recessed);
 }
 
 .setup-country {
     justify-self: start;
     max-width: 100%;
-    overflow: hidden;
-    padding: 2px 4px 2px 0;
+    padding: 0;
     border: 0;
-    border-radius: 7px;
     background: transparent;
     color: var(--text-2);
-    font: 600 13px var(--font);
+    font: 500 13px var(--font);
     text-align: left;
     white-space: nowrap;
     cursor: pointer;
@@ -537,57 +545,117 @@ p {
     color: var(--text);
 }
 
-.setup-country:focus-visible {
+.setup-country:focus-visible,
+.setup-shuffle:focus-visible,
+.setup-card .setup-avatar:focus-visible {
     outline: 2px solid #fff;
     outline-offset: 2px;
 }
 
-.setup-fields {
-    grid-column: 1 / -1;
+.setup-shuffle {
     display: grid;
-    gap: 0;
-    min-width: 0;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--fill);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.25s var(--ease);
 }
 
-.setup-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 64px;
+.setup-shuffle:hover {
+    background: var(--fill-selected);
+    transform: var(--grow-control);
+}
+
+.setup-shuffle:active {
+    transform: scale(0.94);
+}
+
+.setup-shuffle svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* The grouped platter: rows with a label on the left and the value as a field after it */
+.setup-form {
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--recessed);
+}
+
+.setup-form-row {
+    display: flex;
+    align-items: center;
     gap: 10px;
+    min-height: 42px;
+    padding: 0 14px;
+    transition: background 0.2s;
 }
 
-.setup-fields .floating-label {
-    margin-top: 24px;
+.setup-form-row + .setup-form-row {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);   /* the hairline between rows */
 }
 
-.setup-fields .input-field {
-    padding: 10px 14px;
+.setup-form-row:focus-within {
+    background: rgba(255, 255, 255, 0.05);
 }
 
-.setup-age .input-field {
-    padding-inline: 8px;
-    text-align: center;
+.setup-form-label {
+    flex: none;
+    width: 42px;
+    color: var(--text-2);
+    font: 500 13px var(--font);
+    cursor: text;
+}
+
+.setup-form-row .setup-form-label + .setup-form-input + .setup-form-divider + .setup-form-label {
+    width: auto;                     /* "Age" takes just its own width */
+}
+
+.setup-form-input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font: 500 15px var(--font);
+}
+
+.setup-form-input::placeholder {
+    color: var(--text);              /* the suggestion is the value until something is typed */
+    opacity: 1;
+}
+
+.setup-form-age {
+    flex: none;
+    width: 2.6ch;
+    text-align: right;
     font-variant-numeric: tabular-nums;
 }
 
-.setup-age label {
-    left: auto;
-    right: 4px;                      /* the age's label sits at the right, over its box */
+.setup-form-divider {
+    flex: none;
+    align-self: stretch;
+    width: 1px;
+    margin: 10px 0;
+    background: rgba(255, 255, 255, 0.1);
 }
 
-.input-field.is-wrong,
+.setup-form-input.is-wrong,
 .setup-number-input.is-wrong {
     animation: setup-wrong 0.35s ease;
-}
-
-/* The one shuffle, top right of the card */
-.setup-card .setup-shuffle {
-    top: 18px;
-    right: 18px;
-    transform: none;
-}
-
-.setup-card .setup-shuffle:hover {
-    transform: var(--grow-control);
 }
 
 @keyframes setup-wrong {
@@ -1100,8 +1168,13 @@ p {
         height: 76px;
     }
 
-    #setup-page .setup-card .floating-label {
-        margin-top: 20px;
+    #setup-page .setup-card {
+        gap: 12px;
+    }
+
+    #setup-page .setup-card .setup-avatar {
+        width: 56px;
+        height: 56px;
     }
 
     #setup-page .track-picker {

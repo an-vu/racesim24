@@ -2473,6 +2473,10 @@ function initializeSetupPage() {
         + 'SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ '
         + 'UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW').split(' ');
     const flagOf = code => String.fromCodePoint(...[...code].map(letter => 0x1F1E6 + letter.charCodeAt(0) - 65));
+    // the number's field is exactly as wide as its digits, so "#5" has no gap after it
+    const fitNumber = player => {
+        player.numberText.style.width = `${Math.max(1, player.numberText.value.length)}ch`;
+    };
     // the flag and the country's name: "🇧🇩 Bangladesh"
     const showCountry = player => {
         const name = countryOfFlag(player.flag);
@@ -2501,6 +2505,7 @@ function initializeSetupPage() {
         player.flag = flagOf(pick(COUNTRIES));
         player.numberText.value = player.number;
         player.ageText.value = player.age;
+        fitNumber(player);
         showCountry(player);
         if (player.teamText) {
             player.teamText.value = '';
@@ -2553,6 +2558,7 @@ function initializeSetupPage() {
         });
         typed(player, player.numberText, 'number', value => value >= 0 && value <= 99 && !realNumbers.has(value)
             && !players.some(other => other !== player && other.number === value));
+        ['input', 'change'].forEach(kind => player.numberText.addEventListener(kind, () => fitNumber(player)));
         typed(player, player.ageText, 'age', value => value >= 16 && value <= 80);
         player.flagText.addEventListener('click', () => {
             player.flag = flagOf(pick(COUNTRIES));
