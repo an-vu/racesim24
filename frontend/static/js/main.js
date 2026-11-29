@@ -2102,7 +2102,7 @@ function initializeSetupPage() {
     }
 
     function chooseTrack(id) {
-        if (!trackOptions.some(option => option.dataset.track === id)) {
+        if (!trackOptions.some(option => option.dataset.track === id && !option.disabled)) {
             id = 'random';
         }
         chosenTrack = id;
@@ -2126,7 +2126,34 @@ function initializeSetupPage() {
     }
     trackOptions.forEach(option => option.addEventListener('click', () => chooseTrack(option.dataset.track)));
     document.querySelectorAll('.track-option-place').forEach(place => setMarquee(place, place.textContent.trim()));
-    chooseTrack(chosenTrack);
+
+    // Race modes, as a first draft of how each will look here: the tracks it races at stay
+    // lit (the rest can't be picked), and a line says what kind of race it is. Free Play has
+    // every track. The race itself is the same in every mode for now.
+    const F1_TRACKS = trackOptions.filter(option => option.dataset.series === 'Formula 1').map(option => option.dataset.track);
+    const MODES = {
+        free: { line: 'Random names · any track · 267 laps', tracks: null },
+        nascar: { line: 'Real Cup drivers · 400 miles · stages, fuel and tires',
+                  tracks: ['daytona', 'indianapolis', 'bristol', 'martinsville', 'cota'] },
+        f1: { line: 'Real F1 drivers · 305 km · two tire compounds, no refuelling', tracks: F1_TRACKS },
+        endurance: { line: 'Hypercars and GT cars · 6 hours into the night · driver stints',
+                     tracks: ['daytona', 'indianapolis', 'spa', 'monza', 'interlagos', 'nurburgring', 'cota', 'suzuka', 'silverstone'] }
+    };
+    const modeOptions = [...document.querySelectorAll('.mode-option')];
+    let chosenMode = 'free';
+    function chooseMode(id) {
+        chosenMode = MODES[id] ? id : 'free';
+        const { line, tracks } = MODES[chosenMode];
+        localStorage.setItem('mode', chosenMode);
+        modeOptions.forEach(option => option.setAttribute('aria-checked', String(option.dataset.mode === chosenMode)));
+        document.getElementById('mode-line').textContent = line;
+        trackOptions.forEach(option => {
+            option.disabled = Boolean(tracks) && option.dataset.track !== 'random' && !tracks.includes(option.dataset.track);
+        });
+        chooseTrack(chosenTrack);        // falls back to Random if the mode doesn't race there
+    }
+    modeOptions.forEach(option => option.addEventListener('click', () => chooseMode(option.dataset.mode)));
+    chooseMode(localStorage.getItem('mode'));
 
     players.forEach(suggestName);
 
@@ -2136,11 +2163,15 @@ function initializeSetupPage() {
         });
         localStorage.setItem('track', chosenTrack);
 
+        // Random stays inside the chosen mode's tracks
+        const modeTracks = MODES[chosenMode].tracks;
+        const track = chosenTrack === 'random' && modeTracks ? modeTracks[Math.floor(Math.random() * modeTracks.length)] : chosenTrack;
+
         try {
             const data = await postJSON('/initialize_race', {
                 player1_name: nameOf(players[0]),
                 player2_name: nameOf(players[1]),
-                track: chosenTrack
+                track
             });
             if (data.status === 'success') {
                 window.location.href = '/home';

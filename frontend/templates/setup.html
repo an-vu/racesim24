@@ -8,7 +8,17 @@
     <div class="setup-grid">
         <!-- Left: the title, the two players side by side, then the track picker, edges lined up -->
         <div class="setup-main">
-            <h1 class="brand"><span class="brand-name" tabindex="0">RS24</span><span id="brand-build" class="brand-build">{{ build }}</span></h1>
+            <div class="setup-head">
+                <h1 class="brand"><span class="brand-name" tabindex="0">RS24</span><span id="brand-build" class="brand-build">{{ build }}</span></h1>
+                <!-- Race modes. A first draft: each one lights its own tracks and says what kind
+                     of race it is (see MODES in main.js). The race itself is the same in all four
+                     for now, which is Free Play: any track, made-up names. -->
+                <div class="mode-switch" role="radiogroup" aria-label="Race mode">
+                    {% for id, mode in (("free", "Free Play"), ("nascar", "NASCAR"), ("f1", "Formula 1"), ("endurance", "Endurance")) %}
+                    <button type="button" class="mode-option" role="radio" aria-checked="{{ 'true' if loop.first else 'false' }}" data-mode="{{ id }}">{{ mode }}</button>
+                    {% endfor %}
+                </div>
+            </div>
             <div class="players">
                 {% for n in (1, 2) %}
                 <section class="card setup-card">
@@ -26,7 +36,10 @@
             </div>
 
             <section class="card track-picker">
-                <h2 class="card-title">Track</h2>
+                <div class="card-header">
+                    <h2 class="card-title">Track</h2>
+                    <p id="mode-line" class="mode-line"></p>
+                </div>
                 <div class="track-options" role="radiogroup" aria-label="Track">
                     <button type="button" class="track-option" role="radio" aria-checked="true" data-track="random">
                         <svg viewBox="0 0 400 160" aria-hidden="true">

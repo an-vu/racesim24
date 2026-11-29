@@ -182,6 +182,13 @@ def test_setup_page_lists_tracks(client):
     for name in ("Daytona", "Indianapolis", "Bristol", "Martinsville", "Monaco", "Spa", "Suzuka", "Nürburgring"):
         assert name in page
 
+def test_setup_page_shows_race_modes(client):
+    """The setup page offers the four race modes, starting on Free Play."""
+    page = client.get('/').get_data(as_text=True)
+    for name in ("Free Play", "NASCAR", "Formula 1", "Endurance"):
+        assert f">{name}</button>" in page
+    assert page.count('class="mode-option"') == 4 and page.count('aria-checked="true" data-mode="free"') == 1
+
 def test_about_shows_version(client):
     """The About panel and the setup title show the build from the VERSION file, matching the release tag."""
     start(client)
