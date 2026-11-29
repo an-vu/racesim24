@@ -1,0 +1,61 @@
+driver_id,driver,team,starts,races_with_teammate,pace_pct,gap_pct,road_pace_pct,passing,defending
+4023,Ryan Blaney,Team Penske,36,24,-0.7579,-0.2518,-0.63,-0.0048,0.03017
+1361,Denny Hamlin,Joe Gibbs Racing,35,24,-0.7373,-0.2482,-0.6279,-0.01689,0.00898
+4184,William Byron,Hendrick Motorsports,36,24,-0.6848,-0.1814,-0.6355,-0.02441,0.0184
+4030,Kyle Larson,Hendrick Motorsports,36,24,-0.6089,-0.1055,-0.5631,-0.03401,0.02526
+4153,Christopher Bell,Joe Gibbs Racing,36,24,-0.5343,-0.0451,-0.5763,-0.01454,0.00953
+4062,Chase Elliott,Hendrick Motorsports,36,24,-0.5075,-0.0041,-0.476,0.0052,0.01607
+3952,Ryan Truex,Joe Gibbs Racing,1,0,-0.4892,0.0,-0.4853,0.0,0.0
+4065,Tyler Reddick,23XI Racing,36,24,-0.4702,-0.3735,-0.3932,-0.01022,0.00577
+3859,Joey Logano,Team Penske,36,24,-0.4365,0.0696,-0.3497,-0.00094,-0.00013
+4228,Chase Briscoe,Joe Gibbs Racing,36,24,-0.3703,0.1188,-0.4352,-0.01074,0.00498
+4025,Bubba Wallace,23XI Racing,36,24,-0.3472,-0.2505,-0.2452,-0.00129,0.00488
+4180,Austin Cindric,Team Penske,36,24,-0.324,0.1822,-0.2512,-0.01585,-0.00543
+4368,Ty Gibbs,Joe Gibbs Racing,36,24,-0.3147,0.1744,-0.3866,-0.00194,-0.01399
+4123,Josh Berry,Wood Brothers Racing,36,0,-0.3015,0.0,-0.1254,-0.00044,0.00806
+3989,Chris Buescher,RFK Racing,36,24,-0.2663,-0.061,-0.2877,-0.01143,-0.01012
+4326,Carson Hocevar,Spire Motorsports,36,24,-0.2653,-0.332,-0.1542,0.00342,-0.0078
+4045,Alex Bowman,Hendrick Motorsports,36,24,-0.2123,0.2911,-0.251,-0.00906,0.00141
+4001,Ross Chastain,Trackhouse Racing,36,23,-0.1941,-0.2878,-0.2831,0.00722,-0.00361
+1816,Brad Keselowski,RFK Racing,36,24,-0.1761,0.0292,-0.1688,0.0137,0.00489
+4070,Ryan Preece,RFK Racing,36,24,-0.1734,0.0318,-0.2161,0.02383,-0.00045
+3774,AJ Allmendinger,Kaulig Racing,36,23,-0.1173,-0.4024,-0.1283,0.01457,-0.00216
+4387,Corey Heim,23XI Racing,4,4,-0.0772,0.0195,-0.0772,0.00715,0.00825
+4272,Zane Smith,Front Row Motorsports,36,24,-0.0142,-0.1909,0.1346,0.00698,-0.00577
+4059,Erik Jones,Legacy Motor Club,36,24,-0.01,-0.0832,0.1673,0.01937,-0.01182
+3368,Martin Truex Jr,TRICON Garage,1,0,0.0,0.0,0.0,0.0,0.0
+34,Justin Allgaier,JR Motorsports,1,0,0.0,0.0,0.0,0.0,0.0
+454,Kyle Busch,Richard Childress Racing,36,24,0.0682,-0.071,0.0229,0.01126,-0.00634
+4505,Helio Castroneves,Trackhouse Racing,1,0,0.0937,0.0,0.0937,0.0,0.0
+4092,John H. Nemechek,Legacy Motor Club,36,24,0.1251,0.0519,0.183,0.01272,-0.0209
+4481,Connor Zilisch,Trackhouse Racing,3,1,0.1391,0.0454,0.0901,0.0,0.0
+1717,Jimmie Johnson,Legacy Motor Club,2,1,0.1494,0.0762,0.1494,0.0,0.0
+3873,Austin Dillon,Richard Childress Racing,36,24,0.1533,0.0141,0.1315,0.00628,-0.01446
+4113,Daniel Suárez,Trackhouse Racing,36,24,0.1569,0.0632,0.0066,0.01383,-0.01937
+4463,Jesse Love,Richard Childress Racing,5,3,0.1933,0.054,0.1933,-0.02447,0.00828
+4133,Austin Hill,Richard Childress Racing,5,2,0.2126,0.0734,0.2026,-0.00105,-0.0001
+4224,Noah Gragson,Front Row Motorsports,36,24,0.2189,0.0422,0.3266,0.00692,-0.00578
+4172,Justin Haley,Spire Motorsports,36,24,0.2216,0.1549,0.2079,0.02726,-0.02084
+3832,Michael McDowell,Spire Motorsports,36,24,0.2438,0.1771,0.1566,-0.00152,-0.02934
+4492,Will Brown,Kaulig Racing,1,0,0.2851,0.0,0.2851,0.0,0.0
+4469,Shane Van Gisbergen,Trackhouse Racing,36,24,0.2922,0.1985,-0.0982,-0.01518,-0.00313
+4231,Todd Gilliland,Front Row Motorsports,36,24,0.3255,0.1488,0.3652,0.03503,-0.00055
+3888,Ricky Stenhouse Jr,HYAK Motorsports,36,0,0.3648,0.0,0.3833,0.01821,-0.01032
+4104,Cole Custer,Haas Factory Team,36,0,0.4455,0.0,0.3573,0.00736,-0.01231
+4269,Riley Herbst,23XI Racing,36,24,0.5179,0.6146,0.396,0.0017,-0.01525
+4013,Ty Dillon,Kaulig Racing,36,23,0.6875,0.4024,0.5816,0.00386,-0.00509
+4301,Anthony Alfredo,Beard Motorsports,2,0,0.7705,0.0,0.7705,0.0,0.0
+4096,Corey LaJoie,Rick Ware Racing,4,1,1.2273,-0.0274,1.2273,0.0,0.0
+4125,Cody Ware,Rick Ware Racing,36,1,1.2822,0.0274,1.3224,-0.01754,0.00439
+4297,Derek Kraus,NY Racing Team,2,0,2.0085,0.0,2.0085,0.0,0.0
+4144,Brennan Poole,NY Racing Team,1,0,2.0085,0.0,2.0085,0.0,0.0
+3669,JJ Yeley,NY Racing Team,10,0,2.0085,0.0,1.9929,-0.01045,0.01535
+4284,Katherine Legge,Live Fast Motorsports,7,0,2.1024,0.0,1.9261,0.04195,-0.01774
+3973,BJ McLeod,Live Fast Motorsports,5,0,2.1024,0.0,2.1024,0.0,0.0
+3918,Burt Myers,Team AmeriVet,1,0,2.3249,0.0,2.3249,0.0,0.0
+4004,Joey Gase,Garage 66,2,0,3.1125,0.0,3.1125,0.0,0.0
+3984,Timmy Hill,Garage 66,1,0,3.1125,0.0,3.1125,0.0,0.0
+2215,Casey Mears,Garage 66,5,0,3.1125,0.0,3.1125,-0.0201,0.01055
+3170,David Starr,Garage 66,1,0,3.1125,0.0,3.1125,0.0,0.0
+4232,Chad Finchum,Garage 66,3,0,3.1125,0.0,3.1125,-0.00841,0.00458
+4213,Josh Bilicki,Garage 66,6,0,3.1125,0.0,2.9036,0.02002,-0.00907

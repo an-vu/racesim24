@@ -1,0 +1,2 @@
+# For the data tools in tools/ (collecting, cleaning, ratings, backtest); the app itself doesn't need these
+numpy

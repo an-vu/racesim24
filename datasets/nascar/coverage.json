@@ -1,0 +1,74 @@
+{
+ "races": {
+  "2025": {
+   "points_races": 36,
+   "by_track_type": {
+    "superspeedway": 6,
+    "road": 6,
+    "oval": 24
+   },
+   "entries": 1369,
+   "entries_with_loop_data": 1369,
+   "entries_with_pace": 1347,
+   "drivers": 60,
+   "regular_drivers": 37,
+   "laps": 341978,
+   "clean_laps": 261689,
+   "pit_stops": 10860
+  },
+  "2026": {
+   "points_races": 36,
+   "by_track_type": {
+    "superspeedway": 6,
+    "road": 4,
+    "oval": 26
+   },
+   "entries": 1357,
+   "entries_with_loop_data": 1357,
+   "entries_with_pace": 1346,
+   "drivers": 55,
+   "regular_drivers": 38,
+   "laps": 354202,
+   "clean_laps": 281133,
+   "pit_stops": 10713
+  }
+ },
+ "missing_feeds": {},
+ "missing_detail": {},
+ "roster_2026": {
+  "drivers": 55,
+  "rookies_no_2025_starts": [
+   "Daniel Dye",
+   "Gray Gaulding",
+   "Harrison Burton",
+   "Kevin Magnussen"
+  ],
+  "few_2025_starts": [
+   "Anthony Alfredo (2)",
+   "Austin Hill (5)",
+   "BJ McLeod (5)",
+   "Casey Mears (5)",
+   "Chad Finchum (3)",
+   "Connor Zilisch (3)",
+   "Corey Heim (4)",
+   "Jesse Love (5)",
+   "Jimmie Johnson (2)",
+   "Joey Gase (2)",
+   "Josh Bilicki (6)",
+   "Justin Allgaier (1)",
+   "Katherine Legge (7)",
+   "Timmy Hill (1)"
+  ],
+  "team_changes": [
+   "Anthony Alfredo: Beard Motorsports -> Hendrick Motorsports",
+   "Casey Mears: Garage 66 -> Beard Motorsports",
+   "Daniel Suárez: Trackhouse Racing -> Spire Motorsports",
+   "Joey Gase: Garage 66 -> NY Racing Team",
+   "Justin Allgaier: JR Motorsports -> Hendrick Motorsports"
+  ],
+  "entries": 1357,
+  "entries_by_rookies": 9,
+  "entries_by_few_2025_starts": 113,
+  "entries_by_team_changers": 50
+ }
+}

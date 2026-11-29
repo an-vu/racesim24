@@ -2,7 +2,7 @@
 
 ## Nov 28 Changelog
 
-Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`, `rs24x26.1128.0201.31`, `rs24x26.1128.0230.22`, `rs24x26.1128.0318.01`, `rs24x26.1128.0420.48`, `rs24x26.1128.0447.46`, `rs24x26.1128.0457.01`, `rs24x26.1128.0510.08`, `rs24x26.1128.0517.28`, `rs24x26.1128.0556.47`, `rs24x26.1128.0609.19`, `rs24x26.1128.0624.32`, `rs24x26.1128.0703.21`, `rs24x26.1128.0734.04`, `rs24x26.1128.0829.05`, `rs24x26.1128.1921.57`, `rs24x26.1128.2135.55`, `rs24x26.1128.2155.54`, `rs24x26.1128.2251.20`, `rs24x26.1128.2324.25`, `rs24x26.1128.2344.40`, and `rs24x26.1128.2350.31`. Then, past midnight, `rs24x26.1129.0023.57`, `rs24x26.1129.0041.02`, `rs24x26.1129.0059.09`, `rs24x26.1129.0104.34`, `rs24x26.1129.0154.04`, `rs24x26.1129.0210.22`, `rs24x26.1129.0309.16`, `rs24x26.1129.0332.26`, `rs24x26.1129.0347.32`, `rs24x26.1129.0420.33`, `rs24x26.1129.0450.17`, `rs24x26.1129.0503.52`, `rs24x26.1129.0526.09`, `rs24x26.1129.0540.32`, and `rs24x26.1129.0818.19`. Releases are named with a matching git tag: `rs24x26.MMDD.HHMM.SS`.
+Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`, `rs24x26.1128.0201.31`, `rs24x26.1128.0230.22`, `rs24x26.1128.0318.01`, `rs24x26.1128.0420.48`, `rs24x26.1128.0447.46`, `rs24x26.1128.0457.01`, `rs24x26.1128.0510.08`, `rs24x26.1128.0517.28`, `rs24x26.1128.0556.47`, `rs24x26.1128.0609.19`, `rs24x26.1128.0624.32`, `rs24x26.1128.0703.21`, `rs24x26.1128.0734.04`, `rs24x26.1128.0829.05`, `rs24x26.1128.1921.57`, `rs24x26.1128.2135.55`, `rs24x26.1128.2155.54`, `rs24x26.1128.2251.20`, `rs24x26.1128.2324.25`, `rs24x26.1128.2344.40`, and `rs24x26.1128.2350.31`. Then, past midnight, `rs24x26.1129.0023.57`, `rs24x26.1129.0041.02`, `rs24x26.1129.0059.09`, `rs24x26.1129.0104.34`, `rs24x26.1129.0154.04`, `rs24x26.1129.0210.22`, `rs24x26.1129.0309.16`, `rs24x26.1129.0332.26`, `rs24x26.1129.0347.32`, `rs24x26.1129.0420.33`, `rs24x26.1129.0450.17`, `rs24x26.1129.0503.52`, `rs24x26.1129.0526.09`, `rs24x26.1129.0540.32`, `rs24x26.1129.0818.19`, and `rs24x26.1129.0854.59`. Releases are named with a matching git tag: `rs24x26.MMDD.HHMM.SS`.
 
 ### Design:
   - Restyled: neutral frosted glass windows with a rim of light, and borderless capsule buttons that brighten where the pointer is.
@@ -169,6 +169,12 @@ Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`,
     - The modes run Sandbox, Formula 1, Endurance, NASCAR.
     - **Fixed**: the Formula 1 defending ratings pointed the wrong way (the best finishers defended worst); the reactions after the flag could stop and start again.
     - **README**: shorter, and RS24 is called what it is, a race strategy simulator.
+  - **`rs24x26.1129.0854.59`**:
+    - **NASCAR data pipeline**: `tools/collect_nascar.py` pulls every 2025 and 2026 Cup points race from NASCAR's data feeds (results, loop data, every lap, every pit stop); `tools/clean_nascar.py` turns them into `datasets/nascar/` (races, results, laps with tire age and traffic, pit stops, drivers), committed so the ratings can be rebuilt if the feeds go away. Sources and cleaning rules are in `docs/DATA.md`.
+    - **Ratings from the data**: `tools/derive_nascar.py` fits each race's pace (tire age, traffic and race progress taken out), splits it into team pace and the driver's gap to his teammates, tunes the shrinkage inside 2025, rates road courses separately, and measures passing and defending from lap-to-lap position changes, adjusted for pace and running position. The method is in `docs/RATINGS.md`.
+    - **Calibration and backtest**: `tools/calibrate_nascar.py` compares the engine with real races (cautions, pit loss, tire wear, traffic, passing); `tools/backtest_nascar.py` runs real races in the engine against three baselines. On ovals the simulator beats the starting grid and the season average.
+    - Clicking the tab you're already on (Drivers, Leaderboard) goes back to its list instead of closing it.
+    - The car number on the home screen's player card sits on the Team row's line.
 
 ## Nov 27 Changelog
 

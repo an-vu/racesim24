@@ -3279,14 +3279,34 @@ function initializeSetupPage() {
             chooseTrack(chosenTrack);
         }
     }
-    driversButton?.addEventListener('click', () => showDrivers(driversButton.getAttribute('aria-pressed') !== 'true'));
+    // A tab button works like a tab bar's: on another tab it opens its own; on its own tab it
+    // goes back to the tab's first screen (a driver's card closes, the list scrolls to the top).
+    // Picking a mode leaves the tabs.
+    const atTop = list => list?.scrollTo({ top: 0, behavior: 'smooth' });
+    driversButton?.addEventListener('click', () => {
+        if (driversButton.getAttribute('aria-pressed') !== 'true') {
+            showDrivers(true);
+        } else {
+            closeDriverDetail();
+            atTop(document.getElementById('home-drivers-list'));
+        }
+    });
     document.querySelectorAll('.drivers-view .mini-option').forEach(option => option.addEventListener('click', () => {
         driversView = option.dataset.view;
         localStorage.setItem('driversView', driversView);
         renderDrivers(driversShown);
     }));
-    settingsButton.addEventListener('click', () => showSettings(settingsButton.getAttribute('aria-pressed') !== 'true'));
-    boardButton?.addEventListener('click', () => showHomeBoard(boardButton.getAttribute('aria-pressed') !== 'true'));
+    settingsButton.addEventListener('click', () => {
+        if (settingsButton.getAttribute('aria-pressed') !== 'true') showSettings(true);
+    });
+    boardButton?.addEventListener('click', () => {
+        if (boardButton.getAttribute('aria-pressed') !== 'true') {
+            showHomeBoard(true);
+        } else {
+            closeBoardDetail();
+            atTop(document.querySelector('#home-board-card .home-board-scroll'));
+        }
+    });
     document.querySelectorAll('.setting .mini-switch').forEach(group => {
         // an on/off setting is kept as "true" or "false"; one with a default (the race length) as its value
         const now = () => group.dataset.default ? localStorage.getItem(group.dataset.setting) || group.dataset.default

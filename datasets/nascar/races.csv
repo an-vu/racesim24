@@ -1,0 +1,73 @@
+season,round,race_id,date,name,track_id,track,track_type,scheduled_laps,km,stage_1,stage_2,laps,cars,cautions,caution_laps,lead_changes
+2025,1,5546,2025-02-16,DAYTONA 500,105,Daytona International Speedway,superspeedway,200,4.023,65,65,201,41,8,47,56
+2025,2,5547,2025-02-23,Ambetter Health 400,111,Atlanta Motor Speedway,superspeedway,260,2.478,60,100,266,39,11,63,50
+2025,3,5551,2025-03-02,EchoPark Automotive Grand Prix,214,Circuit of The Americas,road,95,3.862,20,25,95,37,4,15,20
+2025,4,5549,2025-03-09,Shriners Children's 500,84,Phoenix Raceway,oval,312,1.609,60,125,312,37,10,73,17
+2025,5,5548,2025-03-16,Pennzoil 400 presented by Jiffy Lube,42,Las Vegas Motor Speedway,oval,267,2.414,80,85,267,36,9,53,32
+2025,6,5583,2025-03-23,Straight Talk Wireless 400,40,Homestead-Miami Speedway,oval,267,2.414,80,85,267,37,4,27,27
+2025,7,5553,2025-03-30,Cook Out 400,22,Martinsville Speedway,oval,400,0.847,80,100,400,38,10,86,9
+2025,8,5558,2025-04-06,Goodyear 400,4,Darlington Raceway,oval,293,2.198,90,95,297,38,8,45,4
+2025,9,5550,2025-04-13,Food City 500,14,Bristol Motor Speedway,oval,500,0.858,125,125,500,39,3,40,4
+2025,10,5555,2025-04-27,Jack Link's 500,82,Talladega Superspeedway,superspeedway,188,4.281,60,60,188,39,4,22,67
+2025,11,5554,2025-05-04,Würth 400 presented by LIQUI MOLY,43,Texas Motor Speedway,oval,267,2.414,80,85,271,38,12,73,20
+2025,12,5557,2025-05-11,AdventHealth 400,41,Kansas Speedway,oval,267,2.414,80,85,267,38,7,37,15
+2025,13,5563,2025-05-25,Coca-Cola 600,162,Charlotte Motor Speedway,oval,400,2.414,100,100,400,40,8,52,34
+2025,14,5568,2025-06-01,Cracker Barrel 400,52,Nashville Superspeedway,oval,300,2.14,90,95,300,39,7,35,18
+2025,15,5573,2025-06-08,FireKeepers Casino 400,133,Michigan International Speedway,oval,200,3.219,45,75,200,36,7,33,15
+2025,16,5552,2025-06-15,Viva Mexico 250,75,Autódromo Hermanos Rodríguez,road,100,3.895,20,25,100,37,6,16,14
+2025,17,5570,2025-06-22,The Great American Getaway 400 Presented by VISITPA.COM,198,Pocono Raceway,oval,160,4.023,30,65,160,37,7,31,11
+2025,18,5576,2025-06-28,Quaker State 400 Available at Walmart,111,Atlanta Motor Speedway,superspeedway,260,2.478,60,100,260,40,10,68,46
+2025,19,5569,2025-07-06,Grant Park 165,218,Chicago Street Race,road,75,3.541,20,25,75,40,7,15,6
+2025,20,5565,2025-07-13,Toyota / Save Mart 350,99,Sonoma Raceway,road,110,3.203,25,30,110,37,6,17,12
+2025,21,5556,2025-07-20,Autotrader EchoPark Automotive 400,103,Dover Motor Speedway,oval,400,1.609,120,130,407,37,8,50,13
+2025,22,5571,2025-07-27,Brickyard 400,123,Indianapolis Motor Speedway,oval,160,4.023,50,50,168,39,6,28,15
+2025,23,5566,2025-08-03,Iowa Corn 350 Powered by Ethanol,206,Iowa Speedway,oval,350,1.408,70,140,350,37,12,72,10
+2025,24,5577,2025-08-10,Go Bowling at The Glen,157,Watkins Glen International,road,90,3.943,20,20,90,39,3,8,8
+2025,25,5572,2025-08-16,Cook Out 400,26,Richmond Raceway,oval,400,1.207,70,160,400,38,5,44,24
+2025,26,5574,2025-08-23,Coke Zero Sugar 400,105,Daytona International Speedway,superspeedway,160,4.023,35,60,160,40,8,39,44
+2025,27,5575,2025-08-31,Cook Out Southern 500,4,Darlington Raceway,oval,367,2.198,115,115,367,38,7,37,24
+2025,28,5564,2025-09-07,Enjoy Illinois 300,45,World Wide Technology Raceway,oval,240,2.012,45,95,240,36,10,52,15
+2025,29,5578,2025-09-13,Bass Pro Shops Night Race,14,Bristol Motor Speedway,oval,500,0.858,125,125,500,39,14,137,36
+2025,30,5567,2025-09-21,Mobil 1 301,138,New Hampshire Motor Speedway,oval,301,1.703,70,115,301,36,8,45,14
+2025,31,5579,2025-09-28,Hollywood Casino 400 Presented by ESPN BET,41,Kansas Speedway,oval,267,2.414,80,85,273,37,9,48,20
+2025,32,5581,2025-10-05,Bank of America ROVAL 400,210,Charlotte Motor Speedway Road Course,road,109,3.669,25,25,109,37,3,10,15
+2025,33,5582,2025-10-12,South Point 400,42,Las Vegas Motor Speedway,oval,267,2.414,80,85,267,38,5,32,21
+2025,34,5584,2025-10-26,Xfinity 500,22,Martinsville Speedway,oval,500,0.847,130,130,500,37,10,78,7
+2025,35,5585,2025-11-02,NASCAR Cup Series Championship,84,Phoenix Raceway,oval,312,1.609,60,125,319,38,9,65,16
+2025,36,5580,2025-11-17,YellaWood 500,82,Talladega Superspeedway,superspeedway,188,4.281,60,60,193,40,6,28,80
+2026,1,5596,2026-02-15,DAYTONA 500,105,Daytona International Speedway,superspeedway,200,4.023,65,65,200,41,5,32,65
+2026,2,5597,2026-02-22,Autotrader 400,111,Atlanta Motor Speedway,superspeedway,260,2.478,60,100,271,38,10,67,57
+2026,3,5598,2026-03-01,DuraMAX Texas Grand Prix Powered by RelaDyne,214,Circuit of The Americas,road,95,3.862,20,25,95,37,3,10,14
+2026,4,5599,2026-03-08,Straight Talk Wireless 500,84,Phoenix Raceway,oval,312,1.609,60,125,312,37,12,86,23
+2026,5,5600,2026-03-15,Pennzoil 400 presented by Jiffy Lube,42,Las Vegas Motor Speedway,oval,267,2.414,80,85,267,36,3,20,21
+2026,6,5603,2026-03-22,Goodyear 400,4,Darlington Raceway,oval,293,2.198,90,95,293,37,4,26,16
+2026,7,5602,2026-03-29,Cook Out 400,22,Martinsville Speedway,oval,400,0.847,80,100,400,37,5,54,8
+2026,8,5604,2026-04-12,Food City 500,14,Bristol Motor Speedway,oval,500,0.858,125,125,505,37,9,72,12
+2026,9,5607,2026-04-19,AdventHealth 400,41,Kansas Speedway,oval,267,2.414,80,85,274,37,3,20,17
+2026,10,5605,2026-04-26,Jack Link's 500,82,Talladega Superspeedway,superspeedway,188,4.281,98,45,188,40,6,30,52
+2026,11,5606,2026-05-03,Würth 400 presented by LIQUI MOLY,43,Texas Motor Speedway,oval,267,2.414,80,85,267,38,7,40,23
+2026,12,5621,2026-05-10,Go Bowling at The Glen,157,Watkins Glen International,road,100,3.943,20,30,100,38,4,12,6
+2026,13,5610,2026-05-24,Coca-Cola 600,162,Charlotte Motor Speedway,oval,400,2.414,100,100,373,39,12,75,32
+2026,14,5611,2026-05-31,Cracker Barrel 400,52,Nashville Superspeedway,oval,300,2.14,90,95,300,38,11,77,31
+2026,15,5612,2026-06-07,FireKeepers Casino 400,133,Michigan International Speedway,oval,200,3.219,45,75,200,37,11,54,23
+2026,16,5614,2026-06-14,Great American Getaway 400 presented by VISITPA,198,Pocono Raceway,oval,160,4.023,30,65,160,38,5,23,17
+2026,17,5613,2026-06-21,Anduril 250,221,San Diego Street Course,road,75,5.472,20,20,75,39,7,11,20
+2026,18,5617,2026-06-28,Toyota / Save Mart 350,99,Sonoma Raceway,road,110,3.203,25,30,110,36,3,8,8
+2026,19,5616,2026-07-05,eero 400,39,Chicagoland Speedway,oval,267,2.411,80,85,267,38,7,43,28
+2026,20,5615,2026-07-12,Quaker State 400 Available at Walmart,111,Atlanta Motor Speedway,superspeedway,260,2.478,60,100,263,38,7,49,30
+2026,21,5618,2026-07-19,Window World 450,177,North Wilkesboro Speedway,oval,450,1.006,80,185,450,37,5,43,17
+2026,22,5619,2026-07-26,Brickyard 400 presented by PPG,123,Indianapolis Motor Speedway,oval,160,4.023,50,50,160,39,5,27,15
+2026,23,5620,2026-08-09,Iowa Corn 350 Powered by Ethanol,206,Iowa Speedway,oval,350,1.408,70,140,350,36,7,45,9
+2026,24,5622,2026-08-15,Cook Out 400,26,Richmond Raceway,oval,400,1.207,70,160,400,37,4,31,29
+2026,25,5627,2026-08-23,Dollar Tree 301,138,New Hampshire Motor Speedway,oval,301,1.703,70,115,301,36,9,51,15
+2026,26,5623,2026-08-29,Coke Zero Sugar 400,105,Daytona International Speedway,superspeedway,160,4.023,35,60,166,40,4,23,41
+2026,27,5624,2026-09-06,Cook Out Southern 500,4,Darlington Raceway,oval,367,2.198,106,124,367,38,6,44,29
+2026,28,5625,2026-09-13,Enjoy Illinois 300,45,World Wide Technology Raceway,oval,240,2.012,45,86,247,36,18,87,11
+2026,29,5626,2026-09-19,Bass Pro Shops Night Race,14,Bristol Motor Speedway,oval,500,0.858,125,123,500,37,10,78,13
+2026,30,5628,2026-09-27,Hollywood Casino 400 ,41,Kansas Speedway,oval,267,2.414,80,85,267,36,5,26,13
+2026,31,5630,2026-10-04,South Point 400,42,Las Vegas Motor Speedway,oval,267,2.414,80,85,267,36,4,21,12
+2026,32,5629,2026-10-11,Bank of America 400,162,Charlotte Motor Speedway,oval,267,2.414,77,88,267,39,6,33,11
+2026,33,5633,2026-10-18,Freeway Insurance 500,84,Phoenix Raceway,oval,312,1.609,60,125,312,37,6,43,21
+2026,34,5631,2026-10-25,YellaWood 500,82,Talladega Superspeedway,superspeedway,188,4.281,98,45,189,40,4,18,41
+2026,35,5632,2026-11-01,Xfinity 500,22,Martinsville Speedway,oval,500,0.847,130,123,500,37,6,47,11
+2026,36,5601,2026-11-08,NASCAR Cup Series Championship Race,40,Homestead-Miami Speedway,oval,267,2.414,78,87,267,40,3,23,18

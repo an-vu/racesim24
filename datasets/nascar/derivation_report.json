@@ -1,0 +1,66 @@
+{
+ "pace_model": {
+  "races_fitted": 60,
+  "spearman_model_vs_raw_median": 0.944,
+  "drivers_moving_over_3_places_per_race": 8.6,
+  "field_per_race": 37.1,
+  "tire_age_effect_per_10_laps_pct": 0.505,
+  "traffic_effect_pct": -0.071,
+  "progress_effect_pct": -0.611
+ },
+ "k": {
+  "rmse_pct_of_lap_by_k": {
+   "0": 0.5907,
+   "1": 0.5759,
+   "2": 0.567,
+   "3": 0.5606,
+   "5": 0.552,
+   "8": 0.5454,
+   "10": 0.5431,
+   "15": 0.5412,
+   "20": 0.5415,
+   "30": 0.5438
+  },
+  "best": 15,
+  "note": "2025 races 1-18 rate, 2025 oval races 19-36 are predicted (pace in % of a lap)"
+ },
+ "spread": {
+  "regulars": 36,
+  "pace_range_pct": 2.055,
+  "pace_p10_p90_pct": 1.077,
+  "pace_sd_between_drivers_pct": 0.436,
+  "form_sd_within_driver_pct": 0.442
+ },
+ "road": {
+  "drivers": 36,
+  "road_races_2025": 6,
+  "moving_over_5_places_unshrunk": 22,
+  "moving_over_5_places_shrunk": 2
+ },
+ "passing_from_laps": {
+  "entries": 2726,
+  "passes_r": 0.885,
+  "times_passed_r": 0.912,
+  "passes_ratio": 0.402,
+  "times_passed_ratio": 0.247,
+  "passes_r_oval": 0.868,
+  "passes_r_road": 0.839,
+  "passes_r_superspeedway": 0.92
+ },
+ "passing_defending_2025_regulars": {
+  "drivers": 36,
+  "raw_passing_vs_pace_r": 0.147,
+  "raw_defending_vs_pace_r": -0.677,
+  "adjusted_passing_vs_pace_r": 0.36,
+  "adjusted_defending_vs_pace_r": -0.568,
+  "adjusted_passing_vs_defending_r": -0.501,
+  "note": "pace below zero is quicker: a negative r means the stat is higher for quicker drivers",
+  "passing_split_half_r": 0.6,
+  "passing_split_half_drivers": 36,
+  "defending_split_half_r": 0.567,
+  "defending_split_half_drivers": 36,
+  "passing_season_adjusted_vs_pace_r": -0.021,
+  "defending_season_adjusted_vs_pace_r": -0.283,
+  "pace_split_half_r": 0.875
+ }
+}
