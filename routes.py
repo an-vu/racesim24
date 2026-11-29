@@ -257,6 +257,7 @@ def get_race_state():
         "pit_loss": race.pit_loss(),
         "feed": race.feed,
         "aftermath": race.aftermath,
+        "awards": race.awards,
         "lead_changes": race.lead_changes,
         "cars": cars_data,
         "player_cars_data": player_cars_data
@@ -271,6 +272,17 @@ def record_result():
     series = lambda name: (profile_of(name) or {}).get("series") or (FICTIONAL.get(name) or {}).get("from")
     leaderboard.record([(car.name, series(car.name)) if series(car.name) else None for car in order],
                        app.config.get("LEADERBOARD_PATH"))
+
+
+@app.route('/api/race/reaction', methods=['POST'])
+def next_reaction():
+    """
+    One more reaction to a finished race, for a finished screen that's still open: the next
+    post, reply or line from the booth. {"item": null} once everything has been said.
+    """
+    if not race.is_finished():
+        return jsonify({"error": "The race isn't over yet"}), 409
+    return jsonify({"item": race.later_reaction(), "count": len(race.aftermath)})
 
 
 @app.route('/api/leaderboard', methods=['GET'])

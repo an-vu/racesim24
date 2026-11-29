@@ -9,7 +9,8 @@ from backend.names import surname
 from backend.drivers import profile_of
 from backend.radio_team import ODD_CHANCE, ODD_EVENTS, ROLE_NAMES, TEAM_ROLES
 from backend.feed import (BOOTH, BOOTH_LINES, BOOTH_PER_LAP, FEED_CHANCE, POSTERS, POSTS, POSTS_PER_LAP, PRE_RACE,
-                          AFTER_BOOTH, AFTER_POSTS, AFTERMATH, DRIVER_REPLIES, DRIVER_REPLY_SHARE, REPLIES, REPLY_CHANCE)
+                          AFTER_BOOTH, AFTER_POSTS, AFTERMATH, DRIVER_REPLIES, DRIVER_REPLY_SHARE, LATE_BOOTH, LATE_POSTS,
+                          LATE_REPLY_CHANCE, REPLIES, REPLY_CHANCE)
 from backend.radio import _pick
 from backend.radio import (CHANCE, TRACK_LINES, WEATHER_TALK, WEATHER_WORDS, messages_this_lap, radio_exchange,
                            radio_line, weather_change, winner_line)
@@ -88,6 +89,8 @@ class Race:
         self.lead_changes = 0 # how many times the lead has changed hands
         self.laps_led = Counter() # how many laps each car has led, by car number
         self.aftermath = [] # what's said after the flag, for the finished screen (see wrap_up)
+        self.after_fields = {} # the race's story in words, for what is said later (see later_reaction)
+        self.awards = [] # the race's awards, for the finished screen (see give_awards)
         self.recorded = False # whether this race has been added to the leaderboard
         self.odd_seen = set() # the odd events (radio_team.ODD_EVENTS) that have happened this race
         self.winner_quote = None # what the winner said crossing the line, for the podium
@@ -419,6 +422,11 @@ class Race:
                   "crashes": count(crashes, "crash") if crashes else "No crashes", "best": f"{best.get('time', 0):.3f}",
                   "bestby": surname(best["name"]) if best.get("name") else surname(order[0].name),
                   "mover": surname(mover.name), "gained": gained}
+        players = sorted((car for car in order if not isinstance(car, AI)), key=lambda car: car.ai_or_player)
+        for slot, car in enumerate(players[:2] + [order[-1]] * (2 - len(players[:2])), start=1):
+            fields[f"p{slot}"], fields[f"p{slot}place"] = surname(car.name), finished[car.number]
+        self.after_fields = fields
+        self.give_awards(order, started, finished)
         items = []
         stat = lambda label, value: items.append({"kind": "stat", "label": label, "text": str(value)})
         stat("Winning margin", f"{fields['margin']}s")
@@ -433,6 +441,7 @@ class Race:
         def said(source, pool, who_of):
             pick = _pick(pool, rng, self.feed_said, lambda item: ("after", item[1]))
             if pick:
+                self.feed_said[("late", pick[1])] += 1          # so it isn't said again later (see later_reaction)
                 items.append({**who_of(pick[0]), "kind": source, "text": pick[1].format(**fields)})
         booth = lambda voice: {"who": BOOTH[voice], "voice": voice}
         account = lambda key: dict(zip(("who", "handle", "group"), POSTERS[key]))
@@ -461,6 +470,128 @@ class Race:
             if len(items) == before:
                 break
         self.aftermath = items
+
+    def give_awards(self, order, started, finished):
+        """
+        The race's awards, each worked out from what happened: who was best all round, who
+        gained the most, who led the most, who finished strongest, and a few nobody wants.
+
+        Args:
+            order (list): The cars in finishing order.
+            started, finished (dict): Each car number's place on the grid and at the flag.
+        """
+        from backend.leaderboard import points_for
+        gain = lambda car: started.get(car.number, finished[car.number]) - finished[car.number]
+        led = lambda car: self.laps_led.get(car.number, 0)
+        best = self.fastest_lap or {}
+        places = lambda count: f"{count} place{'' if count == 1 else 's'}"
+        awards = []
+        give = lambda title, car, detail: awards.append({"title": title, "who": car.name, "number": car.number, "detail": detail,
+                                                         "slot": None if isinstance(car, AI) else car.ai_or_player})
+
+        # Driver of the Day: the result, the places made up, the laps led and the fastest lap, all in one score
+        score = lambda car: (points_for(finished[car.number]) + 2 * max(0, gain(car)) + 10 * led(car) / max(1, self.lap_count)
+                             + (3 if best.get("number") == car.number else 0))
+        star = max(order, key=score)
+        give("Driver of the Day", star, f"P{finished[star.number]} from P{started.get(star.number, finished[star.number])}"
+             + (f", led {led(star)} laps" if led(star) else ""))
+        charger = max(order, key=gain)
+        if gain(charger) > 0:
+            give("Hard Charger", charger, f"gained {places(gain(charger))}")
+        leader = max(order, key=led)
+        if led(leader):
+            give("Lap Leader", leader, f"led {led(leader)} of {self.lap_count} laps" + ("" if leader is order[0] else ", and didn't win"))
+        if best.get("number") in finished:
+            quickest = next(car for car in order if car.number == best["number"])
+            give("Fastest Lap", quickest, f"{best['time']:.3f} on lap {best['lap']}")
+        # The Closer: who made up the most over the last ten laps
+        if len(self.trace) > 11:
+            gaps = self.trace[-11]["gaps"]
+            then = {number: place + 1 for place, number in enumerate(sorted(gaps, key=gaps.get))}
+            late = lambda car: then.get(car.number, finished[car.number]) - finished[car.number]
+            closer = max(order, key=late)
+            if late(closer) > 0:
+                give("The Closer", closer, f"gained {places(late(closer))} in the last ten laps")
+        saver = min(order[:len(order) // 2], key=lambda car: (car.pit_stops, finished[car.number]))
+        give("Easy on the Car", saver, f"P{finished[saver.number]} on {saver.pit_stops} stop{'' if saver.pit_stops == 1 else 's'}")
+        rookies = [car for car in order if not isinstance(car, AI)]
+        if rookies:
+            give("Rookie of the Race", rookies[0], f"the best of the newcomers, P{finished[rookies[0].number]}")
+        slider = min(order, key=gain)
+        if gain(slider) < 0:
+            give("Wrong Way", slider, f"lost {places(-gain(slider))}")
+        crashed = [event["car"] for event in self.events if event["kind"] == "crash"]
+        if crashed:
+            worst = max(set(crashed), key=crashed.count)
+            wrecker = next((car for car in order if car.number == worst), None)
+            if wrecker:
+                give("Body Shop's Favorite", wrecker, f"{crashed.count(worst)} crash{'' if crashed.count(worst) == 1 else 'es'}")
+        give("Wooden Spoon", order[-1], f"last, {order[-1].total_race_time - order[0].total_race_time:.1f}s behind")
+        self.awards = awards
+
+    def later_reaction(self):
+        """
+        One more thing said after the flag, for a finished screen that's still open: a post
+        or a line from the booth that hasn't been used, or somebody answering the last post
+        (sometimes a driver it named). It's added to the aftermath.
+
+        Returns:
+            dict or None: The new item, or None once everything has been said.
+        """
+        if not self.aftermath or not self.after_fields:
+            return None
+        rng = self.radio_rng
+        fields = {**self.after_fields, "leader": self.after_fields["winner"]}
+        unsaid = lambda pool, key: [item for item in pool if not self.feed_said[("late", key(item))]]
+
+        def use(key):
+            self.feed_said[("late", key)] += 1
+
+        last = next((item for item in reversed(self.aftermath) if item["kind"] == "social"), None)
+
+        def answer():
+            """Somebody answering the last post: a driver it named, or another account. None if nobody has anything left."""
+            if not last or self.aftermath[-1].get("reply_to"):
+                return None                      # one answer at a time
+            named = [car for car in self.cars if surname(car.name) in last["text"] and car.name != last["who"]]
+            lines = unsaid(DRIVER_REPLIES, lambda text: text)
+            if named and lines and rng.random() < DRIVER_REPLY_SHARE:
+                car, text = rng.choice(named), rng.choice(lines)
+                use(text)
+                return {"kind": "social", "who": car.name, "handle": f"{surname(car.name).replace(' ', '')}{car.number}",
+                        "group": "driver", "text": text.format(to=last["handle"]), "reply_to": last["handle"]}
+            answers = [line for line in unsaid(REPLIES[last["group"] if last["group"] != "driver" else "star"], lambda line: line[1])
+                       if POSTERS[line[0]][1] != last["handle"]]
+            if not answers:
+                return None
+            who, text = rng.choice(answers)
+            use(text)
+            name, handle, group = POSTERS[who]
+            return {"kind": "social", "who": name, "handle": handle, "group": group,
+                    "text": text.format(**{**fields, "to": last["handle"]}), "reply_to": last["handle"]}
+
+        def fresh():
+            """A new post, or now and then a line from the booth (its sign-off only once it has nothing else)."""
+            pools = [("social", unsaid(LATE_POSTS + AFTER_POSTS, lambda line: line[1])),
+                     ("booth", unsaid(LATE_BOOTH + AFTER_BOOTH, lambda line: line[1]))]
+            pools = [(kind, pool) for kind, pool in pools if pool]
+            if not pools:
+                return None
+            kind, pool = pools[0] if len(pools) == 1 or rng.random() < 0.78 else pools[1]
+            who, text = rng.choice([line for line in pool if "That's all from" not in line[1]] or pool)
+            use(text)
+            if kind == "booth":
+                return {"kind": "booth", "who": BOOTH[who], "voice": who, "text": text.format(**fields)}
+            name, handle, group = POSTERS[who]
+            return {"kind": "social", "who": name, "handle": handle, "group": group, "text": text.format(**fields)}
+
+        # an answer now and then, otherwise something new; when there's nothing new left, one last answer
+        item = (answer() if rng.random() < LATE_REPLY_CHANCE else None) or fresh() or answer()
+        if item is None:
+            return None
+        item["late"] = True
+        self.aftermath.append(item)
+        return item
 
     def post(self, source, key, lap, fields):
         """
@@ -1293,6 +1424,8 @@ def restart(race_instance):
     race_instance.lead_changes = 0
     race_instance.laps_led = Counter()
     race_instance.aftermath = []
+    race_instance.after_fields = {}
+    race_instance.awards = []
     race_instance.recorded = False
     race_instance.odd_seen = set()
     race_instance.trace = []

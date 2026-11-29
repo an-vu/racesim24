@@ -434,20 +434,33 @@ def test_leaderboard_remembers_finished_races(client, leaderboard_file):
     assert scores == sorted(scores, reverse=True) and scores[0] >= 18, "most points a race first"
     assert not {"Ann", "Bo"} & {driver["name"] for driver in board["drivers"]}, "the players aren't on it"
 
+    assert all(driver["moved"] is None for driver in board["drivers"]), "everyone is new after the first race"
+    order_then = [driver["name"] for driver in board["drivers"]]
+
     before = 1
     run("nascar")
     board = client.get('/api/leaderboard').get_json()
     assert board["races"] == 2 and len(board["drivers"]) == 28
+    # who moved: the Formula 1 drivers against where they stood a race ago, and the Cup drivers are new
+    for rank, driver in enumerate(board["drivers"], start=1):
+        if driver["series"] == "Formula 1":
+            assert driver["moved"] == order_then.index(driver["name"]) + 1 - rank
+        else:
+            assert driver["moved"] is None
     assert {driver["series"] for driver in board["drivers"]} == {"Formula 1", "NASCAR Cup Series"}
     import json
     kept = json.load(open(leaderboard_file, encoding="utf-8"))
     assert kept["races"] == 2 and all(len(line["finishes"]) == line["races"] for line in kept["drivers"].values())
 
-    # a record from before there were points still loads: its races are scored at the driver's average place
-    old = {"races": 3, "drivers": {"Kyle Larson": {"races": 3, "wins": 1, "podiums": 2, "places": 9, "best": 1, "series": "NASCAR Cup Series"}}}
+    # a record from before there were points still loads, scored from what was kept: a win as a win, the
+    # other podium as a second or third, and the rest at the average of the places left over
+    old = {"races": 2, "drivers": {
+        "Kyle Larson": {"races": 3, "wins": 1, "podiums": 2, "places": 9, "best": 1, "series": "NASCAR Cup Series"},
+        "Ty Gibbs": {"races": 3, "wins": 0, "podiums": 0, "places": 9, "best": 2, "series": "NASCAR Cup Series"}}}
     json.dump(old, open(leaderboard_file, "w", encoding="utf-8"))
-    (larson,) = client.get('/api/leaderboard').get_json()["drivers"]
-    assert (larson["average"], larson["points"], larson["per_race"]) == (3.0, 45, 15.0)
+    larson, gibbs = client.get('/api/leaderboard').get_json()["drivers"]
+    assert (larson["name"], larson["average"], larson["points"], larson["per_race"]) == ("Kyle Larson", 3.0, 50.5, 16.8)   # 25 + 16.5 + 9 (5.5th)
+    assert (gibbs["average"], gibbs["points"]) == (3.0, 36.0), "the same average without the win is worth less"
 
 def test_stats_have_the_grid_and_laps_led(client):
     """For the Stats tab: every car knows where it started, and the laps led add up to the laps run."""
@@ -458,3 +471,29 @@ def test_stats_have_the_grid_and_laps_led(client):
     cars = client.get('/api/race').get_json()["cars"]
     assert sum(car["laps_led"] for car in cars) == 12 and cars[0]["laps_led"] >= 1
     assert sorted(car["grid"] for car in cars) == list(range(1, 17)), "the grid doesn't change once the race is on"
+
+def test_the_feed_keeps_coming_after_the_flag(client):
+    """A finished screen left open keeps getting reactions: one at a time, none said twice, answers naming
+    who they answer, until there is nothing left to say."""
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "laps": 30}).status_code == 200
+    assert client.post('/api/race/reaction').status_code == 409, "not while the race is on"
+    client.post('/api/race/lap', json={"laps": 30})
+    story = client.get('/api/race').get_json()["aftermath"]
+    said = {item["text"] for item in story}
+    more = []
+    for _ in range(600):
+        answer = client.post('/api/race/reaction').get_json()
+        if not answer["item"]:
+            break
+        more.append(answer["item"])
+        assert answer["count"] == len(story) + len(more)
+    assert len(more) > 100, "there's a lot to say"
+    texts = [item["text"] for item in more]
+    assert len(texts) == len(set(texts)) and not said & set(texts), "nothing is said twice"
+    assert all("{" not in text for text in texts)
+    handles = {item["handle"] for item in story + more if item.get("handle")}
+    replies = [item for item in more if item.get("reply_to")]
+    assert len(replies) > 10 and all(item["reply_to"] in handles and item["text"].startswith("@" + item["reply_to"]) and item["handle"] != item["reply_to"] for item in replies)
+    assert {item["kind"] for item in more} == {"social", "booth"}
+    assert more[-1] != more[0] and client.post('/api/race/reaction').get_json()["item"] is None
+    assert client.get('/api/race').get_json()["aftermath"] == story + more, "what came in is kept"

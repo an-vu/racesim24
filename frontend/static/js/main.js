@@ -4870,6 +4870,9 @@ function initializeEndPage() {
             renderAftermath(data);
             renderStats(data);
             raceForExport = data;
+            if (data.finished) {
+                keepFeedLive();
+            }
             getJSON('/api/leaderboard').then(board => renderBoard(board, data)).catch(() => {});
             celebrate();
         })
@@ -4892,8 +4895,21 @@ function initializeEndPage() {
             tile.append(el('dt', '', item.label), value);
             return tile;
         }));
-        document.getElementById('aftermath').replaceChildren(...story.filter(item => item.kind !== 'stat').map(item => {
-            const row = el('li', `feed-item is-${item.kind}`);
+        // newest first, each reply under the post it answers
+        const threads = [];
+        story.filter(item => item.kind !== 'stat').forEach(item => {
+            if (item.reply_to && threads.length) {
+                threads[threads.length - 1].push(item);
+            } else {
+                threads.push([item]);
+            }
+        });
+        document.getElementById('aftermath').replaceChildren(...threads.reverse().flat().map(storyRow));
+    }
+
+    function storyRow(item) {
+        {
+            const row = el('li', `feed-item is-${item.kind}${item.reply_to ? ' is-reply' : ''}`);
             const head = el('p', 'feed-head');
             if (item.kind === 'booth') {
                 head.append(el('span', 'feed-tag', 'Booth'));
@@ -4917,12 +4933,68 @@ function initializeEndPage() {
                 row.append(meta);
             }
             return row;
-        }));
+        }
+    }
+
+    // The feed stays live: every few seconds something more comes in (a post, an answer, the
+    // booth winding down), for as long as the page is open and there's anything left to say.
+    // It waits while the tab is out of sight. A dot on the Feed tab says there's something new.
+    function keepFeedLive() {
+        const list = document.getElementById('aftermath');
+        const dot = document.getElementById('feed-new');
+        if (!list || !dot) {
+            return;                // a page from an older server: its feed doesn't go on
+        }
+        // the newest post by an account: an answer to it goes right under it
+        const postBy = handle => [...list.children].find(row => !row.classList.contains('is-reply')
+            && row.querySelector('.feed-meta span') && row.querySelector('.feed-meta span').textContent === `@${handle}`);
+        async function next() {
+            let wait = 3500 + Math.random() * 5500;
+            if (!document.hidden) {
+                try {
+                    const { item } = await postJSON('/api/race/reaction');
+                    if (!item) {
+                        return;                            // everything has been said
+                    }
+                    if (raceForExport) {
+                        raceForExport.aftermath.push(item);
+                    }
+                    const row = storyRow(item);
+                    let after = item.reply_to ? postBy(item.reply_to) || [...list.children].find(other =>
+                        other.querySelector('.feed-meta span') && other.querySelector('.feed-meta span').textContent === `@${item.reply_to}`) : null;
+                    if (after) {
+                        // under the post it answers, and under any answers already there
+                        while (after.nextElementSibling && after.nextElementSibling.classList.contains('is-reply')) {
+                            after = after.nextElementSibling;
+                        }
+                        after.after(row);
+                        wait = 1800 + Math.random() * 2600;   // answers come quicker
+                    } else {
+                        list.prepend(row);
+                    }
+                    dot.hidden = !document.getElementById('end-story').hidden;
+                } catch (error) {
+                    wait = 15000;                           // the server is away: try again in a while
+                }
+            }
+            setTimeout(next, wait);
+        }
+        setTimeout(next, 5000);
     }
 
     // ---- Stats: every driver's race in figures ----
     function renderStats(data) {
         const fastest = data.fastest_lap ? data.fastest_lap.number : null;
+        // the awards: who took what, and what for (a page from an older server has no place for them)
+        const awards = document.getElementById('end-awards');
+        if (awards) {
+            awards.replaceChildren(...(data.awards || []).map(award => {
+                const card = el('li', award.slot ? `player-${award.slot}` : '');
+                card.title = `${award.title}: ${award.who}, ${award.detail}`;
+                card.append(el('p', 'award-title', award.title), el('p', 'award-who', award.who), el('p', 'award-detail', award.detail));
+                return card;
+            }));
+        }
         document.getElementById('stats-body').replaceChildren(...data.cars.map((car, index) => {
             const place = index + 1;
             const moved = car.grid ? car.grid - place : 0;
@@ -4954,7 +5026,14 @@ function initializeEndPage() {
         const rows = board.drivers.map((driver, index) => {
             const row = el('tr', here.has(driver.name) ? 'is-here' : '');
             row.title = `${driver.name} · ${driver.series} · best finish P${driver.best}`;
-            row.append(el('td', '', index + 1), el('td', '', `${driver.flag ? `${driver.flag} ` : ''}${driver.name}`),
+            // the rank, and how it moved in the last race: up in green, down in red, or new
+            const rank = el('td', 'board-rank', index + 1);
+            if (board.races > 1 && driver.moved !== undefined) {
+                const moved = driver.moved;
+                rank.append(el('span', `board-move ${moved === null ? 'is-new' : moved > 0 ? 'is-up' : moved < 0 ? 'is-down' : ''}`,
+                    moved === null ? 'new' : moved > 0 ? `▲${moved}` : moved < 0 ? `▼${-moved}` : '·'));
+            }
+            row.append(rank, el('td', '', `${driver.flag ? `${driver.flag} ` : ''}${driver.name}`),
                 el('td', 'num', driver.races), el('td', 'num', driver.wins), el('td', 'num', driver.podiums),
                 el('td', 'num', driver.average.toFixed(1)), el('td', 'num', driver.points), el('td', 'num board-score', driver.per_race.toFixed(1)));
             return { row, score: driver.per_race };
@@ -4984,6 +5063,9 @@ function initializeEndPage() {
                 view.hidden = name !== option.dataset.show;
             }
         });
+        if (option.dataset.show === 'story' && document.getElementById('feed-new')) {
+            document.getElementById('feed-new').hidden = true;      // seen
+        }
     }));
 
     // ---- Export: the results as a spreadsheet (CSV), or the race written up (Markdown) ----
@@ -5043,7 +5125,11 @@ function initializeEndPage() {
             '',
             ...story.filter(item => item.kind === 'stat').map(item => `- ${item.label}: ${item.text}`),
             '',
-            '## After the flag',
+            '## Awards',
+            '',
+            ...(data.awards || []).map(award => `- **${award.title}:** ${award.who} (${award.detail})`),
+            '',
+            '## The feed after the flag',
             '',
             ...story.filter(item => item.kind !== 'stat').map(item => `- **${item.who}${item.handle ? ` (@${item.handle})` : ''}:** ${item.text}`),
             ''

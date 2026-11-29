@@ -28,9 +28,25 @@ def load(path=None):
         return {"races": 0, "drivers": {}}
     for line in board["drivers"].values():
         if "points" not in line:
-            # a race recorded before there were points: scored as that many finishes at the driver's average place
-            line["points"] = points_for(round(line["places"] / line["races"])) * line["races"] if line["races"] else 0
+            line["points"] = estimate(line)
     return board
+
+
+def estimate(line):
+    """
+    The points for races recorded before there were points, worked out from what was kept:
+    the wins score as wins, the other podiums as a second or a third, and the rest at the
+    average place of what's left (a place between two others scores between them).
+    """
+    wins, podiums, races = line["wins"], line["podiums"], line["races"]
+    others = podiums - wins                       # seconds and thirds
+    rest = races - podiums
+    points = wins * points_for(1) + others * (points_for(2) + points_for(3)) / 2
+    if rest > 0:
+        place = max(4.0, (line["places"] - wins - 2.5 * others) / rest)
+        low = int(place)
+        points += rest * (points_for(low) + (points_for(low + 1) - points_for(low)) * (place - low))
+    return round(points, 1)
 
 
 def record(finishers, path=None):
@@ -43,6 +59,8 @@ def record(finishers, path=None):
     """
     path = path or PATH
     board = load(path)
+    # the order as it stood before this race, so the board can show who moved
+    board["previous"] = [driver["name"] for driver in ranked(board)]
     board["races"] += 1
     for place, driver in enumerate(finishers, start=1):
         if driver is None:
@@ -69,12 +87,23 @@ def standings(path=None):
     Returns:
         dict: "races" run so far, "points" (what each finishing place is worth), and
               "drivers": a list of {name, series, races, wins, podiums, best, average (the
-              average finishing place), points, per_race (points a race, the number to beat)}.
+              average finishing place), points, per_race (points a race, the number to beat),
+              moved (places up the board since the race before; None if new to it)}.
     """
     board = load(path)
+    drivers = ranked(board)
+    before = {name: rank for rank, name in enumerate(board.get("previous", []), start=1)}
+    for rank, driver in enumerate(drivers, start=1):
+        # places moved up (or, below zero, down) the board in the last race; None for a driver new to it
+        driver["moved"] = before[driver["name"]] - rank if driver["name"] in before else None
+    return {"races": board["races"], "points": list(POINTS), "drivers": drivers}
+
+
+def ranked(board):
+    """The drivers of a loaded record in leaderboard order, with their figures."""
     drivers = [{"name": name, "series": line["series"], "races": line["races"], "wins": line["wins"], "podiums": line["podiums"],
-                "best": line["best"], "average": round(line["places"] / line["races"], 1), "points": line["points"],
+                "best": line["best"], "average": round(line["places"] / line["races"], 1), "points": round(line["points"], 1),
                 "per_race": round(line["points"] / line["races"], 1)}
                for name, line in board["drivers"].items() if line["races"]]
     drivers.sort(key=lambda driver: (-driver["per_race"], driver["average"], -driver["wins"], driver["name"]))
-    return {"races": board["races"], "points": list(POINTS), "drivers": drivers}
+    return drivers

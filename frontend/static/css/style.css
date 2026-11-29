@@ -3481,6 +3481,26 @@ p {
     margin-bottom: 10px;
 }
 
+/* A dot on the Feed tab when something has come in that hasn't been seen */
+.tab-new {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    vertical-align: 1px;
+    animation: tab-new 1.4s ease-in-out infinite;
+}
+
+.tab-new[hidden] {
+    display: none;
+}
+
+@keyframes tab-new {
+    50% { opacity: 0.35; }
+}
+
 /* The four views share one place. Results sets its size; the others lie over it and scroll. */
 .end-views {
     position: relative;
@@ -3504,6 +3524,72 @@ p {
 
 .end-view .feed-list {
     overflow: visible;
+}
+
+/* Stats: the numbers at the top don't scroll; what's under them does */
+.end-view.is-split {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.end-view.is-split[hidden] {
+    display: none;
+}
+
+.end-view.is-split .end-stats {
+    flex: none;
+}
+
+.stats-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+/* The race's awards: a title, who took it, and what for */
+.end-awards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
+}
+
+.end-awards li {
+    min-width: 0;
+    padding: 8px 10px 9px;
+    border-radius: 12px;
+    background: var(--recessed);
+}
+
+.end-awards li.player-1 { box-shadow: inset 3px 0 0 var(--player-1); }
+.end-awards li.player-2 { box-shadow: inset 3px 0 0 var(--player-2); }
+
+.award-title {
+    color: var(--timing-yellow);
+    font: 700 9.5px var(--font);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.award-who {
+    margin-top: 2px;
+    overflow: hidden;
+    font: 700 14px/1.25 var(--font-display);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.award-detail {
+    overflow: hidden;
+    color: var(--text-2);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* The race in numbers: a label over each figure, three to a row */
@@ -3586,6 +3672,23 @@ p {
 .board-table .is-here td:nth-child(2) {
     font-weight: 700;
 }
+
+/* How a driver's rank moved in the last race, beside the rank */
+.board-rank {
+    white-space: nowrap;
+}
+
+.board-move {
+    display: inline-block;
+    min-width: 26px;
+    margin-left: 6px;
+    color: var(--text-3);
+    font: 700 10px var(--mono);
+}
+
+.board-move.is-up { color: var(--timing-green); }
+.board-move.is-down { color: var(--timing-red); }
+.board-move.is-new { color: var(--timing-cyan); }
 
 /* Points a race: the number to beat */
 .board-table .board-score {

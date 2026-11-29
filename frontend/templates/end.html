@@ -33,7 +33,7 @@
             <div class="end-right">
                 <div class="mini-switch log-filter end-switch" role="tablist" aria-label="Show">
                     <button type="button" class="mini-option" role="tab" data-show="results" aria-pressed="true">Results</button>
-                    <button type="button" class="mini-option" role="tab" data-show="story" aria-pressed="false">Reactions</button>
+                    <button type="button" class="mini-option" role="tab" data-show="story" aria-pressed="false">Feed<span id="feed-new" class="tab-new" hidden></span></button>
                     <button type="button" class="mini-option" role="tab" data-show="numbers" aria-pressed="false">Stats</button>
                     <button type="button" class="mini-option" role="tab" data-show="board" aria-pressed="false">Leaderboard</button>
                 </div>
@@ -57,12 +57,16 @@
                     <div id="end-story" class="end-view is-over" hidden>
                         <ol id="aftermath" class="feed-list"></ol>
                     </div>
-                    <div id="end-numbers" class="end-view is-over" hidden>
+                    <!-- The six numbers stay put; the awards and the table scroll under them -->
+                    <div id="end-numbers" class="end-view is-over is-split" hidden>
                         <dl id="end-stats" class="end-stats"></dl>
+                        <div class="stats-scroll">
+                        <ul id="end-awards" class="end-awards" aria-label="Awards"></ul>
                         <table class="standings-table board-table stats-table">
                             <thead><tr><th>Pos</th><th>Driver</th><th class="num" title="Where they started">Grid</th><th class="num" title="Places gained or lost">+/−</th><th class="num" title="Laps led">Led</th><th class="num" title="Pit stops">Stops</th><th class="num" title="Best lap">Best</th></tr></thead>
                             <tbody id="stats-body"></tbody>
                         </table>
+                        </div>
                     </div>
                     <div id="end-board" class="end-view is-over" hidden>
                         <p id="board-note" class="board-note"></p>

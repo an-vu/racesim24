@@ -517,8 +517,22 @@ def test_the_finished_screen_has_the_race_story():
     assert any(item["who"] == second["name"] for item in story if item["kind"] == "radio")
     assert any(surname(winner["name"]) in item["text"] for item in story if item["kind"] in ("booth", "social"))
     assert client.get('/api/race').get_json()["aftermath"] == story
+
+    # and the awards, each from what happened
+    awards = {award["title"]: award for award in state["awards"]}
+    names = {car["name"]: car for car in state["cars"]}
+    assert {"Driver of the Day", "Fastest Lap", "Easy on the Car", "Rookie of the Race", "Wooden Spoon"} <= set(awards)
+    assert all(award["who"] in names and award["detail"] for award in awards.values())
+    assert awards["Fastest Lap"]["who"] == state["fastest_lap"]["name"] and awards["Wooden Spoon"]["who"] == state["cars"][-1]["name"]
+    rookie = next(car for car in state["cars"] if car["ai_or_player"] != 3)
+    assert awards["Rookie of the Race"]["who"] == rookie["name"] and awards["Rookie of the Race"]["slot"] == rookie["ai_or_player"]
+    if "Lap Leader" in awards:
+        assert awards["Lap Leader"]["who"] == max(state["cars"], key=lambda car: car["laps_led"])["name"]
+    if "Hard Charger" in awards:
+        gains = {car["name"]: car["grid"] - place for place, car in enumerate(state["cars"], start=1)}
+        assert gains[awards["Hard Charger"]["who"]] == max(gains.values()) > 0
     client.post('/api/race/reset')
-    assert race.aftermath == [] and race.lead_changes == 0
+    assert race.aftermath == [] and race.lead_changes == 0 and race.awards == []
 
 
 def test_readouts_have_their_figures():
