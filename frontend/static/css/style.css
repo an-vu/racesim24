@@ -2253,6 +2253,7 @@ p {
 }
 
 .feed-card {
+    container: feed / inline-size;   /* a narrow Feed shows "12m", a wide one "12m ago" */
     position: absolute;
     inset: 0;
     display: flex;
@@ -2316,12 +2317,16 @@ p {
     margin-bottom: 3px;
 }
 
+@container feed (max-width: 250px) {
+    .feed-lap .ago-word {
+        display: none;
+    }
+}
+
 .feed-who {
+    flex: 0 1 auto;
     min-width: 0;
-    overflow: hidden;
     font-weight: 700;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .feed-tick {
@@ -2373,10 +2378,9 @@ p {
     white-space: pre;
 }
 
-.feed-meta span:first-child {
+.feed-meta .feed-handle {
+    flex: 0 1 auto;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 .feed-empty {
@@ -2520,9 +2524,6 @@ p {
 
 .battle-name {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .battle-row {
@@ -2548,12 +2549,10 @@ p {
 }
 
 .battle-rival {
-    overflow: hidden;
+    min-width: 0;
     font-size: 13px;
     font-weight: 600;
     line-height: 17px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .battle-gap {
@@ -2919,10 +2918,9 @@ p {
 .map-views .mini-option {
     padding: 2px 9px;
     font-size: 11px;
-    white-space: nowrap;            /* a player's number and surname stay on one line */
+    white-space: nowrap;            /* a player's number and surname stay on one line, scrolling if long */
     max-width: 10.5em;
     overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 .map-views .player-1[aria-pressed="true"] { background: var(--player-1); color: #fff; }
@@ -3076,7 +3074,22 @@ p {
     width: 100%;
     max-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
+}
+
+/* The driver cell's parts in a row: the name takes what's left and scrolls if it's long */
+.driver-line {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.driver-line > * {
+    flex: none;
+}
+
+.driver-line > .driver-name {
+    flex: 0 1 auto;
+    min-width: 0;
 }
 
 .standings-table tbody tr:first-child td {
@@ -3387,6 +3400,24 @@ p {
     font: 600 11.5px var(--mono);
 }
 
+/* How long ago it was said, on the race clock, under the lap; the local time and weather on hover */
+.log-ago {
+    display: block;
+    margin-top: 1px;
+    color: var(--text-3);
+    font: 600 9.5px var(--mono);
+    white-space: nowrap;
+}
+
+.log-ago .ago-word {
+    display: none;
+}
+
+.said-ago,
+.log-ago {
+    cursor: default;
+}
+
 .log-dot {
     width: 8px;
     height: 8px;
@@ -3521,9 +3552,7 @@ p {
 .player-2 .brief-place { background: var(--player-2); }
 
 .brief-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-width: 0;
 }
 
 .brief-row {
@@ -3588,7 +3617,6 @@ p {
     overflow: hidden;
     color: var(--text-2);
     font: 600 17px var(--font-display);
-    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
@@ -3703,10 +3731,7 @@ p {
 
 .award-who {
     margin-top: 2px;
-    overflow: hidden;
     font: 700 14px/1.25 var(--font-display);
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .award-detail {
@@ -3790,7 +3815,6 @@ p {
     max-width: 0;
     width: 100%;
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
 }
 

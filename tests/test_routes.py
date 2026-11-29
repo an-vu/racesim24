@@ -169,7 +169,8 @@ def test_race_feed(client):
 
     events = client.get('/api/race').get_json()["events"]
     assert next(event for event in events if event["lap"] >= 1)["text"] == "Green flag"   # after the calls from the grid
-    assert {"lap": 1, "text": "Ann pitted", "kind": "pit", "car": 2, "player": True} in events
+    pitted = next(event for event in events if event["text"] == "Ann pitted")
+    assert {key: pitted[key] for key in ("lap", "kind", "car", "player")} == {"lap": 1, "kind": "pit", "car": 2, "player": True}
     ann = next(car for car in client.get('/api/race').get_json()["cars"] if car["number"] == 2)
     assert ann["stops"] == 1
 
@@ -636,3 +637,27 @@ def test_endurance_runs_six_hours_into_the_night(client):
     client.post('/api/race/pit', json={"number": 2})
     car = next(car for car in client.get('/api/race').get_json()["cars"] if car["number"] == 2)
     assert car["stint_time"] == pytest.approx(0)
+
+
+
+def test_what_is_said_has_a_time(client):
+    """Everything in the feed and the radio carries a time on the race clock: real seconds from the green flag, before
+    it for the build-up, never going back, and within the race (or after the flag, on the finished screen)."""
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1"}).status_code == 200
+    race = client.get('/api/race').get_json()
+    assert race["feed"] and all(-25 * 60 <= item["at"] < 0 for item in race["feed"])
+    assert all(event["at"] <= 0 for event in race["events"])
+    client.post('/api/race/lap', json={"laps": 60})
+    client.post('/api/race/reaction')
+    race = client.get('/api/race').get_json()
+    times = [item["at"] for item in race["feed"]]
+    assert times == sorted(times), "the feed never goes back in time"
+    finish = min(car["total_race_time"] for car in race["cars"])
+    assert all(item["at"] <= finish + 0.1 for item in race["feed"])
+    events = [event["at"] for event in race["events"]]
+    assert events == sorted(events)
+    lap_30 = [item["at"] for item in race["feed"] if item["lap"] == 30]
+    assert all(29 * 83 * 0.9 < at < 30 * 83 * 1.2 for at in lap_30), "said during lap 30, about 41 minutes in"
+    after = [item for item in race["aftermath"] if item["kind"] != "stat"]
+    assert after and all(finish <= item["at"] <= finish + 41 * 60 for item in after)
+    assert all(item["sky"] and item["temp"] is not None for item in race["feed"])

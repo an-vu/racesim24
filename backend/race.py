@@ -53,6 +53,11 @@ RECENT_POSTERS = 6     # a post isn't by any of the last this-many posters, when
 LIKES = {"star": (20_000, 900_000), "driver": (8_000, 300_000), "brand": (2_000, 90_000), "media": (400, 40_000),
          "fan": (9, 9_000)}
 WORN_TIRES = 15       # percent
+# The clock for what's said (the feed, the radio, race control): real seconds from the green
+# flag, negative before it. Things said on a lap are spread through that lap, in order.
+PRE_RACE_TALK = (-25 * 60, -60)   # the build-up: from 25 minutes before the start to a minute before
+AFTER_TALK = 40 * 60              # the finished screen's first reactions: within 40 minutes of the flag
+LATE_TALK = (45, 240)             # and then one every this many seconds
 # The sky in words, for the feed (see Race.day_fields)
 SKY = {"Sunny": "sunshine", "Partly Cloudy": "sun and cloud", "Cloudy": "grey skies", "Rain": "rain", "Fog": "fog",
        "Thunderstorm": "thunderstorms", "Downpour": "pouring rain", "Hail": "hail", "Typhoon": "typhoon winds",
@@ -111,6 +116,34 @@ class Race:
         self.best_sectors = [None, None, None] # the race's best time in each sector: time and car
         self.safety_car = 0 # laps the safety car is still out for
         self.under_review = [] # incidents race control is looking at: (lap to answer, cars)
+        self.reset_clock()
+
+    def reset_clock(self):
+        """The clock for what's said goes back to the build-up before the start."""
+        self.talk_window = PRE_RACE_TALK   # the stretch of race time being talked about now
+        self.talk_last = None              # the time of the last thing said
+        self.clock_rng = random.Random()   # its own dice, so timing what's said never changes the race
+
+    def stamp(self):
+        """
+        A time for something said now, on the race clock (real seconds from the green flag,
+        negative before it): later than the last thing said, and inside the stretch of the race
+        being talked about (the lap just run, the build-up, or the time after the flag).
+        """
+        start, end = self.talk_window
+        last = start if self.talk_last is None else max(self.talk_last, start)
+        at = max(last, last + self.clock_rng.uniform(0.15, 0.45) * (end - last))
+        self.talk_last = at
+        return round(at, 1)
+
+    def leader_clock(self):
+        """The leader's race time, in real seconds: the race clock."""
+        return self.real(min((car.total_race_time for car in self.cars), default=0))
+
+    def said_when(self):
+        """When something was said, for a feed item: the race clock, and the weather then."""
+        weather = (self.track or {}).get("weather", {})
+        return {"at": self.stamp(), "sky": weather.get("condition"), "temp": weather.get("temperature")}
 
     def log_event(self, lap, text, kind, car=None, **extra):
         """
@@ -129,6 +162,7 @@ class Race:
             "kind": kind,
             "car": car.number if car is not None else None,
             "player": car is not None and not isinstance(car, AI),
+            "at": self.stamp(),
             **extra
         })
 
@@ -387,6 +421,8 @@ class Race:
         fastest_before = self.fastest_lap
         events_before = len(self.events)
         caution = self.safety_car > 0
+        lap_start = self.leader_clock()
+        self.talk_window = (lap_start, lap_start + self.real(30.5))   # until the lap is run, roughly a lap
         self.update_auto_strategy(lap_run)
         self.update_ai_push()
         self.advance_lap()
@@ -408,6 +444,7 @@ class Race:
         self.update_weather(lap_run)
         self.race_control(lap_run)
         self.get_best_time()
+        self.talk_window = (lap_start, max(lap_start, self.leader_clock()))
         if lap_run in self.stages:
             self.end_stage(lap_run)
         self.record_trace(lap_run)
@@ -505,6 +542,7 @@ class Race:
                 role = TEAM_ROLES[situation]
                 self.log_event(0, pick[1], "radio", car, speaker=f"{car.name}'s {ROLE_NAMES[role]}", mood=pick[0],
                                engineer=True, role=role)
+        self.talk_window = (0, 0)   # what comes next is at the green flag
 
     def wrap_up(self):
         """
@@ -579,6 +617,11 @@ class Race:
                 said("booth", others, booth)
             if len(items) == before:
                 break
+        finish = self.leader_clock()
+        self.talk_window = (finish, finish + AFTER_TALK)
+        for item in items:
+            if item["kind"] != "stat":
+                item.update(self.said_when())
         self.aftermath = items
 
     def give_awards(self, order, started, finished):
@@ -700,6 +743,9 @@ class Race:
         if item is None:
             return None
         item["late"] = True
+        last = self.talk_last if self.talk_last is not None else self.leader_clock()
+        self.talk_window = (last, last + 2 * self.clock_rng.uniform(*LATE_TALK))
+        item.update(self.said_when())
         self.aftermath.append(item)
         return item
 
@@ -730,7 +776,8 @@ class Race:
             return False
         who, text = pick
         if source == "booth":
-            self.feed.append({"lap": lap, "kind": "booth", "who": BOOTH[who], "voice": who, "text": text.format(**fields)})
+            self.feed.append({"lap": lap, "kind": "booth", "who": BOOTH[who], "voice": who, "text": text.format(**fields),
+                              **self.said_when()})
             if "{laps}" in text:
                 self.feed[-1]["laps"] = True
         else:
@@ -738,7 +785,8 @@ class Race:
             low, high = LIKES[group]
             likes = int(low * (high / low) ** rng.random())
             self.feed.append({"lap": lap, "kind": "social", "who": name, "voice": who, "handle": handle, "group": group,
-                              "text": text.format(**fields), "likes": likes, "reposts": int(likes * rng.uniform(0.04, 0.3))})
+                              "text": text.format(**fields), "likes": likes, "reposts": int(likes * rng.uniform(0.04, 0.3)),
+                              **self.said_when()})
             if "{laps}" in text:
                 self.feed[-1]["laps"] = True
             self.reply(who, handle, group, lap, fields, REPLY_CHANCE)
@@ -775,7 +823,7 @@ class Race:
         likes = int(low * (high / low) ** rng.random() / 4) + 1
         self.feed.append({"lap": lap, "kind": "social", "who": name, "voice": who, "handle": own_handle, "group": own_group,
                           "text": text.format(**{**fields, "to": handle}), "likes": likes,
-                          "reposts": int(likes * rng.uniform(0, 0.1)), "reply_to": handle})
+                          "reposts": int(likes * rng.uniform(0, 0.1)), "reply_to": handle, **self.said_when()})
         # a driver is answered the way a celebrity is
         self.reply(who, own_handle, "star" if own_group == "driver" else own_group, lap, fields, chance / 2)
 
@@ -1567,6 +1615,7 @@ def restart(race_instance):
     race_instance.scale = 1.0
     race_instance.set_rules({})   # also clears the stages and their points
     race_instance.under_review = []
+    race_instance.reset_clock()
     race_instance.starting_gaps = [i * 0.2 for i in range(16)] # re init for reset
     print("Race has been reset.")
 

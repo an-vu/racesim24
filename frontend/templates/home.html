@@ -158,7 +158,7 @@
                 <div class="mini-switch map-views" role="group" aria-label="Map view">
                     <button class="mini-option" data-view="track" aria-pressed="false">Track</button>
                     {% for slot, number, name in players %}
-                    <button class="mini-option player-{{ slot }}" data-view="{{ slot }}" aria-pressed="false" title="Follow car #{{ number }}, {{ name }}">#{{ number }} {{ name }}</button>
+                    <button class="mini-option player-{{ slot }}" data-view="{{ slot }}" aria-pressed="false" title="Follow car #{{ number }}, {{ name }}"><span class="map-view-name">#{{ number }} {{ name }}</span></button>
                     {% endfor %}
                 </div>
             </div>

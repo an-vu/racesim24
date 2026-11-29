@@ -1070,6 +1070,18 @@ function refitMarquees() {
     document.querySelectorAll('.marquee').forEach(fitMarquee);
 }
 
+// A name that scrolls like Apple Music when it doesn't fit, instead of ending in "…". Made
+// before it's on the page, so fitNames() measures it once it is.
+function scrollingName(className, text) {
+    const name = el('span', className);
+    setMarquee(name, text);
+    return name;
+}
+
+function fitNames(root) {
+    if (root) root.querySelectorAll('.marquee').forEach(fitMarquee);
+}
+
 let marqueeResize;
 window.addEventListener('resize', () => {
     clearTimeout(marqueeResize);
@@ -1199,6 +1211,48 @@ const raceText = seconds => (seconds < 3600 ? clockText(seconds, 1, 4)
 
 // A lap as the radio and the feed label it: L12, or Pre for what was said before the start
 const lapLabel = lap => (lap > 0 ? `L${lap}` : 'Pre');
+
+// When something was said, on the race clock (real seconds from the green flag, negative
+// before it), the way a social feed shows it: now, 40s ago, 12m ago, 1h 5m ago
+function agoText(seconds) {
+    if (seconds < 5) return 'now';
+    if (seconds < 60) return `${Math.floor(seconds)}s ago`;
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes}m ago`;
+    const hours = Math.floor(minutes / 60);
+    return minutes % 60 ? `${hours}h ${minutes % 60}m ago` : `${hours}h ago`;
+}
+
+// The local time at the track that many seconds after the start: "3:42 pm"
+function trackClock(track, at) {
+    if (!track || track.start_time === undefined) return '';
+    const minutes = (((track.start_time + at / 60) % 1440) + 1440) % 1440;
+    const hour = Math.floor(minutes / 60);
+    return `${hour % 12 || 12}:${String(Math.floor(minutes % 60)).padStart(2, '0')} ${hour < 12 ? 'am' : 'pm'}`;
+}
+
+// A "12m ago" that keeps itself current (tickAgo rewrites it), with the local time at the
+// track and the weather then on hover. Empty for an item from a server that doesn't time them.
+function agoLabel(item, track, className = 'said-ago') {
+    const label = el('span', className);
+    if (typeof item.at !== 'number') return label;
+    label.dataset.at = item.at;
+    const sky = item.sky ? `${item.sky}${typeof item.temp === 'number' ? `, ${item.temp}°` : ''}` : '';
+    label.title = [trackClock(track, item.at), track && track.short ? `at ${track.short}` : '', sky].filter(Boolean).join(' · ');
+    return label;
+}
+
+// "ago" is its own span, so a narrow column can show just "12m"
+function tickAgo(root, now) {
+    if (!root) return;
+    root.querySelectorAll('[data-at]').forEach(label => {
+        const text = agoText(Math.max(0, now - Number(label.dataset.at)));
+        if (label.dataset.shown === text) return;
+        label.dataset.shown = text;
+        const ago = text.endsWith(' ago');
+        label.replaceChildren(ago ? text.slice(0, -4) : text, ...(ago ? [el('span', 'ago-word', ' ago')] : []));
+    });
+}
 
 function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -1330,17 +1384,27 @@ const COLUMNS = {
         render(cell, car, place, context) {
             const bar = el('span', 'team-bar');
             bar.style.setProperty('--team', teamColor(car));
-            const parts = [bar, el('span', 'driver-name', car.name)];
+            const badgeKinds = context.badges ? context.badges.get(car.number) || [] : [];
+            const key = `${car.number}|${car.name}|${car.flag || ''}|${badgeKinds.join(',')}`;
+            if (cell.dataset.shows === key) {
+                return;                      // same car, same badges: a scrolling name keeps going
+            }
+            cell.dataset.shows = key;
+            const name = scrollingName('driver-name', car.name);
+            const parts = [bar, name];
             if (car.flag) {
                 parts.splice(1, 0, el('span', 'driver-flag', car.flag));
             }
-            (context.badges ? context.badges.get(car.number) || [] : []).forEach(kind => {
+            badgeKinds.forEach(kind => {
                 parts.push(el('span', `row-badge badge-${kind}`, { pit: 'PIT', crash: 'CRASH', penalty: 'PEN' }[kind]));
             });
             cell.className = 'driver-cell';
             // a real driver's name shows who they drive for and their season when pointed at
             cell.title = [car.name, car.age && `age ${car.age}`, car.about].filter(Boolean).join(' · ');
-            cell.replaceChildren(...parts);
+            const line = el('span', 'driver-line');
+            line.append(...parts);
+            cell.replaceChildren(line);
+            fitMarquee(name);
         }
     },
     gap: {
@@ -2049,7 +2113,9 @@ function renderBoard(board, data, ids = { note: 'board-note', body: 'board-body'
             rank.append(el('span', `board-move ${moved === null ? 'is-new' : moved > 0 ? 'is-up' : moved < 0 ? 'is-down' : ''}`,
                 moved === null ? 'new' : moved > 0 ? `▲${moved}` : moved < 0 ? `▼${-moved}` : '·'));
         }
-        row.append(rank, el('td', '', `${driver.flag ? `${driver.flag} ` : ''}${driver.name}`),
+        const name = el('td');
+        name.append(scrollingName('board-name', `${driver.flag ? `${driver.flag} ` : ''}${driver.name}`));
+        row.append(rank, name,
             el('td', 'num', driver.races), el('td', 'num', driver.wins), el('td', 'num', driver.podiums),
             el('td', 'num', driver.average.toFixed(1)), el('td', 'num', driver.points), el('td', 'num board-score', driver.per_race.toFixed(1)));
         return { row, score: driver.per_race };
@@ -2065,6 +2131,7 @@ function renderBoard(board, data, ids = { note: 'board-note', body: 'board-body'
         rows.splice(at === -1 ? rows.length : at, 0, { row, score: points });
     });
     document.getElementById(ids.body).replaceChildren(...rows.map(({ row }) => row));
+    fitNames(document.getElementById(ids.body));
 }
 
 function initializeSetupPage() {
@@ -2494,51 +2561,81 @@ function initializeHomePage() {
     const short = count => count >= 1e6 ? `${(count / 1e6).toFixed(1)}M` : count >= 1e3 ? `${(count / 1e3).toFixed(count >= 1e5 ? 0 : 1)}K` : String(count);
     let feedCount = -1;
 
+    // the race clock now: the leader's time (the cars come sorted, leader first)
+    const raceClock = () => (raceData && raceData.cars && raceData.cars.length ? raceData.cars[0].total_race_time : 0);
+
+    function feedRow(item) {
+        const row = el('li', `feed-item is-${item.kind}${item.reply_to ? ' is-reply' : ''}`);
+        const head = el('p', 'feed-head');
+        if (item.kind === 'booth') {
+            head.append(el('span', 'feed-tag', 'Booth'));
+        }
+        head.append(scrollingName('feed-who', item.who));
+        if (item.kind === 'social' && item.group !== 'fan') {
+            row.dataset.group = item.group;
+            const tick = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            tick.setAttribute('viewBox', '0 0 16 16');
+            tick.setAttribute('class', 'feed-tick');
+            tick.setAttribute('aria-hidden', 'true');
+            tick.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')).setAttribute('d', TICK);
+            head.append(tick);
+        }
+        const when = el('span', 'feed-lap', lapLabel(item.lap));
+        if (typeof item.at === 'number') {
+            when.append(' · ', agoLabel(item, raceData && raceData.track));
+        }
+        head.append(when);
+        row.append(head, el('p', 'feed-text', item.text));
+        if (item.kind === 'social') {
+            const meta = el('p', 'feed-meta');
+            meta.append(scrollingName('feed-handle', `@${item.handle}`), el('span', '', `${item.reposts ? `↻ ${short(item.reposts)}  ` : ''}♥ ${short(item.likes)}`));
+            row.append(meta);
+        }
+        return row;
+    }
+
+    // Newest first, a post's replies under it in the order they came. Only what's new is added:
+    // the rows already there stay as they are, so their names keep scrolling.
     function renderBroadcast(feed) {
-        if (!feedList || feedCard.hidden || feed.length === feedCount) {
+        if (!feedList || feedCard.hidden) {
             return;
         }
-        feedCount = feed.length;
+        if (feed.length === feedCount) {
+            tickAgo(feedList, raceClock());     // nothing new, but the times move on
+            return;
+        }
         // a live count of everything in the feed so far (it lists the newest of them)
         document.getElementById('feed-count').textContent = feed.length ? `${feed.length.toLocaleString('en-US')} post${feed.length === 1 ? '' : 's'}` : '';
         if (!feed.length) {
+            feedCount = 0;
             feedList.replaceChildren(el('li', 'feed-empty', 'Nothing yet.'));
             return;
         }
-        // Newest first, but a post's replies stay under it, in the order they came
-        const threads = [];
-        feed.slice(-FEED_SHOWN).forEach(item => {
-            if (item.reply_to && threads.length) {
-                threads[threads.length - 1].push(item);
+        if (feedCount <= 0 || feed.length < feedCount) {
+            feedList.replaceChildren();             // first time shown: everything from the start
+            feedCount = 0;
+        }
+        const fresh = feed.slice(Math.max(feedCount, feed.length - FEED_SHOWN));
+        feedCount = feed.length;
+        const added = fresh.map(item => {
+            const row = feedRow(item);
+            const top = feedList.firstElementChild;
+            if (item.reply_to && top) {
+                let after = top;                    // the newest post, and any answers already under it
+                while (after.nextElementSibling && after.nextElementSibling.classList.contains('is-reply')) {
+                    after = after.nextElementSibling;
+                }
+                after.after(row);
             } else {
-                threads.push([item]);
-            }
-        });
-        feedList.replaceChildren(...threads.reverse().flat().map(item => {
-            const row = el('li', `feed-item is-${item.kind}${item.reply_to ? ' is-reply' : ''}`);
-            const head = el('p', 'feed-head');
-            if (item.kind === 'booth') {
-                head.append(el('span', 'feed-tag', 'Booth'));
-            }
-            head.append(el('span', 'feed-who', item.who));
-            if (item.kind === 'social' && item.group !== 'fan') {
-                row.dataset.group = item.group;
-                const tick = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-                tick.setAttribute('viewBox', '0 0 16 16');
-                tick.setAttribute('class', 'feed-tick');
-                tick.setAttribute('aria-hidden', 'true');
-                tick.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')).setAttribute('d', TICK);
-                head.append(tick);
-            }
-            head.append(el('span', 'feed-lap', lapLabel(item.lap)));
-            row.append(head, el('p', 'feed-text', item.text));
-            if (item.kind === 'social') {
-                const meta = el('p', 'feed-meta');
-                meta.append(el('span', '', `@${item.handle}`), el('span', '', `${item.reposts ? `↻ ${short(item.reposts)}  ` : ''}♥ ${short(item.likes)}`));
-                row.append(meta);
+                feedList.prepend(row);
             }
             return row;
-        }));
+        });
+        while (feedList.children.length > FEED_SHOWN) {
+            feedList.lastElementChild.remove();
+        }
+        added.forEach(fitNames);
+        tickAgo(feedList, raceClock());
     }
 
     function showSide(name) {
@@ -2613,7 +2710,7 @@ function initializeHomePage() {
         }
         row.dataset.state = fight.state;
         row.title = `${side === 'ahead' ? 'Ahead' : 'Behind'}: car ${fight.number}`;
-        row.append(el('span', 'battle-rival', fight.name), el('span', 'battle-gap', `${fight.gap < 100 ? fight.gap.toFixed(1) : Math.round(fight.gap)}s`),
+        row.append(scrollingName('battle-rival', fight.name), el('span', 'battle-gap', `${fight.gap < 100 ? fight.gap.toFixed(1) : Math.round(fight.gap)}s`),
             el('span', 'battle-note', BATTLE_NOTES[fight.state](fight)));
         return row;
     }
@@ -2627,10 +2724,11 @@ function initializeHomePage() {
         battleList.replaceChildren(...battles.map(car => {
             const block = el('div', `battle-car player-${car.slot}`);
             const head = el('p', 'battle-head');
-            head.append(el('span', 'battle-place', `P${car.position}`), el('span', 'battle-name', car.name));
+            head.append(el('span', 'battle-place', `P${car.position}`), scrollingName('battle-name', car.name));
             block.append(head, battleRow('ahead', car.ahead), battleRow('behind', car.behind));
             return block;
         }));
+        fitNames(battleList);
     }
 
     // The card flips between the battle and the menu when it's clicked, but not when the click
@@ -3203,6 +3301,7 @@ function initializeHomePage() {
     const mapOutline = document.getElementById('track-outline');
     const mapLegend = document.getElementById('map-legend');
     const mapViewButtons = [...document.querySelectorAll('.map-views .mini-option')];
+    document.querySelectorAll('.map-view-name').forEach(label => setMarquee(label, label.textContent.trim()));
     const mapStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const rootStyle = getComputedStyle(document.documentElement);
     const mapColors = {
@@ -4253,10 +4352,21 @@ function initializeHomePage() {
 
     function renderLog(data, force = false) {
         const events = data.events || [];
-        if (activeTab !== 'log' || (!force && events.length === loggedCount)) {
+        if (activeTab !== 'log') {
+            return;
+        }
+        if (!force && events.length === loggedCount) {
+            tickAgo(raceLog, data.cars.length ? data.cars[0].total_race_time : 0);   // the times move on
             return;
         }
         loggedCount = events.length;
+        const now = data.cars.length ? data.cars[0].total_race_time : 0;
+        // the lap, and under it how long ago on the race clock
+        const lapCell = event => {
+            const cell = el('span', 'log-lap', lapLabel(event.lap));
+            cell.append(agoLabel(event, data.track, 'log-ago'));
+            return cell;
+        };
         const slots = new Map(data.cars.map(car => [car.number, car.ai_or_player]));
         const carsByNumber = new Map(data.cars.map(car => [car.number, car]));
         // Newest lap first, but within a lap in the order things were said, so conversations read top to bottom
@@ -4281,12 +4391,13 @@ function initializeHomePage() {
                 }
                 const tag = event.engineer ? TEAM_TAGS[event.role] || 'Eng' : 'Radio';
                 text.append(el('span', event.engineer ? `radio-tag is-engineer role-${event.role || 'engineer'}` : 'radio-tag', tag), speaker, el('span', 'radio-quote', `“${event.text}”`));
-                item.append(el('span', 'log-lap', lapLabel(event.lap)), el('span', 'log-dot'), text);
+                item.append(lapCell(event), el('span', 'log-dot'), text);
                 return item;
             }
-            item.append(el('span', 'log-lap', lapLabel(event.lap)), el('span', 'log-dot'), el('span', 'log-text', event.text));
+            item.append(lapCell(event), el('span', 'log-dot'), el('span', 'log-text', event.text));
             return item;
         }));
+        tickAgo(raceLog, now);
         if (!shown.length) {
             raceLog.append(el('li', 'log-empty', { all: 'Nothing yet.', mine: 'Nothing about your cars yet.', control: 'No notices from race control yet.' }[logFilter]));
         }
@@ -4359,7 +4470,7 @@ function initializeHomePage() {
 
                 const section = el('section', `brief-section player-${car.ai_or_player}`);
                 const heading = el('h3', 'brief-heading brief-player');
-                heading.append(el('span', 'brief-place', `P${place}`), el('span', 'brief-name', car.name));
+                heading.append(el('span', 'brief-place', `P${place}`), scrollingName('brief-name', car.name));
                 section.append(
                     heading,
                     briefRow('Gap', place === 1 ? 'Leader' : `+${gapText(gapOf(car))}`, place === 1 ? 'is-green' : ''),
@@ -4388,6 +4499,7 @@ function initializeHomePage() {
         sections.push(auto);
 
         brief.replaceChildren(...sections);
+        fitNames(brief);
     }
 
     // ---- Race trace ----
@@ -5015,9 +5127,9 @@ function initializeEndPage() {
                 const at = data.track ? ` at ${data.track.short}` : '';
                 if (isPlayer(winner)) {
                     headline.className = `end-winner player-${winner.ai_or_player}`;
-                    headline.replaceChildren(el('b', '', 'You win'), `${at}, ${winner.name}!`);
+                    setMarquee(headline, [el('b', '', 'You win'), document.createTextNode(`${at}, ${winner.name}!`)]);
                 } else {
-                    headline.replaceChildren(el('b', '', winner.name), ` wins${at}`);
+                    setMarquee(headline, [el('b', '', winner.name), document.createTextNode(` wins${at}`)]);
                 }
             }
 
@@ -5035,8 +5147,16 @@ function initializeEndPage() {
     // ---- After the flag: the race in numbers, then what was said about it ----
     const SVG = 'http://www.w3.org/2000/svg';
     const TICK = 'M8 1l1.8 1.4 2.3-.2.7 2.2 1.9 1.3-.8 2.1.8 2.1-1.9 1.3-.7 2.2-2.3-.2L8 15l-1.8-1.4-2.3.2-.7-2.2-1.9-1.3.8-2.1-.8-2.1 1.9-1.3.7-2.2 2.3.2zM7 10.6l4-4-1-1-3 3-1.3-1.3-1 1z';
+    // The finished board's Feed runs on the race clock too: "now" is the newest thing said, so
+    // as reactions keep coming in, the rest get older
+    let storyTrack = null;
+    let storyNow = 0;
+    const newest = items => items.reduce((latest, item) => (typeof item.at === 'number' ? Math.max(latest, item.at) : latest), 0);
+
     function renderAftermath(data) {
         const story = data.aftermath || [];
+        storyTrack = data.track || null;
+        storyNow = newest(story);
         document.getElementById('end-stats').replaceChildren(...story.filter(item => item.kind === 'stat').map(item => {
             // "30.413 · Keselowski": the figure, then whose it is in smaller type
             const [figure, whose] = item.text.split(' · ');
@@ -5059,6 +5179,8 @@ function initializeEndPage() {
             }
         });
         document.getElementById('aftermath').replaceChildren(...threads.reverse().flat().map(storyRow));
+        tickAgo(document.getElementById('aftermath'), storyNow);
+        fitNames(document.getElementById('aftermath'));
     }
 
     function storyRow(item) {
@@ -5070,7 +5192,7 @@ function initializeEndPage() {
             } else if (item.kind === 'radio') {
                 head.append(el('span', item.role ? `radio-tag is-engineer role-${item.role}` : 'radio-tag', item.role ? 'Boss' : 'Radio'));
             }
-            head.append(el('span', 'feed-who', item.who));
+            head.append(scrollingName('feed-who', item.who));
             if (item.kind === 'social' && item.group !== 'fan') {
                 row.dataset.group = item.group;
                 const tick = document.createElementNS(SVG, 'svg');
@@ -5080,10 +5202,16 @@ function initializeEndPage() {
                 tick.appendChild(document.createElementNS(SVG, 'path')).setAttribute('d', TICK);
                 head.append(tick);
             }
+            if (typeof item.at === 'number') {
+                const when = el('span', 'feed-lap');
+                when.append(agoLabel(item, storyTrack));
+                head.append(when);
+            }
             row.append(head, el('p', 'feed-text', item.kind === 'radio' ? `“${item.text}”` : item.text));
             if (item.handle) {
+                row.dataset.handle = item.handle;          // for answers to find the post they answer
                 const meta = el('p', 'feed-meta');
-                meta.append(el('span', '', `@${item.handle}`));
+                meta.append(scrollingName('feed-handle', `@${item.handle}`));
                 row.append(meta);
             }
             return row;
@@ -5100,8 +5228,7 @@ function initializeEndPage() {
             return;                // a page from an older server: its feed doesn't go on
         }
         // the newest post by an account: an answer to it goes right under it
-        const postBy = handle => [...list.children].find(row => !row.classList.contains('is-reply')
-            && row.querySelector('.feed-meta span') && row.querySelector('.feed-meta span').textContent === `@${handle}`);
+        const postBy = handle => [...list.children].find(row => !row.classList.contains('is-reply') && row.dataset.handle === handle);
         async function next() {
             let wait = 3500 + Math.random() * 5500;
             if (!document.hidden) {
@@ -5113,9 +5240,9 @@ function initializeEndPage() {
                     if (raceForExport) {
                         raceForExport.aftermath.push(item);
                     }
+                    storyNow = newest([item, { at: storyNow }]);
                     const row = storyRow(item);
-                    let after = item.reply_to ? postBy(item.reply_to) || [...list.children].find(other =>
-                        other.querySelector('.feed-meta span') && other.querySelector('.feed-meta span').textContent === `@${item.reply_to}`) : null;
+                    let after = item.reply_to ? postBy(item.reply_to) || [...list.children].find(other => other.dataset.handle === item.reply_to) : null;
                     if (after) {
                         // under the post it answers, and under any answers already there
                         while (after.nextElementSibling && after.nextElementSibling.classList.contains('is-reply')) {
@@ -5126,6 +5253,8 @@ function initializeEndPage() {
                     } else {
                         list.prepend(row);
                     }
+                    tickAgo(list, storyNow);
+                    fitNames(row);
                     dot.hidden = !document.getElementById('end-story').hidden;
                 } catch (error) {
                     wait = 15000;                           // the server is away: try again in a while
@@ -5145,7 +5274,7 @@ function initializeEndPage() {
             awards.replaceChildren(...(data.awards || []).map(award => {
                 const card = el('li', award.slot ? `player-${award.slot}` : '');
                 card.title = `${award.title}: ${award.who}, ${award.detail}`;
-                card.append(el('p', 'award-title', award.title), el('p', 'award-who', award.who), el('p', 'award-detail', award.detail));
+                card.append(el('p', 'award-title', award.title), scrollingName('award-who', award.who), el('p', 'award-detail', award.detail));
                 return card;
             }));
         }
@@ -5199,6 +5328,8 @@ function initializeEndPage() {
         if (option.dataset.show === 'story' && document.getElementById('feed-new')) {
             document.getElementById('feed-new').hidden = true;      // seen
         }
+        // names drawn while their tab was hidden are measured now, and scroll if they're long
+        fitNames(document.getElementById(endViews[option.dataset.show]));
     }));
 
     // ---- Export: the results as a spreadsheet (CSV), or the race written up (Markdown) ----
