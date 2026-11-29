@@ -24,24 +24,34 @@
             </div>
             <div class="players">
                 {% for n in (1, 2) %}
-                <section class="card setup-card">
-                    <button type="button" class="avatar avatar-lg" id="player{{ n }}-picture" title="Click to change picture" aria-label="Change Player {{ n }} picture"></button>
-                    <h2 class="card-title">Player {{ n }}<span class="setup-who">
-                        <label class="setup-field" title="Car number: click to change it">#<input type="text" id="player{{ n }}-number" class="setup-input" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Player {{ n }} car number"></label>
-                        <label class="setup-field" title="Age: click to change it"><span class="setup-word">Age</span><input type="text" id="player{{ n }}-age" class="setup-input" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Player {{ n }} age"></label>
-                        <button type="button" id="player{{ n }}-flag" class="setup-flag" title="Click for another country" aria-label="Player {{ n }} country"></button>
-                    </span></h2>
-                    <div class="floating-label">
-                        <input type="text" id="player{{ n }}-name" class="input-field" placeholder="" maxlength="24" autocomplete="off">
-                        <label for="player{{ n }}-name">Name</label>
-                        <button type="button" class="shuffle-button" id="player{{ n }}-shuffle" title="Shuffle name" aria-label="Shuffle Player {{ n }} name">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-                        </button>
+                <!-- A player, like a card being registered: the picture, the car number and the
+                     country, then the name with the age beside it, and the team. One shuffle deals
+                     all of it again; each part can be typed over or clicked for another. -->
+                <section class="card setup-card player-{{ n }}">
+                    <button type="button" class="avatar avatar-lg" id="player{{ n }}-picture" title="Click for another picture" aria-label="Change Player {{ n }} picture"></button>
+                    <div class="setup-id">
+                        <h2 class="setup-number"><label title="Car number: click to change it">#<input type="text" id="player{{ n }}-number" class="setup-number-input" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Player {{ n }} car number"></label></h2>
+                        <button type="button" id="player{{ n }}-flag" class="setup-country" title="Click for another country" aria-label="Player {{ n }} country"></button>
                     </div>
-                    <!-- The team, dealt with the name and typed over like it -->
-                    <div class="setup-team-row">
-                        <label class="setup-team" title="Team: click to change it"><span class="setup-team-word">Team</span><span class="setup-team-field"><input type="text" id="player{{ n }}-team" class="setup-team-input" maxlength="28" autocomplete="off" aria-label="Player {{ n }} team"><span class="setup-team-text" id="player{{ n }}-team-text" aria-hidden="true"></span></span></label>
+                    <div class="setup-fields">
+                        <div class="setup-row">
+                            <div class="floating-label setup-name">
+                                <input type="text" id="player{{ n }}-name" class="input-field" placeholder="" maxlength="24" autocomplete="off">
+                                <label for="player{{ n }}-name">Name</label>
+                            </div>
+                            <div class="floating-label setup-age">
+                                <input type="text" id="player{{ n }}-age" class="input-field" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Player {{ n }} age">
+                                <label for="player{{ n }}-age">Age</label>
+                            </div>
+                        </div>
+                        <div class="floating-label setup-team-box">
+                            <input type="text" id="player{{ n }}-team" class="input-field" maxlength="28" autocomplete="off">
+                            <label for="player{{ n }}-team">Team</label>
+                        </div>
                     </div>
+                    <button type="button" class="shuffle-button setup-shuffle" id="player{{ n }}-shuffle" title="Shuffle: a new picture, number, country, name, age and team" aria-label="Shuffle Player {{ n }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                    </button>
                 </section>
                 {% endfor %}
             </div>

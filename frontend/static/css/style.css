@@ -457,211 +457,142 @@ p {
     width: 100%;
 }
 
+/* A player, like a card being registered: picture on the left; the car number big with the
+   country under it; then the name with the age at its right, and the team; one shuffle */
 .setup-card {
+    position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    align-items: center;
+    grid-template-rows: auto auto;
     column-gap: 20px;
-    padding: 20px 22px;
+    padding: 18px 22px 20px;
 }
 
 .setup-card .avatar-lg {
-    grid-row: 1 / span 3;
+    grid-row: 1;
+    align-self: center;
     margin: 0;
 }
 
-/* The team, and the button for the player's card */
-.setup-team-row {
-    grid-column: 2;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 8px;
-}
-
-.setup-team {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    color: var(--text-3);
-    font: 600 12px var(--font);
-    cursor: text;
-}
-
-/* The team scrolls like the names when it's too long; typing shows the field itself */
-.setup-team-field {
-    position: relative;
-    display: flex;
-    flex: 1;
+.setup-id {
+    display: grid;
+    align-content: center;
+    gap: 2px;
     min-width: 0;
 }
 
-.setup-team-text {
-    position: absolute;
-    inset: 0 6px;
-    display: block;
-    line-height: 22px;
-    color: var(--text);
-    font: 600 13px var(--font);
-    pointer-events: none;            /* a click goes through to the field */
-}
-
-.setup-team-field:focus-within .setup-team-text {
-    visibility: hidden;
-}
-
-.setup-team-field:not(:focus-within) .setup-team-input,
-.setup-team-field:not(:focus-within) .setup-team-input::placeholder {
-    color: transparent;
-}
-
-.setup-team-input {
-    flex: 1;
-    min-width: 0;
-    padding: 3px 6px;
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    color: var(--text);
-    font: 600 13px var(--font);
-    transition: background 0.2s;
-}
-
-.setup-team-input::placeholder {
-    color: var(--text);
-    opacity: 1;
-}
-
-.setup-team-input:hover,
-.setup-team-input:focus {
-    background: var(--recessed);
-    outline: none;
-}
-
-.setup-card .card-title {
+.setup-number {
     display: flex;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    align-self: end;
-    margin-bottom: 0;
-}
-
-/* The player's car number, age and flag, rolled with the name */
-.setup-who {
-    display: flex;
-    flex: none;
-    align-items: baseline;
-    gap: 7px;
+    margin: 0;
     color: var(--text-2);
-    font: 600 14px var(--font);
-    letter-spacing: 0;
-    white-space: nowrap;
+    font: 800 30px/1 var(--font-display);
+    letter-spacing: -0.02em;
 }
 
-/* The number and the age are fields: they look like text until pointed at or clicked */
-.setup-field {
-    display: inline-flex;
+.setup-number label {
+    display: flex;
     align-items: baseline;
-    gap: 3px;
     cursor: text;
 }
 
-.setup-input {
-    width: 1.9em;
-    padding: 2px 3px;
+.setup-number-input {
+    width: 1.5em;
+    padding: 0 2px;
     border: 0;
-    border-radius: 7px;
+    border-radius: 8px;
     background: transparent;
     color: var(--text);
-    font: 800 15px var(--mono);
-    text-align: center;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
     transition: background 0.2s;
 }
 
-.setup-input:hover,
-.setup-input:focus {
+.player-1 .setup-number-input { color: var(--player-1); }
+.player-2 .setup-number-input { color: var(--player-2); }
+
+.setup-number-input:hover,
+.setup-number-input:focus {
     background: var(--recessed);
     outline: none;
 }
 
-.setup-input:focus-visible {
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
+.setup-country {
+    justify-self: start;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 2px 4px 2px 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-2);
+    font: 600 13px var(--font);
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s;
 }
 
-.setup-input.is-wrong {
+.setup-country:hover {
+    color: var(--text);
+}
+
+.setup-country:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.setup-fields {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 0;
+    min-width: 0;
+}
+
+.setup-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 64px;
+    gap: 10px;
+}
+
+.setup-fields .floating-label {
+    margin-top: 24px;
+}
+
+.setup-fields .input-field {
+    padding: 10px 14px;
+}
+
+.setup-age .input-field {
+    padding-inline: 8px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.setup-age label {
+    left: auto;
+    right: 4px;                      /* the age's label sits at the right, over its box */
+}
+
+.input-field.is-wrong,
+.setup-number-input.is-wrong {
     animation: setup-wrong 0.35s ease;
 }
 
-/* On a narrower page the word goes and the figure stays (pointing at it says what it is) */
-@media (max-width: 1480px) {
-    .setup-word {
-        display: none;
-    }
-
-    .setup-who {
-        gap: 5px;
-    }
+/* The one shuffle, top right of the card */
+.setup-card .setup-shuffle {
+    top: 18px;
+    right: 18px;
+    transform: none;
 }
 
-@media (max-width: 1270px) {
-    .setup-card .card-title {
-        font-size: 18px;
-    }
-
-    .setup-who {
-        gap: 2px;
-    }
-
-    .setup-input {
-        font-size: 14px;
-    }
-}
-
-@media (max-width: 1170px) {
-    .setup-card .card-title {
-        font-size: 16px;
-    }
-
-    .setup-input {
-        width: 1.8em;
-        padding-inline: 1px;
-        font-size: 13px;
-    }
-
-    .setup-flag {
-        padding: 0;
-        font-size: 15px;
-    }
+.setup-card .setup-shuffle:hover {
+    transform: var(--grow-control);
 }
 
 @keyframes setup-wrong {
     25% { transform: translateX(-3px); }
     75% { transform: translateX(3px); }
-}
-
-.setup-flag {
-    padding: 0 2px;
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    font-size: 17px;
-    line-height: 1;
-    cursor: pointer;
-    transition: transform 0.25s var(--ease);
-}
-
-.setup-flag:hover {
-    transform: var(--grow-control);
-}
-
-.setup-flag:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 2px;
 }
 
 .avatar {
@@ -728,9 +659,7 @@ p {
     pointer-events: none;
 }
 
-.floating-label .input-field {
-    padding-right: 46px;             /* room for the shuffle button */
-}
+
 
 .shuffle-button {
     position: absolute;
@@ -1172,7 +1101,7 @@ p {
     }
 
     #setup-page .setup-card .floating-label {
-        margin-top: 18px;
+        margin-top: 20px;
     }
 
     #setup-page .track-picker {

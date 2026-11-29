@@ -10,13 +10,15 @@
   "zoom": 1.9
  },
  "Brian O'Conner": {
-  "author": "m anima from San Jose, USA",
+  "author": "Universal Pictures",
   "file": "images/drivers/brian-oconner.jpg",
-  "focus": "50% 25%",
-  "license": "CC BY 2.0",
-  "license_url": "https://creativecommons.org/licenses/by/2.0",
-  "shows": "Paul Walker in 2006",
-  "source": "https://commons.wikimedia.org/wiki/File:Paul_Walker.jpg"
+  "focus": "50% 0%",
+  "license": "studio image, used in a fan project",
+  "license_url": "",
+  "origin": "47% 12%",
+  "shows": "Paul Walker as Brian O'Conner",
+  "source": "https://fastandfurious.fandom.com/wiki/Brian_O'Conner",
+  "zoom": 1.25
  },
  "Carlos Sainz": {
   "author": "LucaFazPhoto",
@@ -61,13 +63,13 @@
   "source": "https://commons.wikimedia.org/wiki/File:Christopher_Bell_Las_Vegas_Fall_2026.jpg"
  },
  "Cole Trickle": {
-  "author": "Alan Light",
+  "author": "Paramount Pictures",
   "file": "images/drivers/cole-trickle.jpg",
-  "focus": "50% 25%",
-  "license": "CC BY 2.0",
-  "license_url": "https://creativecommons.org/licenses/by/2.0",
-  "shows": "Tom Cruise in 1989",
-  "source": "https://commons.wikimedia.org/wiki/File:Tom_cruise_1989.jpg"
+  "focus": "50% 18%",
+  "license": "studio image, used in a fan project",
+  "license_url": "",
+  "shows": "Tom Cruise as Cole Trickle, on the Days of Thunder poster",
+  "source": "https://en.wikipedia.org/wiki/File:Days_of_Thunder.png"
  },
  "Denny Hamlin": {
   "author": "TaurusEmerald",
@@ -78,13 +80,13 @@
   "source": "https://commons.wikimedia.org/wiki/File:Denny_Hamlin_Las_Vegas_Fall_2026.jpg"
  },
  "Dominic Toretto": {
-  "author": "Silsin at English Wikipedia",
+  "author": "Universal Pictures",
   "file": "images/drivers/dominic-toretto.jpg",
-  "focus": "50% 25%",
-  "license": "CC BY-SA 3.0",
-  "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
-  "shows": "Vin Diesel in 2005",
-  "source": "https://commons.wikimedia.org/wiki/File:VinDieselMunich2005_(Cropped).jpg"
+  "focus": "40% 18%",
+  "license": "studio image, used in a fan project",
+  "license_url": "",
+  "shows": "Vin Diesel as Dominic Toretto",
+  "source": "https://fastandfurious.fandom.com/wiki/Dominic_Toretto"
  },
  "Esteban Ocon": {
   "author": "Rrtb505050",
@@ -115,13 +117,15 @@
   "zoom": 1.2
  },
  "Han Lue": {
-  "author": "sagindie from Hollywood, USA",
+  "author": "Universal Pictures",
   "file": "images/drivers/han-lue.jpg",
-  "focus": "50% 30%",
-  "license": "CC BY 2.0",
-  "license_url": "https://creativecommons.org/licenses/by/2.0",
-  "shows": "Sung Kang in 2007",
-  "source": "https://commons.wikimedia.org/wiki/File:Sung_Kang_(Sundance_2007).jpg"
+  "focus": "38% 30%",
+  "license": "studio image, used in a fan project",
+  "license_url": "",
+  "origin": "38% 30%",
+  "shows": "Sung Kang as Han in Tokyo Drift",
+  "source": "https://fastandfurious.fandom.com/wiki/Han_Lue",
+  "zoom": 1.7
  },
  "Joey Logano": {
   "author": "TaurusEmerald",
@@ -180,12 +184,15 @@
   "zoom": 1.7
  },
  "Lightning McQueen": {
-  "author": "Broadbandito",
+  "author": "Disney/Pixar",
   "file": "images/drivers/lightning-mcqueen.jpg",
-  "focus": "62% 58%",
-  "license": "CC BY 2.0",
-  "license_url": "https://creativecommons.org/licenses/by/2.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Lightning_McQueen_at_Sonoma.jpg"
+  "focus": "72% 60%",
+  "license": "studio image, used in a fan project",
+  "license_url": "",
+  "origin": "55% 62%",
+  "shows": "Lightning McQueen in Cars",
+  "source": "https://pixar.fandom.com/wiki/Lightning_McQueen",
+  "zoom": 1.25
  },
  "Martin Truex Jr.": {
   "author": "TaurusEmerald",
@@ -234,15 +241,15 @@
   "zoom": 1.2
  },
  "Ricky Bobby": {
-  "author": "Robert Broadie",
+  "author": "Columbia Pictures",
   "file": "images/drivers/ricky-bobby.jpg",
-  "focus": "50% 10%",
-  "license": "CC BY-SA 3.0",
-  "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
-  "origin": "52% 22%",
-  "shows": "Will Ferrell at the UK premiere of Talladega Nights, 2006",
-  "source": "https://commons.wikimedia.org/wiki/File:Will_ferrell_at_premiere_(cropped).JPG",
-  "zoom": 1.6
+  "focus": "25% 8%",
+  "license": "studio image, used in a fan project",
+  "license_url": "",
+  "origin": "30% 12%",
+  "shows": "Will Ferrell as Ricky Bobby, on the Talladega Nights poster",
+  "source": "https://en.wikipedia.org/wiki/File:Talladega_nights.jpg",
+  "zoom": 2.2
  },
  "Ross Chastain": {
   "author": "TaurusEmerald",
@@ -271,12 +278,15 @@
   "source": "https://commons.wikimedia.org/wiki/File:Sergio_P%C3%A9rez_2019_(cropped).jpg"
  },
  "Takumi Fujiwara": {
-  "author": "crash71100",
+  "author": "Shuichi Shigeno / Kodansha, Initial D",
   "file": "images/drivers/takumi-fujiwara.jpg",
-  "focus": "42% 62%",
-  "license": "CC0",
-  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "source": "https://commons.wikimedia.org/wiki/File:Toyota_Corolla_Trueno_AE86_Initial_D_at_Montlh%C3%A9ry_front.jpg"
+  "focus": "50% 20%",
+  "license": "studio image, used in a fan project",
+  "license_url": "",
+  "origin": "50% 30%",
+  "shows": "Takumi Fujiwara, Initial D",
+  "source": "https://initiald.fandom.com/wiki/Takumi_Fujiwara",
+  "zoom": 1.35
  },
  "Ty Gibbs": {
   "author": "TaurusEmerald",

@@ -1411,8 +1411,10 @@ function driverCardBody(card, extra) {
             image.style.transformOrigin = card.portrait.origin || '50% 30%';
         }
         photo.append(image);
-        // the photographer and the licence, there for whoever points at the photo
-        photo.title = `${card.portrait.shows ? `${card.portrait.shows}. ` : ''}Photo: ${card.portrait.author}, ${card.portrait.license}, Wikimedia Commons`;
+        // the photographer and the licence, there for whoever points at the photo (none for a picture of your own)
+        if (!card.portrait.own) {
+            photo.title = `${card.portrait.shows ? `${card.portrait.shows}. ` : ''}Photo: ${card.portrait.author}, ${card.portrait.license}, Wikimedia Commons`;
+        }
     } else if (picture) {
         photo.style.backgroundImage = profileUrl(picture);
     } else {
@@ -2471,6 +2473,11 @@ function initializeSetupPage() {
         + 'SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ '
         + 'UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW').split(' ');
     const flagOf = code => String.fromCodePoint(...[...code].map(letter => 0x1F1E6 + letter.charCodeAt(0) - 65));
+    // the flag and the country's name: "🇧🇩 Bangladesh"
+    const showCountry = player => {
+        const name = countryOfFlag(player.flag);
+        setMarquee(player.flagText, name ? `${player.flag} ${name}` : player.flag);   // a long name scrolls
+    };
     // a team, made up from racing talk
     const TEAM_WORDS = ['Late Brake', 'Redline', 'Apex', 'Full Lock', 'Slipstream', 'Heel-Toe', 'Lift-Off', 'Blue Flag',
         'Pit Wall', 'Night Shift', 'Overcut', 'Undercut', 'Dirty Air', 'Box Box', 'Flat Out', 'Sideways', 'Last Lap',
@@ -2494,7 +2501,7 @@ function initializeSetupPage() {
         player.flag = flagOf(pick(COUNTRIES));
         player.numberText.value = player.number;
         player.ageText.value = player.age;
-        player.flagText.textContent = player.flag;
+        showCountry(player);
         if (player.teamText) {
             player.teamText.value = '';
             player.teamText.placeholder = randomTeam();
@@ -2532,7 +2539,14 @@ function initializeSetupPage() {
             player.imageIndex = (player.imageIndex + 1) % PROFILE_IMAGES.length;
             player.picture.style.backgroundImage = profileUrl(PROFILE_IMAGES[player.imageIndex]);
         });
+        // one shuffle deals the whole card again: a picture (not the other player's), the number,
+        // the country, the name, the age and the team
         player.shuffle.addEventListener('click', () => {
+            const other = players.find(item => item !== player);
+            do {
+                player.imageIndex = Math.floor(Math.random() * PROFILE_IMAGES.length);
+            } while (other && player.imageIndex === other.imageIndex);
+            player.picture.style.backgroundImage = profileUrl(PROFILE_IMAGES[player.imageIndex]);
             player.name.value = '';
             suggestName(player);
             rollDriver(player);
@@ -2542,7 +2556,7 @@ function initializeSetupPage() {
         typed(player, player.ageText, 'age', value => value >= 16 && value <= 80);
         player.flagText.addEventListener('click', () => {
             player.flag = flagOf(pick(COUNTRIES));
-            player.flagText.textContent = player.flag;
+            showCountry(player);
         });
         player.teamText?.addEventListener('keydown', event => {
             if (event.key === 'Enter') player.teamText.blur();

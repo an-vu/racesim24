@@ -8,7 +8,7 @@ It is built with Flask and plain JavaScript.
 
 ## How the Game Works
 
-1. Pick profile pictures, a mode, and a track, then press **Start Race**. Sandbox runs at any track for as long as you like (60 laps, or 30, 100, or 267 from Settings); NASCAR and Formula 1 light the tracks they race at and run the real race's lap count there (200 at Daytona, 53 at Monza), shown with the lap length beside the Track title. A NASCAR race runs in three stages, as in the Cup Series: the first two end with a caution, and the top ten score stage points (10 down to 1). Endurance runs six hours, turned into laps at the track, from the afternoon into the night, with long stops for fuel, tires, and a fresh driver. The trophy beside the gear shows the leaderboard, with its all-time awards (MVP, Winningest, Podium Machine, Mr. Consistent, Iron Man, In Form, Ice Cold, Lap Leader, Hard Charger, Still Waiting, Series War), in the place of the players and the track picker. Every time in the game is the track's real lap time for that kind of car: about 1:23 for a Formula 1 car at Monza, 15.6 seconds for a Cup car at Bristol. Each player gets a suggested name mixed from racing legends and car culture: Fast & Furious, Cars, Initial D, the people who built the cars, and driving games (shuffle for another, or type your own), along with a car number, an age, and a country's flag, rolled again by the same shuffle; click the number or the age to type your own, or the flag for another country. The 14 AI cars are real drivers under their own names and numbers: 2024 NASCAR Cup drivers in NASCAR, the top fourteen of the 2024 Formula 1 season in Formula 1, and a mix of both in Sandbox, where now and then a driver from the films (Dominic Toretto, Lightning McQueen, Takumi Fujiwara) takes a seat. Each has a profile built from their real 2024 season (team, home, wins, poles, average finish, laps led); point at a name in the standings to see it. `tools/build_driver_profiles.py` rebuilds the profiles from the Jolpica F1 API and NASCAR's public data feeds.
+1. Pick profile pictures, a mode, and a track, then press **Start Race**. Sandbox runs at any track for as long as you like (60 laps, or 30, 100, or 267 from Settings); NASCAR and Formula 1 light the tracks they race at and run the real race's lap count there (200 at Daytona, 53 at Monza), shown with the lap length beside the Track title. A NASCAR race runs in three stages, as in the Cup Series: the first two end with a caution, and the top ten score stage points (10 down to 1). Endurance runs six hours, turned into laps at the track, from the afternoon into the night, with long stops for fuel, tires, and a fresh driver. The trophy beside the gear shows the leaderboard, with its all-time awards (MVP, Winningest, Podium Machine, Mr. Consistent, Iron Man, In Form, Ice Cold, Lap Leader, Hard Charger, Still Waiting, Series War), in the place of the players and the track picker. Every time in the game is the track's real lap time for that kind of car: about 1:23 for a Formula 1 car at Monza, 15.6 seconds for a Cup car at Bristol. Each player is set up like a card being registered: a picture, the car number big with the country under it, the name with the age beside it, and a team. The name is suggested from racing legends and car culture (Fast & Furious, Cars, Initial D, the people who built the cars, and driving games), the team is made up from racing talk, and one shuffle button deals the whole card again: picture, number, country, name, age and team. Each part can be typed over, the country clicked for another, the picture clicked for the next. The 14 AI cars are real drivers under their own names and numbers: 2024 NASCAR Cup drivers in NASCAR, the top fourteen of the 2024 Formula 1 season in Formula 1, and a mix of both in Sandbox, where now and then a driver from the films (Dominic Toretto, Lightning McQueen, Takumi Fujiwara) takes a seat. Each has a profile built from their real 2024 season (team, home, wins, poles, average finish, laps led); point at a name in the standings to see it. `tools/build_driver_profiles.py` rebuilds the profiles from the Jolpica F1 API and NASCAR's public data feeds.
 2. Press **Auto Play** to run the race, or **Advance Lap** to go one lap at a time. Auto-play pauses when a player car runs low on tires or fuel and offers **Pit & continue**; turn on **Auto-pit** to have it pit for you without stopping, and **Auto-strategy** to have it pick the push level every lap. **Advance Lap x10** and **Skip to Final Lap** move faster.
 3. On the right, **Play** has the car controls, **Log** lists everything that has happened, and **Brief** sums up the race and each car's plan.
 4. Manage each car from its control card:
@@ -126,42 +126,49 @@ tests/               Pytest suite
 - [roadmap.md](roadmap.md): planned versions
 - [TODO.md](TODO.md): known gaps and unfinished features
 
+## Your own pictures
+
+Any driver's card can show a picture of your own instead: put it in `data/portraits/`, named for the driver in lower case with dashes (`takumi-fujiwara.jpg`, `cole-trickle.png`, `brian-oconner.webp`). The `data` folder isn't in the repository, so pictures you add there (a still from a film, say) stay on your machine and are never published.
+
 ## Photo credits
 
-The driver portraits are from Wikimedia Commons, used under their licences. The film drivers are shown by the actor who played them, in a photo from around the time of the film (the films' own stills aren't free to use), or by a photo of the car.
+The real drivers' portraits are from Wikimedia Commons, used under their licences:
 
 - Brad Keselowski: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Brad_Keselowski_Driver_Introductions_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
-- Brian O'Conner (Paul Walker in 2006): [m anima from San Jose, USA](https://commons.wikimedia.org/wiki/File:Paul_Walker.jpg), CC BY 2.0
 - Carlos Sainz: [LucaFazPhoto](https://commons.wikimedia.org/wiki/File:Carlos_Sainz_at_the_83rd_Venice_FILM_festival-9_(cropped).jpg), CC BY-SA 4.0
 - Charles Leclerc: [Gabriel Hutchinson](https://commons.wikimedia.org/wiki/File:Charles_Leclerc_at_the_2026_Cannes_Film_Festival_(cropped).jpg), CC BY-SA 4.0
 - Chase Elliott: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Chase_Elliott_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
 - Chris Buescher: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Chris_Buscher_Driver_Introductions_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
 - Christopher Bell: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Christopher_Bell_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
-- Cole Trickle (Tom Cruise in 1989): [Alan Light](https://commons.wikimedia.org/wiki/File:Tom_cruise_1989.jpg), CC BY 2.0
 - Denny Hamlin: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Denny_Hamlin_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
-- Dominic Toretto (Vin Diesel in 2005): [Silsin at English Wikipedia](https://commons.wikimedia.org/wiki/File:VinDieselMunich2005_(Cropped).jpg), CC BY-SA 3.0
 - Esteban Ocon: [Rrtb505050](https://commons.wikimedia.org/wiki/File:Esteban_Ocon_2024_Suzuka_(cropped).jpg), CC0
 - Fernando Alonso: [United Autosports](https://commons.wikimedia.org/wiki/File:Alonso-68_(24710447098).jpg), CC BY-SA 2.0
 - George Russell: [Raph_PH](https://commons.wikimedia.org/wiki/File:KingsLeonSilverstne040724_(28_of_112)_(53838006028)_(cropped).jpg), CC BY 2.0
-- Han Lue (Sung Kang in 2007): [sagindie from Hollywood, USA](https://commons.wikimedia.org/wiki/File:Sung_Kang_(Sundance_2007).jpg), CC BY 2.0
 - Joey Logano: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Joey_Logano_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
 - John Hunter Nemechek: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:John_Hunter_Nemechek_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
 - Kyle Larson: [Nascar9919](https://commons.wikimedia.org/wiki/File:Kyle_Larson,_2026_fall_Las_Vegas_portrait.jpg), CC BY 4.0
 - Lance Stroll: [Liauzh](https://commons.wikimedia.org/wiki/File:2025_Japan_GP_-_Aston_Martin_-_Lance_Stroll_-_Fanzone_Stage_(cropped).jpg), CC BY-SA 4.0
 - Lando Norris: [Original: Steffen Prößdorf; Derivative work: Mb2437](https://commons.wikimedia.org/wiki/File:2024-08-25_Motorsport,_Formel_1,_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3968_by_Stepro_(cropped2).jpg), CC BY-SA 4.0
 - Lewis Hamilton: [Picture by Lauren Hurley / No 10 Downing Street](https://commons.wikimedia.org/wiki/File:Prime_Minister_Keir_Starmer_meets_Sir_Lewis_Hamilton_(54566928382)_(cropped).jpg), OGL 3
-- Lightning McQueen: [Broadbandito](https://commons.wikimedia.org/wiki/File:Lightning_McQueen_at_Sonoma.jpg), CC BY 2.0
 - Martin Truex Jr.: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Martin_Truex_Jr._Driver_Introductions_Las_Vegas_Fall_2024.jpg), CC BY-SA 4.0
 - Max Verstappen: [Steffen Prößdorf](https://commons.wikimedia.org/wiki/File:2024-08-25_Motorsport,_Formel_1,_Gro%C3%9Fer_Preis_der_Niederlande_2024_STP_3973_by_Stepro_(medium_crop).jpg), CC BY-SA 4.0
 - Nico Hülkenberg: [Marc Alvarado](https://commons.wikimedia.org/wiki/File:2019_Formula_One_tests_Barcelona,_Hulkenberg_(40287128313).jpg), CC BY-SA 2.0
 - Oscar Piastri: [Liauzh](https://commons.wikimedia.org/wiki/File:2026_Chinese_GP_-_Oscar_Piastri_(cropped)_(cropped).jpg), CC BY 4.0
 - Pierre Gasly: [Morio](https://commons.wikimedia.org/wiki/File:Pierre_Gasly_2017_Malaysia.jpg), CC BY-SA 4.0
-- Ricky Bobby (Will Ferrell at the UK premiere of Talladega Nights, 2006): [Robert Broadie](https://commons.wikimedia.org/wiki/File:Will_ferrell_at_premiere_(cropped).JPG), CC BY-SA 3.0
 - Ross Chastain: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Ross_Chastain_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
 - Ryan Blaney: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Ryan_Blaney_Driver_Introductions_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
 - Sergio Pérez: [XaviYuahanda](https://commons.wikimedia.org/wiki/File:Sergio_P%C3%A9rez_2019_(cropped).jpg), CC BY-SA 4.0
-- Takumi Fujiwara: [crash71100](https://commons.wikimedia.org/wiki/File:Toyota_Corolla_Trueno_AE86_Initial_D_at_Montlh%C3%A9ry_front.jpg), CC0
 - Ty Gibbs: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Ty_Gibbs_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
 - Tyler Reddick: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:Tyler_Reddick_Driver_Introductions_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
 - William Byron: [TaurusEmerald](https://commons.wikimedia.org/wiki/File:William_Byron_Las_Vegas_Fall_2026.jpg), CC BY-SA 4.0
 - Yuki Tsunoda: [Yu Chu Chin](https://commons.wikimedia.org/wiki/File:Yuki_Tsunoda_at_the_Melbourne_Walk_during_the_2026_Australian_Grand_Prix_(028A8096).jpg), CC BY-SA 4.0
+
+The drivers from the films are the characters themselves: stills, posters and art from the films and the manga, which belong to their studios and publishers, used here in a non-commercial fan project:
+
+- Brian O'Conner (Paul Walker as Brian O'Conner): [Universal Pictures](https://fastandfurious.fandom.com/wiki/Brian_O'Conner), studio image, used in a fan project
+- Cole Trickle (Tom Cruise as Cole Trickle, on the Days of Thunder poster): [Paramount Pictures](https://en.wikipedia.org/wiki/File:Days_of_Thunder.png), studio image, used in a fan project
+- Dominic Toretto (Vin Diesel as Dominic Toretto): [Universal Pictures](https://fastandfurious.fandom.com/wiki/Dominic_Toretto), studio image, used in a fan project
+- Han Lue (Sung Kang as Han in Tokyo Drift): [Universal Pictures](https://fastandfurious.fandom.com/wiki/Han_Lue), studio image, used in a fan project
+- Lightning McQueen (Lightning McQueen in Cars): [Disney/Pixar](https://pixar.fandom.com/wiki/Lightning_McQueen), studio image, used in a fan project
+- Ricky Bobby (Will Ferrell as Ricky Bobby, on the Talladega Nights poster): [Columbia Pictures](https://en.wikipedia.org/wiki/File:Talladega_nights.jpg), studio image, used in a fan project
+- Takumi Fujiwara (Takumi Fujiwara, Initial D): [Shuichi Shigeno / Kodansha, Initial D](https://initiald.fandom.com/wiki/Takumi_Fujiwara), studio image, used in a fan project

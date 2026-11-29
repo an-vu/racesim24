@@ -397,8 +397,44 @@ def driver_card():
     return jsonify(card)
 
 
+# Pictures of your own for any driver (a still from the film, say), kept on this machine only:
+# data/portraits/<name>.jpg (or .png, .webp), with the name in lower case and dashes, like
+# cole-trickle.jpg. The data folder isn't in the repository, so they're never published.
+OWN_PORTRAITS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "portraits")
+OWN_KINDS = (".jpg", ".jpeg", ".png", ".webp")
+
+
+def portrait_slug(name):
+    """A driver's name as a file name: "Brian O'Conner" is brian-oconner."""
+    plain = name.lower().replace("é", "e").replace("ü", "u").replace("'", "")
+    return re.sub(r"[^a-z0-9]+", "-", plain).strip("-")
+
+
+def own_portrait(name):
+    """The file of a picture of your own for this driver, if there is one."""
+    folder = app.config.get("OWN_PORTRAITS", OWN_PORTRAITS)
+    for kind in OWN_KINDS:
+        path = os.path.join(folder, portrait_slug(name) + kind)
+        if os.path.isfile(path):
+            return path
+    return None
+
+
+@app.route('/portraits/<path:filename>')
+def own_portrait_file(filename):
+    """Serves a picture from data/portraits (only the kinds of image it allows)."""
+    if not filename.lower().endswith(OWN_KINDS) or "/" in filename:
+        return jsonify({"error": "Not found"}), 404
+    return send_from_directory(app.config.get("OWN_PORTRAITS", OWN_PORTRAITS), filename, max_age=0)
+
+
 def portrait_of(name):
     """A driver's portrait: its address, where to centre the round crop, and the photo's credit; None if there's none."""
+    own = own_portrait(name)
+    if own:
+        # yours wins: centred, no credit, and a new address whenever the file changes
+        return {"url": url_for('own_portrait_file', filename=os.path.basename(own), v=int(os.path.getmtime(own))),
+                "focus": "50% 30%", "own": True}
     portrait = PORTRAITS.get(name)
     if not portrait:
         return None

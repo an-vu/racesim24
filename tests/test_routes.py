@@ -765,3 +765,19 @@ def test_static_files_get_a_new_address_when_they_change(client):
     assert "css/style.css?v=" in page and "js/main.js?v=" in page
     card = client.get('/api/driver', query_string={"name": "Cole Trickle"}).get_json()
     assert "cole-trickle.jpg?v=" in card["portrait"]["url"]
+
+
+
+def test_a_picture_of_your_own_wins(client, own_portraits):
+    """A picture in data/portraits, named for the driver, takes the place of the free photo on this machine only."""
+    picture = own_portraits / "takumi-fujiwara.png"
+    picture.write_bytes(b"\x89PNG\r\n\x1a\n" + b"0" * 64)
+    card = client.get('/api/driver', query_string={"name": "Takumi Fujiwara"}).get_json()
+    assert card["portrait"]["own"] and card["portrait"]["url"].startswith("/portraits/takumi-fujiwara.png?v=")
+    assert "author" not in card["portrait"], "no credit for a picture of your own"
+    assert client.get('/portraits/takumi-fujiwara.png').status_code == 200
+    assert client.get('/portraits/../leaderboard.json').status_code == 404
+    assert client.get('/portraits/notes.txt').status_code == 404
+    listed = {driver["name"]: driver for driver in client.get('/api/drivers').get_json()["drivers"]}
+    assert listed["Takumi Fujiwara"]["portrait"]["own"] and not listed["Lightning McQueen"]["portrait"].get("own")
+    assert "o-conner" not in __import__("routes").portrait_slug("Brian O'Conner") and routes.portrait_slug("Brian O'Conner") == "brian-oconner"

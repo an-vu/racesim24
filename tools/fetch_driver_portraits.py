@@ -42,6 +42,10 @@ SHOWS = {"Dominic Toretto": "Vin Diesel in 2005", "Brian O'Conner": "Paul Walker
          "Ricky Bobby": "Will Ferrell at the UK premiere of Talladega Nights, 2006", "Cole Trickle": "Tom Cruise in 1989"}
 # Photographers a file's page names in its text rather than in its author field
 AUTHORS = {"Ricky Bobby": "Robert Broadie"}
+# The film drivers now use the characters themselves, from the films and the manga (studio
+# images, for this fan project): their files and credits are kept as they are, not fetched
+KEEP = {"Dominic Toretto", "Brian O'Conner", "Han Lue", "Lightning McQueen", "Takumi Fujiwara", "Ricky Bobby", "Cole Trickle"}
+
 # Where the face (or the car's front) is in each photo, for the round crop: x% y% (default 50% 25%)
 FOCUS = {"Lightning McQueen": "62% 58%", "Takumi Fujiwara": "42% 62%", "Ricky Bobby": "50% 10%", "Han Lue": "50% 30%"}
 # And how far to zoom in on the face, toward a point in the round frame, where the photo is a wide one
@@ -136,10 +140,15 @@ def slug(name):
 
 def main():
     with open(PROFILES, encoding="utf-8") as file:
-        drivers = sorted(json.load(file)) + sorted(FILM)
+        drivers = sorted(json.load(file)) + sorted(set(FILM) - KEEP)
+    try:
+        with open(CREDITS, encoding="utf-8") as file:
+            kept = {name: credit for name, credit in json.load(file).items() if name in KEEP}
+    except OSError:
+        kept = {}
     os.makedirs(OUT_DIR, exist_ok=True)
     download_dir = tempfile.mkdtemp(prefix="portraits-")     # downloads land here first, apart from everything else
-    credits, missing = {}, []
+    credits, missing = dict(kept), []
     for name in drivers:
         time.sleep(PAUSE)
         try:
