@@ -22,6 +22,26 @@ REAL_DRIVERS = {
     "NEM": "John Hunter Nemechek",
 }
 
+# In Formula 1 mode they are Formula 1 drivers: the top fourteen of the 2024 championship, with
+# their own numbers (f1_car_info.csv). Their ratings there are estimates from the order they
+# finished that season in, not measured figures like the Cup drivers'.
+F1_DRIVERS = {
+    "VER": "Max Verstappen",
+    "NOR": "Lando Norris",
+    "LEC": "Charles Leclerc",
+    "PIA": "Oscar Piastri",
+    "SAI": "Carlos Sainz",
+    "RUS": "George Russell",
+    "HAM": "Lewis Hamilton",
+    "PER": "Sergio Pérez",
+    "ALO": "Fernando Alonso",
+    "GAS": "Pierre Gasly",
+    "HUL": "Nico Hülkenberg",
+    "TSU": "Yuki Tsunoda",
+    "STR": "Lance Stroll",
+    "OCO": "Esteban Ocon",
+}
+
 # Not part of a surname
 SUFFIXES = {"jr", "jr.", "sr", "sr.", "ii", "iii"}
 

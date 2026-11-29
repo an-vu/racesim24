@@ -51,15 +51,29 @@ def test_blank_names_get_legend_names(client):
     assert any(generated == f"{first} {last}" for first in FIRST_NAMES for last in LAST_NAMES)
 
 def test_bots_are_the_real_drivers(client):
-    """The 14 AI cars race under their real drivers' names, each with that driver's car number."""
-    from backend.names import REAL_DRIVERS
+    """The 14 AI cars race under real drivers' names and numbers: Cup drivers in NASCAR, Formula 1 drivers in
+    Formula 1, and a mix of the two in Sandbox."""
+    from backend.names import F1_DRIVERS, REAL_DRIVERS
 
-    start(client)
-    names = [car.name for car in routes.race.cars]
-    bots = {car.number: car.name for car in routes.race.cars if car.ai_or_player == 3}
-    assert len(bots) == 14 and len(set(names)) == 16
-    assert set(bots.values()) == set(REAL_DRIVERS.values())
-    assert bots[11] == "Denny Hamlin" and bots[5] == "Kyle Larson" and bots[19] == "Martin Truex Jr."
+    def field(mode):
+        assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": mode}).status_code == 200
+        assert len({car.number for car in routes.race.cars}) == 16 == len({car.name for car in routes.race.cars})
+        return {car.number: car.name for car in routes.race.cars if car.ai_or_player == 3}
+
+    cup = field("nascar")
+    assert len(cup) == 14 and set(cup.values()) == set(REAL_DRIVERS.values())
+    assert cup[11] == "Denny Hamlin" and cup[5] == "Kyle Larson" and cup[19] == "Martin Truex Jr."
+    grand_prix = field("f1")
+    assert len(grand_prix) == 14 and set(grand_prix.values()) == set(F1_DRIVERS.values())
+    assert grand_prix[44] == "Lewis Hamilton" and grand_prix[1] == "Max Verstappen" and grand_prix[11] == "Sergio Pérez"
+
+    everyone = set(REAL_DRIVERS.values()) | set(F1_DRIVERS.values())
+    seen = set()
+    for _ in range(30):
+        mixed = field("sandbox")
+        assert len(mixed) == 14 and set(mixed.values()) <= everyone and not {2, 3} & set(mixed)
+        seen |= set(mixed.values())
+    assert seen == everyone, "over a few races every driver from both series turns up"
 
 def test_race_control_uses_surnames():
     """Race control writes a car by its number and the driver's surname, without a Jr. on the end."""
@@ -323,3 +337,26 @@ def test_modes_set_the_race_length(client):
     page = setup_modes(TRACKS)
     assert page["f1"]["at"]["monza"] == {"laps": 53, "length": "5.793 km"} and len(page["sandbox"]["at"]) == len(TRACKS)
     assert set(page["nascar"]["at"]) == set(MODES["nascar"]["tracks"])
+
+
+def test_drivers_have_real_profiles(client):
+    """Every real driver has a profile from their 2024 season, and the race passes each one's headline to the page."""
+    from backend.drivers import PROFILES, headline
+    from backend.names import F1_DRIVERS, REAL_DRIVERS
+
+    assert set(PROFILES) == set(REAL_DRIVERS.values()) | set(F1_DRIVERS.values())
+    for name, profile in PROFILES.items():
+        assert profile["season"] == 2024 and profile["team"] and profile["born"] and profile["starts"] >= 20, name
+        assert 1 <= profile["avg_finish"] <= 40 and profile["wins"] >= 0 and profile["rank"] >= 1, name
+    # a few things that are a matter of record
+    max_v, larson, logano = PROFILES["Max Verstappen"], PROFILES["Kyle Larson"], PROFILES["Joey Logano"]
+    assert (max_v["rank"], max_v["wins"], max_v["points"], max_v["number"], max_v["team"]) == (1, 9, 437.0, 1, "Red Bull")
+    assert (larson["wins"], larson["laps_led"], larson["team"], larson["hometown"]) == (6, 1700, "Hendrick Motorsports", "Elk Grove, California")
+    assert logano["rank"] == 1 and PROFILES["Lewis Hamilton"]["number"] == 44
+    assert "9 wins" in headline("Max Verstappen") and "1,700 laps led" in headline("Kyle Larson") and headline("Ann") is None
+
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1"}).status_code == 200
+    cars = client.get('/api/race').get_json()["cars"]
+    assert all((car["about"] is None) == (car["ai_or_player"] != 3) for car in cars)
+    # the numbers on the cars are the ones in the profiles
+    assert {car["number"] for car in cars if car["ai_or_player"] == 3} == {PROFILES[name]["number"] for name in F1_DRIVERS.values()}

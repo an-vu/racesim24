@@ -9,10 +9,13 @@ from backend.car_ai import AI
 from backend.race import Race, restart
 from backend.tracks import TRACKS, TRACK_BY_ID, TRACK_IDS, pick_race_day
 from backend.modes import MODES, race_laps, setup_modes
-from backend.names import FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, random_names
+from backend.drivers import headline
+from backend.names import F1_DRIVERS, FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, random_names
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 AI_CAR_INFO = os.path.join(BASE_DIR, "ai_car_info.csv")
+F1_CAR_INFO = os.path.join(BASE_DIR, "f1_car_info.csv")
+FIELD_SIZE = 14          # AI cars in a race
 VERSION_FILE = os.path.join(BASE_DIR, "VERSION")
 PLAYER_CAR_NUMBERS = (2, 3)
 
@@ -78,6 +81,42 @@ def favicon():
     """Created to get rid of the favicon load error"""
     return send_from_directory(f"{app.static_folder}/images", 'favicon.ico', mimetype='image/vnd.microsoft.icon')
 
+def read_field(path, names):
+    """
+    Reads a field of real drivers from a CSV: a short code, the car number, and the ratings.
+
+    Returns:
+        list of tuple: (name, number, fast lap time, passing, defending) for each driver.
+    """
+    with open(path, mode="r", encoding="utf-8-sig") as file:
+        reader = csv.reader(file)
+        next(reader)
+        return [(names.get(row[0], row[0]), int(row[1]), float(row[2]), float(row[3]), float(row[4])) for row in reader]
+
+
+def ai_field(mode):
+    """
+    The AI cars for a race: real drivers under their own names and numbers. NASCAR races the
+    Cup drivers and Formula 1 the Formula 1 drivers. Sandbox and Endurance mix the two: a
+    draw from both, skipping anyone whose number is already taken (by a player, or by a
+    driver from the other series).
+    """
+    cup = read_field(AI_CAR_INFO, REAL_DRIVERS)
+    grand_prix = read_field(F1_CAR_INFO, F1_DRIVERS)
+    if mode == "nascar":
+        return cup
+    if mode == "f1":
+        return grand_prix
+    everyone = cup + grand_prix
+    random.shuffle(everyone)
+    field, taken = [], set(PLAYER_CAR_NUMBERS)
+    for driver in everyone:
+        if driver[1] not in taken and len(field) < FIELD_SIZE:
+            field.append(driver)
+            taken.add(driver[1])
+    return field
+
+
 @app.route('/initialize_race', methods=['POST'])
 def initialize_race():
     """ Function to start a fresh race by adding AI cars and player cars """
@@ -115,24 +154,8 @@ def initialize_race():
     race.set_track(pick_race_day(track_id=track_id, lap_count=race.lap_count))
 
     cars = []
-    # Load AI cars from CSV: real drivers' car numbers and skill ratings. They race under
-    # their own names (the CSV has a short code for each; backend.names has the name).
-    with open(AI_CAR_INFO, mode="r", encoding="utf-8-sig") as file:
-        reader = csv.reader(file)
-        next(reader)
-        rows = list(reader)
-    for row in rows:
-        # Columns: name code, number, fast lap time, passing, defending
-        name = REAL_DRIVERS.get(row[0], row[0])
-        number = int(row[1])
-        random_adjustment = random.randint(1, 30) / 1000
-        fast_lap_time = float(row[2]) + random_adjustment
-        passing = float(row[3])
-        defending = float(row[4])
-
-        # Create AI car and add it to the list
-        ai_car = AI(name, number, fast_lap_time, passing, defending, race, 3)
-        cars.append(ai_car)
+    for name, number, lap_time, passing, defending in ai_field(mode):
+        cars.append(AI(name, number, lap_time + random.randint(1, 30) / 1000, passing, defending, race, 3))
 
     # Create Car instances based on input
     player_car_1 = Car(player1_name, PLAYER_CAR_NUMBERS[0], 30.5, 22.45, -10.65, race, 1)
@@ -161,6 +184,7 @@ def get_race_state():
         tire_laps, fuel_laps, stint_laps = car.laps_left()
         cars_data.append({
             "name": car.name,
+            "about": headline(car.name),
             "number": car.number,
             "to_leader": car.to_leader,
             "total_race_time": car.total_race_time,
@@ -201,7 +225,6 @@ def get_race_state():
         "battles": race.battles(),
         "pit_loss": race.pit_loss(),
         "feed": race.feed,
-        "feed_posts": race.feed_posts,
         "cars": cars_data,
         "player_cars_data": player_cars_data
     })

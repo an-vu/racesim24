@@ -423,7 +423,9 @@ def test_feed_follows_the_race():
     from backend.feed import BOOTH, BOOTH_LINES, DRIVER_REPLIES, FEED_CHANCE, POSTERS, POSTS, REPLIES
 
     fields = dict(leader="Larson", driver="Hunt", rival="Hamlin", track="Monza", place=3, togo=5, lap=40, laps=267, temp=81,
-                  wind=12, grip=68, surface="wet", gap="1.2", best="30.391", bestby="Gibbs", p1="Senna", p2="Hunt")
+                  wind=12, grip=68, surface="wet", gap="1.2", best="30.391", bestby="Gibbs", p1="Senna", p2="Hunt",
+                  team="Hendrick Motorsports", home="Elk Grove, California", wins=6, rank=6, series="the Cup Series",
+                  finish=12.9, led="1,700 laps led")
     assert set(BOOTH_LINES) | set(POSTS) <= set(FEED_CHANCE)
     for situation, lines in BOOTH_LINES.items():
         assert all(voice in BOOTH and "{" not in text.format(**fields) for voice, text in lines), situation
@@ -466,10 +468,8 @@ def test_feed_follows_the_race():
     # and the booth is more than two people
     assert len({item["who"] for item in feed if item["kind"] == "booth"}) >= 8
     assert all(item["likes"] > 0 and item["handle"] for item in feed if item["kind"] == "social")
-    # the count of posts about the race only ever grows, and is far more than the few that are shown
-    assert client.get('/api/race').get_json()["feed_posts"] == race.feed_posts > 10 * len(feed)
     client.post('/api/race/reset')
-    assert not race.feed and not race.feed_said and race.feed_posts == 0
+    assert not race.feed and not race.feed_said
 
 
 def test_readouts_have_their_figures():

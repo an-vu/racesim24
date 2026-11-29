@@ -1327,7 +1327,8 @@ const COLUMNS = {
                 parts.push(el('span', `row-badge badge-${kind}`, { pit: 'PIT', crash: 'CRASH', penalty: 'PEN' }[kind]));
             });
             cell.className = 'driver-cell';
-            cell.title = car.name;
+            // a real driver's name shows who they drive for and their season when pointed at
+            cell.title = car.about ? `${car.name} · ${car.about}` : car.name;
             cell.replaceChildren(...parts);
         }
     },
@@ -2300,7 +2301,7 @@ function initializeHomePage() {
         renderPlayerCards(data.cars);
         renderBattle(data.battles || []);
         renderReadouts(data);
-        renderBroadcast(data.feed || [], data.feed_posts);
+        renderBroadcast(data.feed || []);
         renderFeed(data.events || []);
         if (data.track) {
             renderTrack(data.track);
@@ -2333,16 +2334,13 @@ function initializeHomePage() {
     const short = count => count >= 1e6 ? `${(count / 1e6).toFixed(1)}M` : count >= 1e3 ? `${(count / 1e3).toFixed(count >= 1e5 ? 0 : 1)}K` : String(count);
     let feedCount = -1;
 
-    function renderBroadcast(feed, posts) {
-        if (!feedList || feedCard.hidden) {
-            return;
-        }
-        // how many posts the race has drawn so far; the feed shows a few of them
-        document.getElementById('feed-count').textContent = posts ? `${posts.toLocaleString('en-US')} posts` : '';
-        if (feed.length === feedCount) {
+    function renderBroadcast(feed) {
+        if (!feedList || feedCard.hidden || feed.length === feedCount) {
             return;
         }
         feedCount = feed.length;
+        // a live count of everything in the feed so far (it lists the newest of them)
+        document.getElementById('feed-count').textContent = feed.length ? `${feed.length.toLocaleString('en-US')} post${feed.length === 1 ? '' : 's'}` : '';
         if (!feed.length) {
             feedList.replaceChildren(el('li', 'feed-empty', 'Nothing yet.'));
             return;
@@ -2392,7 +2390,7 @@ function initializeHomePage() {
             leftStack.classList.toggle('shows-feed', feed);
             feedCount = -1;
             if (raceData) {
-                renderBroadcast(raceData.feed || [], raceData.feed_posts);
+                renderBroadcast(raceData.feed || []);
             }
         }
     }

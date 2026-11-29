@@ -6,6 +6,7 @@ from collections import Counter
 from backend.car import FORCED_PIT_PENALTY, PIT_STOP_TIME, SC_PIT_TIME
 from backend.car_ai import AI
 from backend.names import surname
+from backend.drivers import profile_of
 from backend.radio_team import ODD_CHANCE, ODD_EVENTS, ROLE_NAMES, TEAM_ROLES
 from backend.feed import (BOOTH, BOOTH_LINES, BOOTH_PER_LAP, FEED_CHANCE, POSTERS, POSTS, POSTS_PER_LAP, PRE_RACE,
                           DRIVER_REPLIES, DRIVER_REPLY_SHARE, REPLIES, REPLY_CHANCE)
@@ -46,8 +47,6 @@ TEAM_CLOSE_GAP = 0.3   # but not one that's already alongside (seconds)
 LONELY_GAP = 5.0       # seconds clear ahead and behind before the strategist says to save the tires
 FINAL_CALL = 5         # laps to go when the boss makes the last call
 RECENT_POSTERS = 6     # a post isn't by any of the last this-many posters, when someone else has something to say
-# The moments that set the internet off
-LOUD_MOMENTS = {"start", "finish", "crash", "lead_change", "safety_car", "blunder", "odd", "player_lead", "final"}
 # How many likes a post gets, from and to, by who posted it
 LIKES = {"star": (20_000, 900_000), "driver": (8_000, 300_000), "brand": (2_000, 90_000), "media": (400, 40_000),
          "fan": (9, 9_000)}
@@ -86,7 +85,6 @@ class Race:
         self.team_calls = set() # the team's once-a-stint calls already made: (call, car, stops so far)
         self.feed = [] # the commentary booth and the internet on the race (see backend.feed)
         self.feed_said = Counter() # how often each feed line has been used this race
-        self.feed_posts = 0 # how many posts the internet has made about the race (the feed shows a few of them)
         self.odd_seen = set() # the odd events (radio_team.ODD_EVENTS) that have happened this race
         self.winner_quote = None # what the winner said crossing the line, for the podium
         self.trace = [] # every car's gap to the leader after each lap, for the race trace chart
@@ -364,7 +362,6 @@ class Race:
                   "best": "--", "bestby": surname(order[0].name),
                   "p1": surname(players[0].name) if players else "the rookie",
                   "p2": surname(players[-1].name) if players else "the other rookie"}
-        self.feed_posts = rng.randint(1_200, 4_800)        # the build-up
         self.post("booth", "pre", 0, fields)
         for _ in range(rng.randint(*PRE_RACE) - 1):
             self.post("social", "pre", 0, fields)
@@ -552,10 +549,13 @@ class Race:
                 add("night")
         if 0 < to_go:
             add("fair")
-
-        # The internet never stops: a steady trickle every lap, and a flood when something happens
-        loud = sum(1 for key, _ in moments if key in LOUD_MOMENTS)
-        self.feed_posts += rng.randint(20, 90) + loud * rng.randint(300, 1_500)
+        season = profile_of(cars[order[0]].name)
+        if season and 0 < to_go:
+            # who the leader really is: their team, where they're from, and their 2024
+            formula_1 = season["series"] == "Formula 1"
+            add("profile", team=season["team"], home=season.get("hometown") or season["country"], wins=season["wins"],
+                rank=season["rank"], series="Formula 1" if formula_1 else "the Cup Series", finish=season["avg_finish"],
+                led=f"{season['podiums']} podiums" if formula_1 else f"{season['laps_led']:,} laps led")
 
         priority = list(FEED_CHANCE)
         moments.sort(key=lambda moment: priority.index(moment[0]))
@@ -1204,7 +1204,6 @@ def restart(race_instance):
     race_instance.team_calls = set()
     race_instance.feed = []
     race_instance.feed_said = Counter()
-    race_instance.feed_posts = 0
     race_instance.odd_seen = set()
     race_instance.trace = []
     race_instance.best_sectors = [None, None, None]
