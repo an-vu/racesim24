@@ -328,7 +328,8 @@ def test_every_track_and_condition_can_come_up():
     days = [pick_race_day(rng) for _ in range(3000)]
 
     assert {day["id"] for day in days} == {track["id"] for track in TRACKS}
-    starts = {day["start_time"] for day in days}
+    night_tracks = {track["id"] for track in TRACKS if track.get("night")}
+    starts = {day["start_time"] for day in days if day["id"] not in night_tracks}
     assert min(starts) >= 11 * 60 and max(starts) <= 21 * 60 and len(starts) >= 5
     assert {day["weather"]["condition"] for day in days} == set(EFFECTS)
     for day in days:
@@ -336,6 +337,21 @@ def test_every_track_and_condition_can_come_up():
         assert weather["low"] < weather["temperature"] <= weather["high"]
         assert weather["surface"] == EFFECTS[weather["condition"]].surface
         assert 0 <= weather["wind"] <= 80 and 0 <= weather["humidity"] <= 100
+
+def test_night_tracks_start_after_dark():
+    """A track that only races at night never starts in daylight, and its whole race is dark."""
+    import random
+    from backend.tracks import TRACKS, pick_race_day
+
+    rng = random.Random(24)
+    night_tracks = {track["id"] for track in TRACKS if track.get("night")}
+    assert {"shuto", "singapore", "lasvegas"} <= night_tracks
+
+    for track_id in night_tracks:
+        starts = {pick_race_day(rng, track_id)["start_time"] for _ in range(200)}
+        # the page shows full night from 21:00 to 05:00, and a race runs a bit over two hours
+        assert min(starts) >= 21 * 60 and max(starts) + 150 <= 29 * 60 and len(starts) >= 2
+
 
 def test_extreme_weather_fits_the_place():
     """Each track only gets the wild weather its climate allows, and the temperature matches it."""

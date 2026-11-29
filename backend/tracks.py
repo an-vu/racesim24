@@ -196,6 +196,7 @@ TRACKS = [
         "series": "Formula 1",
         "direction": "against",
         "name": "Marina Bay Street Circuit",
+        "night": True,
         "location": "Singapore",
         "outline": "M 335.2 87.7 L 329.6 130.2 L 328.7 135.6 L 327.5 138.1 L 325.4 140.0 L 316.0 148.4 L 314.4 149.7 L 313.0 150.0 L 311.3 149.8 L 307.7 148.6 L 291.1 143.2 L 265.9 133.4 L 262.8 131.7 L 261.1 129.9 L 259.9 127.6 L 259.5 123.7 L 260.3 120.1 L 260.9 118.0 L 260.5 116.8 L 257.0 115.5 L 253.2 114.5 L 234.4 108.2 L 181.2 90.9 L 174.8 88.4 L 170.6 85.9 L 166.5 82.3 L 151.9 60.4 L 145.6 51.2 L 144.5 49.7 L 142.6 48.9 L 140.1 48.7 L 137.9 49.4 L 136.4 50.2 L 130.1 59.9 L 126.2 67.3 L 115.2 89.9 L 92.9 135.5 L 92.1 136.4 L 91.2 137.1 L 89.6 137.7 L 87.9 137.6 L 86.1 137.0 L 85.3 136.5 L 83.8 133.1 L 82.4 129.3 L 81.8 125.4 L 80.5 123.1 L 73.9 114.3 L 70.8 109.3 L 68.9 106.1 L 67.9 103.5 L 67.8 97.6 L 68.7 95.1 L 69.7 93.2 L 71.4 91.3 L 71.2 89.7 L 69.3 88.4 L 65.8 86.0 L 63.0 83.0 L 59.7 79.1 L 57.3 75.5 L 56.8 72.8 L 57.2 69.4 L 57.8 66.5 L 62.5 61.9 L 81.5 42.3 L 106.0 17.0 L 110.4 12.4 L 113.9 10.6 L 115.2 10.0 L 119.2 10.3 L 122.0 13.2 L 125.4 17.3 L 137.9 40.1 L 139.3 41.4 L 140.6 41.4 L 142.4 39.4 L 152.9 27.9 L 166.2 14.8 L 168.5 12.8 L 170.3 12.6 L 172.9 14.7 L 174.3 16.1 L 215.4 57.4 L 222.6 62.6 L 227.8 65.1 L 295.4 87.5 L 298.2 87.7 L 302.1 87.0 L 305.5 85.8 L 308.2 82.9 L 309.6 79.9 L 311.1 72.2 L 311.8 61.4 L 310.3 43.3 L 309.6 39.3 L 309.3 36.1 L 309.7 32.4 L 310.9 27.8 L 314.6 17.9 L 317.5 14.3 L 320.5 12.6 L 322.6 12.9 L 324.3 13.9 L 325.7 16.8 L 326.4 18.5 L 327.0 20.2 L 328.5 22.3 L 332.3 25.6 L 335.6 27.6 L 340.3 28.4 L 342.4 30.0 L 343.2 32.0 L 343.2 34.8 L 339.0 57.9 L 335.2 87.7 Z",
         "start": [335.2, 87.7],
@@ -210,6 +211,7 @@ TRACKS = [
         "series": "Formula 1",
         "direction": "with",
         "name": "Las Vegas Strip Circuit",
+        "night": True,
         "location": "Las Vegas, Nevada",
         "outline": "M 234.9 134.3 L 238.9 129.9 L 239.7 128.9 L 240.3 127.9 L 240.5 126.7 L 240.0 125.6 L 239.2 125.0 L 237.7 124.4 L 236.3 124.2 L 234.9 124.2 L 233.6 124.6 L 230.8 126.3 L 228.2 128.9 L 227.2 129.5 L 225.1 130.0 L 223.9 130.0 L 221.8 129.3 L 220.6 128.6 L 219.5 127.7 L 217.7 125.2 L 217.0 123.2 L 216.5 61.7 L 216.8 60.8 L 217.6 60.3 L 230.2 60.5 L 234.0 60.5 L 236.0 60.1 L 236.8 59.4 L 239.1 57.2 L 240.1 55.8 L 240.9 54.2 L 241.4 52.9 L 241.7 51.1 L 242.0 49.1 L 241.9 47.8 L 241.2 47.4 L 239.4 47.2 L 238.7 46.8 L 238.2 45.9 L 238.0 44.6 L 238.1 43.6 L 239.9 40.6 L 240.2 39.7 L 240.9 38.3 L 240.6 36.8 L 239.2 35.9 L 236.5 35.6 L 216.4 35.1 L 209.0 34.0 L 206.5 32.8 L 203.8 30.0 L 201.5 25.4 L 197.9 17.0 L 195.7 14.6 L 193.3 13.0 L 190.9 12.1 L 187.1 10.9 L 182.8 10.0 L 182.2 10.1 L 181.7 10.6 L 181.2 12.0 L 180.8 13.0 L 176.4 21.7 L 173.6 26.9 L 172.2 29.5 L 170.7 32.0 L 168.1 36.4 L 165.5 42.4 L 164.1 46.9 L 162.6 52.1 L 161.6 55.8 L 160.8 59.5 L 160.2 63.2 L 159.6 68.7 L 159.4 71.9 L 159.2 75.7 L 159.3 86.0 L 159.4 91.9 L 159.4 96.3 L 158.5 119.7 L 158.3 131.7 L 158.3 137.6 L 158.0 144.8 L 158.4 145.4 L 159.0 145.6 L 160.3 145.6 L 161.3 146.0 L 163.5 148.2 L 165.4 149.3 L 168.0 149.8 L 179.1 150.0 L 193.6 149.8 L 205.6 149.9 L 211.5 149.8 L 216.3 149.1 L 221.3 148.2 L 222.6 147.6 L 223.6 146.9 L 224.5 146.1 L 234.9 134.3 Z",
         "start": [234.9, 134.3],
@@ -253,6 +255,7 @@ TRACKS = [
         "series": "Street",
         "direction": "with",
         "name": "Shuto Night Run",
+        "night": True,
         "location": "Tokyo, Japan",
         "outline": "M 40 52 L 250 52 C 290 52 300 40 318 28 C 336 16 362 22 366 44 C 370 66 350 78 338 92 L 318 116 C 306 132 290 140 266 140 L 132 140 C 112 140 104 128 112 114 C 120 100 136 100 150 100 L 232 100 C 252 100 258 86 248 78 C 238 70 220 74 200 74 L 64 74 C 44 74 34 62 40 52 Z",
         "start": [150, 52],
@@ -315,6 +318,13 @@ START_TIMES = [
     (20 * 60 + 30, 1),
 ]
 
+# Tracks that only race at night ("night": True) start once the sun is fully down
+NIGHT_START_TIMES = [
+    (21 * 60, 1),
+    (22 * 60, 2),
+    (23 * 60, 2),
+]
+
 # A small copy of each photo for the track picker's tiles
 for _track in TRACKS:
     _track["thumb"] = _track["photo"].replace("images/tracks/", "images/tracks/thumbs/")
@@ -332,10 +342,11 @@ def pick_race_day(rng=random, track_id=None, lap_count=267):
 
     Returns:
         dict: The track's id, name, location, outline and start point, the local start
-              time ("start_time", minutes after midnight), plus a "weather" dict with the
-              condition, temperature, day's high and low (Fahrenheit), the track surface,
-              and what the weather does to the racing (see backend.weather.describe), and the
-              "forecast": how the weather will change during the race (backend.weather.forecast).
+              time ("start_time", minutes after midnight; after dark at a night track),
+              plus a "weather" dict with the condition, temperature, day's high and low
+              (Fahrenheit), the track surface, and what the weather does to the racing (see
+              backend.weather.describe), and the "forecast": how the weather will change
+              during the race (backend.weather.forecast).
     """
     if track_id is None:
         track = rng.choice(TRACKS)
@@ -344,6 +355,7 @@ def pick_race_day(rng=random, track_id=None, lap_count=267):
     choices = weather.odds(track)
     condition = rng.choices([name for name, _ in choices], weights=[weight for _, weight in choices])[0]
     temperature, high, low = weather.temperatures(condition, *track["temperature"], rng)
+    start_times = NIGHT_START_TIMES if track.get("night") else START_TIMES
 
     return {
         "id": track["id"],
@@ -356,7 +368,7 @@ def pick_race_day(rng=random, track_id=None, lap_count=267):
         "outline": track["outline"],
         "photo": track["photo"],
         "start": track["start"],
-        "start_time": rng.choices([time for time, _ in START_TIMES], weights=[weight for _, weight in START_TIMES])[0],
+        "start_time": rng.choices([time for time, _ in start_times], weights=[weight for _, weight in start_times])[0],
         "weather": {
             "condition": condition,
             "temperature": temperature,

@@ -45,6 +45,7 @@
     --radius-inner: 14px;            /* platters inside a window */
     --pill: 999px;
     --gap: 16px;
+    --btn-gap: 12px;                          /* between neighbouring buttons */
 
     /* Hover growth: big things grow less than small things, so they all feel the same */
     --grow-window: scale(1.015);
@@ -207,8 +208,8 @@ p {
 .ornament {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 8px;
+    gap: var(--btn-gap);
+    padding: 10px;
     border-radius: var(--pill);
 }
 
@@ -307,16 +308,20 @@ p {
     display: none;
 }
 
+/* A stack of buttons, all as wide as the window allows */
 .btn-column {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 8px;
+    align-items: stretch;
+    gap: var(--btn-gap);
+    width: 100%;
+    max-width: 260px;
+    margin-inline: auto;
 }
 
 /* Extra space between groups of buttons */
 .menu-gap {
-    height: 10px;
+    height: 6px;
 }
 
 /* Round glass button holding just an icon */
@@ -959,7 +964,7 @@ p {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: var(--btn-gap);
     margin-top: 4px;
 }
 
@@ -1068,8 +1073,15 @@ p {
 /* Lap controls: an ornament overlapping the standings window's bottom edge */
 .lap-controls {
     align-self: center;
-    margin-top: -44px;
+    margin-top: -48px;
     z-index: 2;
+}
+
+/* The arrows hold only a symbol, so they are circles as tall as the other buttons */
+.lap-controls .btn-ghost {
+    width: 35px;
+    height: 35px;
+    padding: 0;
 }
 
 .standings-card {
@@ -2415,10 +2427,10 @@ p {
 .pause-toast {
     position: absolute;
     left: 50%;
-    bottom: 64px;
+    bottom: 68px;
     z-index: 3;
     width: min(640px, calc(100% - 40px));
-    padding: 8px 8px 8px 14px;
+    padding: 10px 10px 10px 16px;
     background: rgba(40, 8, 12, 0.72);
     transform: translateX(-50%);
     animation: toast-in 0.3s var(--ease);
@@ -2979,7 +2991,8 @@ p {
     }
 }
 
-@media (max-height: 860px) {
+/* Up to 883px: the roomier layout needs that much height before it fits without scrolling */
+@media (max-height: 883px) {
     body {
         padding-block: 20px;
     }
