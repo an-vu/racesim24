@@ -369,26 +369,19 @@ p {
     gap: 24px;
 }
 
-/* The app's name as a large title. Clicking it shows the build after it, in a lighter weight. */
+/* The app's name as a large title. Pointing at it shows the build after it, in a lighter weight. */
 .brand {
     font: 700 40px/1.1 var(--font-display);
     letter-spacing: -0.025em;
     text-shadow: 0 2px 16px rgba(0, 0, 0, 0.18);
 }
 
-.brand-button {
-    padding: 0;
-    border: 0;
+.brand-name {
     border-radius: 8px;
-    background: none;
-    color: inherit;
-    font: inherit;
-    letter-spacing: inherit;
-    text-shadow: inherit;
-    cursor: pointer;
+    cursor: default;
 }
 
-.brand-button:focus-visible {
+.brand-name:focus-visible {
     outline: 2px solid #fff;
     outline-offset: 4px;
 }
@@ -401,20 +394,29 @@ p {
     letter-spacing: -0.01em;
 }
 
-/* Out of sight until the title is clicked, then it slides out from behind the name */
+/* Out of sight until the pointer is on the name (or the keyboard is). Then it eases out from
+   behind the name, coming into focus as it goes, and eases back when the pointer leaves. It
+   waits a moment before going, and stays while the pointer is on the build itself, so it can
+   be read and selected. */
 .brand .brand-build {
     display: inline-block;
     visibility: hidden;
     opacity: 0;
-    transform: translateX(-8px);
-    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s 0.25s;
+    transform: translateX(-10px);
+    filter: blur(6px);
+    --soft: cubic-bezier(0.4, 0, 0.2, 1);       /* gentle at both ends */
+    transition: opacity 0.55s var(--soft) 0.15s, transform 0.6s var(--soft) 0.15s, filter 0.55s var(--soft) 0.15s,
+                visibility 0s 0.75s;
 }
 
-.brand.shows-build .brand-build {
+.brand-name:hover + .brand-build,
+.brand-name:focus-visible + .brand-build,
+.brand .brand-build:hover {
     visibility: visible;
     opacity: 1;
     transform: none;
-    transition-delay: 0s;
+    filter: none;
+    transition: opacity 0.45s var(--soft), transform 0.55s var(--ease), filter 0.45s var(--soft), visibility 0s;
 }
 
 /* ==========================================================================
