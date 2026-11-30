@@ -233,7 +233,7 @@
                 <button type="button" id="dock-autopit" class="btn btn-ghost dock-toggle" role="switch" aria-checked="false" aria-label="Auto-pit" title="Auto-pit: both cars stop by themselves on the planned lap, or when they run low"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/wrench.and.screwdriver.svg') }}')" aria-hidden="true"></span>Auto Pit</button>
             </div>
             <div class="dock-group dock-primary">
-                <button id="lap-button" class="btn btn-primary">Next Lap</button>
+                <button id="lap-button" class="btn btn-ghost dock-next" title="Run the next lap"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/forward.frame.fill.svg') }}')" aria-hidden="true"></span>Next Lap</button>
                 <!-- after the flag, looking back from the finished screen: the way back to it, and on to the next race -->
                 <button id="results-button" class="btn btn-primary" hidden>Results</button>
                 <button type="button" id="dock-new-race" class="btn" hidden><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/flag.checkered.svg') }}')" aria-hidden="true"></span>New Race</button>
@@ -298,7 +298,7 @@
                         <button class="mini-option" data-compound="H" aria-pressed="false" title="Hard: slowest, lasts longest"><span class="compound-dot" data-compound="H"></span>Hard</button>
                     </div>
                 </fieldset>
-                <button id="player-car-{{ slot }}-pit" class="btn btn-block pit-button"><span>Pit</span><span id="player-car-{{ slot }}-pit-cost" class="pit-cost"></span></button>
+                <button id="player-car-{{ slot }}-pit" class="btn btn-block pit-button"><span>Pit</span><span id="player-car-{{ slot }}-pit-cost" class="pit-cost"></span><span id="player-car-{{ slot }}-pit-auto" class="pit-auto"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/wrench.and.screwdriver.svg') }}')" aria-label="Auto Pit"></span><span></span></span></button>
             </section>
             {% endfor %}
         </div>

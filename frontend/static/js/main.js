@@ -4075,6 +4075,7 @@ function initializeHomePage() {
             strategy: document.getElementById(`player-car-${slot}-strategy`),
             pitButton: document.getElementById(`player-car-${slot}-pit`),
             pitCost: document.getElementById(`player-car-${slot}-pit-cost`),
+            pitAuto: document.getElementById(`player-car-${slot}-pit-auto`),
             autoStrategySwitch: document.getElementById(`player-car-${slot}-autostrategy`),
             autoPitSwitch: document.getElementById(`player-car-${slot}-autopit`),
             slot,
@@ -4899,6 +4900,7 @@ function initializeHomePage() {
     // the view keeps moving; after each lap the gaps glide to their new size.
 
     const MAP_SAMPLES = 480;          // points measured along the outline
+    const MAP_LAP_SECONDS = 16;       // how long the field takes to cruise one lap on the map on auto play
     const MAP_VIEWS = {               // tilt in degrees; sizes in pixels where the camera looks
         track:  { tilt: 40, road: 3, glow: 14, dash: 2, car: 3.4, player: 6.5, line: 18, lineDepth: 3 },
         follow: { tilt: 56, road: 8, glow: 30, dash: 3, car: 5, player: 8.5, line: 28, lineDepth: 7 }
@@ -4927,8 +4929,8 @@ function initializeHomePage() {
         travel: 1,              // +1: cars run against the outline's drawing order, -1: with it
         cars: new Map(),        // car number -> { behind, target, slot, leader }
         phase: 0,               // laps the field has driven: the leader is at the line on a whole number
-        trip: null,             // the lap being driven now: { from, to, start, ms }, the field going once round per lap run
-        lapAt: 0,               // when the last lap came in, to drive the next one in about the same time
+        trip: null,             // a Next Lap being driven: { from, to, start, ms }, the leader brought round to the line
+        cruise: false,          // on auto play the field cruises on at its own pace instead
         go: 0,                  // 0 stopped to 1 driving, easing with raceMotion
         grid: 1,                // how far the field is lined up two by two on the grid, 0 to 1
         onGrid: true,           // whether it should be: no lap run yet
@@ -5349,13 +5351,14 @@ function initializeHomePage() {
             : map.flag === 'sc' ? 0.5
             : document.body.classList.contains('racing') ? 1.6 : 1;
         map.go += ((raceMotion.driving(time * 1000) ? 1 : 0) - map.go) * (1 - Math.exp(-dt / 0.5));
-        // in step with the laps: each lap run drives the field once round, the leader reaching the
-        // line as the lap counter turns over (run one by one, it eases in and out; on auto play it flows)
+        // Next Lap drives the leader round to the line, easing in and out, as the lap counter turns
+        // over; on auto play the field cruises on at its own pace and glides to a stop on pause
         if (map.trip && pace) {
             const t = Math.min(1, (time * 1000 - map.trip.start) / map.trip.ms);
-            const eased = map.trip.flow ? t : 0.5 - Math.cos(Math.PI * t) / 2;
-            map.phase = map.trip.from + (map.trip.to - map.trip.from) * eased;
+            map.phase = map.trip.from + (map.trip.to - map.trip.from) * (0.5 - Math.cos(Math.PI * t) / 2);
             if (t >= 1) map.trip = null;
+        } else if (map.cruise) {
+            map.phase += dt * pace * map.go / MAP_LAP_SECONDS;
         }
         map.grid += ((map.onGrid ? 1 : 0) - map.grid) * (1 - Math.exp(-dt / 0.9));
         const glide = 1 - Math.exp(-dt / 0.45);
@@ -5624,22 +5627,23 @@ function initializeHomePage() {
             raceMotion.halt();
             map.phase = -0.006;          // pole just behind the line
             map.trip = null;
+            map.cruise = false;
             backdrop.toGrid();
         } else if (map.lap !== null && data.lap > map.lap) {
             raceMotion.drive(DRIVE_AFTER_LAP_MS);
-            // the field drives round to the line once for each lap just run; a jump of several laps
-            // (ten at once, or to the last lap) shows only the last of them
-            const now = performance.now();
-            const flow = document.body.classList.contains('racing');
-            const since = map.lapAt ? now - map.lapAt : Infinity;
-            map.lapAt = now;
-            const to = data.lap - 1;
-            const from = to - map.phase > 1.5 ? to - 1 : map.phase;
-            map.trip = { from, to, start: now, flow,
-                ms: flow ? Math.max(300, Math.min(1400, since * 0.95)) : 1200 };
+            map.cruise = document.body.classList.contains('racing');
+            if (map.cruise) {
+                map.trip = null;
+            } else {
+                // Next Lap: on round to the line (at least a quarter of a lap, wherever auto play left it)
+                const from = map.phase;
+                const to = Math.ceil(from + 0.25);
+                map.trip = { from, to, start: performance.now(), ms: Math.max(500, 1200 * (to - from)) };
+            }
         } else if (map.lap === null || data.lap !== map.lap) {
             map.phase = data.lap - 1;    // opened mid-race, or looking back through the laps: the field at the line
             map.trip = null;
+            map.cruise = false;
         }
         map.lap = data.lap;
 
@@ -5723,6 +5727,8 @@ function initializeHomePage() {
             showDockSwitches();
             // NASCAR: a car out of the race has nothing left to do
             if (card.section) card.section.classList.toggle('is-out', Boolean(car.out));
+            // Auto Pit on: the Pit button shows, in green, the lap the car will stop on by itself
+            if (card.section) card.section.classList.toggle('is-auto-pit', autoPitOn(card) && !car.out);
             card.pitButton.disabled = Boolean(car.out);
             if (car.out) {
                 card.pitButton.firstElementChild.textContent = `Out · lap ${car.out_lap}`;
@@ -5777,15 +5783,15 @@ function initializeHomePage() {
                 + ` · ${plan.stops} stop${plan.stops > 1 ? 's' : ''} to go`;
         }
 
-        // The button says Pit; beside it, what a stop right now would cost, or with Auto-pit on,
-        // the lap the car plans to stop on
+        // The button says Pit and what a stop right now would cost; with Auto Pit on, after that,
+        // in green with the dock's Auto Pit symbol, the lap the car will stop on by itself
         const lost = plan.place_if_stop - plan.place;
+        const due = !plan.stops ? 'No stop' : plan.ideal <= run ? 'This lap' : `Lap ${plan.ideal}`;
         card.pitButton.firstElementChild.textContent = 'Pit';
-        if (card.pitCost) {
-            card.pitCost.textContent = autoPitOn(card) && plan.stops ? (plan.ideal <= run ? 'Stops this lap' : `Stops on lap ${plan.ideal}`)
-                : lost > 0 ? `−${lost} place${lost > 1 ? 's' : ''}` : 'No places lost';
-        }
-        card.pitButton.title = `Stopping now: P${plan.place} → about P${plan.place_if_stop}`;
+        if (card.pitCost) card.pitCost.textContent = lost > 0 ? `−${lost} place${lost > 1 ? 's' : ''}` : 'No places lost';
+        if (card.pitAuto) card.pitAuto.lastElementChild.textContent = due;
+        card.pitButton.title = `Stopping now: P${plan.place} → about P${plan.place_if_stop}`
+            + (autoPitOn(card) ? ` · Auto Pit: ${plan.stops ? `stops ${plan.ideal <= run ? 'this lap' : `on lap ${plan.ideal}`}, or sooner if it runs low` : 'no stop needed'}` : '');
     }
 
     // ---- Tire diagram ----

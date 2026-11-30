@@ -2143,19 +2143,23 @@ img.flag {
 /* While Auto-strategy drives, the level the planner picked each lap is lit purple, the planner's
    color (its moves in the radio are purple too), and the legend says Auto; picking a level by
    hand turns it off for that car */
+/* the Auto tag, its word centred in it: purple beside Strategy while the planner drives */
 .auto-tag {
     display: none;
+    align-items: center;
+    justify-content: center;
+    height: 18px;
     margin-left: 6px;
-    padding: 1px 6px;
+    padding: 0 7px;
     border-radius: 5px;
     background: var(--timing-purple);
     color: #fff;
-    font: 600 var(--size-caption) var(--font);
-    vertical-align: 1px;
+    font: 600 var(--size-caption)/1 var(--font);
+    vertical-align: middle;
 }
 
 .strategy.is-auto .auto-tag {
-    display: inline-block;
+    display: inline-flex;
 }
 
 .strategy.is-auto .segmented input:checked + span {
@@ -2228,7 +2232,7 @@ img.flag {
 /* The Pit button: "Pit", and beside it what a stop costs now, or the lap Auto-pit stops on */
 .pit-button {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: center;
     gap: 8px;
     width: 100%;
@@ -2258,12 +2262,51 @@ img.flag {
     color: var(--text);
 }
 
+/* Next Lap, as plain as the rest: its symbol (a frame forward) and its words in white */
+.lap-controls .dock-next {
+    width: auto;
+    height: 35px;
+    gap: 6px;
+    padding: 0 12px;
+    background: transparent;
+    color: var(--text);
+    box-shadow: none;
+    white-space: nowrap;
+}
+
+.lap-controls .dock-next .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.lap-controls .dock-next:hover {
+    background: var(--fill);
+}
+
 .lap-controls #dock-autostrategy[aria-checked="true"] { color: var(--timing-purple); }
 .lap-controls #dock-autopit[aria-checked="true"]      { color: var(--timing-green); }
 
 .pit-cost {
     color: var(--text-2);
     font: 400 var(--size-caption) var(--font);
+}
+
+/* Auto Pit on: after the cost, the dock's Auto Pit symbol and the lap it stops on, in its green */
+.pit-auto {
+    display: none;
+    align-items: center;
+    gap: 2px;
+    color: var(--timing-green);
+    font: 500 var(--size-caption) var(--font);
+}
+
+.pit-auto .icon {
+    width: 15px;
+    height: 15px;
+}
+
+.player-card.is-auto-pit .pit-auto {
+    display: inline-flex;
 }
 
 /* An SF Symbol: drawn in the text's colour, at the text's size */
