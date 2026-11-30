@@ -3,6 +3,22 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        {# a phone shows the pit wall as a Mac does, zoomed out to fit (pinch to zoom in); turned on
+           its side it's laid out wider, so the page is still tall enough for every card #}
+        <script>
+            (() => {
+                const short = Math.min(screen.width, screen.height);
+                const long = Math.max(screen.width, screen.height);
+                if (short >= 600) return;
+                const viewport = document.querySelector('meta[name="viewport"]');
+                const fit = () => {
+                    const sideways = matchMedia('(orientation: landscape)').matches;
+                    viewport.content = `width=${sideways ? Math.max(1512, Math.round(1000 * long / short)) : 1512}`;
+                };
+                fit();
+                addEventListener('orientationchange', () => setTimeout(fit, 100));
+            })();
+        </script>
         <title>{% block title %}RS24{% endblock %}</title>
         <link rel="stylesheet" href="{{ asset('css/style.css') }}">
         {# the windows' glass from Settings, set before the first paint so a page never flashes the other one #}

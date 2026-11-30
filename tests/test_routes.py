@@ -1163,6 +1163,30 @@ def test_a_finished_race_has_its_highlights(client):
     assert all(any(name in story["title"] or name in story["text"] for story in stories) for name in ("Ann", "Bo"))
 
 
+def test_each_car_has_its_stints_for_the_tire_chart(client):
+    """The Stats tab's tire chart: each car's stints run back to back from lap 1 to the last lap it finished
+    (the flag, or the lap before it went out), one more than its stops, each on a compound in Formula 1; a
+    player's stop starts a new stint on the next lap."""
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1"}).status_code == 200
+    client.post('/api/race/lap', json={"laps": 10})
+    running = [car for car in client.get("/api/race").get_json()["cars"] if car["ai_or_player"] in (1, 2) and not car["out"]]
+    number = running[0]["number"] if running else None
+    if number is not None:
+        assert client.post('/api/race/pit', json={"number": number, "compound": "H"}).status_code == 200
+    client.post('/api/race/lap', json={"laps": 1000})
+    state = client.get('/api/race').get_json()
+    for car in state["cars"]:
+        stints = car["stints"]
+        # (a car that stopped and went out before a lap on the new tires has nothing of that stint to show)
+        assert stints[0]["from"] == 1 and len(stints) in ((car["stops"] + 1, car["stops"]) if car["out"] else (car["stops"] + 1,)), car["name"]
+        assert all(later["from"] == earlier["to"] + 1 for earlier, later in zip(stints, stints[1:])), car["name"]
+        assert stints[-1]["to"] == (car["out_lap"] - 1 if car["out"] else state["lap_count"]), car["name"]
+        assert all(stint["compound"] in ("S", "M", "H") for stint in stints)
+    if number is not None:
+        mine = next(car for car in state["cars"] if car["number"] == number)
+        assert mine["stints"][0]["to"] == 10 and mine["stints"][1]["from"] == 11 and mine["stints"][1]["compound"] == "H"
+
+
 def test_the_players_are_ranked_on_the_board_by_their_own_record():
     """The two players sit on the all-time board where their own points a race (over every race they've finished)
     would place them, by the board's rules: not by one race's points, and below everyone with three races or more

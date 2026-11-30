@@ -158,6 +158,7 @@ class Race:
         self.odd_seen = set() # the odd events (radio_team.ODD_EVENTS) that have happened this race
         self.winner_quote = None # what the winner said crossing the line, for the podium
         self.trace = [] # every car's gap to the leader after each lap, for the race trace chart
+        self.stints = {} # each car's stints, by car number: [first lap, last lap, compound], for the tire chart
         self.snapshots = {} # the race as it stood at each lap, for going back through them (kept by routes)
         self.best_sectors = [None, None, None] # the race's best time in each sector: time and car
         self.safety_car = 0 # laps the safety car is still out for
@@ -514,6 +515,13 @@ class Race:
                            "gaps": {car.number: round(car.total_race_time - leader, 2) for car in self.cars}})
         if lap > 0 and self.cars:
             self.laps_led[min(self.cars, key=lambda car: car.total_race_time).number] += 1
+        # each car's stints: a stop (made between laps) starts a new one on the lap after it
+        for car in self.cars if lap > 0 else []:
+            stints = self.stints.setdefault(car.number, [])
+            if not stints or car.pit_stops != stints[-1][3]:
+                stints.append([lap, lap, car.compound, car.pit_stops])
+            else:
+                stints[-1][1] = lap
 
     def real(self, seconds):
         """Engine seconds as real ones at this track: what goes on screen and into anything said."""
@@ -1809,6 +1817,7 @@ def restart(race_instance):
     race_instance.recorded = False
     race_instance.odd_seen = set()
     race_instance.trace = []
+    race_instance.stints = {}
     race_instance.best_sectors = [None, None, None]
     race_instance.safety_car = 0
     race_instance.lap_count = 267

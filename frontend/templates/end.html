@@ -62,17 +62,18 @@
                     <div id="end-story" class="end-view is-over" data-back="Feed" hidden>
                         <ol id="aftermath" class="feed-list"></ol>
                     </div>
-                    <!-- The six numbers stay put; the awards and the table scroll under them -->
-                    <div id="end-numbers" class="end-view is-over is-split" data-back="Stats" hidden>
-                        <dl id="end-stats" class="end-stats"></dl>
-                        <div class="stats-scroll">
+                    <!-- Stats: the race in charts, laid out as Apple lays out widgets (small and wide cards,
+                         drawn in main.js from the race and its trace), then the awards, then the table -->
+                    <div id="end-numbers" class="end-view is-over" data-back="Stats" hidden>
+                        <div id="stat-bento" class="stat-bento"></div>
+                        <h3 id="awards-head" class="bento-section">Awards</h3>
                         <ul id="end-awards" class="end-awards" aria-label="Awards"></ul>
+                        <h3 class="bento-section">Every driver</h3>
                         <!-- the same table as the results, the race in figures: places made up from the grid by each place -->
                         <table class="standings-table stats-table">
                             <thead><tr><th>Pos</th><th>Car</th><th>Driver</th><th class="num" title="Where they started">Grid</th><th class="num" title="Laps led">Led</th><th class="num" title="Pit stops">Stops</th><th class="num" title="Best lap: purple for the race's fastest">Best</th></tr></thead>
                             <tbody id="stats-body"></tbody>
                         </table>
-                        </div>
                     </div>
                     <div id="end-board" class="end-view is-over" data-back="Leaderboard" hidden>
                         <!-- the drivers, as the home screen's board has them: a podium, then a row each, the
