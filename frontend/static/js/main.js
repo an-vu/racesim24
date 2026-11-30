@@ -33,6 +33,16 @@ const SNOWFLAKE = '<path d="M12 2.8v18.4M4 7.4l16 9.2M4 16.6l16-9.2M12 2.8l-2 2M
 //   grey:   washes the sky and photo out (negative: more vivid)    dark:  darkens the day
 //   clouds: how much of the sky is cloud, 0 to 1                    fx:    what falls or blows (createWeatherFX)
 //   haze:   fog or dust over everything, 0 to 1, in hazeColor       tint:  a color laid over the photo
+// Each condition's SF Symbol, by day and at night
+const WEATHER_SYMBOLS = {
+    'Sunny': ['sun.max', 'moon.stars'], 'Partly Cloudy': ['cloud.sun', 'cloud.moon'], 'Cloudy': ['cloud', 'cloud'],
+    'Rain': ['cloud.rain', 'cloud.rain'], 'Downpour': ['cloud.heavyrain', 'cloud.heavyrain'],
+    'Thunderstorm': ['cloud.bolt.rain', 'cloud.bolt.rain'], 'Typhoon': ['hurricane', 'hurricane'], 'Hail': ['cloud.hail', 'cloud.hail'],
+    'Fog': ['cloud.fog', 'cloud.fog'], 'Snow': ['cloud.snow', 'cloud.snow'], 'Blizzard': ['wind.snow', 'wind.snow'],
+    'Sandstorm': ['sun.dust', 'sun.dust'], 'Heatwave': ['sun.max', 'moon.stars']
+};
+const weatherSymbol = (condition, night = false) => (WEATHER_SYMBOLS[condition] || WEATHER_SYMBOLS.Sunny)[night ? 1 : 0];
+
 const WEATHER = {
     'Sunny':         { icon: SUN },
     'Partly Cloudy': { icon: '<g transform="translate(-3 -4) scale(.85)">' + SUN + '</g>' + CLOUD, grey: 0.12, clouds: 0.35 },
@@ -1305,30 +1315,16 @@ function closeDriverCard() {
 }
 
 // Small symbols for the activity, drawn like SF Symbols
-const ACTIVITY_ICONS = {
-    win: '<path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4.5a2.5 2.5 0 0 0 2.7 3.6M17 6h2.5a2.5 2.5 0 0 1-2.7 3.6M12 13v4M8.5 20h7M10 17h4"/>',
-    title: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
-    debut: '<path d="M6 21V4M6 4.5h11l-2.5 4 2.5 4H6"/>',
-    team: '<path d="M4 12h14M13 6l6 6-6 6"/>',
-    podium: '<path d="M4 20v-6h5v6M9 20V9h6v11M15 20v-8h5v8M3 20h18"/>',
-    pole: '<circle cx="12" cy="13" r="7"/><path d="M12 13V9.5M10 3h4M12 3v3"/>',
-    season: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
-    race: '<path d="M5 15.5h14l-1.6-4.6a2 2 0 0 0-1.9-1.4H8.5a2 2 0 0 0-1.9 1.4zM5 15.5V18h2v-2.5M17 15.5V18h2v-2.5"/><circle cx="8" cy="15.5" r=".1"/>',
-    pace: '<path d="M4.5 16.5a8 8 0 1 1 15 0"/><path d="M12 13.5l4-4"/><circle cx="12" cy="13.5" r="1.2"/>',
-    push: '<path d="M12 3.5c.5 3-2.5 4.5-2.5 8a2.5 2.5 0 0 0 5 0c0-1-.4-1.8-.9-2.5 2.4 1.2 3.9 3.4 3.9 6a5.5 5.5 0 0 1-11 0c0-5 5-6.5 5.5-11.5z"/>',
-    traffic: '<path d="M3 17h7l-1-3H5zM14 12h7l-1-3h-4zM6 17v1.5M9 17v1.5M15 12v1.5M18 12v1.5"/>',
-    pit: '<path d="M14.5 6.5a3.5 3.5 0 0 0 4.4 4.4L13 16.8 7.2 11l5.9-5.9a3.5 3.5 0 0 0 1.4 1.4zM9.5 13.5 4.5 18.5"/>',
-    weather: '<path d="M7 15.5a4 4 0 1 1 1.2-7.8A5 5 0 0 1 17.5 9a3.3 3.3 0 0 1-.5 6.5z"/><path d="M9 18.5l-.8 2M13 18.5l-.8 2M17 18.5l-.8 2"/>',
-    luck: '<rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><circle cx="9" cy="9" r=".6"/><circle cx="15" cy="15" r=".6"/><circle cx="12" cy="12" r=".6"/>'
+// Each kind of moment's SF Symbol (a race's activity, and how a race is decided)
+const ACTIVITY_SYMBOLS = {
+    win: 'trophy', title: 'crown', debut: 'star', team: 'arrow.left.arrow.right', podium: 'medal', pole: 'flag',
+    season: 'calendar', race: 'flag.checkered', pace: 'speedometer', push: 'gauge.with.dots.needle.67percent',
+    traffic: 'car.2', pit: 'wrench.and.screwdriver', weather: 'cloud.sun.rain', luck: 'dice'
 };
 
 function activityIcon(kind) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.innerHTML = ACTIVITY_ICONS[kind] || ACTIVITY_ICONS.race;
     const badge = el('span', `dc-icon is-${kind}`);
-    badge.append(svg);
+    badge.append(icon(ACTIVITY_SYMBOLS[kind] || ACTIVITY_SYMBOLS.race));
     return badge;
 }
 
@@ -1389,6 +1385,12 @@ function activityList(moments) {
 }
 
 // Four figures big, like a scoreboard, and the rest as a list
+// Figures as tiles where they're short (a number, a place, a year), the rest as label and value rows
+function figures(rows) {
+    const short = rows.filter(([, value]) => String(value).length <= 9).map(([label]) => label);
+    return statBlock(rows, short);
+}
+
 // Figures as a grid of tiles: the value big, its label under it
 function tileGrid(rows, className = '') {
     const tiles = el('div', `dc-tiles${className ? ` ${className}` : ''}`);
@@ -1621,7 +1623,7 @@ function ratingParts(numbers, player) {
         defending: 'How much time an average passer loses each lap stuck behind them. Higher is better.'
     };
     if (cup) {
-        words.pace = player ? `In NASCAR a player's car is the middle of the ${cup.season} field, or the real driver it drives as.`
+        words.pace = player ? `In NASCAR a player's car is the middle of the ${cup.season} field.`
             : `From the driver's ${cup.season} laps: every lap starts from the base lap; tires, push level and weather move it from there.`;
         words.passing = cup.skill_pct
             ? `Within ${cup.gap} s of the car ahead, time gained each lap on an average defender: ${cup.skill_pct}% of a lap for each standard deviation of passing over the defending ahead, set so the spread of places gained per green lap matches the real one.`
@@ -1631,7 +1633,7 @@ function ratingParts(numbers, player) {
             : 'Places lost per green lap, against what pace and running position give. Descriptive: it doesn\'t change how a race runs.';
     }
     if (f1) {
-        words.pace = player ? `In Formula 1 a player's car is the middle of the ${f1.season} field, or the real driver it drives as.`
+        words.pace = player ? `In Formula 1 a player's car is the middle of the ${f1.season} field.`
             : `From the ${f1.season} laps through the ${f1.through}: the team's race pace, plus the driver's gap to his teammate. Every lap starts from the base lap; tires, push level and weather move it from there.`;
         words.qualifying = `The team's pace plus the driver's one-lap gap to his teammate in qualifying. It sets the grid, give or take ${f1.qualifying_pct.toFixed(2)}% of a lap, as ${f1.season}'s grids strayed.`;
     }
@@ -1768,18 +1770,18 @@ function driverCardBody(card, extra = {}) {
     const front = card.season ? [card.season, seasonTiles] : card.screen ? [card.screen, screenTiles] : career ? [recordRows, recordTiles] : null;
     const rest = (rows, used) => rows.filter(([label]) => !(front && front[0] === rows && used.includes(label)));
     sides.push({ key: 'rs24', label: 'Record', parts: () => [
-        career ? tileGrid(rest(recordRows, recordTiles)) : el('p', 'dc-empty', 'No finished races yet. Every race finished adds to this.'),
+        career ? figures(rest(recordRows, recordTiles)) : el('p', 'dc-empty', 'No finished races yet. Every race finished adds to this.'),
         ...activityParts(career ? (career.history || []).map(raceMoment) : [], 'Races run from now on show up here, newest first.')] });
     if (card.ratings) sides.push({ key: 'ratings', label: 'Ratings', parts: () => ratingParts(card.ratings, card.kind === 'player') });
     if (card.season) {
         // a legend's whole career, or a driver's season
         const heading = legend && card.seasons ? `Formula 1, ${card.seasons[0]}–${card.seasons[1]}` : `${card.season_year} season`;
         sides.push({ key: 'real', label: 'Career', parts: () => [el('h3', 'dc-heading is-first', heading),
-            tileGrid(rest(card.season, seasonTiles)), ...activityParts(card.activity || [], 'Nothing to show yet.')] });
+            figures(rest(card.season, seasonTiles)), ...activityParts(card.activity || [], 'Nothing to show yet.')] });
     } else if (card.screen) {
         // a film driver's career is the one on screen, laid out the same way: their films, then the moments
         sides.push({ key: 'real', label: 'Career', parts: () => [el('h3', 'dc-heading is-first', card.film || 'On screen'),
-            tileGrid(rest(card.screen, screenTiles)), ...activityParts(card.activity || [], 'Nothing to show yet.')] });
+            figures(rest(card.screen, screenTiles)), ...activityParts(card.activity || [], 'Nothing to show yet.')] });
     }
 
     const views = sides.map(side => {
@@ -1969,8 +1971,7 @@ async function fetchDriverCard(name, extra = {}) {
 function fillDriverDetail(box, card, extra, backLabel, onBack) {
     const back = el('button', 'dc-back');
     back.type = 'button';
-    back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-    back.append(backLabel);
+    back.append(icon('chevron.backward'), backLabel);
     back.addEventListener('click', onBack);
     box.replaceChildren(back, driverCardBody(card, extra));
     box.hidden = false;
@@ -2166,7 +2167,9 @@ const COLUMNS = {
             const delta = context.deltas ? context.deltas.get(car.number) || 0 : 0;
             const parts = [el('span', 'pos-num', place)];
             if (delta) {
-                parts.push(el('span', delta > 0 ? 'pos-delta is-up' : 'pos-delta is-down', `${delta > 0 ? '▲' : '▼'}${Math.abs(delta)}`));
+                const change = el('span', delta > 0 ? 'pos-delta is-up' : 'pos-delta is-down');
+                change.append(icon(delta > 0 ? 'arrowtriangle.up.fill' : 'arrowtriangle.down.fill'), String(Math.abs(delta)));
+                parts.push(change);
             }
             cell.replaceChildren(...parts);
             cell.dataset.place = place <= 3 ? place : '';
@@ -2994,8 +2997,10 @@ function renderBoard(board, data, ids = { note: 'board-note', body: 'board-body'
         if (driver.provisional) row.title += ` · fewer than 3 races, so ranked below everyone with 3 or more`;
         if (board.races > 1 && driver.moved !== undefined) {
             const moved = driver.moved;
-            rank.append(el('span', `board-move ${moved === null ? 'is-new' : moved > 0 ? 'is-up' : moved < 0 ? 'is-down' : ''}`,
-                moved === null ? 'new' : moved > 0 ? `▲${moved}` : moved < 0 ? `▼${-moved}` : '·'));
+            const move = el('span', `board-move ${moved === null ? 'is-new' : moved > 0 ? 'is-up' : moved < 0 ? 'is-down' : ''}`);
+            if (moved) move.append(icon(moved > 0 ? 'arrowtriangle.up.fill' : 'arrowtriangle.down.fill'), String(Math.abs(moved)));
+            else move.textContent = moved === null ? 'new' : '·';
+            rank.append(move);
         }
         const name = el('td');
         name.dataset.driver = driver.name;
@@ -3047,43 +3052,10 @@ function initializeSetupPage() {
         teamText: document.getElementById(`player${n}-team`),
         teamShown: document.getElementById(`player${n}-team-text`),
         nameShown: document.getElementById(`player${n}-name-text`),
-        drive: document.getElementById(`player${n}-drive`),
         id: saved[n - 1] ? saved[n - 1].id : null,
         saved: Boolean(saved[n - 1]),          // false once shuffled
         imageIndex: savedPicture(n, n === 1 ? firstPicture : secondPicture)
     }));
-
-    // NASCAR and Formula 1: each car is the middle of the 2026 field, or a real driver's, from
-    // the mode's roster (kept in the browser for each mode); two players can't drive as the same driver
-    const driveRosters = JSON.parse((document.getElementById('drive-as-drivers') || {}).textContent || '{}');
-    const driveKey = (i, mode) => (mode === 'nascar' ? `player${i + 1}DriveAs` : `player${i + 1}DriveAs-${mode}`);
-    let driveMode = null;
-    function fillDriveAs(mode) {
-        driveMode = mode;
-        players.forEach((player, i) => {
-            if (!player.drive) return;
-            const first = player.drive.options[0];
-            player.drive.replaceChildren(first);
-            (driveRosters[mode] || []).forEach(driver => {
-                const option = el('option', '', `#${driver.number} ${driver.name}`);
-                option.value = driver.name;
-                player.drive.append(option);
-            });
-            const kept = localStorage.getItem(driveKey(i, mode)) || '';
-            player.drive.value = [...player.drive.options].some(option => option.value === kept) ? kept : '';
-        });
-    }
-    players.forEach((player, i) => {
-        if (!player.drive) return;
-        player.drive.addEventListener('change', () => {
-            const other = players[1 - i].drive;
-            if (other && player.drive.value && other.value === player.drive.value) {
-                other.value = '';
-                localStorage.setItem(driveKey(1 - i, driveMode), '');
-            }
-            localStorage.setItem(driveKey(i, driveMode), player.drive.value);
-        });
-    });
 
     // Suggested names: a random legend's first name with a random legend's last name
     // (sometimes they match, and you get the real legend). A blank field races under
@@ -3422,8 +3394,6 @@ function initializeSetupPage() {
         });
         chooseTrack(chosenTrack);        // falls back to Random if the mode doesn't race there
         showModeLine();
-        document.querySelectorAll('.setup-drive-row').forEach(row => { row.hidden = !driveRosters[chosenMode] || !driveRosters[chosenMode].length; });
-        if (driveRosters[chosenMode] && driveMode !== chosenMode) fillDriveAs(chosenMode);
     }
     modeOptions.forEach(option => option.addEventListener('click', () => {
         showSettings(false);
@@ -3675,7 +3645,7 @@ function initializeSetupPage() {
         const box = document.getElementById('home-board-detail');
         const back = el('button', 'dc-back');
         back.type = 'button';
-        back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+        back.replaceChildren(icon('chevron.backward'));
         back.append('Leaderboard');
         back.addEventListener('click', closeBoardDetail);
         box.replaceChildren(back, trackCardBody(track));
@@ -3807,9 +3777,7 @@ function initializeSetupPage() {
                     [`player${i + 1}_number`, player.number], [`player${i + 1}_age`, player.age], [`player${i + 1}_flag`, player.flag],
                     [`player${i + 1}_team`, teamOf(player)], [`player${i + 1}_picture`, PROFILE_IMAGES[player.imageIndex]],
                     // a saved player's race goes on their record; a shuffled one's doesn't
-                    [`player${i + 1}_id`, player.saved ? player.id : null],
-                    // NASCAR: drive as a real driver (empty: the mid-field car)
-                    [`player${i + 1}_drive_as`, driveRosters[chosenMode] && player.drive ? player.drive.value || null : null]])),
+                    [`player${i + 1}_id`, player.saved ? player.id : null]])),
                 track: chosenTrack,
                 mode: chosenMode,
                 laps: sandboxLaps()            // only Sandbox goes by it
@@ -3972,7 +3940,6 @@ function initializeHomePage() {
     const feedList = document.getElementById('feed-list');
     const sideTabs = [...document.querySelectorAll('.tab[data-side]')];
     const FEED_SHOWN = 80;          // the newest this many
-    const TICK = 'M8 1l1.8 1.4 2.3-.2.7 2.2 1.9 1.3-.8 2.1.8 2.1-1.9 1.3-.7 2.2-2.3-.2L8 15l-1.8-1.4-2.3.2-.7-2.2-1.9-1.3.8-2.1-.8-2.1 1.9-1.3.7-2.2 2.3.2zM7 10.6l4-4-1-1-3 3-1.3-1.3-1 1z';
     const short = count => count >= 1e6 ? `${(count / 1e6).toFixed(1)}M` : count >= 1e3 ? `${(count / 1e3).toFixed(count >= 1e5 ? 0 : 1)}K` : String(count);
     let feedCount = -1;
 
@@ -3991,12 +3958,7 @@ function initializeHomePage() {
         head.append(scrollingName('feed-who', item.who));
         if (item.kind === 'social' && item.group !== 'fan') {
             row.dataset.group = item.group;
-            const tick = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            tick.setAttribute('viewBox', '0 0 16 16');
-            tick.setAttribute('class', 'feed-tick');
-            tick.setAttribute('aria-hidden', 'true');
-            tick.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')).setAttribute('d', TICK);
-            head.append(tick);
+            head.append(icon('checkmark.seal.fill', 'feed-tick'));
         }
         // when: the lap it came on (the local time at the track on hover)
         const when = el('span', 'feed-lap', lapLabel(item.lap));
@@ -4005,7 +3967,10 @@ function initializeHomePage() {
         row.append(head, el('p', 'feed-text', item.text));
         if (item.kind === 'social') {
             const meta = el('p', 'feed-meta');
-            meta.append(scrollingName('feed-handle', `@${item.handle}`), el('span', '', `${item.reposts ? `↻ ${short(item.reposts)}  ` : ''}♥ ${short(item.likes)}`));
+            const counts = el('span', 'feed-counts');
+            if (item.reposts) counts.append(icon('arrow.2.squarepath'), short(item.reposts), ' ');
+            counts.append(icon('heart'), short(item.likes));
+            meta.append(scrollingName('feed-handle', `@${item.handle}`), counts);
             row.append(meta);
         }
         return row;
@@ -4098,7 +4063,6 @@ function initializeHomePage() {
     // ---- Battle: the car ahead of and behind each player's car, and where each gap is going ----
     const battleCard = document.getElementById('battle-card');
     const battleList = document.getElementById('battle');
-    const CHEVRON = { ahead: 'M3 10.5 8 5.5l5 5', behind: 'M3 5.5l5 5 5-5' };
     const lapCount = count => `${count} lap${count === 1 ? '' : 's'}`;
     const BATTLE_NOTES = {
         catching: fight => `Catching · ${lapCount(fight.laps)}`,
@@ -4112,11 +4076,7 @@ function initializeHomePage() {
 
     function battleRow(side, fight) {
         const row = el('div', 'battle-row');
-        const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        icon.setAttribute('viewBox', '0 0 16 16');
-        icon.setAttribute('aria-hidden', 'true');
-        icon.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')).setAttribute('d', CHEVRON[side]);
-        row.append(icon);
+        row.append(icon(side === 'ahead' ? 'chevron.up' : 'chevron.down', 'battle-chevron'));
         if (!fight) {
             row.classList.add('is-empty');
             row.append(el('span', 'battle-rival', side === 'ahead' ? 'Clear road' : 'Nobody behind'), el('span', 'battle-gap', ''),
@@ -4223,10 +4183,8 @@ function initializeHomePage() {
     const radarContext = radarCanvas.getContext('2d');
     const radarHeadline = document.getElementById('radar-headline');
     const radarTitle = document.getElementById('radar-title');
-    const RADAR_LAYERS = {   // each map's title, with its glyph
-        precipitation: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2a5.8 5.8 0 0 1 5.8 5.8H2.2A5.8 5.8 0 0 1 8 2.2zM8 8v4.6a1.6 1.6 0 0 1-3.2 0"/></svg>Precipitation',
-        wind: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h8a2 2 0 1 0-2-2M2 10h11a2 2 0 1 1-2 2"/></svg>Wind',
-        visibility: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="1.9"/></svg>Visibility'
+    const RADAR_LAYERS = {   // each map's title, with its symbol
+        precipitation: ['cloud.rain', 'Precipitation'], wind: ['wind', 'Wind'], visibility: ['eye', 'Visibility']
     };
     const radarStrip = document.getElementById('radar-strip');
     const DRY = new Set(['Sunny', 'Partly Cloudy', 'Cloudy', 'Heatwave']);
@@ -4285,16 +4243,13 @@ function initializeHomePage() {
             : scales.length && scales.every(scale => scale === 'fog') ? 'visibility' : 'precipitation';
         if (radar.layer !== layer) {
             radar.layer = layer;
-            radarTitle.innerHTML = RADAR_LAYERS[layer];
+            radarTitle.replaceChildren(icon(RADAR_LAYERS[layer][0]), RADAR_LAYERS[layer][1]);
         }
         // The forecast strip: now, then every 10 laps
         const cells = [0, 10, 20, 30, 40].filter(ahead => lapsRun + ahead <= data.lap_count).map(ahead => {
             const lap = lapsRun + ahead;
             const cell = el('li', 'radar-cell');
-            const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            icon.setAttribute('viewBox', '0 0 24 24');
-            icon.innerHTML = lookOf(conditionAt(data, lap + 1)).icon;
-            cell.append(el('span', 'radar-when', ahead === 0 ? 'Now' : `L${lap}`), icon);
+            cell.append(el('span', 'radar-when', ahead === 0 ? 'Now' : `L${lap}`), icon(weatherSymbol(conditionAt(data, lap + 1))));
             return cell;
         });
         radarStrip.replaceChildren(...cells);
@@ -4661,16 +4616,13 @@ function initializeHomePage() {
             document.getElementById('weather-range').title = `High ${airText(weather.high)}, low ${airText(weather.low)}`;
             const night = light < 0.3;
             const look = WEATHER[weather.condition] || WEATHER['Sunny'];
-            const icon = !night ? look.icon
-                : weather.condition === 'Sunny' ? MOON
-                : weather.condition === 'Partly Cloudy' ? '<g transform="translate(-3 -4) scale(.85)">' + MOON + '</g>' + CLOUD
-                : look.icon;
             const label = night && weather.condition === 'Sunny' ? 'Clear' : weather.condition;
-            document.getElementById('weather-icon').innerHTML = `<svg viewBox="0 0 24 24">${icon}</svg>`;
+            document.getElementById('weather-icon').replaceChildren(icon(weatherSymbol(weather.condition, night)));
             document.getElementById('weather-condition').textContent = `${label} · Track ${weather.surface.toLowerCase()}`;
             document.getElementById('clock-phase').dataset.phase = phase;
             document.getElementById('clock-phase-name').textContent = phase;
-            document.getElementById('clock-phase-icon').innerHTML = night ? MOON : SUN;
+            document.getElementById('clock-phase-icon').style.setProperty('--icon',
+                `url("/static/icons/${{ Dawn: 'sunrise', Sunset: 'sunset', Dusk: 'moon', Night: 'moon' }[phase] || 'sun.max'}.svg")`);
             document.getElementById('race-clock').toggleAttribute('data-dark', night);
         }
 
@@ -6728,7 +6680,6 @@ function initializeEndPage() {
 
     // ---- After the flag: the race in numbers, then what was said about it ----
     const SVG = 'http://www.w3.org/2000/svg';
-    const TICK = 'M8 1l1.8 1.4 2.3-.2.7 2.2 1.9 1.3-.8 2.1.8 2.1-1.9 1.3-.7 2.2-2.3-.2L8 15l-1.8-1.4-2.3.2-.7-2.2-1.9-1.3.8-2.1-.8-2.1 1.9-1.3.7-2.2 2.3.2zM7 10.6l4-4-1-1-3 3-1.3-1.3-1 1z';
     // The finished board's Feed runs on the race clock too: "now" is the newest thing said, so
     // as reactions keep coming in, the rest get older
     let storyTrack = null;
@@ -6777,12 +6728,7 @@ function initializeEndPage() {
             head.append(scrollingName('feed-who', item.who));
             if (item.kind === 'social' && item.group !== 'fan') {
                 row.dataset.group = item.group;
-                const tick = document.createElementNS(SVG, 'svg');
-                tick.setAttribute('viewBox', '0 0 16 16');
-                tick.setAttribute('class', 'feed-tick');
-                tick.setAttribute('aria-hidden', 'true');
-                tick.appendChild(document.createElementNS(SVG, 'path')).setAttribute('d', TICK);
-                head.append(tick);
+                head.append(icon('checkmark.seal.fill', 'feed-tick'));
             }
             if (typeof item.at === 'number') {
                 const when = el('span', 'feed-lap');

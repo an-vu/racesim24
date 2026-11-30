@@ -54,23 +54,12 @@
                                 <label class="setup-form-label" for="player{{ n }}-team">Team</label>
                                 <span class="setup-scroll-field"><input type="text" id="player{{ n }}-team" class="setup-form-input" maxlength="28" autocomplete="off"><span class="setup-scroll-text" id="player{{ n }}-team-text" aria-hidden="true"></span></span>
                             </div>
-                            <!-- NASCAR and Formula 1: the car's ratings. The middle of the 2026 field, or drive
-                                 as a real driver (their ratings; they sit the race out). The drivers are the
-                                 mode's, filled in by main.js -->
-                            <div class="setup-form-row setup-drive-row" hidden>
-                                <label class="setup-form-label" for="player{{ n }}-drive">Drive as</label>
-                                <span class="setup-select-wrap">
-                                    <select id="player{{ n }}-drive" class="setup-form-value setup-form-select" title="The car's ratings: the middle of the 2026 field, or a real driver's">
-                                        <option value="">Mid-field car</option>
-                                    </select>
-                                </span>
-                            </div>
                         </div>
                     </div>
                 </section>
                 <!-- the shuffle: a glass badge on the card's corner, like a notification badge -->
                 <button type="button" class="setup-shuffle" id="player{{ n }}-shuffle" title="Shuffle: a new picture, number, country, name, age and team" aria-label="Shuffle Player {{ n }}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                    <span class="icon" style="--icon: url('{{ url_for('static', filename='icons/shuffle.svg') }}')" aria-hidden="true"></span>
                 </button>
                 </div>
                 {% endfor %}
@@ -84,9 +73,7 @@
                 </div>
                 <div class="track-options" role="radiogroup" aria-label="Track">
                     <button type="button" class="track-option" role="radio" aria-checked="true" data-track="random">
-                        <svg viewBox="0 0 400 160" aria-hidden="true">
-                            <text x="200" y="80" class="track-option-random">?</text>
-                        </svg>
+                        <span class="icon track-option-dice" style="--icon: url('{{ url_for('static', filename='icons/dice.svg') }}')" aria-hidden="true"></span>
                         <span class="track-option-name">Random</span>
                         <span class="track-option-place">Anywhere</span>
                     </button>
@@ -113,8 +100,8 @@
                         <p id="home-drivers-count" class="drivers-count"></p>
                         <!-- two ways to look at them: small tiles, or each as a card like the players' -->
                         <div class="mini-switch drivers-view" role="group" aria-label="View">
-                            <button type="button" class="mini-option" data-view="grid" aria-pressed="true" aria-label="Grid" title="Grid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button>
-                            <button type="button" class="mini-option" data-view="cards" aria-pressed="false" aria-label="Cards" title="Cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="3"/><path d="M6.5 4h11"/><circle cx="8.5" cy="11.5" r="1.8"/><path d="M12 11h5M7 15.5h10"/></svg></button>
+                            <button type="button" class="mini-option" data-view="grid" aria-pressed="true" aria-label="Grid" title="Grid"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/square.grid.2x2.svg') }}')" aria-hidden="true"></span></button>
+                            <button type="button" class="mini-option" data-view="cards" aria-pressed="false" aria-label="Cards" title="Cards"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/rectangle.grid.1x2.svg') }}')" aria-hidden="true"></span></button>
                         </div>
                     </div>
                     <div id="home-drivers-list" class="home-board-scroll home-drivers-list"></div>
@@ -167,7 +154,7 @@
                 <div id="globe-hit" class="globe-hit" title="Drag or scroll to spin, pinch to zoom, click a pin to pick that track"></div>
             </div>
             <button type="button" id="globe-locate" class="btn icon-btn globe-locate" title="Show where you are" aria-label="Show where you are">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 3.6 3.6 10.9l7.2 2.3 2.3 7.2z"/></svg>
+                <span class="icon" style="--icon: url('{{ url_for('static', filename='icons/location.svg') }}')" aria-hidden="true"></span>
             </button>
             <div class="globe-ornament ornament">
                 <span id="globe-series" class="globe-series">World</span>
@@ -183,7 +170,6 @@
     <!-- Car numbers that belong to real drivers, so the players' random numbers avoid them -->
     <script id="real-numbers" type="application/json">{{ real_numbers | tojson }}</script>
     <!-- First and last names of racing legends, mixed into the names the shuffle deals -->
-    <script id="drive-as-drivers" type="application/json">{{ drive_as | tojson }}</script>
     <script id="legend-names" type="application/json">{{ {"first": first_names, "last": last_names} | tojson }}</script>
     <!-- The two saved players the cards start with, and the words a shuffled team is made of -->
     <script id="saved-players" type="application/json">{{ players | tojson }}</script>

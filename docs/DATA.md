@@ -113,7 +113,7 @@ The raw responses are kept under `data/raw/`, and a second run asks only for wha
 
 `python tools/build_cup_model.py` writes `backend/cup_2026.json`, what NASCAR mode races with. It reads the cleaned tables, the 2026 ratings and the options chosen on 2025 (`datasets/nascar/final_2025.json`).
 
-- **The roster:** the 38 regulars of 2026 (`drivers.csv`), under the names NASCAR's driver list gives them (Ricky Stenhouse Jr., John Hunter Nemechek, Shane van Gisbergen). Each driver gets his most-used car number and his team over his last 10 starts. His ratings come from `ratings_2026.csv`, and the engine's numbers are mapped across the roster the way the backtest maps them across a field. A race draws 14 of them, leaving out anyone whose number a player has, or who a player drives as.
+- **The roster:** the 38 regulars of 2026 (`drivers.csv`), under the names NASCAR's driver list gives them (Ricky Stenhouse Jr., John Hunter Nemechek, Shane van Gisbergen). Each driver gets his most-used car number and his team over his last 10 starts. His ratings come from `ratings_2026.csv`, and the engine's numbers are mapped across the roster the way the backtest maps them across a field. A race draws 14 of them, leaving out anyone whose number a player has.
 - **Form on the day:** 0.434% of a lap, the 2026 race-to-race spread of a driver's pace.
 - **Tire rate:** 2026's median loss with tire age, 0.62% of a lap per 10 laps on ovals and superspeedways, 0.42% on road courses.
 - **Qualifying:** a real grid agrees with the race's fitted pace at a rank correlation of 0.686 (30 races of 2026 with a pace fit). A car's qualifying lap is its pace that day, give or take 0.67% of a lap, which gives the same agreement.
@@ -138,5 +138,7 @@ What RS24 uses that someone else made, and on what terms:
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) via Nominatim | Drivers' hometowns as points on the globe | © OpenStreetMap contributors, under the Open Database Licence; Nominatim's usage policy (one request a second). |
 | [flag-icons](https://github.com/lipis/flag-icons) by Panayiotis Lipiridis | The country flags (`frontend/static/images/flags/`) | MIT licence, kept beside the files. |
 | SF Symbols, by Apple | The interface symbols (`frontend/static/icons/`, drawn from the SF Symbols app by `tools/sf_symbols.swift`) | Apple's SF Symbols licence. |
+| [Formula 1](https://www.formula1.com/en/drivers)'s official 2026 driver photos | The Formula 1 drivers' photos on their cards (`frontend/static/images/drivers/`; fetched by `tools/fetch_driver_photos.py`, framed alike by `tools/frame_driver_photos.swift`) | © Formula One World Championship Limited. Used without a licence; they come down if Formula 1 asks. |
+| NASCAR's official 2026 driver photos (each driver's `Firesuit_Image` in NASCAR's driver feed) | The Cup drivers' photos on their cards (saved by hand in a browser, since nascar.com refuses scripts; framed alike by `tools/frame_driver_photos.swift`) | © NASCAR. Used without a licence; they come down if NASCAR asks. |
 
-The drivers' photos are their own files in `frontend/static/images/drivers/`; a driver without one shows their initials.
+A driver without a photo in `frontend/static/images/drivers/` shows their initials.

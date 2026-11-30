@@ -968,8 +968,8 @@ def test_track_card(client, leaderboard_file):
 
 
 def test_nascar_races_the_2026_cup_model(client):
-    """NASCAR runs the Cup model: 14 of the 2026 regulars on their 2026 numbers, a player's car the middle of the
-    2026 field unless it drives as a real driver (who sits the race out), the grid set by qualifying, the tires
+    """NASCAR runs the Cup model: 14 of the 2026 regulars on their 2026 numbers, the players' cars the middle of the
+    2026 field (a request to drive as a real driver is ignored: that's gone), the grid set by qualifying, the tires
     losing 2026's measured pace, and the chosen options. A car out of the race is classified at the back, shown
     as out, can't be driven, and goes on the record where it was classified. Other modes don't run the model."""
     from backend import cup
@@ -977,15 +977,14 @@ def test_nascar_races_the_2026_cup_model(client):
     assert client.post('/initialize_race', json={**PLAYERS, "track": "bristol", "mode": "nascar",
                                                  "player2_drive_as": "Kyle Larson", "player1_drive_as": "Nobody"}).status_code == 200
     ann, bo = (next(car for car in race.cars if car.name == name) for name in ("Ann", "Bo"))
-    # a player's car is rated like the driver it is, and has form on the day like every car
-    assert (ann.base_lap, ann.passing, ann.defending) == cup.middle("oval"), "an unknown driver: the mid-field car"
-    assert (bo.base_lap, bo.passing, bo.defending) == cup.numbers_of(cup.ROSTER["Kyle Larson"], "oval")
+    # both players' cars are the mid-field car, with form on the day like every car
+    assert (ann.base_lap, ann.passing, ann.defending) == (bo.base_lap, bo.passing, bo.defending) == cup.middle("oval")
     assert ann.fast_lap_time != ann.base_lap and abs(ann.fast_lap_time / ann.base_lap - 1) < 0.05
-    assert "Kyle Larson" not in {car.name for car in race.cars} and len(race.cars) == 16
+    assert len(race.cars) == 16
     assert sorted(round(car.total_race_time, 6) for car in race.cars) == [round(0.2 * i, 6) for i in range(16)], "a qualifying grid"
     assert race.falloff_factor != 1.0 and ("maybe_crash" in race.__dict__) == (cup.MODEL["settings"].get("dnf") == "wrecks")
     card = client.get('/api/driver', query_string={"name": "Bo"}).get_json()
-    assert card["drive_as"] == "Kyle Larson" and card["ratings"]["cup"]["season"] == 2026
+    assert "drive_as" not in card and card["ratings"]["cup"]["season"] == 2026
 
     client.post('/api/race/lap', json={"laps": 20})
     out = next(car for car in race.cars if car.ai_or_player == 3)
@@ -1019,7 +1018,7 @@ def test_nascar_races_the_2026_cup_model(client):
 
 def test_formula_one_races_the_2026_model(client):
     """Formula 1 runs the 2026 model: a draw from the last Grand Prix's field on their ratings after it, the players
-    the middle of the field (or a real driver they drive as, who sits out), a qualifying grid, the circuit's measured pit
+    the middle of the field (a request to drive as a real driver is ignored), a qualifying grid, the circuit's measured pit
     loss and tire rate, and safety cars, virtual safety cars and retirements at the measured rates. A virtual safety car
     keeps the gaps and has its own words; the next race in another mode takes the model off."""
     from backend import f1sim
@@ -1027,16 +1026,15 @@ def test_formula_one_races_the_2026_model(client):
     assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1",
                                                  "player1_drive_as": "Lando Norris", "player2_drive_as": "Lando Norris"}).status_code == 200
     ann, bo = (next(car for car in race.cars if car.name == name) for name in ("Ann", "Bo"))
-    assert (ann.base_lap, ann.passing, ann.defending) == f1sim.numbers_of(f1sim.ROSTER["Lando Norris"])
-    assert (bo.base_lap, bo.passing, bo.defending) == f1sim.middle(), "two players can't drive as the same driver"
+    assert (ann.base_lap, ann.passing, ann.defending) == (bo.base_lap, bo.passing, bo.defending) == f1sim.middle()
     assert ann.fast_lap_time != ann.base_lap, "form on the day"
-    assert "Lando Norris" not in {car.name for car in race.cars} and len(race.cars) == 16
+    assert len(race.cars) == 16
     assert sorted(round(car.total_race_time, 6) for car in race.cars) == [round(0.2 * i, 6) for i in range(16)], "a qualifying grid"
     assert race.pit_time * race.scale == pytest.approx(f1sim.MODEL["pit_loss_s"]["monza"]) and race.falloff_factor != 1.0
     assert {"maybe_crash", "squeeze_field", "count_down_safety_car"} <= set(race.__dict__)
     card = client.get('/api/driver', query_string={"name": "Ann"}).get_json()
-    assert card["drive_as"] == "Lando Norris" and card["ratings"]["keys"] == ["pace", "qualifying"] and card["ratings"]["form"] > 0
-    assert card["ratings"]["pace"]["value"] == f1sim.ROSTER["Lando Norris"]["lap"], "the card shows the rating, not the day's form"
+    assert "drive_as" not in card and card["ratings"]["keys"] == ["pace", "qualifying"] and card["ratings"]["form"] > 0
+    assert card["ratings"]["pace"]["value"] == f1sim.middle()[0], "the card shows the rating, not the day's form"
 
     # a virtual safety car: the gaps stay, race control says so, and it ends in its own words
     client.post('/api/race/lap', json={"laps": 3})
@@ -1102,3 +1100,18 @@ def test_text_goes_out_gzipped(client):
         assert "Accept-Encoding" in packed.headers["Vary"]
     tag = client.get('/static/js/main.js', headers={"Accept-Encoding": "gzip"}).headers["ETag"]
     assert client.get('/static/js/main.js', headers={"Accept-Encoding": "gzip", "If-None-Match": tag}).status_code == 304
+
+
+def test_every_formula_one_and_cup_driver_has_his_photo():
+    """Each Formula 1 driver with a 2026 card, and each 2026 Cup regular, has his official photo in the drivers' folder,
+    framed alike: a square JPEG named for him as the cards look for it (accents dropped: daniel-suarez)."""
+    import os
+    from backend.cup import ROSTER
+    from backend.f1sim import MODEL
+    folder = routes.OWN_PORTRAITS
+    assert routes.portrait_slug("Daniel Suárez") == "daniel-suarez"
+    for name in list(MODEL["profiles"]) + list(ROSTER):
+        path = os.path.join(folder, routes.portrait_slug(name) + ".jpg")
+        assert os.path.isfile(path), name
+        with open(path, "rb") as file:
+            assert file.read(3) == b"\xff\xd8\xff", f"{name}: a JPEG"

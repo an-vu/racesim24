@@ -316,17 +316,17 @@ def numbers_of(driver, kind):
 
 
 def middle(kind):
-    """The middle of the 2026 field: the players' car unless they drive as a real driver."""
+    """The middle of the 2026 field: the players' car."""
     m = MODEL["middle"]
     return m["road_lap"] if kind == "road" else m["lap"], m["passing"], m["defending"]
 
 
-def draw_field(count, kind, taken_numbers=(), skip=()):
+def draw_field(count, kind, taken_numbers=()):
     """
     The AI drivers for a race: `count` of the 2026 regulars, drawn at random, none whose number
-    a player has or who a player drives as. Each: (name, number, base lap, passing, defending).
+    a player has. Each: (name, number, base lap, passing, defending).
     """
-    free = [d for d in MODEL["drivers"] if d["number"] not in set(taken_numbers) and d["name"] not in set(skip)]
+    free = [d for d in MODEL["drivers"] if d["number"] not in set(taken_numbers)]
     return [(d["name"], d["number"], *numbers_of(d, kind)) for d in random.sample(free, min(count, len(free)))]
 
 

@@ -34,6 +34,7 @@ let ICONS = """
     square.and.arrow.up tablecells doc.text crown star arrow.left.arrow.right medal calendar speedometer
     gauge.with.dots.needle.67percent car.2 wrench.and.screwdriver cloud.sun.rain fuelpump stopwatch xmark
     info.circle person.crop.circle globe arrow.clockwise checkmark plus minus ellipsis line.3.horizontal.decrease
+    checkmark.seal.fill cloud.hail hurricane wind.snow sun.dust cloud.moon eye
     """.split(whereSeparator: \.isWhitespace).map(String.init)
 
 let args = CommandLine.arguments

@@ -14,7 +14,7 @@ def leaderboard_file(tmp_path):
 
 @pytest.fixture(autouse=True)
 def own_portraits(tmp_path):
-    """Every test looks for pictures of its own in a throwaway folder, never the real data/portraits."""
+    """Every test looks for drivers' photos in a throwaway folder, so it knows what's there (the real ones are tested apart)."""
     folder = tmp_path / "portraits"
     folder.mkdir()
     routes.app.config["OWN_PORTRAITS"] = str(folder)

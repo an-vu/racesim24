@@ -180,8 +180,8 @@ Run once, after everything above was settled on 2025, with nothing changed for i
 
 The app races what the data gives after the last Grand Prix (backend/f1_2026.json, built by tools/build_f1_model.py, run by backend/f1sim.py):
 
-- **The field:** a draw of 14 from the last Grand Prix's 22 drivers, under their own numbers and teams, each on his race pace after it (team pace plus his gap to his teammate). A driver whose number a player has, or who a player drives as, sits the race out. Passing and defending are the field's middle for everyone.
-- **The players:** the middle of the 2026 field, or a real driver they drive as (picked on the home screen).
+- **The field:** a draw of 14 from the last Grand Prix's 22 drivers, under their own numbers and teams, each on his race pace after it (team pace plus his gap to his teammate). A driver whose number a player has sits the race out. Passing and defending are the field's middle for everyone.
+- **The players:** the middle of the 2026 field.
 - **Form on the day:** each AI driver's lap drawn from the measured spread, 0.69% of a lap (2025 and 2026).
 - **Qualifying sets the grid:** each car's lap that day, moved by its one-lap gap against its race gap (the Qualifying rating), give or take 0.72% of a lap. That's how far 2026's grids strayed from that order (rank correlation 0.86).
 - **Pit loss:** each circuit's measured green-flag loss (19.4 s at Spa to 27.6 s at Singapore; the field's 23.3 s at the Nürburgring).

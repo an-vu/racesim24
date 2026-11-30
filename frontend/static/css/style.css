@@ -362,10 +362,9 @@ p {
     border-radius: 50%;
 }
 
-.icon-btn svg {
-    width: 19px;
-    height: 19px;
-    fill: currentColor;
+.icon-btn .icon {
+    width: 24px;
+    height: 24px;
 }
 
 /* ==========================================================================
@@ -592,15 +591,10 @@ p {
     transform: scale(0.94);
 }
 
-.setup-shuffle svg {
+.setup-shuffle .icon {
+    width: 20px;
+    height: 20px;
     position: relative;
-    width: 15px;
-    height: 15px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.1;
-    stroke-linecap: round;
-    stroke-linejoin: round;
 }
 
 .setup-number {
@@ -760,36 +754,6 @@ p {
 
 .setup-form-value {
     cursor: pointer;
-}
-
-/* NASCAR's "Drive as": a plain menu that reads like the other rows, a chevron at the end */
-.setup-select-wrap {
-    position: relative;
-    display: flex;
-    flex: 1;
-    min-width: 0;
-}
-.setup-form-select {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 100%;
-    padding-right: 18px;
-    text-overflow: ellipsis;
-}
-.setup-select-wrap::after {
-    content: "";
-    position: absolute;
-    right: 2px;
-    top: 50%;
-    width: 6px;
-    height: 6px;
-    border-right: 1.5px solid var(--text-2);
-    border-bottom: 1.5px solid var(--text-2);
-    transform: translateY(-70%) rotate(45deg);
-    pointer-events: none;
-}
-.setup-form-select option {
-    color: #000;
 }
 
 .setup-form-value:hover {
@@ -958,22 +922,15 @@ body.is-spinning-globe {
     z-index: 3;
 }
 
-.globe-locate svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linejoin: round;
-}
-
 .globe-locate[data-state="on"] {
     color: var(--text-2);
 }
 
-.globe-locate[data-state="on"] svg {
-    fill: currentColor;
+.globe-locate[data-state="on"] .icon {
+    color: var(--accent);
 }
 
-.globe-locate[data-state="finding"] svg {
+.globe-locate[data-state="finding"] .icon {
     animation: locate-finding 1s ease-in-out infinite alternate;
 }
 
@@ -1366,11 +1323,10 @@ body.is-spinning-globe {
     stroke-linejoin: round;
 }
 
-.track-option-random {
-    fill: #fff;
-    font: 600 var(--size-display)/1 var(--font);
-    text-anchor: middle;
-    dominant-baseline: central;
+.icon.track-option-dice {
+    width: 40px;
+    height: 40px;
+    margin: 8px 0 6px;
 }
 
 .track-option-name {
@@ -1659,18 +1615,13 @@ body.is-spinning-globe {
     font-variant-numeric: tabular-nums;
 }
 
-.status-item svg {
+.status-item .icon {
+    width: 17px;
+    height: 17px;
     align-self: center;
-    width: 13px;
-    height: 13px;
-    fill: none;
-    stroke: var(--text-2);
-    stroke-width: 1.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    color: var(--text-2);
 }
 
-.status-item[data-item="togo"] svg { fill: var(--text-2); stroke: none; }
 
 /* The race trace sits where the timing tower is, the same size */
 .center-body {
@@ -2247,6 +2198,21 @@ img.flag {
     margin-right: 6px;
 }
 
+/* the small ones inside text: places gained or lost, reposts and likes */
+.pos-delta .icon,
+.board-move .icon {
+    width: 1em;
+    height: 1em;
+    margin-right: 1px;
+    vertical-align: -0.12em;
+}
+
+.feed-counts .icon {
+    width: 1.3em;
+    height: 1.3em;
+    margin-right: 2px;
+}
+
 /* ==========================================================================
    Track and weather widget, styled like the iOS and macOS Weather widget:
    the sky behind it follows the conditions
@@ -2416,13 +2382,9 @@ img.flag {
     font-weight: 600;
 }
 
-.radar-title svg {
-    width: 12px;
-    height: 12px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
+.radar-title .icon {
+    width: 16px;
+    height: 16px;
 }
 
 .radar-headline {
@@ -2453,10 +2415,9 @@ img.flag {
     font-weight: 600;
 }
 
-.radar-cell svg {
-    width: 20px;
-    height: 20px;
-    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
+.radar-cell .icon {
+    width: 24px;
+    height: 24px;
 }
 
 /* Page dots, bottom middle */
@@ -2582,17 +2543,9 @@ img.flag {
 
 .feed-tick {
     flex: none;
-    width: 11px;
-    height: 11px;
-    fill: var(--text-2);
-}
-
-.feed-item[data-group="brand"] .feed-tick {
-    fill: var(--text-2);
-}
-
-.feed-item[data-group="driver"] .feed-tick {
-    fill: var(--text-2);
+    width: 15px;
+    height: 15px;
+    color: var(--text-2);
 }
 
 .feed-tag {
@@ -2688,19 +2641,6 @@ img.flag {
 }
 
 /* The arrow points the way the wind is blowing */
-.readout-value svg {
-    align-self: center;
-    width: 12px;
-    height: 12px;
-    margin-right: 1px;
-    fill: none;
-    stroke: var(--text-2);
-    stroke-width: 2.2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: transform 0.6s var(--ease);
-}
-
 .readout[data-tone="good"] .readout-value { --tone: var(--text-2); }
 .readout[data-tone="warn"] .readout-value { --tone: var(--timing-yellow); }
 .readout[data-tone="bad"] .readout-value { --tone: var(--timing-red); }
@@ -2786,14 +2726,10 @@ img.flag {
     margin-top: 4px;
 }
 
-.battle-row svg {
-    width: 11px;
-    height: 11px;
-    fill: none;
-    stroke: var(--text-3);
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.battle-chevron {
+    width: 15px;
+    height: 15px;
+    color: var(--text-3);
 }
 
 .battle-rival {
@@ -2852,9 +2788,9 @@ img.flag {
     font: 600 var(--size-caption) var(--font);
 }
 
-.clock-phase svg {
-    width: 13px;
-    height: 13px;
+.clock-phase .icon {
+    width: 17px;
+    height: 17px;
 }
 
 .clock-phase[data-phase="Dawn"]   { --phase-color: var(--text-2); }
@@ -2941,10 +2877,10 @@ img.flag {
     font: 400 var(--size-display)/1 var(--font);
 }
 
-.widget-icon svg {
+.widget-icon .icon {
+    width: 46px;
+    height: 46px;
     display: block;
-    width: 38px;
-    height: 38px;
 }
 
 .widget-condition {
@@ -3461,12 +3397,12 @@ img.flag {
     display: grid;
     flex: none;
     place-items: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: var(--text-3);
-    color: #1c1c1e;
-    font: 600 var(--size-body) var(--font);
+    color: var(--timing-orange);
+}
+
+.pause-icon .icon {
+    width: 24px;
+    height: 24px;
 }
 
 .pause-text {
@@ -4044,15 +3980,10 @@ img.flag {
 }
 
 /* the buttons' symbols, drawn like SF Symbols */
-.end-actions .btn svg {
-    width: 16px;
-    height: 16px;
-    margin: 0 -2px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.end-actions .btn .icon {
+    width: 20px;
+    height: 20px;
+    margin: 0 2px 0 -4px;
 }
 
 /* Export: a menu over the button, in glass, like a pull-down button's */
@@ -4110,14 +4041,10 @@ img.flag {
     margin-top: 2px;
 }
 
-.export-item svg {
-    width: 20px;
-    height: 20px;
-    fill: none;
-    stroke: var(--text-2);
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.export-item .icon {
+    width: 24px;
+    height: 24px;
+    color: var(--text-2);
 }
 
 .export-item span {
@@ -5122,14 +5049,9 @@ body.shows-driver-card > :not(.driver-card-layer) {
     color: var(--text-2);
 }
 
-.dc-icon svg {
-    width: 17px;
-    height: 17px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.dc-icon .icon {
+    width: 20px;
+    height: 20px;
 }
 
 .dc-icon.is-win    { background: var(--fill);  color: var(--text-2); }
@@ -5304,14 +5226,9 @@ body.shows-driver-card > :not(.driver-card-layer) {
     padding: 0;
 }
 
-.drivers-view svg {
-    width: 17px;
-    height: 17px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.drivers-view .icon {
+    width: 20px;
+    height: 20px;
 }
 
 .dc-grid.is-cards {
@@ -5472,14 +5389,9 @@ body.shows-driver-card > :not(.driver-card-layer) {
     transition: background 0.2s, color 0.2s;
 }
 
-.dc-back svg {
-    width: 18px;
-    height: 18px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.dc-back .icon {
+    width: 20px;
+    height: 20px;
 }
 
 .dc-back:hover {

@@ -84,25 +84,25 @@
         <!-- Back to the pit wall as the race ended, the race exported, or the next one -->
         <div class="end-actions">
             <button type="button" id="pitwall-button" class="btn" title="The pit wall as the race ended">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Pit Wall
+                <span class="icon" style="--icon: url('{{ url_for('static', filename='icons/chevron.backward.svg') }}')" aria-hidden="true"></span>Pit Wall
             </button>
             <div class="export-wrap">
                 <button type="button" id="export-button" class="btn" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M8 7.5l4-4 4 4M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1"/></svg>Export
+                    <span class="icon" style="--icon: url('{{ url_for('static', filename='icons/square.and.arrow.up.svg') }}')" aria-hidden="true"></span>Export
                 </button>
                 <div id="export-menu" class="export-menu" role="menu" aria-label="Export" hidden>
                     <button type="button" role="menuitem" class="export-item" data-export="csv">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M4 14.5h16M10 9.5v10"/></svg>
+                        <span class="icon" style="--icon: url('{{ url_for('static', filename='icons/tablecells.svg') }}')" aria-hidden="true"></span>
                         <span><b>Spreadsheet</b><small>The results, as CSV</small></span>
                     </button>
                     <button type="button" role="menuitem" class="export-item" data-export="md">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h6"/></svg>
+                        <span class="icon" style="--icon: url('{{ url_for('static', filename='icons/doc.text.svg') }}')" aria-hidden="true"></span>
                         <span><b>Race Report</b><small>The race written up, as Markdown</small></span>
                     </button>
                 </div>
             </div>
             <button type="button" id="reset-button-2" class="btn btn-primary">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 21V4M5.5 4.5h12l-2.5 4 2.5 4h-12"/></svg>New Race
+                <span class="icon" style="--icon: url('{{ url_for('static', filename='icons/flag.checkered.svg') }}')" aria-hidden="true"></span>New Race
             </button>
         </div>
     </section>

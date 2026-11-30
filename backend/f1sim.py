@@ -110,17 +110,17 @@ def numbers_of(driver):
 
 
 def middle():
-    """The middle of the 2026 field: the players' car unless they drive as a real driver."""
+    """The middle of the 2026 field: the players' car."""
     m = MODEL["middle"]
     return m["lap"], m["passing"], m["defending"]
 
 
-def draw_field(count, taken_numbers=(), skip=()):
+def draw_field(count, taken_numbers=()):
     """
     The AI drivers for a Grand Prix: `count` of the last race's field, drawn at random, none
-    whose number a player has or who a player drives as. Each: (name, number, base lap, passing, defending).
+    whose number a player has. Each: (name, number, base lap, passing, defending).
     """
-    free = [d for d in MODEL["drivers"] if d["number"] not in set(taken_numbers) and d["name"] not in set(skip)]
+    free = [d for d in MODEL["drivers"] if d["number"] not in set(taken_numbers)]
     return [(d["name"], d["number"], *numbers_of(d)) for d in random.sample(free, min(count, len(free)))]
 
 
@@ -141,7 +141,7 @@ def add_rules(race_rules, track_id, scale):
 
 def one_lap_shift(car):
     """How much quicker (less) or slower over one lap than in the race a car is, as a share of a lap: his qualifying gap against his race gap."""
-    driver = ROSTER.get(getattr(car, "drive_as", None) or car.name)
+    driver = ROSTER.get(car.name)
     m = MODEL["middle"]
     return ((driver["one_lap_pct"] - driver["pace_pct"]) if driver else (m["one_lap_pct"] - m["pace_pct"])) / 100
 

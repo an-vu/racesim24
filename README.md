@@ -15,7 +15,7 @@ It is built with Flask and plain JavaScript.
 
 The AI drivers are real Formula 1 and NASCAR Cup drivers, with profiles and careers built from real data (see `tools/`). Click any driver for their card: their record in RS24, the ratings the simulator races them with, and their real career.
 
-In **NASCAR** mode the race runs on the 2026 Cup season's data, and in **Formula 1** mode on 2026's Grands Prix to date (see below). Each player's car is the middle of the 2026 field by default. For a different challenge, a player can **drive as** a real driver instead, taking that driver's ratings while he sits the race out.
+In **NASCAR** mode the race runs on the 2026 Cup season's data, and in **Formula 1** mode on 2026's Grands Prix to date (see below). Each player's car is the middle of the 2026 field.
 
 ---
 
@@ -161,4 +161,4 @@ tests/               Pytest suite
 
 ## Driver photos
 
-A driver's card shows their photo from `frontend/static/images/drivers/`, named for the driver in lower case with dashes (`takumi-fujiwara.jpg`, `cole-trickle.png`, `brian-oconner.webp`). A driver without one shows their initials.
+A driver's card shows their photo from `frontend/static/images/drivers/`, named for the driver in lower case with dashes (`takumi-fujiwara.jpg`, `cole-trickle.png`, `brian-oconner.webp`). A driver without one shows their initials. The Formula 1 and Cup drivers' are their series' official 2026 photos (F1's fetched by `tools/fetch_driver_photos.py`, NASCAR's saved by hand), framed alike by `tools/frame_driver_photos.swift`; any photo put through that tool comes out matching the set.
