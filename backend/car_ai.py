@@ -137,14 +137,3 @@ class AI(car.Car):
             self.strategy = self.choose_strat(laps_to_go)   # a new plan for the tires now on the car
         return True
 
-    def race_lap(self):
-        """
-        Simulates a lap for the AI car, adjusting tire life and fuel, then checks if a pit stop is needed.
-        """
-        # Simulate tire wear and fuel consumption based on push level
-        # non-functional, commented out for now
-        # self.adjust_tire_life(self.push_level)  # Adjust tire life based on push level
-        # self.adjust_fuel_level(self.push_level)  # Adjust fuel level based on push level
-
-        # Check if the car needs to enter the pit
-        self.check_pit_stop()

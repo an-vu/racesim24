@@ -19,8 +19,7 @@ sys.path.insert(0, ROOT)
 DATA = os.path.join(ROOT, "datasets", "nascar")
 
 # the options themselves, run by the app and the backtest alike
-from backend.cup import (ENGINE_CRASH, GAP_BANDS, KINDS, RISK, SKILL_MIDDLE, balanced_ladder,  # noqa: E402,F401
-                         falloff_for, install, ladder_levels, uninstall)
+from backend.cup import (ENGINE_CRASH, GAP_BANDS, KINDS, falloff_for, install, ladder_levels, uninstall)  # noqa: E402,F401
 
 CRASH = {"Accident", "DVP"}       # finishing statuses that are crash retirements (DVP: damaged vehicle policy)
 

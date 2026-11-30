@@ -904,7 +904,7 @@ def test_cards_show_the_ratings_the_race_uses(client):
     film = client.get('/api/driver', query_string={"name": "Han Lue"}).get_json()["ratings"]
     assert film["passing"]["value"] == 26.0 and film["form"] > 0
     player = client.get('/api/driver', query_string={"name": "Ann"}).get_json()["ratings"]
-    assert player["pace"] == {**player["pace"], "score": 99, "rank": 1, "gap": 0} and player["form"] is None
+    assert player["pace"] == {**player["pace"], "score": 99, "rank": 1, "gap": 0} and player["form"] == film["form"] > 0, "form like everyone"
     assert player["pace"]["of"] == len(routes.RATED) + 1
     assert player["race"]["push"] > 0 and player["race"]["crash"] == 2
 
@@ -977,8 +977,10 @@ def test_nascar_races_the_2026_cup_model(client):
     assert client.post('/initialize_race', json={**PLAYERS, "track": "bristol", "mode": "nascar",
                                                  "player2_drive_as": "Kyle Larson", "player1_drive_as": "Nobody"}).status_code == 200
     ann, bo = (next(car for car in race.cars if car.name == name) for name in ("Ann", "Bo"))
-    assert (ann.fast_lap_time, ann.passing, ann.defending) == cup.middle("oval"), "an unknown driver: the mid-field car"
-    assert (bo.fast_lap_time, bo.passing, bo.defending) == cup.numbers_of(cup.ROSTER["Kyle Larson"], "oval")
+    # a player's car is rated like the driver it is, and has form on the day like every car
+    assert (ann.base_lap, ann.passing, ann.defending) == cup.middle("oval"), "an unknown driver: the mid-field car"
+    assert (bo.base_lap, bo.passing, bo.defending) == cup.numbers_of(cup.ROSTER["Kyle Larson"], "oval")
+    assert ann.fast_lap_time != ann.base_lap and abs(ann.fast_lap_time / ann.base_lap - 1) < 0.05
     assert "Kyle Larson" not in {car.name for car in race.cars} and len(race.cars) == 16
     assert sorted(round(car.total_race_time, 6) for car in race.cars) == [round(0.2 * i, 6) for i in range(16)], "a qualifying grid"
     assert race.falloff_factor != 1.0 and ("maybe_crash" in race.__dict__) == (cup.MODEL["settings"].get("dnf") == "wrecks")
@@ -1005,9 +1007,14 @@ def test_nascar_races_the_2026_cup_model(client):
     # behind every car still running at the flag (and ahead of any the model retired before lap 20)
     assert history and history[0]["place"] > len(race.cars), "classified behind the running cars"
 
+    # Sandbox runs none of the Cup model but its retirements: the engine's crashes, a crashed car out at the measured chance
     assert client.post('/initialize_race', json={**PLAYERS, "track": "bristol", "mode": "sandbox"}).status_code == 200
-    assert "maybe_crash" not in race.__dict__ and race.falloff_factor == 1.0 and not race.retired
-    assert next(car for car in race.cars if car.name == "Ann").fast_lap_time == ratings_player_lap()
+    assert "maybe_crash" in race.__dict__ and "calc_dirty_air" not in race.__dict__ and race.falloff_factor == 1.0 and not race.retired
+    ann = next(car for car in race.cars if car.name == "Ann")
+    assert ann.base_lap == ratings_player_lap() and 0.001 <= ann.fast_lap_time - ann.base_lap <= 0.030, "form, as the AI's"
+    client.post('/api/race/lap', json={"laps": 60})
+    state = client.get('/api/race').get_json()
+    assert state["finished"] and all(car["out"] in (None, "crash", "mechanical") for car in state["cars"])
 
 
 def test_formula_one_races_the_2026_model(client):
@@ -1020,14 +1027,16 @@ def test_formula_one_races_the_2026_model(client):
     assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1",
                                                  "player1_drive_as": "Lando Norris", "player2_drive_as": "Lando Norris"}).status_code == 200
     ann, bo = (next(car for car in race.cars if car.name == name) for name in ("Ann", "Bo"))
-    assert (ann.fast_lap_time, ann.passing, ann.defending) == f1sim.numbers_of(f1sim.ROSTER["Lando Norris"])
-    assert (bo.fast_lap_time, bo.passing, bo.defending) == f1sim.middle(), "two players can't drive as the same driver"
+    assert (ann.base_lap, ann.passing, ann.defending) == f1sim.numbers_of(f1sim.ROSTER["Lando Norris"])
+    assert (bo.base_lap, bo.passing, bo.defending) == f1sim.middle(), "two players can't drive as the same driver"
+    assert ann.fast_lap_time != ann.base_lap, "form on the day"
     assert "Lando Norris" not in {car.name for car in race.cars} and len(race.cars) == 16
     assert sorted(round(car.total_race_time, 6) for car in race.cars) == [round(0.2 * i, 6) for i in range(16)], "a qualifying grid"
     assert race.pit_time * race.scale == pytest.approx(f1sim.MODEL["pit_loss_s"]["monza"]) and race.falloff_factor != 1.0
     assert {"maybe_crash", "squeeze_field", "count_down_safety_car"} <= set(race.__dict__)
     card = client.get('/api/driver', query_string={"name": "Ann"}).get_json()
-    assert card["drive_as"] == "Lando Norris" and card["ratings"]["keys"] == ["pace", "qualifying"] and card["ratings"]["form"] is None
+    assert card["drive_as"] == "Lando Norris" and card["ratings"]["keys"] == ["pace", "qualifying"] and card["ratings"]["form"] > 0
+    assert card["ratings"]["pace"]["value"] == f1sim.ROSTER["Lando Norris"]["lap"], "the card shows the rating, not the day's form"
 
     # a virtual safety car: the gaps stay, race control says so, and it ends in its own words
     client.post('/api/race/lap', json={"laps": 3})
@@ -1045,9 +1054,51 @@ def test_formula_one_races_the_2026_model(client):
     assert race.neutral is None and race.events[-1]["text"] == "TRACK CLEAR · GREEN FLAG"
 
     assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "sandbox"}).status_code == 200
-    assert not {"maybe_crash", "squeeze_field", "count_down_safety_car"} & set(race.__dict__) and race.neutral is None
+    assert not {"squeeze_field", "count_down_safety_car"} & set(race.__dict__) and race.neutral is None, "Sandbox has its own retirements only"
 
 
 def ratings_player_lap():
     from backend import ratings
     return ratings.PLAYER[0]
+
+
+def test_the_page_gets_only_what_is_new_and_the_race_is_the_same(client):
+    """Each lap the page asks for the feed and race control's log from where its copy ends, and puts the two together:
+    at every lap of a whole race, that is exactly the state sent whole, and each answer is a small part of it. A page
+    holding another race's feed (or more than there is) gets it all again."""
+    import json
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "bristol", "mode": "nascar"}).status_code == 200
+    whole = client.get('/api/race').get_json()
+    kept = {"race": whole["race_serial"], "feed": whole["feed"], "events": whole["events"]}
+    small = []
+    while not whole["finished"]:
+        client.post('/api/race/lap', json={"laps": 1})
+        part = client.get('/api/race', query_string={"race": kept["race"], "feed_from": len(kept["feed"]),
+                                                    "events_from": len(kept["events"])}).get_json()
+        assert part["feed_from"] == len(kept["feed"]) and part["events_from"] == len(kept["events"])
+        kept["feed"] = kept["feed"] + part["feed"]
+        kept["events"] = kept["events"] + part["events"]
+        whole = client.get('/api/race').get_json()
+        merged = {**part, "feed": kept["feed"], "events": kept["events"], "feed_from": 0, "events_from": 0}
+        assert json.dumps(merged, sort_keys=True) == json.dumps(whole, sort_keys=True), f"lap {whole['lap']}"
+        small.append(len(json.dumps(part)) / len(json.dumps(whole)))
+    assert len(small) > 400 and max(small[200:]) < 0.5, "late in a race each answer is well under half the whole"
+    # another race, or counts past the end: the whole lists again
+    other = client.get('/api/race', query_string={"race": kept["race"] + 1, "feed_from": 3, "events_from": 3}).get_json()
+    beyond = client.get('/api/race', query_string={"race": kept["race"], "feed_from": 10 ** 6, "events_from": 0}).get_json()
+    assert other["feed_from"] == beyond["feed_from"] == 0 and len(other["feed"]) == len(whole["feed"]) == len(beyond["feed"])
+    assert "player_cars_data" not in whole, "the cars are sent once"
+
+
+def test_text_goes_out_gzipped(client):
+    """A browser that takes gzip gets the script, the stylesheet, the pages and the JSON compressed, the same bytes once
+    unpacked; one that doesn't gets them plain; and a file it already has is still a 304."""
+    import gzip
+    for path in ('/static/js/main.js', '/static/css/style.css', '/', '/api/drivers'):
+        plain = client.get(path)
+        packed = client.get(path, headers={"Accept-Encoding": "gzip, deflate, br"})
+        assert plain.headers.get("Content-Encoding") is None and packed.headers["Content-Encoding"] == "gzip", path
+        assert gzip.decompress(packed.data) == plain.data and len(packed.data) < len(plain.data) / 2, path
+        assert "Accept-Encoding" in packed.headers["Vary"]
+    tag = client.get('/static/js/main.js', headers={"Accept-Encoding": "gzip"}).headers["ETag"]
+    assert client.get('/static/js/main.js', headers={"Accept-Encoding": "gzip", "If-None-Match": tag}).status_code == 304

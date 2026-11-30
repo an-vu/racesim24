@@ -1590,7 +1590,7 @@ function ratingParts(numbers, player) {
     const specs = {
         pace: [['Off the quickest', numbers.pace.gap ? `+${seconds(numbers.pace.gap)}/lap` : '0.00 s/lap'],
             ['Field, best–worst', `${numbers.pace.best.toFixed(2)}–${seconds(numbers.pace.worst)}/lap`],
-            ['Form on the day', player || numbers.form === null ? 'none' : `costs up to ${seconds(numbers.form)}/lap`]],
+            ['Form on the day', numbers.form === null ? 'none' : `costs up to ${seconds(numbers.form)}/lap`]],
         // (a Formula 1 card has no passing or defending: they didn't pass for Formula 1)
         passing: numbers.passing && [['Lost, stuck behind', `≤ ${seconds(numbers.passing.lost)}/lap`],
             ['Field, best–worst', `${numbers.passing.best.toFixed(2)}–${seconds(numbers.passing.worst)}/lap`]],
@@ -1601,21 +1601,21 @@ function ratingParts(numbers, player) {
     const f1 = numbers.f1;
     const teammate = value => (value === null || value === undefined ? null : `${plus(value)}/lap`);
     if (f1) {
-        specs.pace[2] = ['Form on the day', player || numbers.form === null ? 'none' : `± ${seconds(numbers.form)}/lap, one SD`];
+        specs.pace[2] = ['Form on the day', numbers.form === null ? 'none' : `± ${seconds(numbers.form)}/lap, one SD`];
         if (teammate(numbers.pace.teammate)) specs.pace.splice(1, 0, ['Against the teammate', teammate(numbers.pace.teammate)]);
         specs.qualifying = [['Off the quickest', numbers.qualifying.gap ? `+${seconds(numbers.qualifying.gap)}/lap` : '0.00 s/lap'],
             ['Field, best–worst', `${numbers.qualifying.best.toFixed(2)}–${seconds(numbers.qualifying.worst)}/lap`]];
         if (teammate(numbers.qualifying.teammate)) specs.qualifying.splice(1, 0, ['Against the teammate', teammate(numbers.qualifying.teammate)]);
     }
     if (cup) {
-        specs.pace[2] = ['Form on the day', player || numbers.form === null ? 'none' : `± ${seconds(numbers.form)}/lap, one SD`];
+        specs.pace[2] = ['Form on the day', numbers.form === null ? 'none' : `± ${seconds(numbers.form)}/lap, one SD`];
         specs.passing = [[`Gained within ${cup.gap} s`, `${plus(numbers.passing.gain)}/lap`],
             ['Field, best–worst', `${plus(numbers.passing.best)} to ${plus(numbers.passing.worst)}/lap`]];
         specs.defending = [['Costs a passer', `${plus(numbers.defending.holds)}/lap`],
             ['Field, best–worst', `${plus(numbers.defending.best)} to ${plus(numbers.defending.worst)}/lap`]];
     }
     const words = {
-        pace: player ? 'A player\'s car always starts from the quickest base lap: the race is won on strategy.'
+        pace: player ? 'A player\'s car starts from the quickest base lap, with form on the day like every driver: the race is won on strategy.'
             : 'Every lap starts from the base lap; tires, push level and weather move it from there.',
         passing: 'How much time is lost each lap stuck within reach of an average defender. Lower is better.',
         defending: 'How much time an average passer loses each lap stuck behind them. Higher is better.'
@@ -1674,7 +1674,7 @@ function ratingParts(numbers, player) {
         ['traffic', 'Traffic', `Within ${f1.gap} s of the car ahead, a car loses a random bit of time each lap. In Formula 1 passing and defending aren't stable enough to rate, so every car races with the field's middle.`],
         ['pit', 'Pit stops', 'A stop costs what it did at this circuit in real races, less behind the safety car or the virtual one.'],
         ['weather', 'Weather', 'Rain slows everyone, some cars a little more than others, and changes how fast the tires go.'],
-        ['luck', 'Luck', `Qualifying sets the grid. Each AI driver's form on the day is drawn. The safety car comes out about ${f1.sc_per_100_laps} times every 100 green laps and the virtual one ${f1.vsc_per_100_laps}, and a car retires about ${f1.retire_per_100_laps_pct}% of the time every 100 laps, ${f1.crash_share_pct}% of them crashes, as in the races so far.`]
+        ['luck', 'Luck', `Qualifying sets the grid. Every driver's form on the day is drawn, the players' too. The safety car comes out about ${f1.sc_per_100_laps} times every 100 green laps and the virtual one ${f1.vsc_per_100_laps}, and a car retires about ${f1.retire_per_100_laps_pct}% of the time every 100 laps, ${f1.crash_share_pct}% of them crashes, as in the races so far.`]
     ] : cup ? [
         ['pace', 'Pace', `Each lap starts from the base lap and slows as the tires wear: ${cup.tire_pct.toFixed(2)}% of a lap every 10 laps on a set, as the ${cup.season} cars lost on ovals. New tires at a stop bring it back.`],
         ['push', 'Push', cup.ladder ? 'The five push levels are set at each track so they all take the same time over a race: harder is quicker a lap, but wears the tires faster and stops more.'
@@ -1682,13 +1682,13 @@ function ratingParts(numbers, player) {
         ['traffic', 'Traffic', `Within ${cup.gap} s of another car, laps go as they did in 2025: a slower car ahead costs a little, a quicker car ahead or a car close behind makes a lap quicker. ${cup.skill_pct ? 'Passing against the defending ahead adds or takes time on top.' : 'Passing and defending are measured, but don\'t change the race.'}`],
         ['pit', 'Pit stops', 'A stop costs time, less behind the caution. Run out of tires or fuel and the stop is forced, and costs more.'],
         ['weather', 'Weather', 'Rain slows everyone, some cars a little more than others, and changes how fast the tires go.'],
-        ['luck', 'Luck', `Qualifying sets the grid: each car's pace that day, give or take ${cup.qualifying_pct.toFixed(2)}% of a lap, as ${cup.season}'s grids strayed. Each AI driver's form on the day is drawn. Wrecks come at ${cup.season}'s rates, about ${cup.wrecks_per_100_laps} every 100 green laps on an oval, and a car caught in one is out of the race ${cup.retire_in_wreck_pct}% of the time.`]
+        ['luck', 'Luck', `Qualifying sets the grid: each car's pace that day, give or take ${cup.qualifying_pct.toFixed(2)}% of a lap, as ${cup.season}'s grids strayed. Every driver's form on the day is drawn, the players' too. Wrecks come at ${cup.season}'s rates, about ${cup.wrecks_per_100_laps} every 100 green laps on an oval, and a car caught in one is out of the race ${cup.retire_in_wreck_pct}% of the time.`]
     ] : [['pace', 'Pace', 'Each lap starts from the base lap and slows as the tires wear. New tires at a stop bring it back.'],
         ['push', 'Push', `Flat out is ${seconds(race.push)} a lap quicker than the middle level, and wears the tires ${race.push_wear}% faster.`],
         ['traffic', 'Traffic', `Within ${race.gap} s of the car ahead, a car loses a random bit of time each lap. Passing, the defending ahead and pushing harder decide how much.`],
         ['pit', 'Pit stops', 'A stop costs time, less behind the safety car. Run out of tires or fuel and the stop is forced, and costs more.'],
         ['weather', 'Weather', 'Rain slows everyone, some cars a little more than others, and changes how fast the tires go.'],
-        ['luck', 'Luck', `The grid is drawn, so is each AI driver's form on the day, and about ${race.crash}% of laps bring a crash and the safety car.`]
+        ['luck', 'Luck', `The grid is drawn, so is every driver's form on the day, and about ${race.crash}% of laps bring a crash and the safety car; a car that crashes is often out of the race, and now and then one breaks down.`]
     ]).forEach(([kind, title, text]) => {
         const row = el('li', `dc-moment is-${kind}`);
         const body = el('div', 'dc-moment-body');
@@ -6250,9 +6250,31 @@ function initializeHomePage() {
 
     // ---- Server calls ----
 
+    // The feed and race control's log only grow, so each refresh asks for what's new since the
+    // copy kept here, and puts the two together (the server sends all of it for another race)
+    const copy = { race: null, feed: [], events: [] };
+    async function fetchRace() {
+        const data = await getJSON(`/api/race?race=${copy.race ?? -1}&feed_from=${copy.feed.length}&events_from=${copy.events.length}`);
+        if (data.race_serial !== undefined) {
+            const same = data.race_serial === copy.race;
+            copy.feed = same && data.feed_from === copy.feed.length ? copy.feed.concat(data.feed) : data.feed_from === 0 ? data.feed : null;
+            copy.events = same && data.events_from === copy.events.length ? copy.events.concat(data.events) : data.events_from === 0 ? data.events : null;
+            copy.race = data.race_serial;
+            if (!copy.feed || !copy.events) {            // out of step: start again from the whole race
+                copy.race = null;
+                copy.feed = [];
+                copy.events = [];
+                return fetchRace();
+            }
+            data.feed = copy.feed;
+            data.events = copy.events;
+        }
+        return data;
+    }
+
     async function refresh() {
         try {
-            const data = await getJSON('/api/race');
+            const data = await fetchRace();
             raceData = data;
             if (data.finished && !lookingBack) {
                 stopAutoPlay();

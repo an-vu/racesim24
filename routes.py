@@ -2,7 +2,7 @@
 
 """ Module to run the flask api """
 
-import copy, csv, os, random, re, unicodedata
+import copy, csv, gzip, os, random, re, unicodedata
 from datetime import datetime
 from flask import Flask, render_template, jsonify, redirect, request, send_from_directory, url_for
 from backend.car import COMPOUNDS, WORN, Car
@@ -41,6 +41,7 @@ app = RS24App(__name__,  template_folder="frontend/templates", static_folder="fr
 
 # Initialize the actual race instance
 race = Race()
+RACE_SERIAL = [0]        # which race this is: a page that held another race's feed gets it all again
 
 def read_version():
     """The release name from the VERSION file, e.g. rs24x26.1128.0607.12."""
@@ -70,6 +71,43 @@ def asset(filename):
     except OSError:
         stamp = 0
     return url_for('static', filename=filename, v=stamp)
+
+# Text goes out gzipped to a browser that takes it: the pages, the stylesheet, the script, the
+# race state and the other JSON, the SVG icons and flags. A static file is compressed once for
+# each version of it (by its path and ETag) and kept.
+COMPRESSIBLE = ("text/", "application/json", "application/javascript", "image/svg+xml")
+SMALLEST_TO_COMPRESS = 1024          # bytes: below this gzip isn't worth it
+_compressed = {}
+
+
+@app.after_request
+def compress(response):
+    """Gzips a 200 text response of 1 KB or more when the request says it accepts gzip."""
+    if (response.status_code != 200 or "gzip" not in request.headers.get("Accept-Encoding", "")
+            or "Content-Encoding" in response.headers or not response.mimetype
+            or not response.mimetype.startswith(COMPRESSIBLE)):
+        return response
+    etag, _ = response.get_etag()
+    key = (request.path, etag) if etag else None
+    if key and key in _compressed:
+        body = _compressed[key]
+    else:
+        response.direct_passthrough = False
+        data = response.get_data()
+        if len(data) < SMALLEST_TO_COMPRESS:
+            return response
+        body = gzip.compress(data, compresslevel=6, mtime=0)
+        if key:
+            _compressed[key] = body
+    response.direct_passthrough = False
+    response.set_data(body)
+    response.headers["Content-Encoding"] = "gzip"
+    response.headers["Content-Length"] = str(len(body))
+    response.vary.add("Accept-Encoding")
+    if etag:
+        response.set_etag(etag, weak=True)            # the same file, sent another way
+    return response
+
 
 @app.context_processor
 def inject_version():
@@ -272,6 +310,7 @@ def initialize_race():
 
     # Always start from a clean race, so pressing START twice can't stack a second field on top
     restart(race)
+    RACE_SERIAL[0] += 1
     cup.uninstall(race)
     f1sim.uninstall(race)
     race.mode = mode
@@ -324,10 +363,15 @@ def initialize_race():
     if drive_as[0] and drive_as[0] == drive_as[1]:
         drive_as[1] = None
 
+    # Form on the day, the same for every car, the players' too: NASCAR's and Formula 1's measured
+    # spread; elsewhere the engine's own, up to 30 thousandths slower
+    def form_on_the_day(lap_time):
+        return cup.form_on_the_day(lap_time) if cup_kind else f1sim.form_on_the_day(lap_time) if grand_prix \
+            else lap_time + random.randint(1, 30) / 1000
+
     cars = []
     for name, number, lap_time, passing, defending in ai_field(mode, numbers, cup_kind, [d for d in drive_as if d]):
-        lap_time = cup.form_on_the_day(lap_time) if cup_kind else f1sim.form_on_the_day(lap_time) if grand_prix \
-            else lap_time + random.randint(1, 30) / 1000
+        lap_time = form_on_the_day(lap_time)
         ai_car = AI(name, number, lap_time, passing, defending, race, 3)
         ai_car.flag, ai_car.age = flag_and_age(name)
         ai_car.home = place_of(name, ai_car.flag)          # where they're from, for the feed's clock back home
@@ -337,10 +381,11 @@ def initialize_race():
     player_numbers = [cup.numbers_of(cup.ROSTER[d], cup_kind) if d else cup.middle(cup_kind) for d in drive_as] if cup_kind \
         else [f1sim.numbers_of(f1sim.ROSTER[d]) if d else f1sim.middle() for d in drive_as] if grand_prix \
         else [ratings.PLAYER, ratings.PLAYER]
-    player_car_1 = Car(names[0], numbers[0], *player_numbers[0], race, 1)
-    player_car_2 = Car(names[1], numbers[1], *player_numbers[1], race, 2)
-    for car, card, player_id, driver in zip((player_car_1, player_car_2), cards, ids, drive_as):
+    player_car_1 = Car(names[0], numbers[0], form_on_the_day(player_numbers[0][0]), *player_numbers[0][1:], race, 1)
+    player_car_2 = Car(names[1], numbers[1], form_on_the_day(player_numbers[1][0]), *player_numbers[1][1:], race, 2)
+    for car, card, player_id, driver, base in zip((player_car_1, player_car_2), cards, ids, drive_as, player_numbers):
         car.drive_as = driver
+        car.base_lap = base[0]                      # the car's rating, before its form on the day
         car.flag, car.age, car.team, car.picture, car.player_id = card["flag"], card["age"], card["team"], card["picture"], player_id
         kept = saved.get(player_id) or {}
         car.home = kept.get("home") if player_id and kept.get("flag") == card["flag"] else None
@@ -358,6 +403,10 @@ def initialize_race():
     if grand_prix:
         f1sim.qualify(race)               # the grid by qualifying: race pace moved by the one-lap gap
         f1sim.install_model(race)
+    if not cup_kind and not grand_prix:
+        # Sandbox and Endurance: retirements too. The engine's own crashes, the crashed car out of
+        # the race at the chance the 2026 Cup season measured, and mechanical failures at its rate
+        cup.install(race, {"dnf": "crash_retires"}, cup.MODEL["params"], cup.kind_of(TRACK_BY_ID[track_id]))
     race.record_trace(0)
     race.pre_race()
     race.log_event(race.lap, "Green flag", "start")
@@ -375,11 +424,24 @@ def get_race_state():
     The race as it stands. ?lap=n: as it stood at lap n instead (a snapshot kept after each
     lap, with the radio and the feed as they were then), for going back through the laps.
     Both say which laps there are to go back to ("laps_kept": [first, last]).
+
+    The feed and race control's log only ever grow, so a page that already has the start of
+    them says how much (?race=<serial>&feed_from=<n>&events_from=<m>) and gets only what came
+    after ("feed_from" and "events_from" say where the lists sent begin; 0: the whole of them,
+    for a page that holds another race's or more than there is).
     """
     kept = [min(race.snapshots), max(race.snapshots)] if race.snapshots else None
     lap = request.args.get("lap")
     if lap is None:
-        return jsonify({**race_state(), "laps_kept": kept})
+        state = {**race_state(), "laps_kept": kept, "race_serial": RACE_SERIAL[0], "feed_from": 0, "events_from": 0}
+        try:
+            same_race = int(request.args.get("race", -1)) == RACE_SERIAL[0]
+            feed_from, events_from = int(request.args.get("feed_from", 0)), int(request.args.get("events_from", 0))
+        except ValueError:
+            same_race = False
+        if same_race and 0 <= feed_from <= len(race.feed) and 0 <= events_from <= len(race.events):
+            state.update(feed=race.feed[feed_from:], events=race.events[events_from:], feed_from=feed_from, events_from=events_from)
+        return jsonify(state)
     try:
         past = race.snapshots[int(lap)]
     except (ValueError, KeyError):
@@ -452,8 +514,6 @@ def race_state():
         })
 
     # in race order already (race.classified): the running cars by time, then the retired ones
-    player_cars_data = sorted(cars_data, key=lambda car: car["ai_or_player"])
-
     return {
         "lap": race.lap,
         "lap_count": race.lap_count,
@@ -484,8 +544,7 @@ def race_state():
         "aftermath": race.aftermath,
         "awards": race.awards,
         "lead_changes": race.lead_changes,
-        "cars": cars_data,
-        "player_cars_data": player_cars_data
+        "cars": cars_data
     }
 
 def record_result():
@@ -616,13 +675,13 @@ def driver_card():
         card["ratings"] = ratings.card(RATED[name], RATED)
     elif car is not None and race.mode == "nascar" and cup.MODEL:
         # a player's car in a NASCAR race: the middle of the field, or the real driver they drive as
-        card["ratings"] = ratings.cup_card((car.fast_lap_time, car.passing, car.defending), CUP_RATED, cup.MODEL, player=True)
+        card["ratings"] = ratings.cup_card((getattr(car, "base_lap", car.fast_lap_time), car.passing, car.defending), CUP_RATED, cup.MODEL, player=True)
         card["drive_as"] = getattr(car, "drive_as", None)
     elif car is not None and race.mode == "f1" and f1sim.MODEL:
         # a player's car in a Grand Prix: the middle of the field, or the real driver they drive as
-        one_lap = car.fast_lap_time * (1 + f1sim.one_lap_shift(car))
+        base = getattr(car, "base_lap", car.fast_lap_time)
         driver = f1sim.ROSTER.get(getattr(car, "drive_as", None))
-        card["ratings"] = ratings.f1_card((car.fast_lap_time, one_lap), F1_RATED, f1sim.MODEL, player=True, driver=driver)
+        card["ratings"] = ratings.f1_card((base, base * (1 + f1sim.one_lap_shift(car))), F1_RATED, f1sim.MODEL, player=True, driver=driver)
         card["drive_as"] = getattr(car, "drive_as", None)
     else:
         card["ratings"] = ratings.card(ratings.PLAYER, RATED, player=True)

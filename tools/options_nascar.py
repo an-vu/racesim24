@@ -24,7 +24,6 @@ to datasets/nascar/options_2025.json, a section per group.
 
 import argparse
 import json
-import math
 import multiprocessing
 import os
 import random

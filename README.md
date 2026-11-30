@@ -9,7 +9,7 @@ It is built with Flask and plain JavaScript.
 ## How It Works
 
 1. **Set up**: pick a mode (Sandbox, Formula 1, Endurance or NASCAR) and a track, then press **Start Race**. Each mode runs its series' rules: NASCAR's stages, Formula 1's tire compounds with no refuelling, six hours of endurance into the night. Lap times are the track's real ones for that kind of car.
-2. **Race**: run it lap by lap or with **Auto Play**. For each car, set the push level from 1 (conserve) to 5 (attack) and call the pit stops, or let **Auto-pit** and **Auto-strategy** take over. The arrows step back through earlier laps.
+2. **Race**: run it lap by lap or with **Auto Play**. For each car, set the push level from 1 (conserve) to 5 (attack) and call the pit stops, or switch on that car's **Auto-strategy** and **Auto-pit**. Every car, the players' too, has form on the day, and in every mode a car can crash or break down and be out of the race. The arrows step back through earlier laps.
 3. **Follow it**: live timing, a 3D map of the track, weather that changes during the race, team radio, and a feed of the commentary booth and the internet reacting.
 4. **Finish**: the results, the race's stats and awards, an all-time leaderboard kept on your machine, and an export to CSV or Markdown.
 

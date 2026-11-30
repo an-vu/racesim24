@@ -208,7 +208,6 @@ def build_race(race_id, field, numbers, settings, extra=()):
     race = Race()
     race.team_radio = lambda *a, **k: None
     race.broadcast = lambda *a, **k: None
-    race.map_helper = lambda *a, **k: None             # the map: nothing the result depends on
     race.record_sectors = lambda *a, **k: None         # sector times: the same
     race.mode, race.lap_count, race.scale = "nascar", laps, scale
     race_rules = rules("nascar", track, laps, scale)

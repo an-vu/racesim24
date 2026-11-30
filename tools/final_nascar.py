@@ -30,7 +30,6 @@ import argparse
 import json
 import multiprocessing
 import os
-import statistics
 import sys
 from collections import defaultdict
 

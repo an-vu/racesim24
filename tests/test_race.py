@@ -465,7 +465,7 @@ def test_feed_follows_the_race():
     assert len(replies) > 10
     assert all(feed[at - 1]["handle"] == item["reply_to"] != item["handle"] and item["text"].startswith("@" + item["reply_to"]) for at, item in replies)
     # the drivers answer too, when a post names them
-    drivers = {car.name for car in race.cars}
+    drivers = {car.name for car in race.classified()}          # a car out of the race still talks
     from_drivers = [(at, item) for at, item in replies if item["group"] == "driver"]
     def thread_start(at):
         while feed[at].get("reply_to"):

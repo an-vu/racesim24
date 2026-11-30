@@ -137,7 +137,6 @@ class Race:
         # how fast tires and fuel go, refuelling, and tire compounds. Cars take them on when made.
         self.set_rules({})
         self.standings = [] # sorted list of cars
-        self.lap_data = {} # init dictionary for lap data
         self.starting_gaps = [i * 0.2 for i in range(16)]
         self.events = [] # race feed: crashes, pit stops, penalties
         self.track = None # track and weather, picked when the race is set up
@@ -496,7 +495,6 @@ class Race:
         if lap_run in self.stages:
             self.end_stage(lap_run)
         self.record_trace(lap_run)
-        self.map_helper()
         self.team_radio(lap_run, order_before, fastest_before, events_before)
         self.broadcast(lap_run, order_before, fastest_before, events_before)
 
@@ -660,12 +658,15 @@ class Race:
         all of them about this race.
         """
         rng = self.radio_rng
-        order = sorted(self.cars, key=lambda car: car.total_race_time)
-        if len(order) < 3 or self.aftermath:
+        # every car, as classified: a car out of the race behind the running ones (a player
+        # whose car retired still hears from their boss)
+        order = self.classified()
+        running = sorted(self.cars, key=lambda car: car.total_race_time)
+        if len(running) < 3 or self.aftermath:
             return
         started = self.grid()
         finished = {car.number: place + 1 for place, car in enumerate(order)}
-        mover = max(order, key=lambda car: started.get(car.number, finished[car.number]) - finished[car.number])
+        mover = max(running, key=lambda car: started.get(car.number, finished[car.number]) - finished[car.number])
         gained = started.get(mover.number, finished[mover.number]) - finished[mover.number]
         crashes = sum(1 for event in self.events if event["kind"] == "crash")
         cautions = sum(1 for event in self.events if event["kind"] == "control" and event.get("code") == "sc_out")
@@ -1651,32 +1652,6 @@ class Race:
         """
         return self.lap > self.lap_count
 
-    def map_helper(self):
-        """
-        Map Helper Function
-        """
-        standings = self.get_standings()
-
-        for car in self.cars:
-            if car.number in self.lap_data: # Check if the car's data exists
-                # Update last lap time and append it to the lap times list
-                last_lap_time_rounded = round(self.lap_data[car.number]["last_lap_time"], 2)
-                self.lap_data[car.number]["lap_times"].append(last_lap_time_rounded)
-                self.lap_data[car.number]["last_lap_time"] = round(car.last_lap_time, 2)
-                self.lap_data[car.number]["total_time"] = round(car.total_race_time, 2)
-                for i, car_posn in enumerate(standings):
-                    if car_posn.number == car.number:
-                        self.lap_data[car.number]["place"] = i + 1
-            else:
-                self.lap_data[car.number] = {
-                    "last_lap_time" : round(car.last_lap_time, 2),
-                    "lap_times" : [], # init lap times list
-                    "total_time" : round(car.total_race_time, 2),
-                    "place" : next(
-                        (idx + 1 for idx, standing_car in enumerate(standings) if standing_car.number == car.number),
-                        0
-                    )
-                }
 
     def on_retire(self, car, lap, why):
         """A car is out of the race (backend/cup.py): race control says so."""
@@ -1808,7 +1783,6 @@ def restart(race_instance):
     race_instance.cars = []
     race_instance.retired = []
     race_instance.standings = []
-    race_instance.lap_data = {} # init dictionary for lap data
     race_instance.events = []
     race_instance.track = None
     race_instance.weather = CALM

@@ -189,7 +189,6 @@ def build_race(rid, values, rates, pit, tire, form):
     race = Race()
     race.team_radio = lambda *a, **k: None
     race.broadcast = lambda *a, **k: None
-    race.map_helper = lambda *a, **k: None
     race.record_sectors = lambda *a, **k: None
     race.mode, race.lap_count, race.scale = "f1", laps, scale
     race_rules = rules("f1", track, laps, scale)

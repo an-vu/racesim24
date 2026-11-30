@@ -46,7 +46,7 @@ def card(numbers, field, player=False):
         numbers (tuple): their (base lap, passing, defending).
         field (dict): name -> (base lap, passing, defending) of every AI driver, for the ranks
             and the averages.
-        player (bool): a player's car (no form on the day: it races its base lap).
+        player (bool): a player's car (ranked among the AI drivers, not out of them).
 
     Returns:
         dict: for "pace", "passing" and "defending": the score, the number the engine uses,
@@ -54,7 +54,7 @@ def card(numbers, field, player=False):
         pace: "gap" a lap to the quickest base lap (and the field's "best" and "worst"); passing: "lost", the most lost a lap
         stuck behind an average defender, with the field's range ("best", "worst");
         defending: "costs", the most an average passer loses a lap stuck behind them, and the
-        range. "form": the most an AI driver's form on the day adds a lap (None for a player).
+        range. "form": the most a driver's form on the day adds a lap (the players' as well).
     """
     lap, passing, defending = numbers
     others = [values for values in field.values() if values != numbers] if not player else list(field.values())
@@ -77,7 +77,7 @@ def card(numbers, field, player=False):
                       "costs": rounded(most_lost(average_passing, defending)),
                       "best": rounded(max(most_lost(average_passing, values[2]) for values in field.values())),
                       "worst": rounded(min(most_lost(average_passing, values[2]) for values in field.values()))},
-        "form": None if player else rounded(FORM[1]),
+        "form": rounded(FORM[1]),
         "reference_lap": REFERENCE_LAP,
         "race": RACE,
         # every AI driver's scores, for the card's strips (where this one sits among them)
@@ -108,7 +108,7 @@ def cup_card(numbers, field, model, player=False):
     out["passing"].update(gain=gain(numbers[1]), best=max(gain(v[1]) for v in field.values()), worst=min(gain(v[1]) for v in field.values()))
     out["defending"].update(holds=hold(numbers[2]), best=max(hold(v[2]) for v in field.values()),
                             worst=min(hold(v[2]) for v in field.values()))
-    out["form"] = None if player else round(model["form_sd_pct"] / 100 * REFERENCE_LAP, 2)
+    out["form"] = round(model["form_sd_pct"] / 100 * REFERENCE_LAP, 2)
     # pace out of 99 across the roster (the quickest 99, the slowest 40): the 2026 laps spread about
     # 1% either side of 30.5 s, where the usual scale stops at 99
     laps = [values[0] for values in field.values()]
@@ -152,7 +152,7 @@ def f1_card(numbers, field, model, player=False, driver=None):
     pace["teammate"] = teammate(driver["gap_pct"]) if driver else None
     qualifying["teammate"] = teammate(driver["quali_gap_pct"]) if driver else None
     return {"keys": ["pace", "qualifying"], "pace": pace, "qualifying": qualifying,
-            "form": None if player else round(model["form_sd_pct"] / 100 * REFERENCE_LAP, 2),
+            "form": round(model["form_sd_pct"] / 100 * REFERENCE_LAP, 2),
             "reference_lap": REFERENCE_LAP, "race": RACE, "field": {"pace": pace_field, "qualifying": qualifying_field},
             "f1": {"season": model["season"], "through": model["through"], "form_pct": model["form_sd_pct"],
                    "tire_pct": model["tire_pct_per_10_laps"], "qualifying_pct": model["qualifying"]["qualifying_sd_pct"],
