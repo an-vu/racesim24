@@ -116,13 +116,19 @@
                         <h2 class="card-title">Leaderboard</h2>
                         <p id="home-board-note" class="board-note"></p>
                     </div>
+                    <!-- two views, like Game Center's: the drivers (a podium, then a row each) and the awards -->
+                    <div class="mini-switch board-switch" role="tablist" aria-label="Leaderboard">
+                        <button type="button" class="mini-option" role="tab" data-board="drivers" aria-pressed="true">Drivers</button>
+                        <button type="button" class="mini-option" role="tab" data-board="awards" aria-pressed="false">Awards</button>
+                    </div>
                     <div class="home-board-scroll">
-                        <table class="board-table">
-                            <thead><tr><th>#</th><th>Driver</th><th class="num" title="Races">Races</th><th class="num" title="Wins">Wins</th><th class="num" title="Podiums">Pod</th><th class="num" title="Average finish">Avg</th><th class="num" title="Points in all">Pts</th><th class="num" title="Points a race: the number to beat">Per race</th></tr></thead>
-                            <tbody id="home-board-body"></tbody>
-                        </table>
-                        <!-- the table first; four of the all-time awards under it, the rest behind More awards -->
-                        <ul id="home-board-awards" class="end-awards board-awards" aria-label="All-time awards"></ul>
+                        <div id="home-board-drivers" class="board-view">
+                            <div id="home-board-podium" class="board-podium"></div>
+                            <p class="board-list-head"><span>Driver</span><span>Points a race</span></p>
+                            <ol id="home-board-body" class="board-list"></ol>
+                            <button type="button" id="home-board-more" class="btn board-more" hidden></button>
+                        </div>
+                        <ul id="home-board-awards" class="board-badges" aria-label="All-time awards" hidden></ul>
                     </div>
                     <!-- a driver opened from the board: the same card as the Drivers tab's, in this glass -->
                     <div id="home-board-detail" class="dc-detail" hidden></div>

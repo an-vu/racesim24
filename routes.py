@@ -774,6 +774,7 @@ def get_leaderboard():
     board = leaderboard.standings(app.config.get("LEADERBOARD_PATH"))
     for driver in board["drivers"]:
         driver["flag"] = flag_and_age(driver["name"])[0]
+        driver["photo"] = (portrait_of(driver["name"]) or {}).get("url")        # the board shows each driver's photo
     for award in board["awards"]:
         award["flag"] = flag_and_age(award["who"])[0]
     return jsonify(board)

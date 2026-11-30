@@ -1067,9 +1067,11 @@ body.is-spinning-globe {
     transition: background 0.2s, color 0.2s, transform 0.4s var(--ease);
 }
 
+/* a symbol in a round button keeps clear of its edge: no wider than about 60% of the circle, as
+   Apple sizes them (person.2, the widest here, is as wide as its box) */
 .mode-gear .icon {
-    width: 21px;
-    height: 21px;
+    width: 17px;
+    height: 17px;
 }
 
 /* The views beside the modes, a group of their own */
@@ -3868,16 +3870,6 @@ img.flag {
 .end-awards li.player-1 { box-shadow: inset 3px 0 0 var(--player-1); }
 .end-awards li.player-2 { box-shadow: inset 3px 0 0 var(--player-2); }
 
-/* the button that shows the rest of the awards, across the row */
-.board-awards .awards-more {
-    grid-column: 1 / -1;
-    display: flex;
-    justify-content: center;
-    padding: 0;
-    background: transparent;
-    box-shadow: none;
-}
-
 .award-title {
     color: var(--text-2);
     font: 600 var(--size-caption) var(--font);
@@ -3895,14 +3887,317 @@ img.flag {
     line-height: 1.3;
 }
 
-/* The all-time awards over a leaderboard: as many to a row as fit */
-.board-awards {
-    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-    margin-top: 14px;
+/* ---- The leaderboard, as Game Center lays one out: Drivers (a podium, then a row each) and Awards ---- */
+
+/* Drivers | Awards: across the board, two equal halves, like the driver card's tabs */
+.board-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    flex: none;
+    margin: 14px 0 0;
 }
 
-.board-awards[hidden] {
+.board-switch .mini-option {
+    padding: 5px 10px;
+    font-size: var(--size-footnote);
+}
+
+.board-view[hidden],
+.board-badges[hidden],
+.board-podium[hidden],
+.board-list[hidden] {
     display: none;
+}
+
+/* The podium: the top three's photos, the first in the middle, bigger and a little higher; each
+   ringed in its medal's color, the place on a disc at the photo's foot */
+.board-podium {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px;
+    padding: 18px 0 18px;
+}
+
+.lb-spot {
+    --medal: #ffd60a;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    min-width: 0;
+    text-align: center;
+    cursor: pointer;
+}
+
+.lb-spot.is-2 { --medal: #d1d1d6; }
+.lb-spot.is-3 { --medal: #e0a46e; }
+
+.lb-photo {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 12px;
+    border-radius: 50%;
+    background: var(--recessed) center 25% / cover no-repeat;
+    box-shadow: 0 0 0 3px var(--medal), 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+.lb-spot.is-1 .lb-photo {
+    width: 92px;
+    height: 92px;
+    margin-bottom: 14px;
+}
+
+.lb-place {
+    position: absolute;
+    bottom: -11px;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    border-radius: 50%;
+    background: var(--medal);
+    color: #111114;
+    font: 600 var(--size-footnote) var(--font);
+}
+
+.lb-name {
+    max-width: 100%;
+    font: 600 var(--size-headline)/1.3 var(--font);
+}
+
+.lb-score {
+    font: 600 var(--size-body) var(--font);
+    font-variant-numeric: tabular-nums;
+}
+
+.lb-spot.is-1 .lb-score {
+    color: var(--medal);
+    font-size: var(--size-headline);
+}
+
+.lb-spot:hover .lb-photo {
+    box-shadow: 0 0 0 3px var(--medal), 0 0 0 7px rgba(255, 255, 255, 0.12), 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* A row each, from fourth: place, photo, the name over a grey line, one score */
+.board-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.board-row {
+    display: grid;
+    grid-template-columns: 34px 36px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 10px;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    outline: none;
+    cursor: pointer;
+}
+
+.board-row:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.board-row:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.board-row[hidden] {
+    display: none;
+}
+
+.board-rank {
+    display: grid;
+    justify-items: center;
+    color: var(--text-2);
+    font: 600 var(--size-body) var(--font);
+    font-variant-numeric: tabular-nums;
+}
+
+.board-row.is-provisional .board-rank {
+    color: var(--text-3);
+}
+
+.board-rank .board-move {
+    min-width: 0;
+    margin: 0;
+    font-size: var(--size-caption);
+}
+
+.board-rank .board-move .icon {
+    width: 9px;
+    height: 9px;
+}
+
+.board-photo {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--recessed) center 25% / cover no-repeat;
+}
+
+.board-photo.is-initials,
+.lb-photo.is-initials {
+    display: grid;
+    place-items: center;
+    color: var(--text-2);
+    font-size: var(--size-footnote);
+    font-weight: 600;
+}
+
+.lb-photo.is-initials {
+    font-size: var(--size-headline);
+}
+
+.board-row-text {
+    min-width: 0;
+}
+
+.board-name {
+    font: 600 var(--size-body)/1.3 var(--font);
+}
+
+.board-row-line {
+    color: var(--text-2);
+    font-size: var(--size-caption);
+    white-space: nowrap;
+}
+
+.board-row-score {
+    display: grid;
+    justify-items: end;
+    font: 600 var(--size-headline)/1.1 var(--font);
+    font-variant-numeric: tabular-nums;
+}
+
+.board-row-unit {
+    display: block;
+    color: var(--text-3);
+    font-size: var(--size-caption);
+    font-weight: 400;
+}
+
+/* the list's one label, over the scores */
+.board-list-head {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 10px 6px 92px;
+    color: var(--text-3);
+    font-size: var(--size-caption);
+}
+
+/* After a race, the players' scores pinned under the list, each with their colour at its start */
+.board-pinned {
+    margin-top: 10px;
+    border-radius: 14px;
+    background: var(--recessed);
+}
+
+.board-pinned .board-row:first-child {
+    border-top: 0;
+}
+
+.board-pinned .board-row.player-1 { box-shadow: inset 3px 0 0 var(--player-1); }
+.board-pinned .board-row.player-2 { box-shadow: inset 3px 0 0 var(--player-2); }
+
+/* The awards: nine, three across, each like a widget: the award's name in its color over a wash
+   of it, then the winner's photo, name and what for */
+.board-badges {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.board-badge {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px 16px 16px;
+    border-radius: 22px;
+    background:
+        linear-gradient(155deg, color-mix(in srgb, var(--award) 30%, transparent), color-mix(in srgb, var(--award) 6%, transparent) 75%),
+        var(--recessed);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--award) 22%, transparent);
+    cursor: pointer;
+}
+
+.board-badge:hover {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--award) 45%, transparent);
+}
+
+.board-badge-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--award);
+    font: 600 var(--size-footnote) var(--font);
+}
+
+.board-badge-title .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.board-badge-who {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+}
+
+.board-badge-photo {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--recessed) center 25% / cover no-repeat;
+    box-shadow: 0 0 0 2px var(--award);
+}
+
+.board-badge-photo.is-initials {
+    display: grid;
+    place-items: center;
+    color: var(--text-2);
+    font-weight: 600;
+}
+
+.board-badge-text {
+    min-width: 0;
+}
+
+.board-badge-name {
+    font: 600 var(--size-headline)/1.3 var(--font);
+}
+
+.board-badge-detail {
+    color: var(--text-2);
+    font-size: var(--size-caption);
+}
+
+/* Show all / Show top 10, under the table */
+.board-more {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 12px auto 4px;
+}
+
+.board-more[hidden] {
+    display: none;
+}
+
+.board-more .icon {
+    width: 14px;
+    height: 14px;
 }
 
 /* The race in numbers: a label over each figure, three to a row */
@@ -3950,6 +4245,13 @@ img.flag {
 
 .board-table .num {
     text-align: right;
+}
+
+/* the six figures sit closer together, so the names have the room */
+.board-table th.num,
+.board-table td.num {
+    padding-left: 4px;
+    padding-right: 10px;
 }
 
 .board-table td:nth-child(2) {

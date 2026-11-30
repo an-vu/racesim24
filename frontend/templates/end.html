@@ -70,12 +70,20 @@
                     </div>
                     <div id="end-board" class="end-view is-over" data-back="Leaderboard" hidden>
                         <p id="board-note" class="board-note"></p>
-                        <table class="standings-table board-table">
-                            <thead><tr><th>#</th><th>Driver</th><th class="num" title="Races">Races</th><th class="num" title="Wins">Wins</th><th class="num" title="Podiums">Pod</th><th class="num" title="Average finish">Avg</th><th class="num" title="Points in all">Pts</th><th class="num" title="Points a race: the number to beat">Per race</th></tr></thead>
-                            <tbody id="board-body"></tbody>
-                        </table>
-                        <!-- the table first; four of the all-time awards under it, the rest behind More awards -->
-                        <ul id="board-awards" class="end-awards board-awards" aria-label="All-time awards"></ul>
+                        <!-- two views, like Game Center's: the drivers (a podium, then a row each) and the awards -->
+                        <div class="mini-switch board-switch" role="tablist" aria-label="Leaderboard">
+                            <button type="button" class="mini-option" role="tab" data-board="drivers" aria-pressed="true">Drivers</button>
+                            <button type="button" class="mini-option" role="tab" data-board="awards" aria-pressed="false">Awards</button>
+                        </div>
+                        <div id="board-drivers" class="board-view">
+                            <div id="board-podium" class="board-podium"></div>
+                            <p class="board-list-head"><span>Driver</span><span>Points a race</span></p>
+                            <ol id="board-body" class="board-list"></ol>
+                            <button type="button" id="board-more" class="btn board-more" hidden></button>
+                            <!-- the players' scores in this race, pinned under the list, as Game Center pins yours -->
+                            <ol id="board-pinned" class="board-list board-pinned" aria-label="This race" hidden></ol>
+                        </div>
+                        <ul id="board-awards" class="board-badges" aria-label="All-time awards" hidden></ul>
                     </div>
                 </div>
             </div>

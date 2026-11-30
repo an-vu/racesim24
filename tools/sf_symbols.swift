@@ -35,6 +35,8 @@ let ICONS = """
     gauge.with.dots.needle.67percent car.2 wrench.and.screwdriver cloud.sun.rain fuelpump stopwatch xmark
     info.circle person.crop.circle globe arrow.clockwise checkmark plus minus ellipsis line.3.horizontal.decrease
     checkmark.seal.fill cloud.hail hurricane wind.snow sun.dust cloud.moon eye
+    crown.fill trophy.fill medal.fill metronome.fill figure.run flame.fill snowflake stopwatch.fill bolt.fill
+    chart.line.uptrend.xyaxis hourglass flag.2.crossed.fill star.fill
     """.split(whereSeparator: \.isWhitespace).map(String.init)
 
 let args = CommandLine.arguments
