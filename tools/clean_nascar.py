@@ -11,8 +11,10 @@ can be rebuilt even if the feeds go away):
                  since the last stop that changed tires), the gap to the car ahead, whether
                  it ran in traffic, and whether it's a clean green-flag lap (see CLEAN below)
   pits.csv       one row per pit stop
-  drivers.csv    one row per driver per season: starts, team, make, and how 2026 compares
-                 with 2025 (rookie, team change)
+  cautions.csv   one row per caution: its laps, NASCAR's reason, whether it ended a stage, and
+                 the cars race control named in it
+  drivers.csv    one row per driver per season: starts, team, make, and how the season
+                 compares with the one before (no starts then, a different team)
   coverage.json  what came in, what's missing, and how many races and drivers are usable
 
 The rules are written down in docs/DATA.md; the constants below are the ones it describes.
@@ -21,15 +23,17 @@ Run it from the repository root:  python tools/clean_nascar.py
 
 import csv
 import gzip
+import io
 import json
 import os
+import re
 import statistics
 from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, "data", "raw", "nascar")
 OUT = os.path.join(ROOT, "datasets", "nascar")
-SEASONS = (2025, 2026)
+SEASONS = (2024, 2025, 2026)
 
 # Track type. NASCAR marks its drafting tracks itself (restrictor_plate in the race list):
 # Daytona, Talladega and Atlanta. Road and street courses are listed here; every other track is an oval.
@@ -65,16 +69,18 @@ def track_type(race):
 
 def write_csv(name, rows, fields, compress=False):
     path = os.path.join(OUT, name)
-    opener = gzip.open if compress else open
-    with opener(path, "wt", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=fields, extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(rows)
+    with open(path, "wb") as raw:
+        # no name or timestamp in the gzip header, so a rebuild of the same data is the same file
+        binary = gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) if compress else raw
+        with io.TextIOWrapper(binary, newline="", encoding="utf-8") as file:
+            writer = csv.DictWriter(file, fieldnames=fields, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(rows)
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    races, results, laps, pits = [], [], [], []
+    races, results, laps, pits, cautions = [], [], [], [], []
     missing = defaultdict(list)
     for season in SEASONS:
         with open(os.path.join(RAW, str(season), "race_list_basic.json"), encoding="utf-8") as file:
@@ -98,6 +104,16 @@ def main():
                           "cars": sum(1 for result in weekend["results"] if result["finishing_status"] or result["laps_completed"]),
                           "cautions": race.get("number_of_cautions"), "caution_laps": race.get("number_of_caution_laps"),
                           "lead_changes": race.get("number_of_lead_changes")})
+            for segment in weekend.get("caution_segments") or []:
+                # "#91, 1, 19, 84 Incident Turn 1" names the cars; a stage end is "Competition",
+                # or "... / Stage 1 Conclusion" when a wreck brought the caution out first
+                comment = segment.get("comment") or ""
+                named = re.match(r"#([\d,\s]+)", comment)
+                cautions.append({"season": season, "race_id": rid, "start_lap": segment["start_lap"], "end_lap": segment["end_lap"],
+                                 "laps": segment["end_lap"] - segment["start_lap"] + 1, "reason": segment.get("reason") or "",
+                                 "stage_end": segment.get("reason") == "Competition" or bool(re.search(r"Stage \d+ Conclusion", comment)),
+                                 "cars": " ".join(car.strip() for car in named.group(1).split(",") if car.strip()) if named else "",
+                                 "comment": comment})
             loop = {line["driver_id"]: line for line in (feeds["loopstats"] or [{}])[0].get("drivers", [])}
             for result in weekend["results"]:
                 if not result["finishing_status"] and not result["laps_completed"]:
@@ -183,18 +199,19 @@ def main():
                             "teams": len({row["team"] for row in rows}), "regular": len(rows) >= MIN_STARTS})
             regulars[(season, driver_id)] = team
     for row in drivers:
-        if row["season"] == 2026:
-            before = [d for d in drivers if d["season"] == 2025 and d["driver_id"] == row["driver_id"]]
-            row["starts_2025"] = before[0]["starts"] if before else 0
+        if row["season"] - 1 in SEASONS:
+            before = [d for d in drivers if d["season"] == row["season"] - 1 and d["driver_id"] == row["driver_id"]]
+            row["starts_prev"] = before[0]["starts"] if before else 0
             row["rookie"] = not before
-            row["team_2025"] = before[0]["team"] if before else ""
+            row["team_prev"] = before[0]["team"] if before else ""
             row["team_change"] = bool(before) and before[0]["team"] != row["team"]
 
     write_csv("races.csv", races, list(races[0]))
     write_csv("results.csv", results, list(results[0]))
     write_csv("laps.csv.gz", laps, list(laps[0]), compress=True)
     write_csv("pits.csv", pits, list(pits[0]))
-    fields = ["season", "driver_id", "driver", "starts", "regular", "team", "teams", "make", "starts_2025", "rookie", "team_2025", "team_change"]
+    write_csv("cautions.csv", cautions, list(cautions[0]))
+    fields = ["season", "driver_id", "driver", "starts", "regular", "team", "teams", "make", "starts_prev", "rookie", "team_prev", "team_change"]
     write_csv("drivers.csv", drivers, fields)
 
     # what's usable
@@ -218,19 +235,20 @@ def main():
             "clean_laps": sum(1 for row in laps if row["season"] == season and row["clean"]),
             "pit_stops": sum(1 for row in pits if row["season"] == season),
         }
-    # 2026 against 2025: who has no 2025 data, and who changed teams
-    d26 = {d["driver_id"]: d for d in drivers if d["season"] == 2026}
-    entries = [row for row in results if row["season"] == 2026]
-    coverage["roster_2026"] = {
-        "drivers": len(d26),
-        "rookies_no_2025_starts": sorted(d["driver"] for d in d26.values() if d["rookie"]),
-        "few_2025_starts": sorted(f"{d['driver']} ({d['starts_2025']})" for d in d26.values() if 0 < d["starts_2025"] < MIN_STARTS),
-        "team_changes": sorted(f"{d['driver']}: {d['team_2025']} -> {d['team']}" for d in d26.values() if d["team_change"]),
-        "entries": len(entries),
-        "entries_by_rookies": sum(d26[row["driver_id"]]["rookie"] for row in entries),
-        "entries_by_few_2025_starts": sum(0 < d26[row["driver_id"]]["starts_2025"] < MIN_STARTS for row in entries),
-        "entries_by_team_changers": sum(d26[row["driver_id"]]["team_change"] for row in entries),
-    }
+    # each season against the one before: who has no data from it, too little, or another team
+    for season in SEASONS[1:]:
+        now = {d["driver_id"]: d for d in drivers if d["season"] == season}
+        entries = [row for row in results if row["season"] == season]
+        coverage[f"roster_{season}"] = {
+            "drivers": len(now),
+            "no_starts_the_season_before": sorted(d["driver"] for d in now.values() if d["rookie"]),
+            "few_starts_the_season_before": sorted(f"{d['driver']} ({d['starts_prev']})" for d in now.values() if 0 < d["starts_prev"] < MIN_STARTS),
+            "team_changes": sorted(f"{d['driver']}: {d['team_prev']} -> {d['team']}" for d in now.values() if d["team_change"]),
+            "entries": len(entries),
+            "entries_without_data": sum(now[row["driver_id"]]["rookie"] for row in entries),
+            "entries_with_few_starts_before": sum(0 < now[row["driver_id"]]["starts_prev"] < MIN_STARTS for row in entries),
+            "entries_by_team_changers": sum(now[row["driver_id"]]["team_change"] for row in entries),
+        }
     with open(os.path.join(OUT, "coverage.json"), "w", encoding="utf-8") as file:
         json.dump(coverage, file, indent=1, ensure_ascii=False)
     print(json.dumps({key: value for key, value in coverage.items() if key != "missing_detail"}, indent=1, ensure_ascii=False))

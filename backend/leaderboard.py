@@ -164,6 +164,53 @@ def career(name, path=None):
             "last": line.get("finishes", [])[-5:], "player": name not in board["drivers"], "history": line.get("history", [])}
 
 
+def track_record(short, path=None):
+    """
+    Every finished race at one track (by its short name, as the histories keep it), rebuilt from
+    the drivers' and the players' histories: newest first, each with its winner, podium and
+    fastest lap; how often each driver has won there; and each player's record there.
+    """
+    board = load(path)
+    races = {}
+
+    def add(name, entry, player_id=None):
+        if entry.get("track") != short or not entry.get("date"):
+            return
+        race = races.setdefault((entry["date"], entry.get("mode")), {
+            "date": entry["date"], "mode": entry.get("mode"), "laps": entry.get("laps"), "field": entry.get("field"),
+            "winner": None, "winner_player": None, "podium": [], "fastest": None})
+        place = entry.get("place")
+        if place == 1:
+            race["winner"], race["winner_player"] = name, player_id
+        if place and place <= 3:
+            race["podium"].append((place, name))
+        if entry.get("fastest"):
+            race["fastest"] = name
+
+    for name, line in board["drivers"].items():
+        for entry in line.get("history", []):
+            add(name, entry)
+    players = {}
+    for player_id, line in board.get("players", {}).items():
+        name = line.get("name") or player_id
+        places = [entry["place"] for entry in line.get("history", []) if entry.get("track") == short and entry.get("place")]
+        for entry in line.get("history", []):
+            add(name, entry, player_id)
+        if places:
+            players[player_id] = {"name": name, "picture": line.get("picture"), "races": len(places), "wins": places.count(1),
+                                  "best": min(places), "average": round(sum(places) / len(places), 1)}
+    ordered = sorted(races.values(), key=lambda race: race["date"], reverse=True)
+    for race in ordered:
+        race["podium"] = [name for _, name in sorted(race["podium"])]
+    wins = {}
+    for race in ordered:
+        if race["winner"]:
+            wins[race["winner"]] = wins.get(race["winner"], 0) + 1
+    most = sorted(wins.items(), key=lambda item: -item[1])
+    return {"races": len(ordered), "winners": ordered, "most_wins": [{"name": name, "wins": count} for name, count in most[:5]],
+            "players": players}
+
+
 def record(finishers, path=None, race=None):
     """
     Adds a finished race to the record.

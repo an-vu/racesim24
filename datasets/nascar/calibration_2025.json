@@ -1,0 +1,339 @@
+{
+ "season": 2025,
+ "engine_settings": "as it is",
+ "runs": 200,
+ "real_2025": {
+  "all": {
+   "races": 36,
+   "on_track_position_changes_per_race": 1864,
+   "caution_lap_share_pct": 16.9,
+   "cautions_per_race": 7.53,
+   "dnf_crash_pct": 10.6,
+   "dnf_mechanical_pct": 3.1,
+   "caution_laps_behind_pace_car": {
+    "stage_end": 5.61,
+    "other": 4.77
+   },
+   "green_pit_loss_s": 30.9,
+   "tire_loss_per_10_laps_pct": 0.43,
+   "traffic_cost_pct": -0.115
+  },
+  "oval": {
+   "races": 24,
+   "on_track_position_changes_per_race": 1553,
+   "caution_lap_share_pct": 16.5,
+   "cautions_per_race": 8.12,
+   "dnf_crash_pct": 8.9,
+   "dnf_mechanical_pct": 3.5,
+   "caution_laps_behind_pace_car": {
+    "stage_end": 6.53,
+    "other": 5.21
+   },
+   "green_pit_loss_s": 29.1,
+   "tire_loss_per_10_laps_pct": 0.43,
+   "traffic_cost_pct": -0.079
+  },
+  "road": {
+   "races": 6,
+   "on_track_position_changes_per_race": 1441,
+   "caution_lap_share_pct": 14.0,
+   "cautions_per_race": 4.83,
+   "dnf_crash_pct": 7.0,
+   "dnf_mechanical_pct": 1.3,
+   "caution_laps_behind_pace_car": {
+    "stage_end": 2.08,
+    "other": 1.59
+   },
+   "green_pit_loss_s": 32.3,
+   "tire_loss_per_10_laps_pct": 0.402,
+   "traffic_cost_pct": -0.21
+  },
+  "superspeedway": {
+   "races": 6,
+   "on_track_position_changes_per_race": 3529,
+   "caution_lap_share_pct": 21.1,
+   "cautions_per_race": 7.83,
+   "dnf_crash_pct": 20.5,
+   "dnf_mechanical_pct": 3.3,
+   "caution_laps_behind_pace_car": {
+    "stage_end": 5.5,
+    "other": 4.46
+   },
+   "green_pit_loss_s": 32.0,
+   "tire_loss_per_10_laps_pct": null,
+   "traffic_cost_pct": null
+  }
+ },
+ "engine": {
+  "all": {
+   "races": 36,
+   "on_track_position_changes_per_race": 833,
+   "caution_lap_share_pct": 12.7,
+   "cautions_per_race": 7.0,
+   "dnf_crash_pct": 0.0,
+   "dnf_mechanical_pct": 0.0,
+   "push_share_pct": {
+    "3": 0.5,
+    "4": 18.4,
+    "5": 81.1
+   }
+  },
+  "oval": {
+   "races": 24,
+   "on_track_position_changes_per_race": 880,
+   "caution_lap_share_pct": 12.3,
+   "cautions_per_race": 8.1,
+   "dnf_crash_pct": 0.0,
+   "dnf_mechanical_pct": 0.0,
+   "push_share_pct": {
+    "3": 0.5,
+    "4": 18.8,
+    "5": 80.8
+   }
+  },
+  "road": {
+   "races": 6,
+   "on_track_position_changes_per_race": 295,
+   "caution_lap_share_pct": 17.4,
+   "cautions_per_race": 3.65,
+   "dnf_crash_pct": 0.0,
+   "dnf_mechanical_pct": 0.0,
+   "push_share_pct": {
+    "3": 0.1,
+    "4": 14.8,
+    "5": 85.1
+   }
+  },
+  "superspeedway": {
+   "races": 6,
+   "on_track_position_changes_per_race": 1182,
+   "caution_lap_share_pct": 13.5,
+   "cautions_per_race": 5.95,
+   "dnf_crash_pct": 0.0,
+   "dnf_mechanical_pct": 0.0,
+   "push_share_pct": {
+    "3": 0.9,
+    "4": 17.9,
+    "5": 81.2
+   }
+  }
+ },
+ "finish_spread_regulars": {
+  "real_median_sd": 9.7,
+  "engine_median_sd": 8.44,
+  "regulars": 37
+ },
+ "tire_check_same_tracks": {
+  "2024_to_2025": {
+   "tracks": 18,
+   "2024": 0.425,
+   "2025": 0.442,
+   "change": 0.017,
+   "se": 0.044
+  },
+  "2024_to_2026": {
+   "tracks": 17,
+   "2024": 0.423,
+   "2026": 0.614,
+   "change": 0.191,
+   "se": 0.08
+  },
+  "2025_to_2026": {
+   "tracks": 17,
+   "2025": 0.445,
+   "2026": 0.614,
+   "change": 0.169,
+   "se": 0.047
+  },
+  "all_ovals_median": {
+   "2024": 0.438,
+   "2025": 0.43,
+   "2026": 0.623
+  }
+ },
+ "measured_for_the_options": {
+  "oval": {
+   "races": 24,
+   "wrecks_per_100_green_laps": 1.703,
+   "other_cautions_per_100_green_laps": 0.588,
+   "spin_share_of_other_cautions": 0.5,
+   "cars_per_wreck": 2.21,
+   "retire_chance_in_a_wreck": 0.329,
+   "retire_chance_per_engine_crash": 0.493,
+   "mechanical_per_1000_car_laps": 0.11,
+   "stage_caution_laps_behind_pace_car": 6.53,
+   "other_caution_laps_behind_pace_car": 5.21,
+   "traffic": {
+    "laps": 215754,
+    "tire_per_10_laps_pct": 0.343,
+    "follow_slower_pct": [
+     0.0858,
+     0.0032,
+     0.0919
+    ],
+    "follow_faster_pct": [
+     -0.2991,
+     -0.2902,
+     -0.2574
+    ],
+    "car_behind_pct": [
+     -0.1318,
+     -0.178,
+     -0.1589
+    ],
+    "se_pct": [
+     0.0196,
+     0.0193,
+     0.0146,
+     0.017,
+     0.0166,
+     0.013,
+     0.0132,
+     0.013,
+     0.0101
+    ],
+    "noise_sd_pct": 1.553,
+    "noise_lag1": 0.668
+   }
+  },
+  "road": {
+   "races": 6,
+   "wrecks_per_100_green_laps": 1.406,
+   "other_cautions_per_100_green_laps": 2.008,
+   "spin_share_of_other_cautions": 0.0,
+   "cars_per_wreck": 2.29,
+   "retire_chance_in_a_wreck": 1.0,
+   "retire_chance_per_engine_crash": 1.0,
+   "mechanical_per_1000_car_laps": 0.137,
+   "stage_caution_laps_behind_pace_car": 2.08,
+   "other_caution_laps_behind_pace_car": 1.59,
+   "traffic": {
+    "laps": 14571,
+    "tire_per_10_laps_pct": 0.443,
+    "follow_slower_pct": [
+     -0.1593,
+     -0.0566,
+     0.114
+    ],
+    "follow_faster_pct": [
+     -0.3097,
+     -0.3567,
+     -0.4018
+    ],
+    "car_behind_pct": [
+     -0.19,
+     -0.1839,
+     -0.1418
+    ],
+    "se_pct": [
+     0.1048,
+     0.0994,
+     0.0728,
+     0.0813,
+     0.0778,
+     0.0642,
+     0.0657,
+     0.0631,
+     0.0498
+    ],
+    "noise_sd_pct": 1.773,
+    "noise_lag1": 0.486
+   }
+  },
+  "superspeedway": {
+   "races": 6,
+   "wrecks_per_100_green_laps": 1.998,
+   "other_cautions_per_100_green_laps": 1.698,
+   "spin_share_of_other_cautions": 0.235,
+   "cars_per_wreck": 3.65,
+   "retire_chance_in_a_wreck": 0.671,
+   "retire_chance_per_engine_crash": 1.0,
+   "mechanical_per_1000_car_laps": 0.159,
+   "stage_caution_laps_behind_pace_car": 5.5,
+   "other_caution_laps_behind_pace_car": 4.46,
+   "traffic": {
+    "laps": 215754,
+    "tire_per_10_laps_pct": 0.343,
+    "follow_slower_pct": [
+     0.0858,
+     0.0032,
+     0.0919
+    ],
+    "follow_faster_pct": [
+     -0.2991,
+     -0.2902,
+     -0.2574
+    ],
+    "car_behind_pct": [
+     -0.1318,
+     -0.178,
+     -0.1589
+    ],
+    "se_pct": [
+     0.0196,
+     0.0193,
+     0.0146,
+     0.017,
+     0.0166,
+     0.013,
+     0.0132,
+     0.013,
+     0.0101
+    ],
+    "noise_sd_pct": 1.553,
+    "noise_lag1": 0.668
+   }
+  },
+  "all": {
+   "races": 36,
+   "wrecks_per_100_green_laps": 1.721,
+   "other_cautions_per_100_green_laps": 0.817,
+   "spin_share_of_other_cautions": 0.354,
+   "cars_per_wreck": 2.42,
+   "retire_chance_in_a_wreck": 0.437,
+   "retire_chance_per_engine_crash": 0.721,
+   "mechanical_per_1000_car_laps": 0.118,
+   "stage_caution_laps_behind_pace_car": 5.61,
+   "other_caution_laps_behind_pace_car": 4.77,
+   "traffic": {
+    "laps": 215754,
+    "tire_per_10_laps_pct": 0.343,
+    "follow_slower_pct": [
+     0.0858,
+     0.0032,
+     0.0919
+    ],
+    "follow_faster_pct": [
+     -0.2991,
+     -0.2902,
+     -0.2574
+    ],
+    "car_behind_pct": [
+     -0.1318,
+     -0.178,
+     -0.1589
+    ],
+    "se_pct": [
+     0.0196,
+     0.0193,
+     0.0146,
+     0.017,
+     0.0166,
+     0.013,
+     0.0132,
+     0.013,
+     0.0101
+    ],
+    "noise_sd_pct": 1.553,
+    "noise_lag1": 0.668
+   }
+  }
+ },
+ "notes": {
+  "caution_laps": "NASCAR's count: from the lap a caution comes out on to the last lap behind the pace car; the engine's count adds the lap each caution came out on to its laps behind the pace car",
+  "position_changes": "positions gained between consecutive green laps, neither a restart nor a lap the car stopped on or the lap after",
+  "dnf": "crash: Accident, DVP; mechanical: every other status but Running (engine, brakes, handling, fatigue...)",
+  "traffic_cost": "real: the fitted effect of a lap run within 1.0 s of the car ahead (negative is quicker)",
+  "tire_check": "% of a lap per 10 laps of tire age, the mean over oval tracks raced in both seasons"
+ }
+}

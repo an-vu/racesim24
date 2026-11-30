@@ -96,7 +96,7 @@ tests/               Pytest suite
 
 ## Data
 
-The NASCAR ratings are being rebuilt from real race data: every lap, pit stop and loop-data line of the 2025 and 2026 Cup seasons, from NASCAR's own data feeds (`cf.nascar.com`). The Formula 1 profiles come from the Jolpica F1 API (`api.jolpi.ca`). `tools/collect_nascar.py` and `tools/clean_nascar.py` collect and clean the NASCAR data; [docs/DATA.md](docs/DATA.md) has the sources, the cleaning rules, and what's missing.
+The NASCAR ratings are being rebuilt from real race data: every lap, pit stop, caution and loop-data line of the 2024 to 2026 Cup seasons, from NASCAR's own data feeds (`cf.nascar.com`). The Formula 1 profiles come from the Jolpica F1 API (`api.jolpi.ca`). `tools/collect_nascar.py` and `tools/clean_nascar.py` collect and clean the NASCAR data; [docs/DATA.md](docs/DATA.md) has the sources, the cleaning rules, and what's missing. [docs/RATINGS.md](docs/RATINGS.md) has how the ratings are worked out and how the simulator is tested against real races.
 
 ---
 

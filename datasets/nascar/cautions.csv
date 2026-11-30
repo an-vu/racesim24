@@ -1,0 +1,762 @@
+season,race_id,start_lap,end_lap,laps,reason,stage_end,cars,comment
+2024,5385,6,11,6,Accident,False,3 21 36 41 42 77 84,"#3, 21, 36, 41, 42, 77, 84 Incident Frontstretch"
+2024,5385,67,70,4,Competition,True,,Stage 1 Conclusion
+2024,5385,132,136,5,Competition,True,,Stage 2 Conclusion
+2024,5385,193,196,4,Accident,False,2 5 6 9 10 11 12 14 17 19 20 22 24 31 38 41 43 45 47 48 54 62 99,"#2, 5, 6, 9, 10, 11, 12, 14, 17, 19, 20, 22, 24, 31, 38, 41, 43, 45, 47, 48, 54, 62, 99, Incident Backstretch [Red Flag: 00:15:27]"
+2024,5385,200,200,1,Accident,False,1 2,"#1, 2 Incident Frontstretch"
+2024,5389,3,10,8,Accident,False,3 9 10 16 20 21 23 31 42 43 45 48 51 54 77 99,"#3, 9, 10, 16, 20, 21, 23, 31, 42, 43, 45, 48, 51, 54, 77, 99 Incident Turn 1"
+2024,5389,26,31,6,Spin,False,17,#17 Spin Turn 4
+2024,5389,54,59,6,Accident,False,8 11,"#8, 11 Incident Frontstretch "
+2024,5389,62,68,7,Competition,True,,Stage 1 Conclusion
+2024,5389,161,170,10,Accident,True,11 17 22,"#11, 17, 22 Incident Turn 2 / Stage 2 Conclusion"
+2024,5389,176,180,5,Spin,False,15,#15 Spin Turn 1
+2024,5389,200,205,6,Accident,False,1 9,"#1, 9 Incident Turn 3"
+2024,5389,220,225,6,Accident,False,5 6 7,"#5, 6, 7 Incident Turn 4"
+2024,5389,241,245,5,Accident,False,11 14,"#11, 14 Incident Turn 3 [Red Flag: 00:11:25]"
+2024,5389,250,255,6,Accident,False,4 9 77,"#4, 9, 77 Incident Backstretch"
+2024,5387,11,15,5,Unknown,False,,Possible fluid on track
+2024,5387,28,35,8,Accident,False,17,#17 incident turn 1 [Red Flag: Lap 33; 10:39]
+2024,5387,82,88,7,Competition,True,,Stage 1 Conclusion
+2024,5387,158,161,4,Spin,False,20,#20 spin turn 2
+2024,5387,167,172,6,Competition,True,,Stage 2 Conclusion
+2024,5387,236,240,5,Accident,False,7,#7 incident turn 2
+2024,5388,7,12,6,Accident,False,16 2 3,"#16, 2, 3 Incident Turn 2"
+2024,5388,62,69,8,Competition,True,,Stage 1 Conclusion
+2024,5388,187,194,8,Competition,True,,Stage 2 Conclusion
+2024,5388,197,202,6,Spin,False,8,#8 Spin Backstretch
+2024,5388,206,212,7,Accident,False,22 42 7 16 77 4,"#22, 42, 7, 16, 77, 4 Incident Turn 1"
+2024,5388,216,220,5,Accident,False,11 45,"#11, 45 Incident Turn 2"
+2024,5392,24,30,7,Debris,False,,Debris Turns 3 and 4
+2024,5392,33,38,6,Accident,False,,"No. 45, 16, 15, 77, 38, 47, 4, 22, 23, 7, 31, 2, Incident Frontstretch"
+2024,5392,71,79,9,Debris,False,,Debris Frontstretch
+2024,5392,125,140,16,Spin,True,,No. 8 Spin Turn 2 / Stage 1 Conclusion
+2024,5392,177,189,13,Accident,False,,"No. 47, 71, 31 Incident Turn 4"
+2024,5392,229,239,11,Spin,False,,No. 8 Spin Turn 2
+2024,5392,252,264,13,Competition,True,,Stage 2 Conclusion
+2024,5392,311,322,12,Spin,False,,No. 4 Spin Backstretch
+2024,5392,369,379,11,Accident,False,,"No. 2, 47 Incident Turn 4"
+2024,5390,17,18,2,Competition,True,,Stage 1 Conclusion
+2024,5390,32,33,2,Competition,True,,Stage 2 Conclusion
+2024,5391,32,48,17,Weather,False,,Competition - Weather Package Change [Red Flag: 00:02:16]
+2024,5391,65,79,15,Accident,True,4 99,"#4, 99 Incident Turn 1 / Stage 1 Conclusion"
+2024,5391,171,177,7,Accident,False,8,#8 Incident Turn 2
+2024,5391,232,240,9,Competition,True,,Stage 2 Conclusion
+2024,5391,400,405,6,Accident,False,5 23,"#5, 23 Incident Frontstretch"
+2024,5397,82,93,12,Competition,True,,Stage 1 Conclusion
+2024,5397,114,119,6,Debris,False,,Debris
+2024,5397,182,193,12,Competition,True,,Stage 2 Conclusion
+2024,5397,204,209,6,Spin,False,20,#20 spin turn 4
+2024,5397,399,413,15,Unknown,False,,
+2024,5422,51,55,5,Spin,False,84,#84 Spin Turn 4
+2024,5422,82,88,7,Competition,True,,Stage 1 Conclusion
+2024,5422,102,106,5,Accident,False,20 42 48,"#20, 42, 48 Incident Turn 4"
+2024,5422,115,118,4,Accident,False,8 77,"#8, 77 Incident Turn 1"
+2024,5422,122,125,4,Accident,False,4,#4 Incident Turn 2
+2024,5422,138,142,5,Accident,False,4,#4 Incident Turn 2
+2024,5422,144,149,6,Accident,False,34,#34 Incident Turn 4
+2024,5422,167,172,6,Competition,True,,Stage 2 Conclusion
+2024,5422,174,177,4,Accident,False,14 23,"#14, 23 Incident Turn 4"
+2024,5422,182,184,3,Accident,False,12 41,"#12, 41 Incident Turn 2"
+2024,5422,230,234,5,Accident,False,42,#42 Incident Turn 4
+2024,5422,255,259,5,Accident,False,47,#47 Incident Turn 2
+2024,5422,261,265,5,Accident,False,5 71,"#5, 71 Incident Turn 1"
+2024,5422,267,270,4,Accident,False,11,#11 Incident Turn 4
+2024,5422,272,274,3,Accident,False,15 21,"#15, 21 Incident Turn 1"
+2024,5422,276,276,1,Accident,False,1 24,"#1, 24 Incident Backstretch"
+2024,5398,62,66,5,Competition,True,,Stage 1 Conclusion
+2024,5398,122,126,5,Competition,True,,Stage 2 Conclusion
+2024,5398,134,139,6,Accident,False,20 14 51 71 12,"#20, 14, 51, 71, 12 Incident Turn 3"
+2024,5398,157,161,5,Accident,False,42 43 23 11,"#42, 43, 23, 11 Incident Turn 3"
+2024,5399,40,47,8,Accident,False,38,#38 Incident Frontstretch
+2024,5399,119,129,11,Spin,True,6,#6 Spin Turn 2 / Stage 1 Conclusion
+2024,5399,252,258,7,Competition,True,,Stage 2 Conclusion
+2024,5399,322,328,7,Accident,False,4 47,"#4, 47 Incident Turn 2"
+2024,5399,330,338,9,Accident,False,23 20 24 71,"#23, 20, 24, 71 Incident Backstretch"
+2024,5400,82,88,7,Competition,True,,Stage 1 Conclusion
+2024,5400,167,173,7,Competition,True,,Stage 2 Conclusion
+2024,5400,177,183,7,Accident,False,,"Nos. 7, 31, 33, 84 Incident Turn 2"
+2024,5400,186,190,5,Accident,False,,"Nos. 2, 11, 23, 34 Incident Backstretch"
+2024,5400,193,197,5,Spin,False,,No. 21 Spin Backstretch
+2024,5400,199,205,7,Spin,False,,"Nos. 14, 22 Spin Frontstretch"
+2024,5400,262,266,5,Spin,False,,No. 8 Spin Turn 2
+2024,5401,92,98,7,Competition,True,,Stage 1 Conclusion
+2024,5401,122,128,7,Spin,False,42,#42 Spin Turn 4
+2024,5401,130,134,5,Accident,False,12 17 19,"#12, 17, 19 Incident Turn 2"
+2024,5401,164,169,6,Accident,False,71,#71 Incident Frontstretch
+2024,5401,187,193,7,Competition,True,,Stage 2 Conclusion
+2024,5401,255,260,6,Accident,False,5,#5 Incident Turn 3
+2024,5406,88,93,6,Spin,False,66,#66 spin turn 4
+2024,5406,102,110,9,Competition,True,,Stage 1 Conclusion
+2024,5406,159,164,6,Unknown,False,12,#12 stopped on pit road
+2024,5406,172,176,5,Accident,False,10 47,"#10 , 47 incident backstretch"
+2024,5406,197,206,10,Spin,True,21,#21 spin backstretch / Stage 2 Conclusion
+2024,5406,230,235,6,Accident,False,7,#7 incident turn 2
+2024,5406,246,249,4,Unknown,False,,Precipitation
+2024,5407,4,7,4,Accident,False,,"42, 15 Incident Turn 2 "
+2024,5407,18,22,5,Accident,False,,"16, 15 Incident Backstretch "
+2024,5407,47,54,8,Competition,True,,Stage 1 Conclusion
+2024,5407,113,119,7,Accident,False,,4 Incident Turn 3
+2024,5407,141,148,8,Accident,True,,"5, 8 Incident Turn 2/ Stage 2 Conclusion"
+2024,5408,4,6,3,Unknown,False,,Fluid On Track From #11
+2024,5408,17,18,2,Accident,False,54,#54 Incident Turn 1
+2024,5408,20,22,3,Accident,False,2 21 22 14 47,"#2, 21, 22, 14, 47 Incident Turn 3A"
+2024,5408,27,29,3,Competition,True,,Stage 1 Conclusion
+2024,5408,33,34,2,Unknown,False,33,#33 Stopped On Track
+2024,5408,36,39,4,Accident,False,4 3 20 24 60 19 43,"#4, 3, 20, 24, 60, 19, 43 Incident Turn 11"
+2024,5408,41,42,2,Accident,False,2 34 10,"#2, 34, 10 Incident Turn 8A"
+2024,5408,57,59,3,Competition,True,,Stage 2 Conclusion
+2024,5386,5,9,5,Accident,False,,"No. 7, 71 Incident Turn 2"
+2024,5386,53,58,6,Accident,False,,No. 16 Incident Turn 1
+2024,5386,72,77,6,Competition,True,,Stage 1 Conclusion
+2024,5386,81,86,6,Accident,False,,"No. 10, 42, 54 Incident Turn 4"
+2024,5386,183,188,6,Accident,False,,No. 31 Incident Turn 2
+2024,5386,212,218,7,Competition,True,,Stage 2 Conclusion
+2024,5386,221,227,7,Accident,False,,"No. 5, 8, 11, 99 Incident Frontstretch"
+2024,5386,261,266,6,Accident,False,,No. 17 Incident Turn 1
+2024,5412,72,77,6,Competition,True,,Stage 1 Conclusion
+2024,5412,143,148,6,Spin,False,31,#31 Spin Turn 2
+2024,5412,155,159,5,Accident,False,8 10,"#8, 10 Incident Turn 2"
+2024,5412,187,193,7,Competition,True,,Stage 2 Conclusion
+2024,5412,195,199,5,Accident,False,9 22,"#9, 22, Incident Turn 2"
+2024,5412,202,205,4,Spin,False,7,#7 Spin Backstretch
+2024,5412,211,214,4,Accident,False,19,#19 Incident Turn 4
+2024,5412,217,228,12,Accident,False,8,#8 Incident Backstretch [Red Flag for Weather: 02:14:49]
+2024,5412,236,241,6,Spin,False,1,#1 Spin Turn 4
+2024,5412,257,262,6,Spin,False,7,#7 Spin Turn 2
+2024,5412,266,274,9,Accident,False,3 10 2 23 43,"#3, 10, 2, 23, 43 Incident Turn 1"
+2024,5412,285,292,8,Spin,False,77,#77 Spin Turn 3
+2024,5412,294,297,4,Accident,False,34 12,"#34, 12 Incident Turn 2"
+2024,5412,301,303,3,Spin,False,6,#6 Spins Turn 2
+2024,5409,92,97,6,Competition,True,,Stage 1 Conclusion
+2024,5409,117,122,6,Spin,False,,No. 42 Spin Turn 4
+2024,5409,127,130,4,Spin,False,,"No. 54, 48 Spin Frontstretch"
+2024,5409,137,140,4,Weather,False,,Weather [Red flag 1:21:20]
+2024,5409,187,192,6,Competition,True,,Stage 2 Conclusion
+2024,5409,203,208,6,Accident,False,,No. 15 Incident Turn 2
+2024,5409,210,213,4,Accident,False,,No. 43 Incident Turn 2
+2024,5409,220,225,6,Accident,False,,No. 9 Incident Frontstetch
+2024,5409,229,234,6,Accident,False,,No. 20 Incident Turn 2
+2024,5409,244,248,5,Accident,False,,No. 6 Incident Turn 2
+2024,5409,300,304,5,Accident,False,,"No. 2, 10 Incident Backstretch"
+2024,5409,306,312,7,Unknown,False,,"No. 5, 1, 54, 8, 3, 24 Turn 1"
+2024,5409,314,319,6,Accident,False,,"No. 41, 50, 6, 47, 4, 51 Incident Backstretch"
+2024,5409,321,324,4,Accident,False,,"No. 8, 9, 5 Incident Turn 1"
+2024,5409,326,329,4,Accident,False,,No. 4 Incident Turn 4
+2024,5410,18,24,7,Accident,False,,No. 7 incident turn 5
+2024,5410,26,30,5,Accident,False,,"No. 14 incident turn 6 [Red Flag: Lap 26, 1:43:01]"
+2024,5410,35,37,3,Accident,False,,No. 5 incident turn 6
+2024,5410,47,48,2,Competition,True,,Stage 2 Conclusion
+2024,5410,52,53,2,Accident,False,,No. 4 incident turn 2
+2024,5413,15,17,3,Accident,False,,No. 10 Incident Turn 1
+2024,5413,32,35,4,Competition,True,,Stage 1 Conclusion
+2024,5413,54,58,5,Unknown,False,,No. 1 Indcident Turn 3
+2024,5413,97,100,4,Competition,True,,Stage 2 Conclusion
+2024,5413,116,120,5,Accident,False,,No. 38 Incident Turn 1
+2024,5413,122,126,5,Accident,False,,"Nos. 2, 7, 8,16, 21, 41, 47 Incident Turn 1"
+2024,5413,128,131,4,Accident,False,,"Nos. 34, 42, 71 Incident Backstretch"
+2024,5413,134,137,4,Unknown,False,,Fluid on Backstretch
+2024,5416,52,55,4,Competition,True,,Stage 1 Conclusion
+2024,5416,70,73,4,Debris,False,,Debris Backstretch
+2024,5416,75,78,4,Accident,False,24 16 21,"#24, 16, 21 Incident Backstretch"
+2024,5416,102,104,3,Competition,True,,Stage 2 Conclusion
+2024,5416,106,109,4,Accident,False,19 4 54,"#19, 4, 54 Incident Turn 3"
+2024,5416,111,114,4,Accident,False,84 22 77 12 3,"#84, 22, 77, 12, 3 Incident Turn 1"
+2024,5416,126,129,4,Accident,False,19,#19 Incident Turn 3
+2024,5416,159,161,3,Accident,False,8 11,"#8, 11 Incident Turn 3"
+2024,5416,163,165,3,Accident,False,11 42 14 48 31,"#11, 42, 14, 48, 31 Incident Turn 1 [Red Flag 00:17:08]"
+2024,5416,167,167,1,Unknown,False,,
+2024,5414,72,80,9,Competition,True,,Stage 1 Conclusion
+2024,5414,232,240,9,Competition,True,,Stage 2 Conclusion
+2024,5414,400,406,7,Accident,False,41 47,"#41, 47 incident turn 2"
+2024,5414,408,408,1,Unknown,False,,
+2024,5415,39,42,4,Spin,False,11,#11 Spins Turn 4
+2024,5415,47,55,9,Competition,True,,Stage 1 Conclusion [Red Flag: 17:15:18]
+2024,5415,110,115,6,Debris,False,,Debris Turn 4
+2024,5415,117,125,9,Accident,False,5 14 17 20 22 23 38,"#5, 14, 17, 20, 22, 23, 38 Incident Turn 4"
+2024,5415,137,141,5,Accident,False,7 10,"#7, 10 Incident Backstretch"
+2024,5415,196,199,4,Accident,False,19,#19 Incident Turn 4
+2024,5415,201,204,4,Spin,False,1,#1 Spins Backstretch
+2024,5418,37,41,5,Competition,True,,Stage 1 Conclusion
+2024,5418,61,66,6,Accident,False,1 19 41 48 24 9 43 45 5 31 7 12 3 11 10 20 42,"#1, 19, 41, 48, 24, 9, 43, 45, 5, 31, 7, 12, 3, 11, 10, 20, 42 Incident Backstretch"
+2024,5418,82,88,7,Unknown,False,,Possible Fluid On Backstretch from #16
+2024,5418,97,100,4,Competition,True,,Stage 2 Conclusion
+2024,5418,141,144,4,Spin,False,42,#42 Spin Backstretch
+2024,5418,153,157,5,Accident,False,34 5 23 22 48 45 51 24 12 8 20 47 17 33,"#34, 5, 23, 22, 48, 45, 51, 24, 12, 8, 20, 47, 17, 33 Incident Turn 1"
+2024,5418,160,162,3,Accident,False,4 2,"#4, 2 Incident Backstretch [Red Flag: 00:06:52]"
+2024,5419,4,9,6,Accident,False,19 12 24,"#19, 12, 24 incident turn 2"
+2024,5419,117,122,6,Competition,True,,Stage 1 Conclusion
+2024,5419,232,237,6,Competition,True,,Stage 2 Conclusion
+2024,5419,315,319,5,Accident,False,43 77,"#43, 77 incident turn 4"
+2024,5419,323,327,5,Accident,False,38 17,"#38, 17 incident backstretch"
+2024,5419,337,341,5,Accident,False,77,#77 incident turn 4
+2024,5419,345,350,6,Accident,False,23 24 10 4 99 3 54,"#23, 24, 10, 4, 99, 3, 54 incident turn 2 "
+2024,5411,57,67,11,Accident,True,5 14,"#5, 14 Incident Turn 2 / Stage 1 Conclusion"
+2024,5411,115,119,5,Debris,False,,Debris on track
+2024,5411,162,166,5,Competition,True,,Stage 2 Conclusion
+2024,5411,176,181,6,Accident,False,42,#42 Incident Backstretch
+2024,5411,206,211,6,Accident,False,12 19 17 16,"#12, 19, 17, 16 Incident Backstretch"
+2024,5411,251,255,5,Debris,False,,Debris on track
+2024,5411,260,264,5,Accident,False,21 10,"#21, 10 Incident Backstretch"
+2024,5411,266,266,1,Accident,False,71 38 11 78 42 16 43 4 15 21 23,"#71, 38, 11, 78, 42, 16, 43, 4, 15, 21, 23 Incident Turn 4"
+2024,5417,2,5,4,Unknown,False,12 8,"#12, 8 Stalled On Track"
+2024,5417,22,24,3,Competition,True,,Stage 1 Conclusion
+2024,5417,39,42,4,Competition,True,99,#99 Stalled In Turn 6 / Stage 2 Conclusion
+2024,5417,48,49,2,Accident,False,5 6 11,"#5, 6, 11 Incident Turn 2"
+2024,5417,81,83,3,Debris,False,,Debris Turn 6
+2024,5417,85,87,3,Accident,False,6 24,"#6, 24 Incident Turn 2"
+2024,5417,89,90,2,Accident,False,8 45,"#8, 45 Incident Turn 2"
+2024,5421,6,10,5,Accident,False,42,#42 incident turn 4
+2024,5421,127,135,9,Competition,True,,Stage 1 Conclusion
+2024,5421,244,248,5,Accident,False,22,#22 incident frontstretch
+2024,5421,252,260,9,Competition,True,,Stage 2 Conclusion
+2024,5421,330,337,8,Accident,False,7 4,"#7, 4 incident turn 2"
+2024,5420,2,6,5,Accident,False,4 16 21 9 84,"#4, 16, 21, 9, 84 Incident Backstretch"
+2024,5420,20,24,5,Accident,False,5,#5 Incident Turn 2
+2024,5420,82,86,5,Competition,True,,Stage 1 Conclusion
+2024,5420,99,104,6,Spin,False,43,#43 Spin Frontstretch
+2024,5420,145,148,4,Spin,False,31,#31 Spin Turn 2
+2024,5420,150,153,4,Accident,False,7 42,"#7, 42 Incident Backstretch"
+2024,5420,158,161,4,Accident,False,2 8,"#2, 8 Incident Backstretch"
+2024,5420,167,171,5,Competition,True,,Stage 2 Conclusion
+2024,5420,237,241,5,Accident,False,8,#8 Incident Backstretch
+2024,5420,244,247,4,Accident,False,77 38 14,"#77, 38, 14 Incident Backstretch"
+2024,5423,13,16,4,Accident,False,78 99,"#78, 99 incident backstretch"
+2024,5423,62,66,5,Competition,True,,Stage 1 Conclusion
+2024,5423,122,127,6,Accident,True,12 1 22 16 11 51,"#12, 1, 22, 16, 11, 51 incident frontstretch / Stage 2 Conclusion"
+2024,5423,185,193,9,Accident,False,45 48 34 17 9 13 2 21 22 42 14 23 10 99 51 4 38 62 71 19 16 20 43,"#45, 48, 34, 17, 9, 13, 2, 21, 22, 42, 14, 23, 10, 99, 51, 4, 38, 62, 71, 19, 16, 20, 43 incident backstretch [Red Flag 00:08:42]"
+2024,5424,27,29,3,Competition,True,,Stage 1 Conclusion
+2024,5424,37,38,2,Debris,False,,Debris in turn 14
+2024,5424,52,54,3,Competition,True,,Stage 2 Conclusion
+2024,5424,57,59,3,Debris,False,,Debris
+2024,5424,82,83,2,Debris,False,,Debris in turn 3 and 4
+2024,5425,64,71,8,Accident,False,3 31,"#3, 31 incident turn 3"
+2024,5425,82,87,6,Competition,True,,Stage 1 Conclusion
+2024,5425,90,96,7,Accident,False,45 9 6 12,"#45, 9, 6, 12 incident frontstretch"
+2024,5425,167,172,6,Competition,True,,Stage 2 Conclusion
+2024,5425,194,198,5,Spin,False,54,#54 spin backstretch
+2024,5426,2,5,4,Accident,False,7 47,"#7, 47 Incident Turn 3"
+2024,5426,49,53,5,Debris,False,,Debris Turn 4
+2024,5426,82,87,6,Competition,True,,Stage 1 Conclusion
+2024,5426,167,172,6,Competition,True,,Stage 2 Conclusion
+2024,5426,188,191,4,Accident,False,7 54,"#7, 54 Incident Turn 3"
+2024,5426,256,260,5,Spin,False,5,#5 Spins Turn 4
+2024,5427,78,85,8,Accident,False,20 51,"#20, 51 incident turn 2"
+2024,5427,132,141,10,Competition,True,,Stage 1 Conclusion
+2024,5427,146,151,6,Accident,False,31 99,"#31, 99 incident turn 2"
+2024,5427,159,164,6,Accident,False,21 3 77,"#21, 3, 77 incident turn 4"
+2024,5427,185,191,7,Accident,False,42 19 31,"#42, 19, 31 incident turn 4"
+2024,5427,197,202,6,Accident,False,31 77 38,"#31, 77, 38 incident turn 1"
+2024,5427,262,270,9,Competition,True,,Stage 2 Conclusion
+2024,5427,399,406,8,Accident,False,48 77,"#48, 77 incident turn 2"
+2024,5427,408,413,6,Unknown,False,,
+2024,5428,3,9,7,Accident,False,54,#54 Incident Frontstretch
+2024,5428,62,71,10,Competition,True,,Stage 1 Conclusion [Red Flag: 00:05:47]
+2024,5428,187,194,8,Competition,True,,Stage 2 Conclusion
+2024,5428,251,258,8,Accident,False,71,#71 Incident Turn 1
+2025,5546,10,23,14,Weather,False,,Weather [Red Flag: 03:09:59; Red Flag: 00:20:29]
+2025,5546,64,70,7,Accident,True,11 38 21,"#11, 38, 21 Incident Backstretch / Stage 1 Conclusion"
+2025,5546,72,76,5,Accident,False,91 1 19 84 8 35 56,"#91, 1, 19, 84, 8, 35, 56 Incident Turn 1"
+2025,5546,84,86,3,Debris,False,,Debris Turn 1
+2025,5546,132,137,6,Competition,True,,Stage 2 Conclusion
+2025,5546,163,165,3,Debris,False,,Debris Turn 1
+2025,5546,187,192,6,Accident,False,22 12 4 9 8 47 34 41,"#22, 12, 4, 9, 8, 47, 34, 41 Incident Backstretch"
+2025,5546,197,199,3,Accident,False,20 41 60 6 5 43 99 23,"#20, 41, 60, 6, 5, 43, 99, 23 Incident Backstretch [Red Flag: 00:06:05]"
+2025,5547,62,68,7,Competition,True,,Stage 1 Conclusion
+2025,5547,83,88,6,Accident,False,10,#10 Incident Turn 4
+2025,5547,103,107,5,Accident,False,43 17,"#43, 17 Incident Backstretch"
+2025,5547,135,140,6,Debris,False,,Debris on Backstretch
+2025,5547,151,156,6,Accident,False,9 6 01,"#9, 6, 01 Incident Frontstretch"
+2025,5547,162,168,7,Competition,True,,Stage 2 Conclusion
+2025,5547,185,192,8,Accident,False,4 38 44 41 47 51 54 99,"#4, 38, 44, 41, 47, 51, 54, 99 Incident Frontstretch"
+2025,5547,206,212,7,Accident,False,17 48 54,"#17, 48, 54 Incident Frontstretch"
+2025,5547,235,238,4,Spin,False,12,#12 Spin Turn 1
+2025,5547,259,264,6,Accident,False,2 24,"#2, 24 Incident Backstretch"
+2025,5547,266,266,1,Accident,False,21 7 60,"#21, 7, 60 Incident Backstretch"
+2025,5551,22,25,4,Competition,True,,Stage 1 Conclusion
+2025,5551,47,49,3,Competition,True,,Stage 2 Conclusion
+2025,5551,51,54,4,Accident,False,87 99,"#87, 99 incident turn 19"
+2025,5551,79,82,4,Accident,False,3 11,"#3, 11 incident turn 6A"
+2025,5549,5,9,5,Spin,False,78,#78 Spin Backstretch
+2025,5549,11,14,4,Accident,False,4 34 41 47,"#4, 34, 41, 47 Incident Backstretch"
+2025,5549,62,71,10,Competition,True,,Stage 1 Conclusion
+2025,5549,93,98,6,Accident,False,71,#71 Incident Turn 4
+2025,5549,100,112,13,Accident,False,6 77 35 7 19 41 88 3,"#6, 77, 35, 7, 19, 41, 88, 3 Incident Turn 2"
+2025,5549,187,194,8,Competition,True,,Stage 2 Conclusion
+2025,5549,216,223,8,Accident,False,78 99,"#78, 99 Incident Backstretch"
+2025,5549,268,276,9,Debris,False,,Debris
+2025,5549,291,295,5,Unknown,False,,Possible Fluid On Track
+2025,5549,306,310,5,Accident,False,54,#54 Incident Turn 4
+2025,5548,34,40,7,Unknown,False,,Tire on racetrack
+2025,5548,82,88,7,Competition,True,,Stage 1 Conclusion
+2025,5548,108,112,5,Spin,False,88,#88 spin backstretch 
+2025,5548,114,119,6,Unknown,False,,Tire on racetrack
+2025,5548,148,152,5,Accident,False,34 47,"#34, 47 incident turn 4"
+2025,5548,167,173,7,Competition,True,,Stage 2 Conclusion
+2025,5548,189,194,6,Accident,False,51,#51 incident turn 3
+2025,5548,196,200,5,Accident,False,12 43 4 3 23 47 16,"#12, 43, 4, 3, 23, 47, 16 incident backstretch"
+2025,5548,244,248,5,Accident,False,4,#4 incident turn 2
+2025,5583,71,75,5,Spin,False,20,#20 Spin Frontstretch
+2025,5583,82,88,7,Competition,True,,Stage 1 Conclusion
+2025,5583,167,173,7,Competition,True,,Stage 2 Conclusion
+2025,5583,209,216,8,Unknown,False,,Possible Fluid On Track
+2025,5553,32,39,8,Debris,False,,Debris Turn 4
+2025,5553,72,78,7,Accident,False,,No. 17 Incident Frontstretch
+2025,5553,82,92,11,Competition,True,,Stage 1 Conclusion
+2025,5553,123,131,9,Unknown,False,,No. 50 Stopped Turn 1
+2025,5553,182,193,12,Competition,True,,Stage 2 Conclusion
+2025,5553,202,207,6,Accident,False,,"Nos. 35, 2 Incident Turn 1"
+2025,5553,276,286,11,Spin,False,,No. 88 Spin Turn 4
+2025,5553,299,306,8,Accident,False,,"Nos. 54, 38, 45 Incident Turn 2"
+2025,5553,310,315,6,Accident,False,,"Nos. 17, 4 Incident Turn 2"
+2025,5553,318,325,8,Accident,False,,"Nos. 19, 22 Incident Turn 2"
+2025,5558,5,8,4,Accident,False,5,#5 incident backstretch
+2025,5558,25,29,5,Accident,False,77,#77 incident turn 3
+2025,5558,83,88,6,Accident,False,35 77,"#35, 77 incident frontstretch"
+2025,5558,92,98,7,Competition,True,,Stage 1 Conclusion
+2025,5558,139,143,5,Debris,False,,Debris turn 4
+2025,5558,187,193,7,Competition,True,,Stage 2 Conclusion
+2025,5558,196,201,6,Accident,False,21 45,"#21, 45 incident backstretch"
+2025,5558,291,295,5,Accident,False,23 5,"#23, 5 incident backstretch"
+2025,5550,127,142,16,Competition,True,,Stage 1 Conclusion
+2025,5550,179,188,10,Accident,False,51 88,"#51, 88 Incident Turn 2"
+2025,5550,252,265,14,Competition,True,,Stage 2 Conclusion
+2025,5555,44,51,8,Accident,False,12 6 8 17 48,"#12, 6, 8, 17, 48 incident frontstretch"
+2025,5555,53,56,4,Accident,False,11 20 17,"#11, 20, 17 incident backstretch"
+2025,5555,62,66,5,Competition,True,,Stage 1 Conclusion
+2025,5555,122,126,5,Competition,True,,Stage 2 Conclusion
+2025,5554,21,25,5,Spin,False,4,#4 Spins Turn 2
+2025,5554,76,87,12,Spin,False,11,#11 Spins Turn 1
+2025,5554,89,93,5,Accident,False,19 35,"#19, 35 Incident Frontstretch"
+2025,5554,126,131,6,Accident,False,21,#21 Incident Turn 4
+2025,5554,163,171,9,Debris,False,,Debris Turn 4
+2025,5554,173,178,6,Accident,False,23 48 16 4 66 41,"#23, 48, 16, 4, 66, 41 Incident Backstretch"
+2025,5554,220,225,6,Accident,False,62,#62 Incident Backstretch
+2025,5554,230,234,5,Accident,False,8,#8 Incident Turn 4
+2025,5554,238,244,7,Accident,False,60 77 51,"#60, 77, 51 Incident Backstretch"
+2025,5554,248,252,5,Accident,False,2 6 8 41,"#2, 6, 8, 41 Incident Backstretch"
+2025,5554,255,257,3,Spin,False,45,#45 Spin Turn 1
+2025,5554,266,269,4,Accident,False,71,#71 Incident Turn 2
+2025,5557,8,10,3,Unknown,False,,No. 16 Fluid Turn 4
+2025,5557,82,88,7,Competition,True,,Stage 1 Conclusion
+2025,5557,167,173,7,Competition,True,,Stage 2 Conclusion
+2025,5557,196,200,5,Accident,False,,No. 6 Incident Turn 1
+2025,5557,202,206,5,Accident,False,,"Nos. 51, 99, 10 Incident Turn 2"
+2025,5557,208,212,5,Accident,False,,"Nos. 8, 4, 21 Incident Backstretch"
+2025,5557,214,218,5,Accident,False,,"Nos. 7, 43, 23, 67, 71 Incident Turn 2"
+2025,5563,43,51,9,Spin,False,5,#5 spin frontstretch 
+2025,5563,99,107,9,Accident,True,48,#48 incident turn 4 / Stage 1 Conclusion
+2025,5563,113,117,5,Accident,False,41 84 87,"#41, 84, 87 incident turn 4"
+2025,5563,202,208,7,Competition,True,,"Stage 2 Conclusion [Red Flag: Lap 202, 2:08]"
+2025,5563,238,243,6,Accident,False,38,#38 incident backstretch
+2025,5563,247,251,5,Accident,False,5 7 99 19 12,"#5, 7, 99, 19, 12 incident turn 4"
+2025,5563,302,307,6,Competition,True,,Stage 3 Conclusion
+2025,5563,309,313,5,Accident,False,17 77,"#17, 77 incident backstretch"
+2025,5568,92,97,6,Competition,True,,Stage 1 Conclusion
+2025,5568,107,111,5,Accident,False,,"No. 47, 77 Incident Turn 4"
+2025,5568,114,118,5,Accident,False,,"Nos. 4, 5, 48 Incident Turn 3"
+2025,5568,120,123,4,Accident,False,,"Nos. 20, 43 Incident Turn 1"
+2025,5568,132,136,5,Accident,False,,"Nos. 6, 67 Incident Frontstretch"
+2025,5568,187,192,6,Competition,True,,Stage 2 Conclusion
+2025,5568,195,198,4,Accident,False,,No. 60 Incident Turn 1
+2025,5573,47,52,6,Competition,True,,Stage 1 Conclusion
+2025,5573,61,65,5,Accident,False,4 42,"#4, 42 Incident Turn 2"
+2025,5573,68,70,3,Accident,False,2 19 41 48 99,"#2, 19, 41, 48, 99 Incident Turn 2 [Red Flag 0:11:32]"
+2025,5573,73,77,5,Accident,False,42,#42 Incident Turn 4
+2025,5573,110,113,4,Accident,False,12,#12 Incident Turn 4
+2025,5573,122,126,5,Competition,True,,Stage 2 Conclusion
+2025,5573,147,151,5,Accident,False,34,#34 Incident Turn 2
+2025,5552,2,4,3,Unknown,False,,Precipitation
+2025,5552,8,9,2,Accident,False,7 19 38 9 8 5 16 34,"#7, 19, 38, 9, 8, 5, 16, 34 incident turn 1"
+2025,5552,22,24,3,Competition,True,,Stage 1 Conclusion
+2025,5552,33,34,2,Accident,False,11,#11 incident turn 10
+2025,5552,47,49,3,Competition,True,,Stage 2 Conclusion
+2025,5552,66,68,3,Unknown,False,77,#77 stalled on track
+2025,5570,32,35,4,Competition,True,,Stage 1 Conclusion
+2025,5570,43,48,6,Accident,False,35,#35 Incident Turn 1
+2025,5570,56,60,5,Debris,False,,Debris Turn 2
+2025,5570,78,80,3,Debris,False,,Debris Frontstretch
+2025,5570,84,87,4,Accident,False,20 88 10 8,"#20, 88, 10, 8 Incident Turn 2"
+2025,5570,97,100,4,Competition,True,,Stage 2 Conclusion
+2025,5570,126,130,5,Spin,False,88,#88 Spin Turn 1
+2025,5576,37,48,12,Unknown,False,,Precipitation [Red Flag: 14:34]
+2025,5576,58,68,11,Accident,True,,"Nos. 3, 12, 20, 23, 16 Incident Turn 4 / Stage 1 Conclusion"
+2025,5576,70,76,7,Accident,False,,"Nos. 1, 60, 22, 24, 99, 77, 60, 5, 19, 01, 11, 51, 6, 4, 7, 2, 21, 41, 48, 8, 43, 78, 3 Incident Backstretch"
+2025,5576,111,117,7,Accident,False,,"Nos. 35, 34 Incident Frontstretch"
+2025,5576,162,168,7,Competition,True,,Stage 2 Conclusion
+2025,5576,177,181,5,Accident,False,,"Nos. 42, 54, 88 Incident Turn 4"
+2025,5576,186,190,5,Accident,False,,No. 23 Incident Backstretch
+2025,5576,196,200,5,Spin,False,,No. 43 Spin Turn 4
+2025,5576,204,207,4,Spin,False,,No. 66 Spin Frontstretch
+2025,5576,228,232,5,Accident,False,,No. 7 Incident Turn 3
+2025,5569,4,6,3,Unknown,False,77 6 99 34 3 13 35 16,"#77, 6, 99, 34, 3, 13, 35, 16 turn 11 [Red Flag: Lap 4, 14:42]"
+2025,5569,22,24,3,Competition,True,,Stage 1 Conclusion
+2025,5569,32,33,2,Unknown,False,21,#21 stalled on track
+2025,5569,47,48,2,Competition,True,,Stage 2 Conclusion
+2025,5569,61,62,2,Unknown,False,,Spectator medical emergency
+2025,5569,65,66,2,Unknown,False,2,#2 stalled on track
+2025,5569,75,75,1,Accident,False,51,#51 incident turn 6
+2025,5565,27,29,3,Competition,True,,Stage 1 Conclusion
+2025,5565,57,59,3,Competition,True,,Stage 2 Conclusion
+2025,5565,63,65,3,Unknown,False,12,#12 Stopped On Track
+2025,5565,97,99,3,Debris,False,,Debris Turn 4
+2025,5565,101,103,3,Unknown,False,4,#4 Stopped Turn 7
+2025,5565,105,106,2,Accident,False,47,#47 Incident Turn 8
+2025,5556,37,42,6,Competition,True,,Competition Caution
+2025,5556,122,128,7,Competition,True,,Stage 1 Conclusion
+2025,5556,252,259,8,Competition,True,,Stage 2 Conclusion
+2025,5556,261,265,5,Spin,False,,No. 20 Spin Turn 3
+2025,5556,338,343,6,Unknown,False,,Rain
+2025,5556,385,392,8,Accident,False,,No. 1 Incident Backstretch / Rain [Red Flag: 00:56:23]
+2025,5556,395,399,5,Accident,False,,"No. 4, 20, 24 Incident Frontstretch"
+2025,5556,401,405,5,Accident,False,,"No. 38, 60 Incident Backstretch"
+2025,5571,19,22,4,Accident,False,,Incident No. 1 Turn 3
+2025,5571,52,55,4,Competition,True,,Stage 1 Conclusion 
+2025,5571,91,96,6,Accident,False,,Incident No. 43 Turn 3
+2025,5571,102,105,4,Competition,True,,Stage 2 Conclusion
+2025,5571,156,161,6,Weather,False,,Weather - Precipitation
+2025,5571,163,166,4,Accident,False,,"Incident No. 38, 20, 45, 22 & 62 Backstretch"
+2025,5566,72,79,8,Competition,True,,Stage 1 Conclusion
+2025,5566,171,176,6,Accident,False,88,#88 Incident Turn 2
+2025,5566,181,185,5,Spin,False,51,#51 Spin Frontstretch
+2025,5566,204,208,5,Accident,False,10 34,"#10, 34 Incident Turn 2"
+2025,5566,212,219,8,Competition,True,,Stage 2 Conclusion
+2025,5566,222,227,6,Spin,False,11,#11 Spins Turn 4
+2025,5566,230,235,6,Accident,False,77 38,"#77, 38 Incident Turn 2"
+2025,5566,244,249,6,Accident,False,43 19,"#43, 19 Incident Frontstretch"
+2025,5566,254,260,7,Accident,False,19 20 45,"#19, 20, 45 Incident Turn 2"
+2025,5566,264,268,5,Accident,False,88 8,"#88, 8 Incident Frontstretch"
+2025,5566,272,276,5,Spin,False,10,#10 Spin Frontstretch
+2025,5566,282,286,5,Debris,False,,Debris Turn 3
+2025,5577,22,24,3,Competition,True,,Stage 1 Conclusion
+2025,5577,30,31,2,Debris,False,,Debris
+2025,5577,42,44,3,Competition,True,,Stage 2 Conclusion
+2025,5572,72,79,8,Competition,True,,Stage 1 Conclusion
+2025,5572,182,188,7,Accident,False,54 45 99,"#54, 45, 99 Incident Turn 4"
+2025,5572,192,196,5,Spin,False,51,#51 Spin Turn 2
+2025,5572,199,213,15,Accident,False,1 6 7 8 9 10 11 19 24 41 43,"#1, 6, 7, 8, 9, 10, 11, 19, 24, 41, 43 Incident Turn 3"
+2025,5572,232,240,9,Competition,True,,Stage 2 Conclusion
+2025,5574,12,15,4,Accident,False,66,#66 Incident Turn 4
+2025,5574,19,23,5,Accident,False,34 45,"#34, 45 Incident Frontstretch"
+2025,5574,28,33,6,Accident,False,8 38 11 47 2 4 22 23 48 35 33 77,"#8, 38, 11, 47, 2, 4, 22, 23, 48, 35, 33, 77 Incident Frontstretch [Red Flag 8:30]"
+2025,5574,37,41,5,Competition,True,,Stage 1 Conclusion
+2025,5574,84,87,4,Unknown,False,77,#77 Stopped On Backstretch
+2025,5574,97,101,5,Competition,True,,Stage 2 Conclusion
+2025,5574,109,115,7,Unknown,False,11,#11 Slow On Track
+2025,5574,150,152,3,Spin,False,22,#22 Spin Frontstretch
+2025,5575,2,6,5,Accident,False,21 45 8 17 99,"#21, 45, 8, 17, 99 incident turn 2"
+2025,5575,117,122,6,Competition,True,,Stage 1 Conclusion
+2025,5575,153,157,5,Spin,False,77,#77 spin turn 4
+2025,5575,204,208,5,Accident,False,51 60,"#51, 60 incident backstretch"
+2025,5575,211,214,4,Accident,False,3 12,"#3, 12 incident frontstretch"
+2025,5575,232,237,6,Competition,True,,Stage 2 Conclusion
+2025,5575,314,319,6,Unknown,False,44,#44 stalled on track
+2025,5564,28,32,5,Spin,False,,No. 8 Spin Backstretch
+2025,5564,37,41,5,Accident,False,,"Nos. 9, 21 Incident Turn 2"
+2025,5564,47,52,6,Competition,True,,Stage 1 Conclusion
+2025,5564,62,65,4,Accident,False,,"Nos. 19, 99 Incident Turn 2"
+2025,5564,77,82,6,Accident,False,,"Nos. 3, 10 Incident Turn 2"
+2025,5564,136,139,4,Accident,False,,"Nos. 5, 12 Incident Turn 4"
+2025,5564,142,147,6,Competition,True,,Stage 2 Conclusion
+2025,5564,151,155,5,Debris,False,,Debris Turn 3
+2025,5564,157,161,5,Accident,False,,No. 88 Incident Turn 4
+2025,5564,210,215,6,Accident,False,,No. 10 Incident Turn 1
+2025,5578,81,94,14,Debris,False,,Debris pit road
+2025,5578,101,107,7,Accident,False,35 48,"#35, 48 incident turn 2"
+2025,5578,127,137,11,Competition,True,,Stage 1 Conclusion
+2025,5578,148,155,8,Accident,False,47 88 43 71,"#47, 88, 43, 71 incident frontstretch"
+2025,5578,239,246,8,Accident,False,24 88,"#24, 88 incident turn 4"
+2025,5578,252,265,14,Competition,True,,Stage 2 Conclusion
+2025,5578,270,276,7,Accident,False,10 88,"#10, 88 incident turn 1"
+2025,5578,282,288,7,Accident,False,10 41,"#10, 41 incident turn 1"
+2025,5578,294,300,7,Accident,False,10 4,"#10, 4, incident backstretch"
+2025,5578,312,329,18,Accident,False,9 42,"#9, 42 incident turn 3"
+2025,5578,355,361,7,Accident,False,23 47,"#23, 47 incident turn 1"
+2025,5578,366,373,8,Spin,False,5,#5 spin turn 4
+2025,5578,385,397,13,Accident,False,11 24 16,"#11, 24, 16 incident turn 4"
+2025,5578,489,496,8,Accident,False,23 41,"#23, 41 incident turn 2"
+2025,5567,64,69,6,Accident,False,3 51,"#3, 51 Incident Turn 3"
+2025,5567,72,77,6,Competition,True,,Stage 1 Conclusion
+2025,5567,83,87,5,Accident,False,21 88,"#21, 88 Incident Turn 2"
+2025,5567,111,117,7,Accident,False,11 54,"#11, 54 Incident Turn 2"
+2025,5567,119,123,5,Accident,False,88 6 99 8 20 7 2 21,"#88, 6, 99, 8, 20, 7, 2, 21 Incident Turn 2"
+2025,5567,149,153,5,Accident,False,42,#42 Incident Turn 3
+2025,5567,187,192,6,Competition,True,,Stage 2 Conclusion
+2025,5567,255,259,5,Accident,False,3 51,"#3, 51 Incident Turn 2"
+2025,5579,56,62,7,Accident,False,51,#51 Incident Turn 4
+2025,5579,82,87,6,Competition,True,,Stage 1 Conclusion
+2025,5579,91,94,4,Accident,False,42 60,"#42, 60 Incident Frontstretch"
+2025,5579,167,172,6,Competition,True,,Stage 2 Conclusion
+2025,5579,212,216,5,Accident,False,44,#44 Incident Frontstretch
+2025,5579,218,222,5,Accident,False,1 2 3 4 8 12 16 22 47 54 77,"#1, 2, 3, 4, 8, 12, 16, 22, 47, 54, 77 Incident Turn 1"
+2025,5579,254,258,5,Debris,False,,Debris Turn 4
+2025,5579,261,266,6,Accident,False,77 17,"#77, 17 Incident Backstretch"
+2025,5579,268,271,4,Accident,False,38 21 54 42,"#38, 21, 54, 42 Incident Turn 3 [Red Flag: 00:08:48]"
+2025,5581,27,29,3,Competition,True,,Stage 1 Conclusion
+2025,5581,52,55,4,Competition,True,,Stage 2 Conclusion
+2025,5581,59,61,3,Accident,False,3,#3 incident turn 5
+2025,5582,73,77,5,Accident,False,12,#12 Incident Turn 4
+2025,5582,82,86,5,Competition,True,,Stage 1 Conclusion
+2025,5582,167,172,6,Competition,True,,Stage 2 Conclusion
+2025,5582,237,244,8,Accident,False,10 24 42,"#10, 24, 42 Incident Turn 4"
+2025,5582,246,253,8,Accident,False,1 3 9 16 20 34 38 51 54 77 88,"#1, 3, 9, 16, 20, 34, 38, 51, 54, 77, 88 Incident Turn 1"
+2025,5584,29,35,7,Accident,False,99 23 38,"#99, 23, 38 incident turn 2"
+2025,5584,132,141,10,Competition,True,,Stage 1 Conclusion
+2025,5584,217,223,7,Accident,False,77 99,"#77, 99 incident turn 2"
+2025,5584,231,237,7,Accident,False,41 21,"#41, 21 incident turn 4"
+2025,5584,243,249,7,Spin,False,51,#51 spin turn 4
+2025,5584,262,271,10,Competition,True,,Stage 2 Conclusion
+2025,5584,280,286,7,Accident,False,6 21 23,"#6, 21, 23 incident turn 2"
+2025,5584,379,389,11,Accident,False,43 23,"#43, 23 incident turn 4"
+2025,5584,399,404,6,Accident,False,77 99,"#77, 99 incident turn 2"
+2025,5584,484,489,6,Accident,False,77 71,"#77, 71 incident turn 4 "
+2025,5585,62,69,8,Competition,True,,Stage 1 Conclusion
+2025,5585,73,79,7,Accident,False,42 34,"#42, 34 Incident Backstretch"
+2025,5585,107,115,9,Spin,False,88,#88 Spin Frontstretch
+2025,5585,150,155,6,Accident,False,16,#16 Incident Turn 3
+2025,5585,184,193,10,Accident,False,10,#10 Incident Turn 2
+2025,5585,221,226,6,Accident,False,77,#77 Incident Turn 4
+2025,5585,260,266,7,Accident,False,2,#2 Incident Turn 3
+2025,5585,280,284,5,Accident,False,44,#44 Incident Turn 3
+2025,5585,311,317,7,Accident,False,24,#24 Incident Turn 4
+2025,5580,53,58,6,Unknown,False,,
+2025,5580,62,65,4,Unknown,False,,
+2025,5580,113,116,4,Unknown,False,,
+2025,5580,122,126,5,Unknown,False,,
+2025,5580,167,171,5,Unknown,False,,
+2025,5580,188,191,4,Unknown,False,,
+2026,5596,6,11,6,Accident,False,4 24 40 45 66 78,"#4, 24, 40, 45, 66, 78 Incident Turn 4"
+2026,5596,67,71,5,Competition,True,,Stage 1 Conclusion
+2026,5596,86,91,6,Accident,False,1 3 19 34 40 51 54 67 88,"#1, 3, 19, 34, 40, 51, 54, 67, 88 Incident Frontstretch"
+2026,5596,125,135,11,Accident,False,1 2 5 8 11 12 22 24 34 35 38 40 41 42 43 48 54 67 71 97,"#1, 2, 5, 8, 11, 12, 22, 24, 34, 35, 38, 40, 41, 42, 43, 48, 54, 67, 71, 97 Incident Frontstretch"
+2026,5596,193,196,4,Accident,False,11 20,"#11, 20 Incident Frontstretch"
+2026,5597,62,68,7,Competition,True,,Stage 1 Conclusion
+2026,5597,83,92,10,Accident,False,,"Nos. 11, 20, 21, 35, 41, 42, 54, 78 Incident Turn 3"
+2026,5597,104,110,7,Accident,False,,"Nos. 3, 34, 35, 38, 41, 47, 78 Incident Turn 2"
+2026,5597,126,131,6,Accident,False,,No. 8 Incident Backstretch
+2026,5597,161,169,9,Accident,True,,"Nos. 5, 97 Incident Turn 4 / Stage 2 Conclusion"
+2026,5597,200,204,5,Spin,False,,No. 97 Spin Turn 4
+2026,5597,225,231,7,Accident,False,,"Nos. 11, 16, 17, 22, 24, 45, 48, 71, 88 Incident Frontstretch"
+2026,5597,239,243,5,Accident,False,,"Nos. 22, 77 Incident Turn 4"
+2026,5597,258,265,8,Accident,False,,"Nos. 2, 3, 4, 11, 22, 24, 34, 41, 42, 43, 51 Incident Turn 3 [Red Flag 00:10:36]"
+2026,5597,267,269,3,Accident,False,,"Nos. 1, 20, 23, 45, 77 Incident Turn 1"
+2026,5598,22,24,3,Competition,True,,Stage 1 Conclusion
+2026,5598,47,50,4,Competition,True,,Stage 2 Conclusion
+2026,5598,76,78,3,Debris,False,,Debris
+2026,5599,62,70,9,Competition,True,,Stage 1 Conclusion
+2026,5599,95,101,7,Accident,False,97,#97 Incident Turn 4
+2026,5599,104,108,5,Accident,False,7 9 21,"#7, 9, 21 Incident Turn 2"
+2026,5599,133,138,6,Accident,False,19,#19 Incident Turn 4
+2026,5599,159,167,9,Debris,False,,Debris Turn 2
+2026,5599,187,196,10,Competition,True,,Stage 2 Conclusion
+2026,5599,211,216,6,Accident,False,47 60 88,"#47, 60, 88 Incident Frontstretch"
+2026,5599,218,225,8,Accident,False,1 2 22 23 48,"#1, 2, 22, 23, 48 Incident Frontstretch"
+2026,5599,247,252,6,Accident,False,3 97,"#3, 97 Incident Turn 4"
+2026,5599,255,263,9,Accident,False,3 7 9 16 21 22 97,"#3, 7, 9, 16, 21, 22, 97 Incident Turn 1"
+2026,5599,289,293,5,Unknown,False,3,#3 Stopped Turn 2
+2026,5599,295,300,6,Accident,False,10 38 42 47,"#10, 38, 42, 47 Incident Backstretch"
+2026,5600,82,88,7,Competition,True,,Stage 1 Conclusion
+2026,5600,167,173,7,Competition,True,,Stage 2 Conclusion
+2026,5600,212,217,6,Accident,False,88 47,"#88, 47 incident turn 4"
+2026,5603,92,100,9,Competition,True,,Stage 1 Conclusion
+2026,5603,112,116,5,Accident,False,43 11,"#43, 11 Incident Turn 3"
+2026,5603,187,193,7,Competition,True,,Stage 2 Conclusion
+2026,5603,198,202,5,Spin,False,35,#35 Spin Frontstretch
+2026,5602,79,95,17,Accident,True,51 42,"#51, 42 incident turn 4 / Stage 1 Conclusion"
+2026,5602,106,112,7,Accident,False,4 16,"#4, 16 incident turn 4"
+2026,5602,182,193,12,Competition,True,,Stage 2 Conclusion
+2026,5602,312,322,11,Debris,False,,Debris
+2026,5602,325,331,7,Accident,False,23 77 38 3 7 17 33 35 42 43 71 88,"#23, 77, 38, 3, 7, 17, 33, 35, 42, 43, 71, 88 incident turn 4"
+2026,5604,63,70,8,Accident,False,6 47,"#6, 47 incident turn 2"
+2026,5604,127,136,10,Competition,True,,Stage 1 Conclusion
+2026,5604,145,151,7,Spin,False,20,#20 spin turn 2
+2026,5604,161,168,8,Accident,False,97 48 42 34,"#97, 48, 42, 34 incident turn 4"
+2026,5604,252,260,9,Competition,True,,Stage 2 Conclusion
+2026,5604,313,320,8,Accident,False,35 8 71 43,"#35, 8, 71, 43 incident fronstretch"
+2026,5604,383,390,8,Accident,False,88,#88 incident turn 2
+2026,5604,478,485,8,Spin,False,9,#9 spin turn 2
+2026,5604,498,503,6,Accident,False,8 35,"#8, 35 incident turn 1"
+2026,5607,82,88,7,Competition,True,,Stage 1 Conclusion
+2026,5607,167,173,7,Competition,True,,Stage 2 Conclusion
+2026,5607,267,272,6,Spin,False,,No. 51 Spin Turn 4
+2026,5605,100,104,5,Competition,True,,Stage 1 Conclusion
+2026,5605,116,121,6,Accident,False,2 3 5 6 7 8 11 12 19 21 22 23 24 33 41 42 43 44 45 51 54 66 71 77 88 97,"#2, 3, 5, 6, 7, 8, 11, 12, 19, 21, 22, 23, 24, 33, 41, 42, 43, 44, 45, 51, 54, 66, 71, 77, 88, 97 incident turn 3 [Red Flag: Lap 115, 9:58]"
+2026,5605,125,129,5,Accident,False,54 71,"#54, 71 incident turn 4"
+2026,5605,145,150,6,Competition,True,,Stage 2 Conclusion
+2026,5605,162,166,5,Debris,False,,Debris
+2026,5605,183,185,3,Unknown,False,43,#43 stalled on track
+2026,5606,69,74,6,Accident,False,20 34,"#20, 34 Incident Turn 4"
+2026,5606,82,88,7,Competition,True,,Stage 1 Conclusion
+2026,5606,93,98,6,Spin,False,24,#24 Spin Turn 4
+2026,5606,102,106,5,Accident,False,54 60,"#54, 60 Incident Turn 3"
+2026,5606,161,164,4,Accident,False,5,#5 Incident Turn 2
+2026,5606,167,172,6,Competition,True,,Stage 2 Conclusion
+2026,5606,258,263,6,Accident,False,67,#67 Incident Turn 4
+2026,5621,22,24,3,Competition,True,,Stage 1 Conclusion 
+2026,5621,41,43,3,Debris,False,,Debris Turn 2
+2026,5621,52,54,3,Competition,True,,Stage 2 Conclusion
+2026,5621,61,63,3,Debris,False,,Debris top of the esses
+2026,5610,36,39,4,Spin,False,21,#21 spin turn 2
+2026,5610,54,59,6,Accident,False,2 88,"#2, 88 incident turn 2"
+2026,5610,91,95,5,Accident,False,9,#9 incident backstretch
+2026,5610,102,108,7,Competition,True,,Stage 1 Conclusion
+2026,5610,202,207,6,Competition,True,,Stage 2 Conclusion
+2026,5610,211,215,5,Unknown,False,,Lost wheel from #78
+2026,5610,302,312,11,Competition,True,,Stage 3 Conclusion
+2026,5610,319,326,8,Accident,False,1 47,"#1, 47 incident backstretch"
+2026,5610,330,337,8,Accident,False,60 17 19 21,"#60, 17, 19, 21 incident backstretch"
+2026,5610,354,359,6,Weather,False,,Inclement weather
+2026,5610,362,369,8,Unknown,False,,"Precipitation [Red Flag: Lap 367, 7:55]"
+2026,5610,373,373,1,Unknown,False,,
+2026,5611,37,41,5,Competition,True,,Competition Caution
+2026,5611,73,79,7,Accident,False,,No. 88 Incident Turn 1
+2026,5611,83,89,7,Accident,False,,"Nos. 1, 71 Incident Turn 2"
+2026,5611,92,98,7,Competition,True,,Stage 1 Conclusion
+2026,5611,146,151,6,Accident,False,,"Nos. 3, 17 Incident Frontstretch"
+2026,5611,174,181,8,Accident,False,,No. 16 Incident Turn 1
+2026,5611,184,191,8,Accident,True,,"Nos. 34, 41, 67 Incident Turn 2 / Stage 2 Conclusion"
+2026,5611,194,201,8,Accident,False,,"Nos. 2, 3, 4, 6, 10, 47 Incident Frontstretch"
+2026,5611,205,211,7,Accident,False,,"Nos. 17, 23, 24, 42, 48, 77 Incident Turn 2"
+2026,5611,215,220,6,Accident,False,,"Nos. 77, 35, 42, 21, 47 Incident Frontstretch"
+2026,5611,289,296,8,Accident,False,,No. 17 Incident Turn 4
+2026,5612,3,6,4,Spin,False,88,#88 Spin Turn 4
+2026,5612,10,14,5,Accident,False,88,#88 Incident Turn 2
+2026,5612,47,51,5,Competition,True,,Stage 1 Conclusion
+2026,5612,66,70,5,Unknown,False,6,#6 Slow On Track
+2026,5612,79,82,4,Spin,False,16,#16 Spin Turn 2
+2026,5612,84,89,6,Accident,False,3 5 11 22 23 42 45 54 77,"#3, 5, 11, 22, 23, 42, 45, 54, 77 Incident Frontstretch"
+2026,5612,91,93,3,Accident,False,6,#6 Incident Turn 2
+2026,5612,122,126,5,Competition,True,,Stage 2 Conclusion
+2026,5612,143,147,5,Accident,False,38,#38 Incident Turn 1
+2026,5612,149,153,5,Accident,False,9 20,"#9, 20 Incident Turn 4 [Red Flag: 00:20:31]"
+2026,5612,155,161,7,Accident,False,97 21 51 4 47 71 60 10 33,"#97, 21, 51, 4, 47, 71, 60, 10, 33 Incident Frontstretch"
+2026,5614,32,36,5,Competition,True,,Stage 1 Conclusion
+2026,5614,42,44,3,Accident,False,38,#38 Incident Turn 1
+2026,5614,48,52,5,Accident,False,4 6 20 21 22 23 33 88 97,"#4, 6, 20, 21, 22, 23, 33, 88, 97 Incident Frontstretch"
+2026,5614,97,101,5,Competition,True,,Stage 2 Conclusion
+2026,5614,106,110,5,Debris,False,,Debris Turn 2
+2026,5613,13,14,2,Unknown,False,47,#47 stalled on track
+2026,5613,20,22,3,Debris,True,,Debris / Stage 1 Conclusion
+2026,5613,31,31,1,Oil on Track,False,,Oil on track from #20
+2026,5613,33,33,1,Accident,False,7 12 33 35 42 54 71 88 97,"#7, 12, 33, 35, 42, 54, 71, 88, 97 incident turn 1 [Red Flag: Lap 32, 9:33]"
+2026,5613,42,42,1,Competition,True,,Stage 2 Conclusion
+2026,5613,45,45,1,Debris,False,,Debris
+2026,5613,62,63,2,Oil on Track,False,,Oil on track from #47
+2026,5617,27,29,3,Competition,True,,Stage 1 Conclusion
+2026,5617,57,59,3,Competition,True,,Stage 2 Conclusion
+2026,5617,62,63,2,Accident,False,2 21 4,"#2, 21, 4 Incident Turn 2"
+2026,5616,2,6,5,Accident,False,,"Nos. 60, 88 Incident Backstretch"
+2026,5616,33,37,5,Accident,False,,"Nos. 38, 77 Incident Turn 2"
+2026,5616,49,53,5,Accident,False,,"Nos. 33, 97 Incident Turn 3"
+2026,5616,82,88,7,Competition,True,,Stage 1 Conclusion
+2026,5616,94,99,6,Spin,False,,No. 5 Spin Turn 4
+2026,5616,135,143,9,Unknown,False,,Fluid on track
+2026,5616,167,172,6,Competition,True,,Stage 2 Conclusion
+2026,5615,62,68,7,Competition,True,,Stage 1 Conclusion
+2026,5615,109,123,15,Weather,False,,"Inclement weather [Red Flag: Lap 151, 3:09:18]"
+2026,5615,162,167,6,Competition,True,,Stage 2 Conclusion
+2026,5615,195,200,6,Accident,False,71 16,"#71, 16 incident frontstretch"
+2026,5615,233,237,5,Accident,False,16,#16 incident turn 2
+2026,5615,243,246,4,Accident,False,5 11,"#5, 11 incident frontstretch"
+2026,5615,256,261,6,Accident,False,5 10 11 19 33 35 48,"#5, 10, 11, 19, 33, 35, 48 incident backstretch"
+2026,5618,41,48,8,Accident,False,,"No. 38, 42 Incident Turn 2"
+2026,5618,82,91,10,Competition,True,,Stage 1 Conclusion
+2026,5618,184,192,9,Accident,False,,"No. 45, 48 Incident Backstretch"
+2026,5618,200,206,7,Accident,False,,"No. 20, 21 Incident Turn 4"
+2026,5618,267,275,9,Competition,True,,Stage 2 Conclusion
+2026,5619,46,49,4,Accident,False,5,#5 incident turn 3
+2026,5619,52,55,4,Competition,True,,Stage 1 Conclusion
+2026,5619,97,104,8,Accident,True,,No. 78 incident turn 3 / Stage 2 Conclusion
+2026,5619,115,119,5,Debris,False,,Debris
+2026,5619,121,126,6,Accident,False,1 12 16 33 35 38 42 62 88,"#1, 12, 16, 33, 35, 38, 42, 62, 88 incident turn 3"
+2026,5620,5,12,8,Accident,False,43 45,"#43, 45 Incident Turn 2"
+2026,5620,72,78,7,Competition,True,,Stage 1 Concluson
+2026,5620,92,97,6,Spin,False,97,#97 Spin Turn 4
+2026,5620,99,103,5,Accident,False,47 71,"#47, 71 Incident Turn 3"
+2026,5620,141,147,7,Spin,False,77,#77 Spin Turn 4
+2026,5620,150,154,5,Accident,False,5 48,"#5, 48 Incident Frontstretch"
+2026,5620,212,218,7,Competition,True,,Stage 2 Conclusion
+2026,5622,72,79,8,Competition,True,,Stage 1 Conclusion
+2026,5622,126,132,7,Accident,False,,No. 38 Incident Turn 2
+2026,5622,232,239,8,Competition,True,,Stage 2 Conclusion
+2026,5622,285,292,8,Unknown,False,,No. 77 Engine
+2026,5627,2,6,5,Accident,False,45 11 17,"#45, 11, 17 Incident Frontstretch"
+2026,5627,42,49,8,Competition,True,,Competition Caution - Switch To Dry Tires
+2026,5627,53,55,3,Accident,False,47,#47 Incident Turn 4
+2026,5627,72,78,7,Competition,True,,Stage 1 Conclusion
+2026,5627,85,89,5,Accident,False,77 88 3 22,"#77, 88, 3, 22 Incident Frontstretch"
+2026,5627,187,193,7,Competition,True,,Stage 2 Conclusion
+2026,5627,204,208,5,Spin,False,77,#77 Spin Turn 4
+2026,5627,226,231,6,Accident,False,71 35 88,"#71, 35, 88 Incident Turn 4"
+2026,5627,234,238,5,Accident,False,24,#24 Incident Turn 4
+2026,5623,36,43,8,Accident,True,5 17 60,"#5, 17, 60 Incident Frontstretch / Stage 1 Conclusion"
+2026,5623,97,101,5,Competition,True,,Stage 2 Conclusion
+2026,5623,156,164,9,Accident,False,77 43 54,"#77, 43, 54 Incident Turn 4"
+2026,5623,166,166,1,Unknown,False,,
+2026,5624,37,40,4,Competition,True,,Competition
+2026,5624,108,113,6,Accident,True,6 77,"#6, 77 incident turn 4 / Stage 1 Conclusion"
+2026,5624,232,237,6,Competition,True,,Stage 2 Conclusion
+2026,5624,284,289,6,Accident,False,1 38 71,"#1, 38, 71 incident frontstretch"
+2026,5624,317,330,14,Spin,False,24,#24 spin turn 4
+2026,5624,336,343,8,Unknown,False,,"Precipitation [Red Flag: Lap 338, 7:39]"
+2026,5625,7,10,4,Spin,False,,Spin Frontstretch No. 35
+2026,5625,16,19,4,Spin,False,,Spin Backstretch No. 47
+2026,5625,21,24,4,Accident,False,,"Incident Backstretch Nos. 71, 97, 4 , 51 & 7"
+2026,5625,29,32,4,Accident,False,,Incident Turn 2 No. 97 & 16
+2026,5625,47,52,6,Competition,True,,Stage 1 Conclusion
+2026,5625,57,60,4,Accident,False,,Incident Turn 1 No. 54 & 43
+2026,5625,65,69,5,Accident,False,,Incident Backstretck No. 35 & 16
+2026,5625,132,140,9,Accident,True,,Incident Turn 1 No. 38 and Stage 2 Conclusion
+2026,5625,142,146,5,Accident,False,,"Incident Turn 1 Nos. 19, 24, 23, 48, 9 & 60"
+2026,5625,156,162,7,Accident,False,,Incident Turn 1 No. 12
+2026,5625,171,174,4,Accident,False,,Incident Front Stretch No.1 & 19
+2026,5625,178,181,4,Accident,False,,Incident Turn 1 No. 35
+2026,5625,200,205,6,Accident,False,,Incident Turn 1 No. 4
+2026,5625,215,220,6,Accident,False,,Incident Turn 1 No. 19 & 9 
+2026,5625,224,227,4,Accident,False,,"Incident Backstretch Nos. 23, 45, 20 & 21"
+2026,5625,229,233,5,Accident,False,,"Incident Backstretch Nos. 54, 7, 88, 10, 16 & 47 [Red Flag: 4:40]"
+2026,5625,239,241,3,Accident,False,,Incident Turn 1 No. 17 [Red Flag: 3:24]
+2026,5625,243,245,3,Accident,False,,Incident Turn 1 No. 97 & 77
+2026,5626,42,48,7,Competition,True,,Competition Caution
+2026,5626,95,101,7,Spin,False,,No. 43 Spin Frontstretch
+2026,5626,127,136,10,Competition,True,,Stage 1 Conclusion
+2026,5626,249,261,13,Accident,True,,"No. 11, 47, 51 Incident Frontstretch/Stage 2 Conclusion"
+2026,5626,398,405,8,Accident,False,,"No. 35, 38 Incident Fronstretch"
+2026,5626,433,441,9,Accident,False,,"No. 41, 48, 54 Incident Fronstretch"
+2026,5626,444,449,6,Accident,False,,"No. 21, 24 Incident Backstretch"
+2026,5626,459,465,7,Accident,False,,"No. 12, 77 Incident Turn 1"
+2026,5626,478,483,6,Spin,False,,No. 9 Spin Frontstretch
+2026,5626,487,491,5,Accident,False,,"No. 16, 97 Incident Turn 4"
+2026,5628,37,40,4,Competition,True,,Competition
+2026,5628,82,86,5,Competition,True,,Stage 1 Conclusion
+2026,5628,115,121,7,Spin,False,4,#4 Spin Turn 2
+2026,5628,123,127,5,Accident,False,21 23 38 43 54 77,"#21, 23, 38, 43, 54, 77 Incident Frontstretch"
+2026,5628,167,171,5,Competition,True,,Stage 2 Conclusion
+2026,5630,45,49,5,Spin,False,38,#38 Spin Turn 4
+2026,5630,82,87,6,Competition,True,,Stage 1 Conclusion
+2026,5630,94,98,5,Debris,False,,Debris Pit Entry
+2026,5630,167,171,5,Competition,True,,Stage 2 Conclusion
+2026,5629,37,40,4,Competition,True,,Competition caution
+2026,5629,43,46,4,Accident,False,54 6,"#54, 6 incident turn 4"
+2026,5629,78,86,9,Accident,True,23 48 24,"#23, 48, 24 incident turn 2 / Stage 1 Conclusion"
+2026,5629,118,122,5,Spin,False,42,#42 spin frontstretch
+2026,5629,167,172,6,Competition,True,,Stage 2 Conclusion
+2026,5629,206,210,5,Accident,False,66,#66 incident backstretch
+2026,5633,45,50,6,Accident,False,35 71,"#35, 71 Incident Turn 3"
+2026,5633,62,68,7,Competition,True,,Stage 1 Conclusion
+2026,5633,158,163,6,Accident,False,3,#3 Incident Turn 4
+2026,5633,187,193,7,Competition,True,,Stage 2 Conclusion
+2026,5633,224,230,7,Accident,False,51,#51 Incident Turn 1
+2026,5633,284,293,10,Accident,False,5,#5 Incident Turn 1
+2026,5631,100,103,4,Competition,True,,Stage 1 Conclusion
+2026,5631,133,138,6,Accident,False,1 4 7 9 11 12 23 42 45 54 60 66,"#1, 4, 7, 9, 11, 12, 23, 42, 45, 54, 60, 66 incident backstretch"
+2026,5631,145,148,4,Competition,True,,Stage 2 Conclusion
+2026,5631,184,187,4,Accident,False,2 6 7 16 17 19 21 22 35 43 47 48 77 88 97,"#2, 6, 7, 16, 17, 19, 21, 22, 35, 43, 47, 48, 77, 88, 97 incident frontstretch [Red Flag: Lap 184, 13:25]"
+2026,5632,132,141,10,Competition,True,,Stage 1 Conclusion
+2026,5632,200,206,7,Spin,False,77,#77 spin turn 4
+2026,5632,216,222,7,Accident,False,22 20 11,"#22, 20, 11 incident turn 1"
+2026,5632,226,232,7,Accident,False,60 54 34,"#60, 54, 34 incident turn 2"
+2026,5632,254,262,9,Accident,True,34 12,"#34, 12 incident turn 2 / Stage 2 Conclusion"
+2026,5632,264,270,7,Spin,False,51,#51 spin turn 4
+2026,5601,79,88,10,Competition,True,,Possible Fluid On Track From #19 / Stage 1 Conclusion
+2026,5601,167,173,7,Competition,True,,Stage 2 Conclusion
+2026,5601,254,259,6,Accident,False,4 7,"#4, 7 Incident Turn 1"

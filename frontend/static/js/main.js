@@ -1364,9 +1364,15 @@ function activityList(moments) {
             list.append(el('li', 'dc-year', year));
         }
         const row = el('li', `dc-moment is-${item.kind}`);
+        if (item.driver) {
+            row.dataset.driver = item.driver;      // their card opens on a tap
+            row.classList.add('is-link');
+        }
         const body = el('div', 'dc-moment-body');
         const head = el('p', 'dc-moment-head');
-        head.append(el('span', 'dc-moment-title', item.title), el('span', 'dc-moment-date', momentDate(item)));
+        const title = el('span', 'dc-moment-title', item.title);
+        if (item.badge) title.append(el('span', 'dc-moment-badge', item.badge));
+        head.append(title, el('span', 'dc-moment-date', momentDate(item)));
         body.append(head);
         if (item.text) body.append(el('p', 'dc-moment-text', item.text));
         row.append(activityIcon(item.kind), body);
@@ -1677,6 +1683,124 @@ function driverCardBody(card, extra = {}) {
     right.append(scroll);
     split.append(left, right);
     return split;
+}
+
+// A track's card (the Leaderboard tab's globe), laid out like a driver's: the place on the left,
+// its photo, name and outline; on the right, RS24's races there and, at a real track, who has
+// won there in real life, the winners who race in RS24 marked and a tap away
+function trackCardBody(track) {
+    const hero = el('header', 'dc-hero tc-hero');
+    const photo = el('div', 'tc-photo');
+    if (track.photo) photo.style.backgroundImage = `url("${track.photo}")`;
+    const name = el('h2', 'dc-name');
+    name.append(el('span', 'dc-first', track.name !== track.short ? track.name : ''), el('span', 'dc-last', track.short));
+    const chips = el('div', 'dc-chips');
+    chips.append(el('span', 'dc-chip', track.series));
+    if (track.night) chips.append(el('span', 'dc-chip is-quiet', 'Night race'));
+    if (!track.real_track) chips.append(el('span', 'dc-chip is-quiet', 'Made for RS24'));
+    hero.append(photo, name, el('p', 'dc-meta', [track.location, track.length].filter(Boolean).join('  ·  ')), chips);
+
+    // RS24: the races finished here, who has won most, how the players have done
+    const record = track.rs24;
+    const rs24 = () => {
+        if (!record.races) {
+            return [el('p', 'dc-empty', 'No RS24 race has finished here yet. Pick it on the track list for your next race.')];
+        }
+        const top = record.most_wins[0];
+        const most = record.most_wins.filter(line => line.wins === top.wins).map(line => line.name);
+        const best = Object.values(record.players).map(line => line.best);
+        const parts = [statBlock([['Races', String(record.races)], ['Winners', String(new Set(record.winners.map(race => race.winner).filter(Boolean)).size)],
+            ['Most wins', String(top.wins)], ["Players' best", best.length ? `P${Math.min(...best)}` : '–'],
+            [most.length > 1 ? 'Won most, level' : 'Won most', most.join(', ')], ['Last winner', record.winners[0].winner || '–']],
+            ['Races', 'Winners', 'Most wins', "Players' best"])];
+        const players = Object.values(record.players);
+        if (players.length) {
+            parts.push(el('h3', 'dc-heading', 'Players here'));
+            parts.push(statBlock(players.map(line => [line.name, [`${line.races} race${line.races === 1 ? '' : 's'}`,
+                `${line.wins} win${line.wins === 1 ? '' : 's'}`, `best P${line.best}`, `avg P${line.average}`].join(' · ')]), []));
+        }
+        parts.push(el('h3', 'dc-heading', 'Winners'));
+        parts.push(activityList(record.winners.filter(race => race.winner).map(race => ({
+            date: race.date, kind: 'win', title: race.winner, driver: race.winner,
+            badge: race.winner_player ? 'Player' : '',
+            text: [race.mode, race.laps ? `${race.laps} laps` : '', race.podium.length > 1 ? `then ${race.podium.slice(1).join(', ')}` : '',
+                race.fastest ? `fastest lap ${race.fastest}` : ''].filter(Boolean).join(' · ')
+        }))));
+        return parts;
+    };
+
+    // Real life: a block for each series that races here, newest winners first
+    const SHOWN = 12;
+    const real = () => track.real.flatMap((block, index) => {
+        const top = block.most_wins[0];
+        const most = block.most_wins.filter(line => line.wins === top.wins).map(line => line.name);
+        const span = block.first === block.last ? String(block.first) : `${block.first}–${block.last}`;
+        const moments = block.winners.map(race => ({
+            date: race.date, kind: 'win', title: race.winner, driver: race.rs24 || undefined, badge: race.rs24 ? 'RS24' : '',
+            text: [race.race, race.team].filter(Boolean).join(' · ')
+        }));
+        const list = el('div', 'tc-winners');
+        const showSome = count => list.replaceChildren(activityList(moments.slice(0, count)));
+        showSome(SHOWN);
+        const parts = [el('h3', `dc-heading${index === 0 ? ' is-first' : ''}`, `${block.series} · ${span}`),
+            statBlock([['Races', String(block.races)], ['Most wins', String(top.wins)], ['First race', String(block.first)],
+                ['Last race', String(block.last)], [most.length > 1 ? 'Won most, level' : 'Won most', most.join(', ')],
+                ['Last winner', block.winners[0].winner]], ['Races', 'Most wins', 'First race', 'Last race']), list];
+        if (moments.length > SHOWN) {
+            const more = el('button', 'tc-more', `Show all ${moments.length}`);
+            more.type = 'button';
+            more.addEventListener('click', () => { showSome(moments.length); more.remove(); });
+            parts.push(more);
+        }
+        const note = block.missing ? ` · ${block.missing} race${block.missing === 1 ? '' : 's'} before 2020 missing from its feed` : '';
+        parts.push(el('p', 'tc-source', `From ${block.source === 'NASCAR' ? "NASCAR's data feeds" : 'the Jolpica F1 API'}${note}`));
+        return parts;
+    });
+
+    const sides = [{ key: 'rs24', label: 'RS24', parts: rs24 }];
+    if (track.real.length) sides.push({ key: 'real', label: 'Real life', parts: real });
+    const views = sides.map(side => {
+        const view = el('section', `dc-side is-${side.key}`);
+        view.append(...side.parts());
+        return view;
+    });
+    const right = el('div', 'dc-split-right');
+    if (sides.length > 1) {
+        const bar = el('div', 'dc-switch-bar');
+        const toggle = el('div', 'mini-switch dc-switch');
+        toggle.setAttribute('role', 'tablist');
+        sides.forEach((side, index) => {
+            const option = el('button', 'mini-option', side.label);
+            option.type = 'button';
+            option.setAttribute('role', 'tab');
+            option.setAttribute('aria-pressed', String(index === 0));
+            option.addEventListener('click', () => {
+                toggle.querySelectorAll('.mini-option').forEach((other, i) => other.setAttribute('aria-pressed', String(i === index)));
+                views.forEach((view, i) => { view.hidden = i !== index; });
+            });
+            toggle.append(option);
+        });
+        bar.append(toggle);
+        right.append(bar);
+    }
+    views.forEach((view, index) => { view.hidden = index !== 0; });
+    const scroll = el('div', 'dc-split-scroll');
+    scroll.append(...views);
+    right.append(scroll);
+    const left = el('div', 'dc-split-left');
+    left.append(hero, trackMap(track));
+    const split = el('div', 'dc-split');
+    split.append(left, right);
+    return split;
+}
+
+// The circuit like a map: its outline and the start and finish line
+function trackMap(track) {
+    const box = el('div', 'tc-map');
+    const [x, y] = track.start;
+    box.innerHTML = `<svg viewBox="0 0 400 160" aria-hidden="true"><path class="tc-map-edge" d="${track.outline}"/>` +
+        `<path class="tc-map-road" d="${track.outline}"/><circle class="tc-map-start" cx="${x}" cy="${y}" r="7"/></svg>`;
+    return box;
 }
 
 // Someone's card from the server; for a player being set up, what the page has (number, flag,
@@ -2160,16 +2284,20 @@ function createGlobe(canvas, earthCanvas, hit, initialMarkers, initialPick) {
     let hovered = null;
     let pins = [];                           // where each pin was drawn, for clicks
     let you = null;                          // where you are, once you've shared it
+    let pinned = null;                       // a place the page shows in the blue dot's stead for a while (Settings: the studio),
+                                             // on its own: no track pins and no label
+    const dot = () => pinned || you;
     let showYou = false;                     // label the blue dot until a track is picked
 
     function faceYou() {
-        if (!you) {
+        const spot = dot();
+        if (!spot) {
             return;
         }
         spinning = false;
         velocity = 0;
         showYou = true;
-        target = { lat: Math.max(-60, Math.min(60, you.lat + 8)), lon: you.lon };
+        target = { lat: Math.max(-60, Math.min(60, spot.lat + 8)), lon: spot.lon };
     }
     let drag = null;
     let last = performance.now();
@@ -2339,10 +2467,11 @@ function createGlobe(canvas, earthCanvas, hit, initialMarkers, initialPick) {
             drawFlat(c, r, sinLat0, cosLat0, lon0);
         }
 
-        // Pins: small white lights, the hovered one bigger; the chosen one is a marker
+        // Pins: small white lights, the hovered one bigger; the chosen one is a marker (none
+        // while a place is pinned)
         pins = [];
         let chosen = null;
-        markers.forEach(spot => {
+        (pinned ? [] : markers).forEach(spot => {
             const lat = spot.lat * rad;
             const dLon = spot.lon * rad - lon0;
             const facing = sinLat0 * Math.sin(lat) + cosLat0 * Math.cos(lat) * Math.cos(dLon);
@@ -2379,10 +2508,11 @@ function createGlobe(canvas, earthCanvas, hit, initialMarkers, initialPick) {
             label(chosen.x, top + 2, chosen.spot.short, chosen.spot.sub);
         }
 
-        // Where you are, if you've shared it: a blue dot in a white ring, pulsing, like Apple Maps
-        if (you) {
-            const lat = you.lat * rad;
-            const dLon = you.lon * rad - lon0;
+        // Where you are, if you've shared it (or the place pinned in its stead): a blue dot in a
+        // white ring, pulsing, like Apple Maps
+        if (dot()) {
+            const lat = dot().lat * rad;
+            const dLon = dot().lon * rad - lon0;
             const facing = sinLat0 * Math.sin(lat) + cosLat0 * Math.cos(lat) * Math.cos(dLon);
             if (facing > 0.05) {
                 const x = c + r * Math.cos(lat) * Math.sin(dLon);
@@ -2404,7 +2534,7 @@ function createGlobe(canvas, earthCanvas, hit, initialMarkers, initialPick) {
                 ctx.beginPath();
                 ctx.arc(x, y, 5.6, 0, Math.PI * 2);
                 ctx.fill();
-                if (hovered === 'you' || showYou) {
+                if (!pinned && (hovered === 'you' || showYou)) {
                     label(x, y + 8, youLabel());
                 }
             }
@@ -2571,6 +2701,18 @@ function createGlobe(canvas, earthCanvas, hit, initialMarkers, initialPick) {
                 showYou = false;
                 // face the track, tilted a touch so it sits just below the middle
                 target = { lat: Math.max(-60, Math.min(60, spot.lat + 8)), lon: spot.lon };
+            }
+        },
+        // A place shown as the blue dot instead of where you are, and the globe turned to it
+        // (null puts your own location back, if you've shared it)
+        pin(place) {
+            pinned = place;
+            if (place) {
+                faceYou();
+            } else {
+                showYou = false;
+                spinning = true;
+                target = null;
             }
         },
         // Where you are, from the browser; the globe turns to it once it's known
@@ -3055,14 +3197,27 @@ function initializeSetupPage() {
             playersBox.classList.toggle('is-covered', covering());
         }
     }
+    // Settings shows where RS24 is made: vHuman Studios, Wyoming (the coordinates in the
+    // footer of vhumanstudios.com's About page), as the globe's blue dot
+    const STUDIO = { lat: 44.60114, lon: -109.52514 };
     function showSettings(on) {
         if (on) {
             showHomeBoard(false);
             showDrivers(false);
         }
+        const was = settingsButton.getAttribute('aria-pressed') === 'true';
         settingsButton.setAttribute('aria-pressed', String(on));
         document.getElementById('settings-card').hidden = !on;
         cover();
+        if (on && !was) {
+            globe.pin(STUDIO);
+            document.getElementById('globe-series').textContent = 'Studio';
+            setMarquee(document.getElementById('globe-name'), 'vHuman Studios');
+            document.getElementById('globe-place').textContent = '44.60114° N, 109.52514° W';
+        } else if (!on && was) {
+            globe.pin(null);
+            chooseTrack(chosenTrack);          // the ornament and the globe back on the track picked
+        }
     }
     function showHomeBoard(on) {
         if (!boardButton) return;   // a page from before the leaderboard was here
@@ -3070,9 +3225,16 @@ function initializeSetupPage() {
             showSettings(false);
             showDrivers(false);
         }
+        const was = boardButton.getAttribute('aria-pressed') === 'true';
         boardButton.setAttribute('aria-pressed', String(on));
         document.getElementById('home-board-card').hidden = !on;
         cover();
+        if (on && !was) {
+            globe.setMarkers(trackMarkers, id => showTrackCard(id));   // a track's pin opens its card
+        } else if (!on && was) {
+            closeBoardDetail();
+            globe.setMarkers(trackMarkers, id => chooseTrack(id));
+        }
         if (on) {
             getJSON('/api/leaderboard')
                 .then(board => renderBoard(board, null, { note: 'home-board-note', body: 'home-board-body', awards: 'home-board-awards' }))
@@ -3145,6 +3307,14 @@ function initializeSetupPage() {
     // RS24's own first (the players, then the drivers from the films: their stats and records are
     // made here), then the two real series
     const DRIVER_GROUPS = [['rs24', 'RS24'], ['f1', 'Formula 1'], ['cup', 'NASCAR Cup Series']];
+    // "Martin Truex Jr." sorts as Truex: the last name, leaving out Jr. and the like, then the first
+    const SUFFIXES = new Set(['jr', 'jr.', 'sr', 'sr.', 'ii', 'iii', 'iv']);
+    const sortName = name => {
+        const words = name.trim().split(/\s+/);
+        const kept = words.filter(word => !SUFFIXES.has(word.toLowerCase()));
+        const last = kept.length > 1 ? kept[kept.length - 1] : kept[0] || name;
+        return `${last} ${kept.slice(0, -1).join(' ')}`.toLocaleLowerCase();
+    };
     const inGroup = (driver, group) => (group === 'rs24' ? driver.group === 'players' || driver.group === 'film' : driver.group === group);
     function renderDrivers(list) {
         driversShown = list;
@@ -3158,21 +3328,23 @@ function initializeSetupPage() {
             const section = el('section', 'dc-group');
             section.append(el('h3', 'dc-group-title', title));
             const grid = el('div', driversView === 'cards' ? 'dc-grid is-cards' : 'dc-grid');
+            // each group A to Z by last name (then first name)
+            const entries = [];
             if (group === 'rs24') {
                 // the two set up here, as they are now (opening one shows their record under this name)
                 here.forEach(({ player, name }, index) => {
                     const known = list.find(driver => driver.name === name) || {};
-                    const card = make({ ...known, name, number: player.number, team: teamOf(player), flag: player.flag, age: player.age,
-                        races: known.races || 0 }, PROFILE_IMAGES[player.imageIndex], index + 1);
-                    card.addEventListener('click', () => showDriverDetail(name));
-                    grid.append(card);
+                    entries.push({ name, card: () => make({ ...known, name, number: player.number, team: teamOf(player), flag: player.flag,
+                        age: player.age, races: known.races || 0 }, PROFILE_IMAGES[player.imageIndex], index + 1) });
                 });
             }
             list.filter(driver => inGroup(driver, group) && !(group === 'rs24' && here.some(item => item.name === driver.name)))
-                .forEach(driver => {
-                    const card = make(driver, driver.picture);
-                    card.addEventListener('click', () => showDriverDetail(driver.name));
-                    grid.append(card);
+                .forEach(driver => entries.push({ name: driver.name, card: () => make(driver, driver.picture) }));
+            entries.sort((a, b) => sortName(a.name).localeCompare(sortName(b.name)))
+                .forEach(({ name, card }) => {
+                    const element = card();
+                    element.addEventListener('click', () => showDriverDetail(name));
+                    grid.append(element);
                 });
             section.append(grid);
             // the group's name and how many drivers are in it: "FORMULA 1  26"
@@ -3226,11 +3398,40 @@ function initializeSetupPage() {
     }
 
     // The Leaderboard tab opens a driver the same way, in its own glass, and goes back to the board
+    // (or, opened from a track's card, back to the track)
+    let boardTrack = null;          // the track whose card the Leaderboard glass shows: { id, short }
     async function showBoardDetail(name, extra) {
         const card = await fetchDriverCard(name, extra);
         if (!card) return;
+        const from = boardTrack;
         document.getElementById('home-board-card').classList.add('shows-detail');
-        fillDriverDetail(document.getElementById('home-board-detail'), card, extra, 'Leaderboard', closeBoardDetail);
+        fillDriverDetail(document.getElementById('home-board-detail'), card, extra, from ? from.short : 'Leaderboard',
+            from ? () => showTrackCard(from.id) : closeBoardDetail);
+    }
+    // On the Leaderboard tab the globe's pins open the tracks' cards, in the same glass
+    async function showTrackCard(id) {
+        let track = null;
+        try {
+            track = await getJSON(`/api/track/${encodeURIComponent(id)}`);
+        } catch (error) {
+            console.error(`Couldn't open the track's card:`, error);
+        }
+        if (!track || track.error || boardButton.getAttribute('aria-pressed') !== 'true') return;
+        boardTrack = { id: track.id, short: track.short };
+        document.getElementById('home-board-card').classList.add('shows-detail');
+        const box = document.getElementById('home-board-detail');
+        const back = el('button', 'dc-back');
+        back.type = 'button';
+        back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+        back.append('Leaderboard');
+        back.addEventListener('click', closeBoardDetail);
+        box.replaceChildren(back, trackCardBody(track));
+        box.hidden = false;
+        fitNames(box);
+        globe.focus(track.id);
+        document.getElementById('globe-series').textContent = track.series;
+        setMarquee(document.getElementById('globe-name'), track.name);
+        document.getElementById('globe-place').textContent = track.location;
     }
     function closeBoardDetail() {
         const detail = document.getElementById('home-board-detail');
@@ -3238,6 +3439,10 @@ function initializeSetupPage() {
         detail.hidden = true;
         detail.replaceChildren();
         document.getElementById('home-board-card').classList.remove('shows-detail');
+        if (boardTrack) {
+            boardTrack = null;
+            chooseTrack(chosenTrack);          // the globe and the ornament back on the track picked for the race
+        }
     }
     openDriverInPlace = (name, extra, opener) => {
         if (!opener.closest('#home-board-card') || !document.getElementById('home-board-detail')) return false;

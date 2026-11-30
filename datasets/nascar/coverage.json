@@ -1,5 +1,21 @@
 {
  "races": {
+  "2024": {
+   "points_races": 36,
+   "by_track_type": {
+    "superspeedway": 6,
+    "oval": 25,
+    "road": 5
+   },
+   "entries": 1356,
+   "entries_with_loop_data": 1356,
+   "entries_with_pace": 1296,
+   "drivers": 62,
+   "regular_drivers": 37,
+   "laps": 347983,
+   "clean_laps": 275721,
+   "pit_stops": 8152
+  },
   "2025": {
    "points_races": 36,
    "by_track_type": {
@@ -35,15 +51,75 @@
  },
  "missing_feeds": {},
  "missing_detail": {},
+ "roster_2025": {
+  "drivers": 60,
+  "no_starts_the_season_before": [
+   "Brennan Poole",
+   "Burt Myers",
+   "Casey Mears",
+   "Cole Custer",
+   "Connor Zilisch",
+   "Helio Castroneves",
+   "Jesse Love",
+   "Katherine Legge",
+   "Ryan Truex"
+  ],
+  "few_starts_the_season_before": [
+   "Anthony Alfredo (3)",
+   "Austin Hill (4)",
+   "BJ McLeod (7)",
+   "Chad Finchum (3)",
+   "Cody Ware (9)",
+   "Corey Heim (3)",
+   "David Starr (1)",
+   "Derek Kraus (6)",
+   "JJ Yeley (8)",
+   "Jimmie Johnson (9)",
+   "Joey Gase (1)",
+   "Josh Bilicki (4)",
+   "Justin Allgaier (1)",
+   "Riley Herbst (4)",
+   "Timmy Hill (2)",
+   "Ty Dillon (7)",
+   "Will Brown (1)"
+  ],
+  "team_changes": [
+   "Chad Finchum: Power Source -> Garage 66",
+   "Chase Briscoe: Stewart-Haas Racing -> Joe Gibbs Racing",
+   "Corey Heim: Legacy Motor Club -> 23XI Racing",
+   "Corey LaJoie: Spire Motorsports -> Rick Ware Racing",
+   "David Starr: Power Source -> Garage 66",
+   "Derek Kraus: Kaulig Racing -> NY Racing Team",
+   "Joey Gase: NY Racing Team -> Garage 66",
+   "Josh Berry: Stewart-Haas Racing -> Wood Brothers Racing",
+   "Josh Bilicki: Power Source -> Garage 66",
+   "Justin Allgaier: Hendrick Motorsports -> JR Motorsports",
+   "Justin Haley: Rick Ware Racing -> Spire Motorsports",
+   "Martin Truex Jr: Joe Gibbs Racing -> TRICON Garage",
+   "Michael McDowell: Front Row Motorsports -> Spire Motorsports",
+   "Noah Gragson: Stewart-Haas Racing -> Front Row Motorsports",
+   "Ricky Stenhouse Jr: JTG Daugherty Racing -> HYAK Motorsports",
+   "Riley Herbst: Rick Ware Racing -> 23XI Racing",
+   "Ryan Preece: Stewart-Haas Racing -> RFK Racing",
+   "Shane Van Gisbergen: Kaulig Racing -> Trackhouse Racing",
+   "Timmy Hill: Power Source -> Garage 66",
+   "Will Brown: Richard Childress Racing -> Kaulig Racing",
+   "Zane Smith: Spire Motorsports -> Front Row Motorsports"
+  ],
+  "entries": 1369,
+  "entries_without_data": 60,
+  "entries_with_few_starts_before": 153,
+  "entries_by_team_changers": 386
+ },
  "roster_2026": {
   "drivers": 55,
-  "rookies_no_2025_starts": [
+  "no_starts_the_season_before": [
    "Daniel Dye",
    "Gray Gaulding",
    "Harrison Burton",
    "Kevin Magnussen"
   ],
-  "few_2025_starts": [
+  "few_starts_the_season_before": [
    "Anthony Alfredo (2)",
    "Austin Hill (5)",
    "BJ McLeod (5)",
@@ -67,8 +143,8 @@
    "Justin Allgaier: JR Motorsports -> Hendrick Motorsports"
   ],
   "entries": 1357,
-  "entries_by_rookies": 9,
-  "entries_by_few_2025_starts": 113,
+  "entries_without_data": 9,
+  "entries_with_few_starts_before": 113,
   "entries_by_team_changers": 50
  }
 }

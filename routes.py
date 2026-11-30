@@ -2,14 +2,14 @@
 
 """ Module to run the flask api """
 
-import copy, csv, os, random, re
+import copy, csv, os, random, re, unicodedata
 from datetime import datetime
 from flask import Flask, render_template, jsonify, redirect, request, send_from_directory, url_for
 from backend.car import COMPOUNDS, Car
 from backend.car_ai import AI
 from backend.race import Race, restart
-from backend.tracks import TRACKS, TRACK_BY_ID, TRACK_IDS, pick_race_day
-from backend.modes import (ENDURANCE_START, ENGINE_LAP, MODES, SANDBOX_CHOICES, SANDBOX_LAPS, lap_seconds, race_laps, rules,
+from backend.tracks import REAL_HISTORY, TRACKS, TRACK_BY_ID, TRACK_IDS, pick_race_day
+from backend.modes import (lap_length, ENDURANCE_START, ENGINE_LAP, MODES, SANDBOX_CHOICES, SANDBOX_LAPS, lap_seconds, race_laps, rules,
                            setup_modes)
 from backend.drivers import (FICTIONAL, FICTION_CHANCE, HISTORY, LEGEND_CHANCE, LEGENDS, PLACES, PORTRAITS, PROFILES, REAL_NUMBERS, SCREEN,
                              SCREEN_TIMELINE, flag_and_age, headline, place_of, profile_of)
@@ -664,6 +664,39 @@ def get_leaderboard():
     for award in board["awards"]:
         award["flag"] = flag_and_age(award["who"])[0]
     return jsonify(board)
+
+
+def plain_name(name):
+    """A name to match on across sources: no accents, punctuation or case ("Sergio Pérez", "Martin Truex Jr.")."""
+    name = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z ]", "", name.lower()).strip()
+
+
+@app.route('/api/track/<track_id>', methods=['GET'])
+def track_card(track_id):
+    """
+    A track's card, for the Leaderboard tab's globe: the track itself; every RS24 race finished
+    there (its winners, who's won most, the players' record there); and who has won there in
+    real life (backend/track_history.json), with the winners who race in RS24 marked.
+    """
+    track = TRACK_BY_ID.get(track_id)
+    if not track:
+        return jsonify({"error": f"Unknown track: {track_id}"}), 404
+    record = leaderboard.track_record(track["short"], app.config.get("LEADERBOARD_PATH"))
+    pictures = {player_id: line.get("picture") for player_id, line in default_players().items()}
+    for player_id, line in record["players"].items():
+        line["picture"] = line.get("picture") or pictures.get(player_id)
+    roster = {plain_name(name): name for name in list(PROFILES) + list(LEGENDS)}
+    real = copy.deepcopy(REAL_HISTORY.get(track_id, []))
+    for block in real:
+        for line in block["winners"] + block["most_wins"]:
+            name = line.get("winner") or line.get("name")
+            line["rs24"] = roster.get(plain_name(name))       # the name RS24 knows them by, if they race in it
+    return jsonify({"id": track["id"], "name": track["name"], "short": track["short"], "location": track["location"],
+                    "series": track["series"], "length": lap_length("sandbox", track), "night": bool(track.get("night")),
+                    "photo": url_for('static', filename=track["photo"]) if track.get("photo") else None,
+                    "outline": track["outline"], "start": track["start"], "direction": track["direction"],
+                    "real_track": track_id in REAL_HISTORY, "rs24": record, "real": real})
 
 
 @app.route('/api/race/trace', methods=['GET'])

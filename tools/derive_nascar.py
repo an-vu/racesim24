@@ -15,7 +15,8 @@ The steps, written down in docs/RATINGS.md:
    pace against his teammates' in the same race. A single-car team can't be split: its
    driver's gap is zero and the car's pace is the team's.
 3. A season rating. Team pace is the average over the season's oval races. The driver's gap is
-   averaged over the races he had a teammate in and shrunk toward zero: gap * n / (n + k).
+   averaged over the races he had a teammate in and shrunk toward zero: gap * n / (n + k),
+   with k = 20 in every season (K below; the RMSE by k is flat from 15 to 30, so it isn't tuned).
    A driver's pace for a coming season is his team's pace that season plus his gap, so a
    driver who changes teams takes his gap to the new team's pace. A team with no data is
    the field's average.
@@ -39,7 +40,10 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "datasets", "nascar")
 MIN_CLEAN = 30                   # clean laps in a race for its pace to count
-KS = (0, 1, 2, 3, 5, 8, 10, 15, 20, 30)
+MIN_DRIVERS = 20                 # cars with a pace for the race's fit to count (the 2024 Chicago Street Race, run
+                                 # in changing rain, has 2)
+KS = (0, 1, 2, 3, 5, 8, 10, 15, 20, 30, 45, 60)   # the k values the report checks
+K = 20                           # the shrinkage used, in every season
 
 
 def read(name):
@@ -262,7 +266,7 @@ def build(argv=()):
         if race["track_type"] == "superspeedway":
             continue
         paces, raw, beta = race_pace(race, laps[race_id])
-        if paces:
+        if len(paces) >= MIN_DRIVERS:
             split, team_pace = team_split(paces, entry, race_id)
             per_race[race_id] = {"pace": paces, "raw": raw, "split": split, "team_pace": team_pace, "beta": beta,
                                  "type": race["track_type"]}
@@ -270,7 +274,46 @@ def build(argv=()):
     return races, results, entry, laps, per_race, passing_rows
 
 
-def write_ratings(season, k=15):
+def tune_k(season, races, per_race, entry):
+    """
+    The shrinkage, tuned inside one season: its first 18 races rate the drivers, and the
+    oval races after them are predicted. Returns ({k: RMSE in % of a lap}, the best k).
+    """
+    ovals = sorted((rid for rid in per_race if races[rid]["season"] == str(season) and races[rid]["track_type"] == "oval"),
+                   key=lambda rid: int(races[rid]["round"]))
+    first = [rid for rid in per_race if races[rid]["season"] == str(season) and int(races[rid]["round"]) <= 18
+             and races[rid]["track_type"] == "oval"]
+    second = [rid for rid in ovals if int(races[rid]["round"]) > 18]
+    tuning = {}
+    for k in KS:
+        first_half, team_pace = season_rating(first, per_race, entry, k)
+        errors = []
+        for rid in second:
+            for driver, pace in per_race[rid]["pace"].items():
+                team = entry[(rid, driver)]["team"]
+                if driver in first_half or team in team_pace:
+                    gap = first_half[driver]["gap"] if driver in first_half else 0.0
+                    errors.append((team_pace.get(team, 0.0) + gap - pace) ** 2)
+        tuning[k] = 100 * math.sqrt(statistics.mean(errors))
+    return tuning, min(tuning, key=tuning.get)
+
+
+def form_and_spread(season, races, per_race):
+    """The field's pace spread and form on the day (a regular's race-to-race spread), from one season's ovals."""
+    seasonal = defaultdict(list)
+    for rid in per_race:
+        if races[rid]["season"] == str(season) and races[rid]["track_type"] == "oval":
+            for driver, pace in per_race[rid]["pace"].items():
+                seasonal[driver].append(pace)
+    regulars = {d: v for d, v in seasonal.items() if len(v) >= 10}
+    ordered = sorted(statistics.mean(v) for v in regulars.values())
+    return {"regulars": len(regulars), "pace_range_pct": round(100 * (ordered[-1] - ordered[0]), 3),
+            "pace_p10_p90_pct": round(100 * (ordered[int(0.9 * len(ordered))] - ordered[int(0.1 * len(ordered))]), 3),
+            "pace_sd_between_drivers_pct": round(100 * statistics.pstdev(ordered), 3),
+            "form_sd_within_driver_pct": round(100 * statistics.median(statistics.pstdev(v) for v in regulars.values()), 3)}
+
+
+def write_ratings(season, k=K):
     """datasets/nascar/ratings_<season>.csv: every driver's ratings from that season's races."""
     races, results, entry, laps, per_race, rows = build()
     ids = [rid for rid in races if races[rid]["season"] == str(season)]
@@ -301,7 +344,7 @@ def write_ratings(season, k=15):
 
 def main(argv):
     if argv:
-        write_ratings(int(argv[0]), float(argv[1]) if len(argv) > 1 else 15)
+        write_ratings(int(argv[0]), float(argv[1]) if len(argv) > 1 else K)
         return
     races, results, entry, laps = load()
     per_race, model_vs_raw, betas = {}, [], []
@@ -309,7 +352,7 @@ def main(argv):
         if race["track_type"] == "superspeedway":
             continue
         paces, raw, beta = race_pace(race, laps[race_id])
-        if not paces:
+        if len(paces) < MIN_DRIVERS:
             continue
         split, team_pace = team_split(paces, entry, race_id)
         per_race[race_id] = {"pace": paces, "raw": raw, "split": split, "team_pace": team_pace, "beta": beta}
@@ -346,9 +389,15 @@ def main(argv):
                     gap = first_half[driver]["gap"] if driver in first_half else 0.0
                     errors.append((team_pace.get(team, 0.0) + gap - pace) ** 2)
         tuning[k] = 100 * math.sqrt(statistics.mean(errors))
-    best_k = min(tuning, key=tuning.get)
-    report["k"] = {"rmse_pct_of_lap_by_k": {k: round(v, 4) for k, v in tuning.items()}, "best": best_k,
+    best_k = K
+    report["k"] = {"rmse_pct_of_lap_by_k": {k: round(v, 4) for k, v in tuning.items()}, "lowest": min(tuning, key=tuning.get), "used": K,
                    "note": "2025 races 1-18 rate, 2025 oval races 19-36 are predicted (pace in % of a lap)"}
+    # the same, inside each season, for the ratings it gives the season after (2024 rates 2025 in the tuning runs)
+    report["by_season"] = {}
+    for season in sorted({races[rid]["season"] for rid in races}):
+        season_tuning, season_k = tune_k(season, races, per_race, entry)
+        report["by_season"][season] = {"k": {"rmse_pct_of_lap_by_k": {k: round(v, 4) for k, v in season_tuning.items()}, "lowest": season_k, "used": K},
+                                       "spread": form_and_spread(season, races, per_race)}
 
     # the field's spread and form on the day, from 2025 ovals (regulars: 10+ races with pace)
     ovals = by_season(2025, "oval")

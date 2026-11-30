@@ -1,5 +1,7 @@
 """ Module providing the tracks a race can run at, and the weather on race day """
 
+import json
+import os
 import random
 from backend import weather
 
@@ -381,6 +383,11 @@ ZONES = {"daytona": "America/New_York", "indianapolis": "America/Indiana/Indiana
          "lofoten": "Europe/Oslo", "dunesea": "Africa/Casablanca", "outback": "Australia/Darwin"}
 for _track in TRACKS:
     _track["zone"] = ZONES[_track["id"]]
+
+# Who has won at the real tracks in real life (tools/build_track_history.py): by track id, a
+# block for each series that races there
+HISTORY_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "track_history.json")
+REAL_HISTORY = json.load(open(HISTORY_PATH, encoding="utf-8")) if os.path.exists(HISTORY_PATH) else {}
 
 TRACK_IDS = {track["id"] for track in TRACKS}
 TRACK_BY_ID = {track["id"]: track for track in TRACKS}

@@ -1,64 +1,126 @@
-season,driver_id,driver,starts,regular,team,teams,make,starts_2025,rookie,team_2025,team_change
-2025,4184,William Byron,36,True,Hendrick Motorsports,1,Chevrolet,,,,
-2025,4065,Tyler Reddick,36,True,23XI Racing,1,Toyota,,,,
-2025,1717,Jimmie Johnson,2,False,Legacy Motor Club,1,Toyota,,,,
-2025,4228,Chase Briscoe,36,True,Joe Gibbs Racing,1,Toyota,,,,
-2025,4092,John H. Nemechek,36,True,Legacy Motor Club,1,Toyota,,,,
-2025,4045,Alex Bowman,36,True,Hendrick Motorsports,1,Chevrolet,,,,
-2025,4023,Ryan Blaney,36,True,Team Penske,1,Ford,,,,
-2025,4180,Austin Cindric,36,True,Team Penske,1,Ford,,,,
-2025,34,Justin Allgaier,1,False,JR Motorsports,1,Chevrolet,,,,
-2025,3989,Chris Buescher,36,True,RFK Racing,1,Ford,,,,
-2025,3832,Michael McDowell,36,True,Spire Motorsports,1,Chevrolet,,,,
-2025,4059,Erik Jones,36,True,Legacy Motor Club,1,Toyota,,,,
-2025,4113,Daniel Suárez,36,True,Trackhouse Racing,1,Chevrolet,,,,
-2025,4013,Ty Dillon,36,True,Kaulig Racing,1,Chevrolet,,,,
-2025,4062,Chase Elliott,36,True,Hendrick Motorsports,1,Chevrolet,,,,
-2025,4368,Ty Gibbs,36,True,Joe Gibbs Racing,1,Toyota,,,,
-2025,4269,Riley Herbst,36,True,23XI Racing,1,Toyota,,,,
-2025,3888,Ricky Stenhouse Jr,36,True,HYAK Motorsports,1,Chevrolet,,,,
-2025,4172,Justin Haley,36,True,Spire Motorsports,1,Chevrolet,,,,
-2025,4030,Kyle Larson,36,True,Hendrick Motorsports,1,Chevrolet,,,,
-2025,4104,Cole Custer,36,True,Haas Factory Team,1,Ford,,,,
-2025,4096,Corey LaJoie,4,False,Rick Ware Racing,1,Ford,,,,
-2025,3873,Austin Dillon,36,True,Richard Childress Racing,1,Chevrolet,,,,
-2025,1361,Denny Hamlin,35,True,Joe Gibbs Racing,1,Toyota,,,,
-2025,4125,Cody Ware,36,True,Rick Ware Racing,1,Ford,,,,
-2025,1816,Brad Keselowski,36,True,RFK Racing,1,Ford,,,,
-2025,4231,Todd Gilliland,36,True,Front Row Motorsports,1,Ford,,,,
-2025,4224,Noah Gragson,36,True,Front Row Motorsports,1,Ford,,,,
-2025,4025,Bubba Wallace,36,True,23XI Racing,1,Toyota,,,,
-2025,4326,Carson Hocevar,36,True,Spire Motorsports,1,Chevrolet,,,,
-2025,4153,Christopher Bell,36,True,Joe Gibbs Racing,1,Toyota,,,,
-2025,4070,Ryan Preece,36,True,RFK Racing,1,Ford,,,,
-2025,4469,Shane Van Gisbergen,36,True,Trackhouse Racing,1,Chevrolet,,,,
-2025,454,Kyle Busch,36,True,Richard Childress Racing,1,Chevrolet,,,,
-2025,3859,Joey Logano,36,True,Team Penske,1,Ford,,,,
-2025,4272,Zane Smith,36,True,Front Row Motorsports,1,Ford,,,,
-2025,4123,Josh Berry,36,True,Wood Brothers Racing,1,Ford,,,,
-2025,3368,Martin Truex Jr,1,False,TRICON Garage,1,Toyota,,,,
-2025,4505,Helio Castroneves,1,False,Trackhouse Racing,1,Chevrolet,,,,
-2025,4001,Ross Chastain,36,True,Trackhouse Racing,1,Chevrolet,,,,
-2025,3774,AJ Allmendinger,36,True,Kaulig Racing,1,Chevrolet,,,,
-2025,3973,BJ McLeod,5,False,Live Fast Motorsports,1,Chevrolet,,,,
-2025,3669,JJ Yeley,10,True,NY Racing Team,1,Chevrolet,,,,
-2025,4481,Connor Zilisch,3,False,Trackhouse Racing,1,Chevrolet,,,,
-2025,4284,Katherine Legge,7,False,Live Fast Motorsports,1,Chevrolet,,,,
-2025,2215,Casey Mears,5,False,Garage 66,1,Ford,,,,
-2025,3918,Burt Myers,1,False,Team AmeriVet,1,Chevrolet,,,,
-2025,4133,Austin Hill,5,False,Richard Childress Racing,1,Chevrolet,,,,
-2025,4463,Jesse Love,5,False,Richard Childress Racing,2,Chevrolet,,,,
-2025,4213,Josh Bilicki,6,False,Garage 66,1,Ford,,,,
-2025,4301,Anthony Alfredo,2,False,Beard Motorsports,1,Chevrolet,,,,
-2025,4232,Chad Finchum,3,False,Garage 66,1,Ford,,,,
-2025,4387,Corey Heim,4,False,23XI Racing,1,Toyota,,,,
-2025,4297,Derek Kraus,2,False,NY Racing Team,1,Chevrolet,,,,
-2025,3952,Ryan Truex,1,False,Joe Gibbs Racing,1,Toyota,,,,
-2025,4144,Brennan Poole,1,False,NY Racing Team,1,Chevrolet,,,,
-2025,3170,David Starr,1,False,Garage 66,1,Ford,,,,
-2025,4492,Will Brown,1,False,Kaulig Racing,1,Chevrolet,,,,
-2025,4004,Joey Gase,2,False,Garage 66,2,Ford,,,,
-2025,3984,Timmy Hill,1,False,Garage 66,1,Ford,,,,
+season,driver_id,driver,starts,regular,team,teams,make,starts_prev,rookie,team_prev,team_change
+2024,4184,William Byron,36,True,Hendrick Motorsports,1,Chevrolet,,,,
+2024,4045,Alex Bowman,36,True,Hendrick Motorsports,1,Chevrolet,,,,
+2024,4153,Christopher Bell,36,True,Joe Gibbs Racing,1,Toyota,,,,
+2024,4096,Corey LaJoie,36,True,Spire Motorsports,2,Chevrolet,,,,
+2024,4025,Bubba Wallace,36,True,23XI Racing,1,Toyota,,,,
+2024,3774,AJ Allmendinger,16,True,Kaulig Racing,1,Chevrolet,,,,
+2024,4092,John H. Nemechek,36,True,Legacy Motor Club,1,Toyota,,,,
+2024,4059,Erik Jones,34,True,Legacy Motor Club,1,Toyota,,,,
+2024,4224,Noah Gragson,36,True,Stewart-Haas Racing,1,Ford,,,,
+2024,4228,Chase Briscoe,36,True,Stewart-Haas Racing,1,Ford,,,,
+2024,4030,Kyle Larson,35,True,Hendrick Motorsports,1,Chevrolet,,,,
+2024,454,Kyle Busch,36,True,Richard Childress Racing,1,Chevrolet,,,,
+2024,4272,Zane Smith,36,True,Spire Motorsports,1,Chevrolet,,,,
+2024,4062,Chase Elliott,36,True,Hendrick Motorsports,1,Chevrolet,,,,
+2024,3368,Martin Truex Jr,36,True,Joe Gibbs Racing,1,Toyota,,,,
+2024,4093,Daniel Hemric,36,True,Kaulig Racing,1,Chevrolet,,,,
+2024,4368,Ty Gibbs,36,True,Joe Gibbs Racing,1,Toyota,,,,
+2024,3989,Chris Buescher,36,True,RFK Racing,1,Ford,,,,
+2024,1361,Denny Hamlin,36,True,Joe Gibbs Racing,1,Toyota,,,,
+2024,2674,David Ragan,1,False,RFK Racing,1,Ford,,,,
+2024,4001,Ross Chastain,36,True,Trackhouse Racing,1,Chevrolet,,,,
+2024,4180,Austin Cindric,36,True,Team Penske,1,Ford,,,,
+2024,4070,Ryan Preece,36,True,Stewart-Haas Racing,1,Ford,,,,
+2024,4269,Riley Herbst,4,False,Rick Ware Racing,1,Ford,,,,
+2024,4123,Josh Berry,36,True,Stewart-Haas Racing,1,Ford,,,,
+2024,4172,Justin Haley,36,True,Rick Ware Racing,2,Ford,,,,
+2024,4301,Anthony Alfredo,3,False,Beard Motorsports,1,Chevrolet,,,,
+2024,1717,Jimmie Johnson,9,False,Legacy Motor Club,1,Toyota,,,,
+2024,4065,Tyler Reddick,36,True,23XI Racing,1,Toyota,,,,
+2024,4023,Ryan Blaney,36,True,Team Penske,1,Ford,,,,
+2024,3888,Ricky Stenhouse Jr,36,True,JTG Daugherty Racing,1,Chevrolet,,,,
+2024,3859,Joey Logano,36,True,Team Penske,1,Ford,,,,
+2024,1816,Brad Keselowski,36,True,RFK Racing,1,Ford,,,,
+2024,4113,Daniel Suárez,36,True,Trackhouse Racing,1,Chevrolet,,,,
+2024,4231,Todd Gilliland,36,True,Front Row Motorsports,1,Ford,,,,
+2024,3832,Michael McDowell,36,True,Front Row Motorsports,1,Ford,,,,
+2024,3873,Austin Dillon,36,True,Richard Childress Racing,1,Chevrolet,,,,
+2024,4191,Kaz Grala,24,True,Rick Ware Racing,2,Ford,,,,
+2024,4217,Harrison Burton,36,True,Wood Brothers Racing,1,Ford,,,,
+2024,4326,Carson Hocevar,36,True,Spire Motorsports,1,Chevrolet,,,,
+2024,3973,BJ McLeod,7,False,Live Fast Motorsports,2,Chevrolet,,,,
+2024,4106,Josh Williams,2,False,Kaulig Racing,1,Chevrolet,,,,
+2024,4297,Derek Kraus,6,False,Kaulig Racing,1,Chevrolet,,,,
+2024,3669,JJ Yeley,8,False,NY Racing Team,1,Chevrolet,,,,
+2024,4469,Shane Van Gisbergen,12,True,Kaulig Racing,1,Chevrolet,,,,
+2024,4473,Kamui Kobayashi,1,False,23XI Racing,1,Toyota,,,,
+2024,3984,Timmy Hill,2,False,Power Source,1,Ford,,,,
+2024,4013,Ty Dillon,7,False,Kaulig Racing,3,Chevrolet,,,,
+2024,3170,David Starr,1,False,Power Source,1,Ford,,,,
+2024,4133,Austin Hill,4,False,Richard Childress Racing,1,Chevrolet,,,,
+2024,4125,Cody Ware,9,False,Rick Ware Racing,1,Ford,,,,
+2024,4387,Corey Heim,3,False,Legacy Motor Club,2,Toyota,,,,
+2024,34,Justin Allgaier,1,False,Hendrick Motorsports,1,Chevrolet,,,,
+2024,4492,Will Brown,1,False,Richard Childress Racing,1,Chevrolet,,,,
+2024,4485,Cam Waters,1,False,RFK Racing,1,Ford,,,,
+2024,4232,Chad Finchum,3,False,Power Source,1,Ford,,,,
+2024,4413,Joey Hand,1,False,RFK Racing,1,Ford,,,,
+2024,4213,Josh Bilicki,4,False,Power Source,1,Ford,,,,
+2024,4419,Parker Retzlaff,2,False,Power Source,2,Ford,,,,
+2024,4004,Joey Gase,1,False,NY Racing Team,1,Chevrolet,,,,
+2024,3773,Juan Pablo Montoya,1,False,23XI Racing,1,Toyota,,,,
+2024,4018,Jeb Burton,1,False,Team AmeriVet,1,Chevrolet,,,,
+2025,4184,William Byron,36,True,Hendrick Motorsports,1,Chevrolet,36,False,Hendrick Motorsports,False
+2025,4065,Tyler Reddick,36,True,23XI Racing,1,Toyota,36,False,23XI Racing,False
+2025,1717,Jimmie Johnson,2,False,Legacy Motor Club,1,Toyota,9,False,Legacy Motor Club,False
+2025,4228,Chase Briscoe,36,True,Joe Gibbs Racing,1,Toyota,36,False,Stewart-Haas Racing,True
+2025,4092,John H. Nemechek,36,True,Legacy Motor Club,1,Toyota,36,False,Legacy Motor Club,False
+2025,4045,Alex Bowman,36,True,Hendrick Motorsports,1,Chevrolet,36,False,Hendrick Motorsports,False
+2025,4023,Ryan Blaney,36,True,Team Penske,1,Ford,36,False,Team Penske,False
+2025,4180,Austin Cindric,36,True,Team Penske,1,Ford,36,False,Team Penske,False
+2025,34,Justin Allgaier,1,False,JR Motorsports,1,Chevrolet,1,False,Hendrick Motorsports,True
+2025,3989,Chris Buescher,36,True,RFK Racing,1,Ford,36,False,RFK Racing,False
+2025,3832,Michael McDowell,36,True,Spire Motorsports,1,Chevrolet,36,False,Front Row Motorsports,True
+2025,4059,Erik Jones,36,True,Legacy Motor Club,1,Toyota,34,False,Legacy Motor Club,False
+2025,4113,Daniel Suárez,36,True,Trackhouse Racing,1,Chevrolet,36,False,Trackhouse Racing,False
+2025,4013,Ty Dillon,36,True,Kaulig Racing,1,Chevrolet,7,False,Kaulig Racing,False
+2025,4062,Chase Elliott,36,True,Hendrick Motorsports,1,Chevrolet,36,False,Hendrick Motorsports,False
+2025,4368,Ty Gibbs,36,True,Joe Gibbs Racing,1,Toyota,36,False,Joe Gibbs Racing,False
+2025,4269,Riley Herbst,36,True,23XI Racing,1,Toyota,4,False,Rick Ware Racing,True
+2025,3888,Ricky Stenhouse Jr,36,True,HYAK Motorsports,1,Chevrolet,36,False,JTG Daugherty Racing,True
+2025,4172,Justin Haley,36,True,Spire Motorsports,1,Chevrolet,36,False,Rick Ware Racing,True
+2025,4030,Kyle Larson,36,True,Hendrick Motorsports,1,Chevrolet,35,False,Hendrick Motorsports,False
+2025,4104,Cole Custer,36,True,Haas Factory Team,1,Ford,0,True,,False
+2025,4096,Corey LaJoie,4,False,Rick Ware Racing,1,Ford,36,False,Spire Motorsports,True
+2025,3873,Austin Dillon,36,True,Richard Childress Racing,1,Chevrolet,36,False,Richard Childress Racing,False
+2025,1361,Denny Hamlin,35,True,Joe Gibbs Racing,1,Toyota,36,False,Joe Gibbs Racing,False
+2025,4125,Cody Ware,36,True,Rick Ware Racing,1,Ford,9,False,Rick Ware Racing,False
+2025,1816,Brad Keselowski,36,True,RFK Racing,1,Ford,36,False,RFK Racing,False
+2025,4231,Todd Gilliland,36,True,Front Row Motorsports,1,Ford,36,False,Front Row Motorsports,False
+2025,4224,Noah Gragson,36,True,Front Row Motorsports,1,Ford,36,False,Stewart-Haas Racing,True
+2025,4025,Bubba Wallace,36,True,23XI Racing,1,Toyota,36,False,23XI Racing,False
+2025,4326,Carson Hocevar,36,True,Spire Motorsports,1,Chevrolet,36,False,Spire Motorsports,False
+2025,4153,Christopher Bell,36,True,Joe Gibbs Racing,1,Toyota,36,False,Joe Gibbs Racing,False
+2025,4070,Ryan Preece,36,True,RFK Racing,1,Ford,36,False,Stewart-Haas Racing,True
+2025,4469,Shane Van Gisbergen,36,True,Trackhouse Racing,1,Chevrolet,12,False,Kaulig Racing,True
+2025,454,Kyle Busch,36,True,Richard Childress Racing,1,Chevrolet,36,False,Richard Childress Racing,False
+2025,3859,Joey Logano,36,True,Team Penske,1,Ford,36,False,Team Penske,False
+2025,4272,Zane Smith,36,True,Front Row Motorsports,1,Ford,36,False,Spire Motorsports,True
+2025,4123,Josh Berry,36,True,Wood Brothers Racing,1,Ford,36,False,Stewart-Haas Racing,True
+2025,3368,Martin Truex Jr,1,False,TRICON Garage,1,Toyota,36,False,Joe Gibbs Racing,True
+2025,4505,Helio Castroneves,1,False,Trackhouse Racing,1,Chevrolet,0,True,,False
+2025,4001,Ross Chastain,36,True,Trackhouse Racing,1,Chevrolet,36,False,Trackhouse Racing,False
+2025,3774,AJ Allmendinger,36,True,Kaulig Racing,1,Chevrolet,16,False,Kaulig Racing,False
+2025,3973,BJ McLeod,5,False,Live Fast Motorsports,1,Chevrolet,7,False,Live Fast Motorsports,False
+2025,3669,JJ Yeley,10,True,NY Racing Team,1,Chevrolet,8,False,NY Racing Team,False
+2025,4481,Connor Zilisch,3,False,Trackhouse Racing,1,Chevrolet,0,True,,False
+2025,4284,Katherine Legge,7,False,Live Fast Motorsports,1,Chevrolet,0,True,,False
+2025,2215,Casey Mears,5,False,Garage 66,1,Ford,0,True,,False
+2025,3918,Burt Myers,1,False,Team AmeriVet,1,Chevrolet,0,True,,False
+2025,4133,Austin Hill,5,False,Richard Childress Racing,1,Chevrolet,4,False,Richard Childress Racing,False
+2025,4463,Jesse Love,5,False,Richard Childress Racing,2,Chevrolet,0,True,,False
+2025,4213,Josh Bilicki,6,False,Garage 66,1,Ford,4,False,Power Source,True
+2025,4301,Anthony Alfredo,2,False,Beard Motorsports,1,Chevrolet,3,False,Beard Motorsports,False
+2025,4232,Chad Finchum,3,False,Garage 66,1,Ford,3,False,Power Source,True
+2025,4387,Corey Heim,4,False,23XI Racing,1,Toyota,3,False,Legacy Motor Club,True
+2025,4297,Derek Kraus,2,False,NY Racing Team,1,Chevrolet,6,False,Kaulig Racing,True
+2025,3952,Ryan Truex,1,False,Joe Gibbs Racing,1,Toyota,0,True,,False
+2025,4144,Brennan Poole,1,False,NY Racing Team,1,Chevrolet,0,True,,False
+2025,3170,David Starr,1,False,Garage 66,1,Ford,1,False,Power Source,True
+2025,4492,Will Brown,1,False,Kaulig Racing,1,Chevrolet,1,False,Richard Childress Racing,True
+2025,4004,Joey Gase,2,False,Garage 66,2,Ford,1,False,NY Racing Team,True
+2025,3984,Timmy Hill,1,False,Garage 66,1,Ford,2,False,Power Source,True
 2026,4065,Tyler Reddick,36,True,23XI Racing,1,Toyota,36,False,23XI Racing,False
 2026,3888,Ricky Stenhouse Jr,36,True,HYAK Motorsports,1,Chevrolet,36,False,HYAK Motorsports,False
 2026,3859,Joey Logano,36,True,Team Penske,1,Ford,36,False,Team Penske,False

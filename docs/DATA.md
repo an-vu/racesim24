@@ -20,7 +20,7 @@ All of it comes from **NASCAR's own data feeds at `cf.nascar.com`**, the JSON fi
 
 ## Collection
 
-`python tools/collect_nascar.py [season ...]` (2025 and 2026 by default) saves every feed exactly as it came under `data/raw/nascar/<season>/`. It logs each download in `data/raw/nascar/manifest.json` with its address, size and time. A second run asks only for what's missing. It waits 0.4 s between requests. The `data` folder isn't in the repository.
+`python tools/collect_nascar.py [season ...]` (2025 and 2026 by default; 2024 is collected too, so 2025 can be rated and tuned without touching 2026) saves every feed exactly as it came under `data/raw/nascar/<season>/`. It logs each download in `data/raw/nascar/manifest.json` with its address, size and time. A second run asks only for what's missing. It waits 0.4 s between requests. The `data` folder isn't in the repository.
 
 Only **points races** are collected: exhibition races (the Clash, the All-Star Race, the Duels) and races not yet run are left out.
 
@@ -32,8 +32,11 @@ Only **points races** are collected: exhibition races (the Clash, the All-Star R
 - `results.csv`: one row per car per race, with the loop data joined by driver.
 - `laps.csv.gz`: one row per car per lap, with its tire age (laps since the last stop that changed tires) and the gap to the car ahead (within 1.0 s counts as traffic).
 - `pits.csv`: one row per stop.
+- `cautions.csv`: one row per caution: its first and last lap, NASCAR's reason (Accident, Spin, Debris, Competition for a stage end...), whether it ended a stage, and the cars race control named in it ("#91, 1, 19 Incident Turn 1").
 - `drivers.csv`: one row per driver per season.
 - `coverage.json`: what came in and what's usable.
+
+A rebuild from the same raw feeds gives byte-for-byte the same files (the compressed lap table carries no timestamp).
 
 The rules, with their constants in the script:
 
@@ -51,23 +54,27 @@ The rules, with their constants in the script:
   About three laps in four are clean (76% in 2025, 79% in 2026).
 - **Pace for a race** needs at least **30 clean laps** from that car. Cars that crashed early have fewer.
 - **A regular** has at least **10 starts** in the season.
+- **Retirements.** A finishing status other than Running is a retirement. *Accident* and *DVP* (the damaged vehicle policy) are crashes; every other status (engine, brakes, suspension, handling, fatigue...) counts as mechanical.
+- **Cautions.** A caution's laps, as NASCAR counts them, run from the lap it came out on to its last lap, both included; the laps behind the pace car are one fewer. A caution is a stage end when its reason is *Competition*, or when its comment says a stage ended under it (a wreck that came just before the stage's last lap).
 - **Drivers are matched by NASCAR's driver ID**, not by name, so a driver who changes cars or teams mid-season stays one driver. Each entry keeps its own team, car number and make.
 - **Team changes** compare a driver's most frequent team in 2025 with their most frequent team in 2026. The team name comes from the results feed, so one-off entries with another team can show up as a change.
 
 ## What came in (collected 2026-11-29)
 
-| | 2025 | 2026 |
-| --- | --- | --- |
-| Points races (all feeds present) | 36 | 36 |
-| By track type | 24 oval, 6 superspeedway, 6 road | 26 oval, 6 superspeedway, 4 road |
-| Starts | 1,369 | 1,357 |
-| Starts with loop data | 1,369 | 1,357 |
-| Starts with pace (30+ clean laps) | 1,347 | 1,346 |
-| Drivers / regulars (10+ starts) | 60 / 37 | 55 / 38 |
-| Laps / clean laps | 341,978 / 261,689 | 354,202 / 281,133 |
-| Pit stops | 10,860 | 10,713 |
+| | 2024 | 2025 | 2026 |
+| --- | --- | --- | --- |
+| Points races (all feeds present) | 36 | 36 | 36 |
+| By track type | 25 oval, 6 superspeedway, 5 road | 24 oval, 6 superspeedway, 6 road | 26 oval, 6 superspeedway, 4 road |
+| Starts | 1,356 | 1,369 | 1,357 |
+| Starts with loop data | 1,356 | 1,369 | 1,357 |
+| Starts with pace (30+ clean laps) | 1,296 | 1,347 | 1,346 |
+| Drivers / regulars (10+ starts) | 62 / 37 | 60 / 37 | 55 / 38 |
+| Laps / clean laps | 347,983 / 275,721 | 341,978 / 261,689 | 354,202 / 281,133 |
+| Pit stops | 8,152 | 10,860 | 10,713 |
+| Cautions (stage ends among them) | 254 (70) | 271 (69) | 236 (78) |
+| Retirements: crash / mechanical | 141 / 37 | 145 / 43 | 135 / 29 |
 
-No feed was missing for any race.
+No feed was missing for any race. 2024 has fewer pit stops because its feed rarely lists the "other" stops (1,313 against 3,743 in 2025): the trips down pit road before the start and after the finish. Stops that change four or two tires are much the same every season (6,821, 7,100, 7,133), so tire age isn't affected.
 
 ## What's missing
 
@@ -76,8 +83,28 @@ No feed was missing for any race.
 - **Loop data is per race, not per lap.** Passes and times passed can't be split into green-flag running versus restarts beyond what NASCAR's "green flag" columns already do.
 - **Equipment changes inside a team**, such as a new chassis, engine supplier or crew chief, aren't in the feeds, beyond the make and crew chief per race.
 
-## 2026 compared with 2025 (the backtest's roster gap)
+## 2025 compared with 2024 (the tuning backtest's roster gap)
+
+- **No 2024 Cup starts:** 9 drivers, with 60 of 1,369 starts in 2025.
+- **Fewer than 10 starts in 2024:** 17 drivers, with 153 starts in 2025.
+- **A different team in 2025:** 21 drivers, with 386 starts in 2025, among them Chase Briscoe (Stewart-Haas Racing to Joe Gibbs Racing), Ryan Preece (to RFK Racing), Josh Berry (to Wood Brothers Racing), Riley Herbst (to 23XI Racing), Shane van Gisbergen (Kaulig Racing to Trackhouse Racing), Zane Smith (to Front Row Motorsports) and Noah Gragson (to Front Row Motorsports). Stewart-Haas Racing closed after 2024.
+
+37 drivers fall in at least one of these, more than in 2026.
+
+## 2026 compared with 2025 (the final run's roster gap)
 
 - **No 2025 Cup starts:** 4 drivers (Daniel Dye, Gray Gaulding, Harrison Burton, Kevin Magnussen), with 9 of 1,357 starts in 2026. None is a regular.
 - **Fewer than 10 starts in 2025:** 14 drivers, with 113 starts in 2026. Three are 2026 regulars: Corey Heim (4 starts in 2025), Connor Zilisch (3), Austin Hill (5).
 - **A different team in 2026:** 5 drivers, with 50 starts in 2026. One is a regular: Daniel Suárez, Trackhouse Racing to Spire Motorsports.
+
+## Track history (the track cards)
+
+`python tools/build_track_history.py` writes `backend/track_history.json`: who has won at RS24's real tracks, for the track cards on the Leaderboard tab's globe.
+
+- **NASCAR Cup Series, since 2015** (Daytona, Indianapolis, Bristol, Martinsville, COTA): the season race lists from the same feeds (`/cacher/<season>/1/race_list_basic.json`, which go back to 2015), each race's winner named from NASCAR's driver list. The ovals are matched by NASCAR's track id, so Indianapolis is the oval, not the road course.
+  - Before 2020 the race list names no winner, and those races' own feeds aren't served. The winner comes from the race's comment ("Denny Hamlin won the Daytona 500 at Daytona International Speedway..."), but only when the comment names this track or this race and the name is a known driver.
+  - Some comments were copied from another race: the 2017 summer race at Daytona carries Sonoma's comment, and the 2017 fall race at Martinsville carries Kansas's. Those races are left out, and the card says how many are missing (2 at Daytona, 1 at Martinsville).
+  - A retired winner who isn't in NASCAR's current driver list (Martin Truex Jr.) gets his name from a race that has both his id and a comment about it.
+- **Formula 1, every championship race at the circuit**, from the [Jolpica F1 API](https://api.jolpi.ca) (`/ergast/f1/circuits/<circuit>/results/1.json`). Indianapolis counts the Indy 500s of 1950–60, which were rounds of the championship, and the United States Grands Prix of 2000–07.
+
+The raw responses are kept under `data/raw/`, and a second run asks only for what's missing.

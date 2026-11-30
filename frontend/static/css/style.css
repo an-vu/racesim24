@@ -4139,8 +4139,7 @@ p {
 }
 
 /* the buttons' symbols, drawn like SF Symbols */
-.end-actions .btn svg,
-#results-button svg {
+.end-actions .btn svg {
     width: 16px;
     height: 16px;
     margin: 0 -2px;
@@ -4685,6 +4684,80 @@ body.shows-driver-card > :not(.driver-card-layer) {
     font-weight: 800;
 }
 
+/* A track's card: the photo as a wide picture where a driver's portrait is round, and the
+   circuit drawn under it like a map */
+.tc-hero {
+    padding-top: 14px;
+}
+
+.tc-photo {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 16px;
+    background: var(--recessed) center / cover no-repeat;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.tc-map {
+    margin: 0 14px 18px;
+    padding: 14px 6px 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.tc-map svg {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+    overflow: visible;
+}
+
+.tc-map-edge,
+.tc-map-road {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.tc-map-edge {
+    stroke: rgba(255, 255, 255, 0.12);
+    stroke-width: 16;
+}
+
+.tc-map-road {
+    stroke: rgba(255, 255, 255, 0.85);
+    stroke-width: 5;
+}
+
+.tc-map-start {
+    fill: var(--accent);
+    stroke: #fff;
+    stroke-width: 3;
+}
+
+.tc-more {
+    display: block;
+    margin: 4px auto 0;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: var(--pill);
+    background: var(--fill);
+    color: var(--text);
+    font: 600 13px var(--font);
+    cursor: pointer;
+}
+
+.tc-more:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.tc-source {
+    margin: 12px 0 18px;
+    color: var(--text-3);
+    font-size: 11.5px;
+    text-align: center;
+}
+
 .dc-chip.is-quiet {
     background: transparent;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
@@ -5103,6 +5176,28 @@ body.shows-driver-card > :not(.driver-card-layer) {
 .dc-moment-title {
     min-width: 0;
     font: 600 13.5px var(--font);
+}
+
+/* a moment that names someone with a card: a tap opens it */
+.dc-moment.is-link {
+    cursor: pointer;
+    border-radius: 12px;
+    transition: background 0.2s;
+}
+
+.dc-moment.is-link:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.dc-moment-badge {
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: var(--pill);
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-2);
+    font: 700 10px var(--font);
+    letter-spacing: 0.02em;
+    vertical-align: 1px;
 }
 
 .dc-moment-date {

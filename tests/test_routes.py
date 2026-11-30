@@ -902,3 +902,23 @@ def test_formula_1_defending_points_the_right_way():
     assert routes.RATED["Max Verstappen"][2] < routes.RATED["Esteban Ocon"][2]
     card = routes.ratings.card(routes.RATED["Max Verstappen"], routes.RATED)
     assert card["pace"]["best"] == 0 and card["pace"]["worst"] > 0, "pace has a field range like the other two"
+
+
+def test_track_card(client, leaderboard_file):
+    """A track's card has every RS24 race finished there, with its winner and the players' record there, and at a
+    real track who has won there in real life, the winners who race in RS24 marked. A made-up track has only RS24's."""
+    empty = client.get('/api/track/monza').get_json()
+    assert empty["rs24"]["races"] == 0 and empty["rs24"]["winners"] == [] and empty["short"] == "Monza"
+    formula1 = next(block for block in empty["real"] if block["series"] == "Formula 1")
+    assert formula1["races"] > 60 and formula1["first"] == 1950 and formula1["winners"][0]["year"] >= formula1["winners"][-1]["year"]
+    marked = [line for line in formula1["winners"] if line["rs24"]]
+    assert marked and all(line["rs24"] in routes.PROFILES for line in marked), "RS24's own drivers are marked by the name RS24 knows"
+    client.post('/initialize_race', json={"player1_name": "Ann", "player1_id": "p1", "track": "monza", "laps": 10})
+    client.post('/api/race/lap', json={"laps": 20})
+    client.get('/api/race')
+    record = client.get('/api/track/monza').get_json()["rs24"]
+    assert record["races"] == 1 and record["winners"][0]["winner"] and record["winners"][0]["mode"]
+    assert record["most_wins"][0]["wins"] == 1 and record["players"]["p1"]["races"] == 1
+    made_up = client.get('/api/track/outback').get_json()
+    assert made_up["real"] == [] and not made_up["real_track"]
+    assert client.get('/api/track/nowhere').status_code == 404

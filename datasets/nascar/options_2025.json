@@ -1,0 +1,6166 @@
+{
+ "real": {
+  "season": 2025,
+  "all": {
+   "races": 36,
+   "on_track_position_changes_per_race": 1864,
+   "caution_lap_share_pct": 16.9,
+   "cautions_per_race": 7.53,
+   "dnf_crash_pct": 10.6,
+   "dnf_mechanical_pct": 3.1,
+   "caution_laps_behind_pace_car": {
+    "stage_end": 5.61,
+    "other": 4.77
+   },
+   "green_pit_loss_s": 30.9,
+   "tire_loss_per_10_laps_pct": 0.43,
+   "traffic_cost_pct": -0.115
+  },
+  "oval": {
+   "races": 24,
+   "on_track_position_changes_per_race": 1553,
+   "caution_lap_share_pct": 16.5,
+   "cautions_per_race": 8.12,
+   "dnf_crash_pct": 8.9,
+   "dnf_mechanical_pct": 3.5,
+   "caution_laps_behind_pace_car": {
+    "stage_end": 6.53,
+    "other": 5.21
+   },
+   "green_pit_loss_s": 29.1,
+   "tire_loss_per_10_laps_pct": 0.43,
+   "traffic_cost_pct": -0.079
+  },
+  "road": {
+   "races": 6,
+   "on_track_position_changes_per_race": 1441,
+   "caution_lap_share_pct": 14.0,
+   "cautions_per_race": 4.83,
+   "dnf_crash_pct": 7.0,
+   "dnf_mechanical_pct": 1.3,
+   "caution_laps_behind_pace_car": {
+    "stage_end": 2.08,
+    "other": 1.59
+   },
+   "green_pit_loss_s": 32.3,
+   "tire_loss_per_10_laps_pct": 0.402,
+   "traffic_cost_pct": -0.21
+  },
+  "superspeedway": {
+   "races": 6,
+   "on_track_position_changes_per_race": 3529,
+   "caution_lap_share_pct": 21.1,
+   "cautions_per_race": 7.83,
+   "dnf_crash_pct": 20.5,
+   "dnf_mechanical_pct": 3.3,
+   "caution_laps_behind_pace_car": {
+    "stage_end": 5.5,
+    "other": 4.46
+   },
+   "green_pit_loss_s": 32.0,
+   "tire_loss_per_10_laps_pct": null,
+   "traffic_cost_pct": null
+  },
+  "finish_sd_regulars": 9.7
+ },
+ "settings": {
+  "season": 2025,
+  "ratings_from": 2024,
+  "k": 20,
+  "runs": 200,
+  "form_sd_pct": 0.394,
+  "measured": {
+   "oval": {
+    "races": 24,
+    "wrecks_per_100_green_laps": 1.703,
+    "other_cautions_per_100_green_laps": 0.588,
+    "spin_share_of_other_cautions": 0.5,
+    "cars_per_wreck": 2.21,
+    "retire_chance_in_a_wreck": 0.329,
+    "retire_chance_per_engine_crash": 0.493,
+    "mechanical_per_1000_car_laps": 0.11,
+    "stage_caution_laps_behind_pace_car": 6.53,
+    "other_caution_laps_behind_pace_car": 5.21,
+    "traffic": {
+     "laps": 215754,
+     "tire_per_10_laps_pct": 0.343,
+     "follow_slower_pct": [
+      0.0858,
+      0.0032,
+      0.0919
+     ],
+     "follow_faster_pct": [
+      -0.2991,
+      -0.2902,
+      -0.2574
+     ],
+     "car_behind_pct": [
+      -0.1318,
+      -0.178,
+      -0.1589
+     ],
+     "se_pct": [
+      0.0196,
+      0.0193,
+      0.0146,
+      0.017,
+      0.0166,
+      0.013,
+      0.0132,
+      0.013,
+      0.0101
+     ],
+     "noise_sd_pct": 1.553,
+     "noise_lag1": 0.668
+    }
+   },
+   "road": {
+    "races": 6,
+    "wrecks_per_100_green_laps": 1.406,
+    "other_cautions_per_100_green_laps": 2.008,
+    "spin_share_of_other_cautions": 0.0,
+    "cars_per_wreck": 2.29,
+    "retire_chance_in_a_wreck": 1.0,
+    "retire_chance_per_engine_crash": 1.0,
+    "mechanical_per_1000_car_laps": 0.137,
+    "stage_caution_laps_behind_pace_car": 2.08,
+    "other_caution_laps_behind_pace_car": 1.59,
+    "traffic": {
+     "laps": 14571,
+     "tire_per_10_laps_pct": 0.443,
+     "follow_slower_pct": [
+      -0.1593,
+      -0.0566,
+      0.114
+     ],
+     "follow_faster_pct": [
+      -0.3097,
+      -0.3567,
+      -0.4018
+     ],
+     "car_behind_pct": [
+      -0.19,
+      -0.1839,
+      -0.1418
+     ],
+     "se_pct": [
+      0.1048,
+      0.0994,
+      0.0728,
+      0.0813,
+      0.0778,
+      0.0642,
+      0.0657,
+      0.0631,
+      0.0498
+     ],
+     "noise_sd_pct": 1.773,
+     "noise_lag1": 0.486
+    }
+   },
+   "superspeedway": {
+    "races": 6,
+    "wrecks_per_100_green_laps": 1.998,
+    "other_cautions_per_100_green_laps": 1.698,
+    "spin_share_of_other_cautions": 0.235,
+    "cars_per_wreck": 3.65,
+    "retire_chance_in_a_wreck": 0.671,
+    "retire_chance_per_engine_crash": 1.0,
+    "mechanical_per_1000_car_laps": 0.159,
+    "stage_caution_laps_behind_pace_car": 5.5,
+    "other_caution_laps_behind_pace_car": 4.46,
+    "traffic": {
+     "laps": 215754,
+     "tire_per_10_laps_pct": 0.343,
+     "follow_slower_pct": [
+      0.0858,
+      0.0032,
+      0.0919
+     ],
+     "follow_faster_pct": [
+      -0.2991,
+      -0.2902,
+      -0.2574
+     ],
+     "car_behind_pct": [
+      -0.1318,
+      -0.178,
+      -0.1589
+     ],
+     "se_pct": [
+      0.0196,
+      0.0193,
+      0.0146,
+      0.017,
+      0.0166,
+      0.013,
+      0.0132,
+      0.013,
+      0.0101
+     ],
+     "noise_sd_pct": 1.553,
+     "noise_lag1": 0.668
+    }
+   },
+   "all": {
+    "races": 36,
+    "wrecks_per_100_green_laps": 1.721,
+    "other_cautions_per_100_green_laps": 0.817,
+    "spin_share_of_other_cautions": 0.354,
+    "cars_per_wreck": 2.42,
+    "retire_chance_in_a_wreck": 0.437,
+    "retire_chance_per_engine_crash": 0.721,
+    "mechanical_per_1000_car_laps": 0.118,
+    "stage_caution_laps_behind_pace_car": 5.61,
+    "other_caution_laps_behind_pace_car": 4.77,
+    "traffic": {
+     "laps": 215754,
+     "tire_per_10_laps_pct": 0.343,
+     "follow_slower_pct": [
+      0.0858,
+      0.0032,
+      0.0919
+     ],
+     "follow_faster_pct": [
+      -0.2991,
+      -0.2902,
+      -0.2574
+     ],
+     "car_behind_pct": [
+      -0.1318,
+      -0.178,
+      -0.1589
+     ],
+     "se_pct": [
+      0.0196,
+      0.0193,
+      0.0146,
+      0.017,
+      0.0166,
+      0.013,
+      0.0132,
+      0.013,
+      0.0101
+     ],
+     "noise_sd_pct": 1.553,
+     "noise_lag1": 0.668
+    }
+   }
+  }
+ },
+ "dnf": {
+  "base": {},
+  "options": [
+   {
+    "option": "engine as it is",
+    "settings": {},
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 833,
+      "caution_lap_share_pct": 12.7,
+      "cautions_per_race": 7.0,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 18.4,
+       "5": 81.1
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 880,
+      "caution_lap_share_pct": 12.3,
+      "cautions_per_race": 8.1,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 18.8,
+       "5": 80.8
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 295,
+      "caution_lap_share_pct": 17.4,
+      "cautions_per_race": 3.65,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 14.8,
+       "5": 85.1
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 1182,
+      "caution_lap_share_pct": 13.5,
+      "cautions_per_race": 5.95,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.9,
+       "4": 17.9,
+       "5": 81.2
+      }
+     }
+    },
+    "finish_sd_regulars": 8.44,
+    "rank": {
+     "covered": {
+      "rho": 0.302,
+      "change_vs_engine_as_it_is": null,
+      "sim_minus_regression": {
+       "mean": 0.018,
+       "se": 0.016,
+       "above_zero_in": "20/36"
+      },
+      "top5_hits": 2.083,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.368,
+      "change_vs_engine_as_it_is": null,
+      "sim_minus_regression": {
+       "mean": -0.013,
+       "se": 0.01,
+       "above_zero_in": "13/36"
+      },
+      "top5_hits": 2.222,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 2.801,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": -0.167,
+      "se": 0.133,
+      "above_zero_in": "8/36"
+     },
+     "covered_top5_logloss": 0.428,
+     "all_top5_logloss": 0.337,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.008,
+      "se": 0.015,
+      "above_zero_in": "12/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.003,
+      "se": 0.011,
+      "above_zero_in": "16/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.358,
+      "all_rho": 0.411
+     },
+     "road": {
+      "covered_rho": 0.344,
+      "all_rho": 0.456
+     },
+     "superspeedway": {
+      "covered_rho": 0.039,
+      "all_rho": 0.112
+     }
+    }
+   },
+   {
+    "option": "crash retires",
+    "settings": {
+     "dnf": "crash_retires"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 739,
+      "caution_lap_share_pct": 12.7,
+      "cautions_per_race": 6.99,
+      "dnf_crash_pct": 10.6,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 19.2,
+       "5": 80.3
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 769,
+      "caution_lap_share_pct": 12.3,
+      "cautions_per_race": 8.09,
+      "dnf_crash_pct": 13.0,
+      "dnf_mechanical_pct": 3.5,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 19.6,
+       "5": 79.9
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 281,
+      "caution_lap_share_pct": 17.6,
+      "cautions_per_race": 3.7,
+      "dnf_crash_pct": 3.9,
+      "dnf_mechanical_pct": 1.1,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 15.2,
+       "5": 84.7
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 1078,
+      "caution_lap_share_pct": 13.4,
+      "cautions_per_race": 5.88,
+      "dnf_crash_pct": 7.9,
+      "dnf_mechanical_pct": 2.4,
+      "push_share_pct": {
+       "3": 1.0,
+       "4": 18.5,
+       "5": 80.5
+      }
+     }
+    },
+    "finish_sd_regulars": 9.41,
+    "rank": {
+     "covered": {
+      "rho": 0.297,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.006,
+       "se": 0.007,
+       "above_zero_in": "14/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.013,
+       "se": 0.014,
+       "above_zero_in": "18/36"
+      },
+      "top5_hits": 2.083,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.363,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.006,
+       "se": 0.003,
+       "above_zero_in": "11/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.019,
+       "se": 0.011,
+       "above_zero_in": "10/36"
+      },
+      "top5_hits": 2.111,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 2.877,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": -0.091,
+      "se": 0.129,
+      "above_zero_in": "12/36"
+     },
+     "covered_top5_logloss": 0.422,
+     "all_top5_logloss": 0.332,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.002,
+      "se": 0.014,
+      "above_zero_in": "11/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": -0.002,
+      "se": 0.01,
+      "above_zero_in": "16/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.351,
+      "all_rho": 0.404
+     },
+     "road": {
+      "covered_rho": 0.342,
+      "all_rho": 0.456
+     },
+     "superspeedway": {
+      "covered_rho": 0.032,
+      "all_rho": 0.105
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.006,
+      "se": 0.009,
+      "above_zero_in": "11/24"
+     },
+     "oval_all": {
+      "mean": -0.007,
+      "se": 0.004,
+      "above_zero_in": "7/24"
+     },
+     "road_covered": {
+      "mean": -0.001,
+      "se": 0.009,
+      "above_zero_in": "2/6"
+     },
+     "road_all": {
+      "mean": 0.0,
+      "se": 0.004,
+      "above_zero_in": "2/6"
+     },
+     "superspeedway_covered": {
+      "mean": -0.007,
+      "se": 0.019,
+      "above_zero_in": "1/6"
+     },
+     "superspeedway_all": {
+      "mean": -0.007,
+      "se": 0.007,
+      "above_zero_in": "2/6"
+     }
+    }
+   },
+   {
+    "option": "wrecks",
+    "settings": {
+     "dnf": "wrecks"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 776,
+      "caution_lap_share_pct": 14.3,
+      "cautions_per_race": 7.99,
+      "dnf_crash_pct": 11.0,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 18.9,
+       "5": 80.6
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 879,
+      "caution_lap_share_pct": 12.8,
+      "cautions_per_race": 8.65,
+      "dnf_crash_pct": 9.3,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 19.1,
+       "5": 80.5
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 263,
+      "caution_lap_share_pct": 22.3,
+      "cautions_per_race": 4.68,
+      "dnf_crash_pct": 6.7,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 15.3,
+       "5": 84.6
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 879,
+      "caution_lap_share_pct": 19.6,
+      "cautions_per_race": 8.68,
+      "dnf_crash_pct": 21.5,
+      "dnf_mechanical_pct": 3.0,
+      "push_share_pct": {
+       "3": 1.2,
+       "4": 19.3,
+       "5": 79.5
+      }
+     }
+    },
+    "finish_sd_regulars": 9.42,
+    "rank": {
+     "covered": {
+      "rho": 0.303,
+      "change_vs_engine_as_it_is": {
+       "mean": 0.001,
+       "se": 0.008,
+       "above_zero_in": "21/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.019,
+       "se": 0.016,
+       "above_zero_in": "20/36"
+      },
+      "top5_hits": 2.222,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.369,
+      "change_vs_engine_as_it_is": {
+       "mean": 0.0,
+       "se": 0.003,
+       "above_zero_in": "19/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.013,
+       "se": 0.011,
+       "above_zero_in": "13/36"
+      },
+      "top5_hits": 2.167,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 2.791,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": -0.177,
+      "se": 0.135,
+      "above_zero_in": "10/36"
+     },
+     "covered_top5_logloss": 0.42,
+     "all_top5_logloss": 0.33,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.0,
+      "se": 0.012,
+      "above_zero_in": "13/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": -0.004,
+      "se": 0.008,
+      "above_zero_in": "15/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.358,
+      "all_rho": 0.407
+     },
+     "road": {
+      "covered_rho": 0.355,
+      "all_rho": 0.464
+     },
+     "superspeedway": {
+      "covered_rho": 0.03,
+      "all_rho": 0.12
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": 0.001,
+      "se": 0.01,
+      "above_zero_in": "14/24"
+     },
+     "oval_all": {
+      "mean": -0.004,
+      "se": 0.004,
+      "above_zero_in": "11/24"
+     },
+     "road_covered": {
+      "mean": 0.011,
+      "se": 0.007,
+      "above_zero_in": "5/6"
+     },
+     "road_all": {
+      "mean": 0.008,
+      "se": 0.006,
+      "above_zero_in": "4/6"
+     },
+     "superspeedway_covered": {
+      "mean": -0.009,
+      "se": 0.021,
+      "above_zero_in": "2/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.009,
+      "se": 0.009,
+      "above_zero_in": "4/6"
+     }
+    }
+   },
+   {
+    "option": "caution lengths",
+    "settings": {
+     "caution_length": "data"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 764,
+      "caution_lap_share_pct": 16.9,
+      "cautions_per_race": 6.7,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 18.5,
+       "5": 81.0
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 801,
+      "caution_lap_share_pct": 16.9,
+      "cautions_per_race": 7.7,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 19.0,
+       "5": 80.5
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 296,
+      "caution_lap_share_pct": 15.5,
+      "cautions_per_race": 3.64,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 14.9,
+       "5": 85.0
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 1080,
+      "caution_lap_share_pct": 17.5,
+      "cautions_per_race": 5.75,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.9,
+       "4": 17.5,
+       "5": 81.6
+      }
+     }
+    },
+    "finish_sd_regulars": 8.44,
+    "rank": {
+     "covered": {
+      "rho": 0.3,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.003,
+       "se": 0.005,
+       "above_zero_in": "18/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.016,
+       "se": 0.015,
+       "above_zero_in": "21/36"
+      },
+      "top5_hits": 2.167,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.369,
+      "change_vs_engine_as_it_is": {
+       "mean": 0.001,
+       "se": 0.002,
+       "above_zero_in": "21/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.012,
+       "se": 0.01,
+       "above_zero_in": "13/36"
+      },
+      "top5_hits": 2.278,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 2.842,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": -0.126,
+      "se": 0.144,
+      "above_zero_in": "10/36"
+     },
+     "covered_top5_logloss": 0.432,
+     "all_top5_logloss": 0.339,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.012,
+      "se": 0.016,
+      "above_zero_in": "14/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.005,
+      "se": 0.011,
+      "above_zero_in": "17/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.354,
+      "all_rho": 0.41
+     },
+     "road": {
+      "covered_rho": 0.349,
+      "all_rho": 0.459
+     },
+     "superspeedway": {
+      "covered_rho": 0.03,
+      "all_rho": 0.116
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.003,
+      "se": 0.006,
+      "above_zero_in": "11/24"
+     },
+     "oval_all": {
+      "mean": -0.001,
+      "se": 0.003,
+      "above_zero_in": "15/24"
+     },
+     "road_covered": {
+      "mean": 0.005,
+      "se": 0.007,
+      "above_zero_in": "4/6"
+     },
+     "road_all": {
+      "mean": 0.003,
+      "se": 0.003,
+      "above_zero_in": "4/6"
+     },
+     "superspeedway_covered": {
+      "mean": -0.008,
+      "se": 0.012,
+      "above_zero_in": "3/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.004,
+      "se": 0.008,
+      "above_zero_in": "2/6"
+     }
+    }
+   },
+   {
+    "option": "crash retires + caution lengths",
+    "settings": {
+     "dnf": "crash_retires",
+     "caution_length": "data"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 683,
+      "caution_lap_share_pct": 16.9,
+      "cautions_per_race": 6.75,
+      "dnf_crash_pct": 10.7,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 19.0,
+       "5": 80.5
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 699,
+      "caution_lap_share_pct": 16.9,
+      "cautions_per_race": 7.77,
+      "dnf_crash_pct": 13.1,
+      "dnf_mechanical_pct": 3.5,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 19.5,
+       "5": 80.1
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 292,
+      "caution_lap_share_pct": 15.8,
+      "cautions_per_race": 3.73,
+      "dnf_crash_pct": 3.9,
+      "dnf_mechanical_pct": 1.1,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 15.0,
+       "5": 84.9
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 1008,
+      "caution_lap_share_pct": 17.4,
+      "cautions_per_race": 5.73,
+      "dnf_crash_pct": 8.2,
+      "dnf_mechanical_pct": 2.5,
+      "push_share_pct": {
+       "3": 1.0,
+       "4": 18.0,
+       "5": 81.0
+      }
+     }
+    },
+    "finish_sd_regulars": 9.44,
+    "rank": {
+     "covered": {
+      "rho": 0.297,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.005,
+       "se": 0.006,
+       "above_zero_in": "15/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.013,
+       "se": 0.015,
+       "above_zero_in": "21/36"
+      },
+      "top5_hits": 2,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.365,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.003,
+       "se": 0.004,
+       "above_zero_in": "15/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.016,
+       "se": 0.01,
+       "above_zero_in": "12/36"
+      },
+      "top5_hits": 1.972,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 2.846,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": -0.121,
+      "se": 0.141,
+      "above_zero_in": "10/36"
+     },
+     "covered_top5_logloss": 0.424,
+     "all_top5_logloss": 0.332,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.005,
+      "se": 0.014,
+      "above_zero_in": "13/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": -0.002,
+      "se": 0.01,
+      "above_zero_in": "15/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.348,
+      "all_rho": 0.402
+     },
+     "road": {
+      "covered_rho": 0.348,
+      "all_rho": 0.458
+     },
+     "superspeedway": {
+      "covered_rho": 0.042,
+      "all_rho": 0.123
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.009,
+      "se": 0.008,
+      "above_zero_in": "9/24"
+     },
+     "oval_all": {
+      "mean": -0.008,
+      "se": 0.005,
+      "above_zero_in": "9/24"
+     },
+     "road_covered": {
+      "mean": 0.004,
+      "se": 0.009,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": 0.002,
+      "se": 0.004,
+      "above_zero_in": "3/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.003,
+      "se": 0.022,
+      "above_zero_in": "3/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.011,
+      "se": 0.015,
+      "above_zero_in": "3/6"
+     }
+    }
+   },
+   {
+    "option": "wrecks + caution lengths",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 732,
+      "caution_lap_share_pct": 17.5,
+      "cautions_per_race": 7.79,
+      "dnf_crash_pct": 10.8,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.6,
+       "4": 18.8,
+       "5": 80.7
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 807,
+      "caution_lap_share_pct": 16.8,
+      "cautions_per_race": 8.3,
+      "dnf_crash_pct": 9.0,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 19.0,
+       "5": 80.5
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 292,
+      "caution_lap_share_pct": 14.7,
+      "cautions_per_race": 5.11,
+      "dnf_crash_pct": 7.2,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 15.7,
+       "5": 84.2
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 872,
+      "caution_lap_share_pct": 22.6,
+      "cautions_per_race": 8.44,
+      "dnf_crash_pct": 20.8,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 1.2,
+       "4": 19.0,
+       "5": 79.8
+      }
+     }
+    },
+    "finish_sd_regulars": 9.4,
+    "rank": {
+     "covered": {
+      "rho": 0.293,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.009,
+       "se": 0.006,
+       "above_zero_in": "14/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.009,
+       "se": 0.016,
+       "above_zero_in": "22/36"
+      },
+      "top5_hits": 2.194,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.365,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.004,
+       "se": 0.004,
+       "above_zero_in": "15/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.017,
+       "se": 0.009,
+       "above_zero_in": "13/36"
+      },
+      "top5_hits": 2.194,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 2.798,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": -0.17,
+      "se": 0.128,
+      "above_zero_in": "8/36"
+     },
+     "covered_top5_logloss": 0.425,
+     "all_top5_logloss": 0.334,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.006,
+      "se": 0.014,
+      "above_zero_in": "11/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": -0.0,
+      "se": 0.009,
+      "above_zero_in": "13/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.354,
+      "all_rho": 0.41
+     },
+     "road": {
+      "covered_rho": 0.348,
+      "all_rho": 0.459
+     },
+     "superspeedway": {
+      "covered_rho": -0.005,
+      "all_rho": 0.089
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.003,
+      "se": 0.007,
+      "above_zero_in": "9/24"
+     },
+     "oval_all": {
+      "mean": -0.001,
+      "se": 0.003,
+      "above_zero_in": "11/24"
+     },
+     "road_covered": {
+      "mean": 0.004,
+      "se": 0.01,
+      "above_zero_in": "4/6"
+     },
+     "road_all": {
+      "mean": 0.003,
+      "se": 0.009,
+      "above_zero_in": "3/6"
+     },
+     "superspeedway_covered": {
+      "mean": -0.044,
+      "se": 0.018,
+      "above_zero_in": "1/6"
+     },
+     "superspeedway_all": {
+      "mean": -0.022,
+      "se": 0.013,
+      "above_zero_in": "1/6"
+     }
+    }
+   }
+  ]
+ },
+ "traffic": {
+  "base": {
+   "dnf": "wrecks",
+   "caution_length": "data"
+  },
+  "options": [
+   {
+    "option": "engine as it is",
+    "settings": {},
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 833,
+      "caution_lap_share_pct": 12.7,
+      "cautions_per_race": 7.0,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 18.4,
+       "5": 81.1
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 880,
+      "caution_lap_share_pct": 12.3,
+      "cautions_per_race": 8.1,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 18.8,
+       "5": 80.8
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 295,
+      "caution_lap_share_pct": 17.4,
+      "cautions_per_race": 3.65,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 14.8,
+       "5": 85.1
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 1182,
+      "caution_lap_share_pct": 13.5,
+      "cautions_per_race": 5.95,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.9,
+       "4": 17.9,
+       "5": 81.2
+      }
+     }
+    },
+    "finish_sd_regulars": 8.44,
+    "rank": {
+     "covered": {
+      "rho": 0.302,
+      "change_vs_engine_as_it_is": null,
+      "sim_minus_regression": {
+       "mean": 0.018,
+       "se": 0.016,
+       "above_zero_in": "20/36"
+      },
+      "top5_hits": 2.083,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.368,
+      "change_vs_engine_as_it_is": null,
+      "sim_minus_regression": {
+       "mean": -0.013,
+       "se": 0.01,
+       "above_zero_in": "13/36"
+      },
+      "top5_hits": 2.222,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 2.801,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": -0.167,
+      "se": 0.133,
+      "above_zero_in": "8/36"
+     },
+     "covered_top5_logloss": 0.428,
+     "all_top5_logloss": 0.337,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.008,
+      "se": 0.015,
+      "above_zero_in": "12/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.003,
+      "se": 0.011,
+      "above_zero_in": "16/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.358,
+      "all_rho": 0.411
+     },
+     "road": {
+      "covered_rho": 0.344,
+      "all_rho": 0.456
+     },
+     "superspeedway": {
+      "covered_rho": 0.039,
+      "all_rho": 0.112
+     }
+    }
+   },
+   {
+    "option": "base: {\"dnf\": \"wrecks\", \"caution_length\": \"data\"}",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 732,
+      "caution_lap_share_pct": 17.5,
+      "cautions_per_race": 7.79,
+      "dnf_crash_pct": 10.8,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.6,
+       "4": 18.8,
+       "5": 80.7
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 807,
+      "caution_lap_share_pct": 16.8,
+      "cautions_per_race": 8.3,
+      "dnf_crash_pct": 9.0,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 19.0,
+       "5": 80.5
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 292,
+      "caution_lap_share_pct": 14.7,
+      "cautions_per_race": 5.11,
+      "dnf_crash_pct": 7.2,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 15.7,
+       "5": 84.2
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 872,
+      "caution_lap_share_pct": 22.6,
+      "cautions_per_race": 8.44,
+      "dnf_crash_pct": 20.8,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 1.2,
+       "4": 19.0,
+       "5": 79.8
+      }
+     }
+    },
+    "finish_sd_regulars": 9.4,
+    "rank": {
+     "covered": {
+      "rho": 0.293,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.009,
+       "se": 0.006,
+       "above_zero_in": "14/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.009,
+       "se": 0.016,
+       "above_zero_in": "22/36"
+      },
+      "top5_hits": 2.194,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.365,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.004,
+       "se": 0.004,
+       "above_zero_in": "15/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.017,
+       "se": 0.009,
+       "above_zero_in": "13/36"
+      },
+      "top5_hits": 2.194,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 2.798,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": -0.17,
+      "se": 0.128,
+      "above_zero_in": "8/36"
+     },
+     "covered_top5_logloss": 0.425,
+     "all_top5_logloss": 0.334,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.006,
+      "se": 0.014,
+      "above_zero_in": "11/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": -0.0,
+      "se": 0.009,
+      "above_zero_in": "13/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.354,
+      "all_rho": 0.41
+     },
+     "road": {
+      "covered_rho": 0.348,
+      "all_rho": 0.459
+     },
+     "superspeedway": {
+      "covered_rho": -0.005,
+      "all_rho": 0.089
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.003,
+      "se": 0.007,
+      "above_zero_in": "9/24"
+     },
+     "oval_all": {
+      "mean": -0.001,
+      "se": 0.003,
+      "above_zero_in": "11/24"
+     },
+     "road_covered": {
+      "mean": 0.004,
+      "se": 0.01,
+      "above_zero_in": "4/6"
+     },
+     "road_all": {
+      "mean": 0.003,
+      "se": 0.009,
+      "above_zero_in": "3/6"
+     },
+     "superspeedway_covered": {
+      "mean": -0.044,
+      "se": 0.018,
+      "above_zero_in": "1/6"
+     },
+     "superspeedway_all": {
+      "mean": -0.022,
+      "se": 0.013,
+      "above_zero_in": "1/6"
+     }
+    }
+   },
+   {
+    "option": "measured follower cost",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 655,
+      "caution_lap_share_pct": 17.5,
+      "cautions_per_race": 7.78,
+      "dnf_crash_pct": 10.7,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 11.8,
+       "5": 87.8
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 712,
+      "caution_lap_share_pct": 16.9,
+      "cautions_per_race": 8.33,
+      "dnf_crash_pct": 9.0,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.3,
+       "4": 11.6,
+       "5": 88.1
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 279,
+      "caution_lap_share_pct": 14.4,
+      "cautions_per_race": 5.01,
+      "dnf_crash_pct": 7.2,
+      "dnf_mechanical_pct": 1.2,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 10.5,
+       "5": 89.4
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 806,
+      "caution_lap_share_pct": 22.5,
+      "cautions_per_race": 8.34,
+      "dnf_crash_pct": 20.6,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 1.0,
+       "4": 14.2,
+       "5": 84.8
+      }
+     }
+    },
+    "finish_sd_regulars": 9.27,
+    "rank": {
+     "covered": {
+      "rho": 0.299,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.003,
+       "se": 0.011,
+       "above_zero_in": "19/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.015,
+       "se": 0.02,
+       "above_zero_in": "18/36"
+      },
+      "top5_hits": 2,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.358,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.011,
+       "se": 0.006,
+       "above_zero_in": "14/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.024,
+       "se": 0.013,
+       "above_zero_in": "13/36"
+      },
+      "top5_hits": 2.028,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.075,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.107,
+      "se": 0.132,
+      "above_zero_in": "15/36"
+     },
+     "covered_top5_logloss": 0.431,
+     "all_top5_logloss": 0.343,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.011,
+      "se": 0.014,
+      "above_zero_in": "12/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.009,
+      "se": 0.01,
+      "above_zero_in": "17/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.342,
+      "all_rho": 0.395
+     },
+     "road": {
+      "covered_rho": 0.362,
+      "all_rho": 0.435
+     },
+     "superspeedway": {
+      "covered_rho": 0.067,
+      "all_rho": 0.131
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.016,
+      "se": 0.014,
+      "above_zero_in": "10/24"
+     },
+     "oval_all": {
+      "mean": -0.016,
+      "se": 0.008,
+      "above_zero_in": "8/24"
+     },
+     "road_covered": {
+      "mean": 0.019,
+      "se": 0.019,
+      "above_zero_in": "5/6"
+     },
+     "road_all": {
+      "mean": -0.02,
+      "se": 0.011,
+      "above_zero_in": "2/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.028,
+      "se": 0.02,
+      "above_zero_in": "4/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.019,
+      "se": 0.012,
+      "above_zero_in": "4/6"
+     }
+    }
+   },
+   {
+    "option": "measured, all terms",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured_all"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 721,
+      "caution_lap_share_pct": 17.5,
+      "cautions_per_race": 7.76,
+      "dnf_crash_pct": 10.7,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 11.5,
+       "5": 88.1
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 814,
+      "caution_lap_share_pct": 16.9,
+      "cautions_per_race": 8.3,
+      "dnf_crash_pct": 9.0,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 11.3,
+       "5": 88.3
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 262,
+      "caution_lap_share_pct": 14.3,
+      "cautions_per_race": 4.97,
+      "dnf_crash_pct": 7.1,
+      "dnf_mechanical_pct": 1.2,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 9.6,
+       "5": 90.3
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 810,
+      "caution_lap_share_pct": 22.6,
+      "cautions_per_race": 8.39,
+      "dnf_crash_pct": 20.2,
+      "dnf_mechanical_pct": 3.0,
+      "push_share_pct": {
+       "3": 1.0,
+       "4": 13.6,
+       "5": 85.5
+      }
+     }
+    },
+    "finish_sd_regulars": 9.29,
+    "rank": {
+     "covered": {
+      "rho": 0.301,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.001,
+       "se": 0.009,
+       "above_zero_in": "16/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.017,
+       "se": 0.014,
+       "above_zero_in": "20/36"
+      },
+      "top5_hits": 1.972,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.369,
+      "change_vs_engine_as_it_is": {
+       "mean": 0.001,
+       "se": 0.004,
+       "above_zero_in": "16/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.012,
+       "se": 0.01,
+       "above_zero_in": "14/36"
+      },
+      "top5_hits": 1.944,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 2.99,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.022,
+      "se": 0.12,
+      "above_zero_in": "15/36"
+     },
+     "covered_top5_logloss": 0.426,
+     "all_top5_logloss": 0.334,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.006,
+      "se": 0.014,
+      "above_zero_in": "12/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.0,
+      "se": 0.01,
+      "above_zero_in": "16/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.351,
+      "all_rho": 0.407
+     },
+     "road": {
+      "covered_rho": 0.367,
+      "all_rho": 0.458
+     },
+     "superspeedway": {
+      "covered_rho": 0.036,
+      "all_rho": 0.128
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.006,
+      "se": 0.009,
+      "above_zero_in": "8/24"
+     },
+     "oval_all": {
+      "mean": -0.003,
+      "se": 0.005,
+      "above_zero_in": "10/24"
+     },
+     "road_covered": {
+      "mean": 0.023,
+      "se": 0.02,
+      "above_zero_in": "5/6"
+     },
+     "road_all": {
+      "mean": 0.003,
+      "se": 0.006,
+      "above_zero_in": "3/6"
+     },
+     "superspeedway_covered": {
+      "mean": -0.003,
+      "se": 0.039,
+      "above_zero_in": "3/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.017,
+      "se": 0.011,
+      "above_zero_in": "3/6"
+     }
+    }
+   },
+   {
+    "option": "measured + defender cost",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured_defender"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 697,
+      "caution_lap_share_pct": 17.5,
+      "cautions_per_race": 7.77,
+      "dnf_crash_pct": 10.7,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 12.4,
+       "5": 87.2
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 766,
+      "caution_lap_share_pct": 16.9,
+      "cautions_per_race": 8.31,
+      "dnf_crash_pct": 8.9,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 12.3,
+       "5": 87.4
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 287,
+      "caution_lap_share_pct": 14.4,
+      "cautions_per_race": 5.01,
+      "dnf_crash_pct": 7.1,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 10.7,
+       "5": 89.3
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 830,
+      "caution_lap_share_pct": 22.6,
+      "cautions_per_race": 8.39,
+      "dnf_crash_pct": 20.8,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.9,
+       "4": 14.2,
+       "5": 84.9
+      }
+     }
+    },
+    "finish_sd_regulars": 9.3,
+    "rank": {
+     "covered": {
+      "rho": 0.295,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.007,
+       "se": 0.01,
+       "above_zero_in": "16/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.011,
+       "se": 0.021,
+       "above_zero_in": "17/36"
+      },
+      "top5_hits": 2.083,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.35,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.018,
+       "se": 0.006,
+       "above_zero_in": "11/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.032,
+       "se": 0.015,
+       "above_zero_in": "13/36"
+      },
+      "top5_hits": 1.806,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.124,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.156,
+      "se": 0.132,
+      "above_zero_in": "16/36"
+     },
+     "covered_top5_logloss": 0.434,
+     "all_top5_logloss": 0.347,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.014,
+      "se": 0.013,
+      "above_zero_in": "17/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.013,
+      "se": 0.01,
+      "above_zero_in": "18/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.341,
+      "all_rho": 0.39
+     },
+     "road": {
+      "covered_rho": 0.351,
+      "all_rho": 0.423
+     },
+     "superspeedway": {
+      "covered_rho": 0.053,
+      "all_rho": 0.117
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.016,
+      "se": 0.013,
+      "above_zero_in": "8/24"
+     },
+     "oval_all": {
+      "mean": -0.021,
+      "se": 0.007,
+      "above_zero_in": "7/24"
+     },
+     "road_covered": {
+      "mean": 0.007,
+      "se": 0.02,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": -0.033,
+      "se": 0.017,
+      "above_zero_in": "1/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.015,
+      "se": 0.029,
+      "above_zero_in": "5/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.006,
+      "se": 0.019,
+      "above_zero_in": "3/6"
+     }
+    }
+   },
+   {
+    "option": "no traffic effect",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "none"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 679,
+      "caution_lap_share_pct": 17.5,
+      "cautions_per_race": 7.78,
+      "dnf_crash_pct": 10.7,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 12.4,
+       "5": 87.2
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 740,
+      "caution_lap_share_pct": 16.9,
+      "cautions_per_race": 8.33,
+      "dnf_crash_pct": 9.0,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 12.3,
+       "5": 87.3
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 286,
+      "caution_lap_share_pct": 14.3,
+      "cautions_per_race": 5.0,
+      "dnf_crash_pct": 7.3,
+      "dnf_mechanical_pct": 1.2,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 10.5,
+       "5": 89.4
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 831,
+      "caution_lap_share_pct": 22.6,
+      "cautions_per_race": 8.35,
+      "dnf_crash_pct": 20.4,
+      "dnf_mechanical_pct": 3.0,
+      "push_share_pct": {
+       "3": 1.0,
+       "4": 14.2,
+       "5": 84.9
+      }
+     }
+    },
+    "finish_sd_regulars": 9.31,
+    "rank": {
+     "covered": {
+      "rho": 0.296,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.006,
+       "se": 0.012,
+       "above_zero_in": "14/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.012,
+       "se": 0.022,
+       "above_zero_in": "18/36"
+      },
+      "top5_hits": 1.972,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.352,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.016,
+       "se": 0.007,
+       "above_zero_in": "12/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.029,
+       "se": 0.015,
+       "above_zero_in": "14/36"
+      },
+      "top5_hits": 1.833,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.134,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.166,
+      "se": 0.138,
+      "above_zero_in": "13/36"
+     },
+     "covered_top5_logloss": 0.427,
+     "all_top5_logloss": 0.344,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.007,
+      "se": 0.013,
+      "above_zero_in": "13/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.01,
+      "se": 0.01,
+      "above_zero_in": "18/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.332,
+      "all_rho": 0.386
+     },
+     "road": {
+      "covered_rho": 0.353,
+      "all_rho": 0.421
+     },
+     "superspeedway": {
+      "covered_rho": 0.095,
+      "all_rho": 0.149
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.026,
+      "se": 0.014,
+      "above_zero_in": "6/24"
+     },
+     "oval_all": {
+      "mean": -0.025,
+      "se": 0.007,
+      "above_zero_in": "6/24"
+     },
+     "road_covered": {
+      "mean": 0.01,
+      "se": 0.021,
+      "above_zero_in": "4/6"
+     },
+     "road_all": {
+      "mean": -0.034,
+      "se": 0.014,
+      "above_zero_in": "1/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.056,
+      "se": 0.028,
+      "above_zero_in": "4/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.038,
+      "se": 0.013,
+      "above_zero_in": "5/6"
+     }
+    }
+   },
+   {
+    "option": "measured follower cost, skill-scaled",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured_skill"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 659,
+      "caution_lap_share_pct": 17.5,
+      "cautions_per_race": 7.77,
+      "dnf_crash_pct": 10.8,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 11.8,
+       "5": 87.8
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 717,
+      "caution_lap_share_pct": 16.9,
+      "cautions_per_race": 8.33,
+      "dnf_crash_pct": 9.0,
+      "dnf_mechanical_pct": 3.4,
+      "push_share_pct": {
+       "3": 0.3,
+       "4": 11.5,
+       "5": 88.1
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 280,
+      "caution_lap_share_pct": 14.4,
+      "cautions_per_race": 5.0,
+      "dnf_crash_pct": 7.3,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 10.5,
+       "5": 89.4
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 806,
+      "caution_lap_share_pct": 22.6,
+      "cautions_per_race": 8.33,
+      "dnf_crash_pct": 20.5,
+      "dnf_mechanical_pct": 3.0,
+      "push_share_pct": {
+       "3": 0.9,
+       "4": 14.1,
+       "5": 85.0
+      }
+     }
+    },
+    "finish_sd_regulars": 9.25,
+    "rank": {
+     "covered": {
+      "rho": 0.306,
+      "change_vs_engine_as_it_is": {
+       "mean": 0.004,
+       "se": 0.011,
+       "above_zero_in": "17/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.022,
+       "se": 0.02,
+       "above_zero_in": "20/36"
+      },
+      "top5_hits": 2.056,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.359,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.009,
+       "se": 0.006,
+       "above_zero_in": "14/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.022,
+       "se": 0.013,
+       "above_zero_in": "15/36"
+      },
+      "top5_hits": 2.056,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.022,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.054,
+      "se": 0.134,
+      "above_zero_in": "13/36"
+     },
+     "covered_top5_logloss": 0.429,
+     "all_top5_logloss": 0.345,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.009,
+      "se": 0.013,
+      "above_zero_in": "12/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.011,
+      "se": 0.01,
+      "above_zero_in": "18/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.354,
+      "all_rho": 0.398
+     },
+     "road": {
+      "covered_rho": 0.356,
+      "all_rho": 0.432
+     },
+     "superspeedway": {
+      "covered_rho": 0.065,
+      "all_rho": 0.129
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.004,
+      "se": 0.013,
+      "above_zero_in": "10/24"
+     },
+     "oval_all": {
+      "mean": -0.013,
+      "se": 0.006,
+      "above_zero_in": "8/24"
+     },
+     "road_covered": {
+      "mean": 0.012,
+      "se": 0.022,
+      "above_zero_in": "4/6"
+     },
+     "road_all": {
+      "mean": -0.024,
+      "se": 0.015,
+      "above_zero_in": "2/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.027,
+      "se": 0.031,
+      "above_zero_in": "3/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.018,
+      "se": 0.023,
+      "above_zero_in": "4/6"
+     }
+    }
+   },
+   {
+    "option": "current dirty air + noise x0.25",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "noise": 0.25
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 904,
+      "caution_lap_share_pct": 17.6,
+      "cautions_per_race": 7.82,
+      "dnf_crash_pct": 10.7,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 19.2,
+       "5": 80.3
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 1001,
+      "caution_lap_share_pct": 17.0,
+      "cautions_per_race": 8.39,
+      "dnf_crash_pct": 9.1,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 19.5,
+       "5": 80.1
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 397,
+      "caution_lap_share_pct": 14.3,
+      "cautions_per_race": 4.99,
+      "dnf_crash_pct": 7.3,
+      "dnf_mechanical_pct": 1.2,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 15.8,
+       "5": 84.1
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 1027,
+      "caution_lap_share_pct": 22.7,
+      "cautions_per_race": 8.4,
+      "dnf_crash_pct": 19.9,
+      "dnf_mechanical_pct": 3.0,
+      "push_share_pct": {
+       "3": 1.1,
+       "4": 19.1,
+       "5": 79.8
+      }
+     }
+    },
+    "finish_sd_regulars": 9.46,
+    "rank": {
+     "covered": {
+      "rho": 0.289,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.013,
+       "se": 0.011,
+       "above_zero_in": "13/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.005,
+       "se": 0.02,
+       "above_zero_in": "18/36"
+      },
+      "top5_hits": 2,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.349,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.019,
+       "se": 0.006,
+       "above_zero_in": "9/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.032,
+       "se": 0.013,
+       "above_zero_in": "14/36"
+      },
+      "top5_hits": 1.889,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.054,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.086,
+      "se": 0.123,
+      "above_zero_in": "14/36"
+     },
+     "covered_top5_logloss": 0.426,
+     "all_top5_logloss": 0.339,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.006,
+      "se": 0.011,
+      "above_zero_in": "13/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.005,
+      "se": 0.008,
+      "above_zero_in": "16/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.331,
+      "all_rho": 0.389
+     },
+     "road": {
+      "covered_rho": 0.353,
+      "all_rho": 0.43
+     },
+     "superspeedway": {
+      "covered_rho": 0.055,
+      "all_rho": 0.112
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.026,
+      "se": 0.013,
+      "above_zero_in": "6/24"
+     },
+     "oval_all": {
+      "mean": -0.022,
+      "se": 0.007,
+      "above_zero_in": "5/24"
+     },
+     "road_covered": {
+      "mean": 0.01,
+      "se": 0.02,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": -0.026,
+      "se": 0.014,
+      "above_zero_in": "1/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.017,
+      "se": 0.033,
+      "above_zero_in": "4/6"
+     },
+     "superspeedway_all": {
+      "mean": -0.0,
+      "se": 0.018,
+      "above_zero_in": "3/6"
+     }
+    }
+   },
+   {
+    "option": "current dirty air + noise x0.5",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "noise": 0.5
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 1357,
+      "caution_lap_share_pct": 17.5,
+      "cautions_per_race": 7.8,
+      "dnf_crash_pct": 10.9,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 18.3,
+       "5": 81.2
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 1536,
+      "caution_lap_share_pct": 16.9,
+      "cautions_per_race": 8.35,
+      "dnf_crash_pct": 9.1,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 18.6,
+       "5": 81.0
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 640,
+      "caution_lap_share_pct": 14.4,
+      "cautions_per_race": 5,
+      "dnf_crash_pct": 7.6,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.2,
+       "4": 14.7,
+       "5": 85.1
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 1358,
+      "caution_lap_share_pct": 22.7,
+      "cautions_per_race": 8.39,
+      "dnf_crash_pct": 20.7,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 1.1,
+       "4": 18.3,
+       "5": 80.6
+      }
+     }
+    },
+    "finish_sd_regulars": 9.64,
+    "rank": {
+     "covered": {
+      "rho": 0.28,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.022,
+       "se": 0.011,
+       "above_zero_in": "12/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.004,
+       "se": 0.022,
+       "above_zero_in": "16/36"
+      },
+      "top5_hits": 2.111,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.338,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.03,
+       "se": 0.007,
+       "above_zero_in": "8/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.043,
+       "se": 0.014,
+       "above_zero_in": "11/36"
+      },
+      "top5_hits": 1.889,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.114,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.146,
+      "se": 0.136,
+      "above_zero_in": "13/36"
+     },
+     "covered_top5_logloss": 0.426,
+     "all_top5_logloss": 0.34,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.006,
+      "se": 0.011,
+      "above_zero_in": "15/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.006,
+      "se": 0.007,
+      "above_zero_in": "14/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.319,
+      "all_rho": 0.377
+     },
+     "road": {
+      "covered_rho": 0.344,
+      "all_rho": 0.41
+     },
+     "superspeedway": {
+      "covered_rho": 0.064,
+      "all_rho": 0.112
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.039,
+      "se": 0.012,
+      "above_zero_in": "6/24"
+     },
+     "oval_all": {
+      "mean": -0.034,
+      "se": 0.007,
+      "above_zero_in": "4/24"
+     },
+     "road_covered": {
+      "mean": 0.0,
+      "se": 0.024,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": -0.046,
+      "se": 0.018,
+      "above_zero_in": "1/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.025,
+      "se": 0.031,
+      "above_zero_in": "3/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.0,
+      "se": 0.019,
+      "above_zero_in": "3/6"
+     }
+    }
+   },
+   {
+    "option": "current dirty air + noise x0.75",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "noise": 0.75
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 1817,
+      "caution_lap_share_pct": 17.5,
+      "cautions_per_race": 7.78,
+      "dnf_crash_pct": 10.6,
+      "dnf_mechanical_pct": 3.0,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 18.2,
+       "5": 81.3
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 2077,
+      "caution_lap_share_pct": 16.8,
+      "cautions_per_race": 8.31,
+      "dnf_crash_pct": 9.0,
+      "dnf_mechanical_pct": 3.4,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 18.5,
+       "5": 81.0
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 895,
+      "caution_lap_share_pct": 14.7,
+      "cautions_per_race": 5.08,
+      "dnf_crash_pct": 7.2,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 14.3,
+       "5": 85.6
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 1702,
+      "caution_lap_share_pct": 22.6,
+      "cautions_per_race": 8.38,
+      "dnf_crash_pct": 19.8,
+      "dnf_mechanical_pct": 3.0,
+      "push_share_pct": {
+       "3": 1.1,
+       "4": 18.1,
+       "5": 80.8
+      }
+     }
+    },
+    "finish_sd_regulars": 9.67,
+    "rank": {
+     "covered": {
+      "rho": 0.311,
+      "change_vs_engine_as_it_is": {
+       "mean": 0.009,
+       "se": 0.014,
+       "above_zero_in": "18/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.027,
+       "se": 0.024,
+       "above_zero_in": "17/36"
+      },
+      "top5_hits": 2.056,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.353,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.016,
+       "se": 0.007,
+       "above_zero_in": "11/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.029,
+       "se": 0.015,
+       "above_zero_in": "14/36"
+      },
+      "top5_hits": 2,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.126,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.158,
+      "se": 0.101,
+      "above_zero_in": "20/36"
+     },
+     "covered_top5_logloss": 0.416,
+     "all_top5_logloss": 0.336,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": -0.003,
+      "se": 0.008,
+      "above_zero_in": "16/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.002,
+      "se": 0.006,
+      "above_zero_in": "12/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.357,
+      "all_rho": 0.389
+     },
+     "road": {
+      "covered_rho": 0.356,
+      "all_rho": 0.424
+     },
+     "superspeedway": {
+      "covered_rho": 0.086,
+      "all_rho": 0.135
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.001,
+      "se": 0.017,
+      "above_zero_in": "12/24"
+     },
+     "oval_all": {
+      "mean": -0.022,
+      "se": 0.008,
+      "above_zero_in": "6/24"
+     },
+     "road_covered": {
+      "mean": 0.013,
+      "se": 0.024,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": -0.032,
+      "se": 0.018,
+      "above_zero_in": "1/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.048,
+      "se": 0.042,
+      "above_zero_in": "3/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.023,
+      "se": 0.016,
+      "above_zero_in": "4/6"
+     }
+    }
+   },
+   {
+    "option": "current dirty air + noise x1",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "noise": 1.0
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 2226,
+      "caution_lap_share_pct": 17.4,
+      "cautions_per_race": 7.76,
+      "dnf_crash_pct": 10.7,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 18.2,
+       "5": 81.3
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 2551,
+      "caution_lap_share_pct": 16.8,
+      "cautions_per_race": 8.32,
+      "dnf_crash_pct": 8.9,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 18.5,
+       "5": 81.1
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 1115,
+      "caution_lap_share_pct": 14.4,
+      "cautions_per_race": 5.04,
+      "dnf_crash_pct": 7.6,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 14.4,
+       "5": 85.5
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 2038,
+      "caution_lap_share_pct": 22.2,
+      "cautions_per_race": 8.25,
+      "dnf_crash_pct": 20.6,
+      "dnf_mechanical_pct": 3.0,
+      "push_share_pct": {
+       "3": 1.1,
+       "4": 18.2,
+       "5": 80.7
+      }
+     }
+    },
+    "finish_sd_regulars": 9.87,
+    "rank": {
+     "covered": {
+      "rho": 0.273,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.029,
+       "se": 0.011,
+       "above_zero_in": "10/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.011,
+       "se": 0.022,
+       "above_zero_in": "15/36"
+      },
+      "top5_hits": 2.083,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.333,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.035,
+       "se": 0.006,
+       "above_zero_in": "8/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.048,
+       "se": 0.014,
+       "above_zero_in": "12/36"
+      },
+      "top5_hits": 1.889,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.206,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.238,
+      "se": 0.127,
+      "above_zero_in": "16/36"
+     },
+     "covered_top5_logloss": 0.422,
+     "all_top5_logloss": 0.341,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.002,
+      "se": 0.007,
+      "above_zero_in": "17/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.007,
+      "se": 0.006,
+      "above_zero_in": "17/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.316,
+      "all_rho": 0.373
+     },
+     "road": {
+      "covered_rho": 0.335,
+      "all_rho": 0.405
+     },
+     "superspeedway": {
+      "covered_rho": 0.042,
+      "all_rho": 0.101
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.042,
+      "se": 0.011,
+      "above_zero_in": "4/24"
+     },
+     "oval_all": {
+      "mean": -0.038,
+      "se": 0.007,
+      "above_zero_in": "6/24"
+     },
+     "road_covered": {
+      "mean": -0.009,
+      "se": 0.028,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": -0.051,
+      "se": 0.02,
+      "above_zero_in": "1/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.003,
+      "se": 0.038,
+      "above_zero_in": "3/6"
+     },
+     "superspeedway_all": {
+      "mean": -0.01,
+      "se": 0.009,
+      "above_zero_in": "1/6"
+     }
+    }
+   },
+   {
+    "option": "measured follower cost + noise x0.25",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured",
+     "noise": 0.25
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 990,
+      "caution_lap_share_pct": 17.4,
+      "cautions_per_race": 7.75,
+      "dnf_crash_pct": 10.8,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.0,
+       "5": 85.6
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 1113,
+      "caution_lap_share_pct": 16.8,
+      "cautions_per_race": 8.28,
+      "dnf_crash_pct": 9.1,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.3,
+       "4": 14.1,
+       "5": 85.6
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 439,
+      "caution_lap_share_pct": 14.4,
+      "cautions_per_race": 5.06,
+      "dnf_crash_pct": 7.9,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 11.5,
+       "5": 88.4
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 1050,
+      "caution_lap_share_pct": 22.6,
+      "cautions_per_race": 8.33,
+      "dnf_crash_pct": 20.1,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.9,
+       "4": 14.7,
+       "5": 84.3
+      }
+     }
+    },
+    "finish_sd_regulars": 9.28,
+    "rank": {
+     "covered": {
+      "rho": 0.295,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.007,
+       "se": 0.01,
+       "above_zero_in": "16/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.011,
+       "se": 0.022,
+       "above_zero_in": "16/36"
+      },
+      "top5_hits": 2,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.348,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.02,
+       "se": 0.007,
+       "above_zero_in": "11/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.034,
+       "se": 0.014,
+       "above_zero_in": "12/36"
+      },
+      "top5_hits": 1.861,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.141,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.174,
+      "se": 0.155,
+      "above_zero_in": "12/36"
+     },
+     "covered_top5_logloss": 0.428,
+     "all_top5_logloss": 0.342,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.008,
+      "se": 0.012,
+      "above_zero_in": "17/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.008,
+      "se": 0.009,
+      "above_zero_in": "17/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.327,
+      "all_rho": 0.38
+     },
+     "road": {
+      "covered_rho": 0.364,
+      "all_rho": 0.423
+     },
+     "superspeedway": {
+      "covered_rho": 0.096,
+      "all_rho": 0.144
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.03,
+      "se": 0.011,
+      "above_zero_in": "6/24"
+     },
+     "oval_all": {
+      "mean": -0.031,
+      "se": 0.007,
+      "above_zero_in": "3/24"
+     },
+     "road_covered": {
+      "mean": 0.021,
+      "se": 0.018,
+      "above_zero_in": "4/6"
+     },
+     "road_all": {
+      "mean": -0.033,
+      "se": 0.019,
+      "above_zero_in": "2/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.057,
+      "se": 0.019,
+      "above_zero_in": "6/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.033,
+      "se": 0.009,
+      "above_zero_in": "6/6"
+     }
+    }
+   },
+   {
+    "option": "measured follower cost + noise x0.5",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured",
+     "noise": 0.5
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 1462,
+      "caution_lap_share_pct": 17.4,
+      "cautions_per_race": 7.76,
+      "dnf_crash_pct": 10.9,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.6,
+       "5": 85.0
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 1670,
+      "caution_lap_share_pct": 16.8,
+      "cautions_per_race": 8.28,
+      "dnf_crash_pct": 9.0,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.8,
+       "5": 84.9
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 692,
+      "caution_lap_share_pct": 14.5,
+      "cautions_per_race": 5.08,
+      "dnf_crash_pct": 7.9,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 11.6,
+       "5": 88.3
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 1401,
+      "caution_lap_share_pct": 22.6,
+      "cautions_per_race": 8.36,
+      "dnf_crash_pct": 20.6,
+      "dnf_mechanical_pct": 2.8,
+      "push_share_pct": {
+       "3": 0.9,
+       "4": 14.9,
+       "5": 84.2
+      }
+     }
+    },
+    "finish_sd_regulars": 9.48,
+    "rank": {
+     "covered": {
+      "rho": 0.3,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.003,
+       "se": 0.012,
+       "above_zero_in": "14/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.016,
+       "se": 0.022,
+       "above_zero_in": "20/36"
+      },
+      "top5_hits": 2.056,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.348,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.021,
+       "se": 0.007,
+       "above_zero_in": "13/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.034,
+       "se": 0.015,
+       "above_zero_in": "13/36"
+      },
+      "top5_hits": 1.833,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.135,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.167,
+      "se": 0.135,
+      "above_zero_in": "14/36"
+     },
+     "covered_top5_logloss": 0.422,
+     "all_top5_logloss": 0.341,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.002,
+      "se": 0.009,
+      "above_zero_in": "15/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.007,
+      "se": 0.007,
+      "above_zero_in": "16/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.342,
+      "all_rho": 0.389
+     },
+     "road": {
+      "covered_rho": 0.351,
+      "all_rho": 0.414
+     },
+     "superspeedway": {
+      "covered_rho": 0.08,
+      "all_rho": 0.113
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.016,
+      "se": 0.014,
+      "above_zero_in": "7/24"
+     },
+     "oval_all": {
+      "mean": -0.021,
+      "se": 0.009,
+      "above_zero_in": "8/24"
+     },
+     "road_covered": {
+      "mean": 0.008,
+      "se": 0.031,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": -0.042,
+      "se": 0.025,
+      "above_zero_in": "2/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.042,
+      "se": 0.031,
+      "above_zero_in": "4/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.002,
+      "se": 0.009,
+      "above_zero_in": "3/6"
+     }
+    }
+   },
+   {
+    "option": "measured follower cost + noise x0.75",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured",
+     "noise": 0.75
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 1894,
+      "caution_lap_share_pct": 17.3,
+      "cautions_per_race": 7.71,
+      "dnf_crash_pct": 10.7,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.9,
+       "5": 84.7
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 2172,
+      "caution_lap_share_pct": 16.7,
+      "cautions_per_race": 8.23,
+      "dnf_crash_pct": 8.9,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 15.1,
+       "5": 84.6
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 931,
+      "caution_lap_share_pct": 14.5,
+      "cautions_per_race": 5.05,
+      "dnf_crash_pct": 7.8,
+      "dnf_mechanical_pct": 1.4,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 11.6,
+       "5": 88.3
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 1747,
+      "caution_lap_share_pct": 22.4,
+      "cautions_per_race": 8.28,
+      "dnf_crash_pct": 20.2,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.9,
+       "4": 15.0,
+       "5": 84.1
+      }
+     }
+    },
+    "finish_sd_regulars": 9.58,
+    "rank": {
+     "covered": {
+      "rho": 0.291,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.011,
+       "se": 0.013,
+       "above_zero_in": "17/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.007,
+       "se": 0.024,
+       "above_zero_in": "17/36"
+      },
+      "top5_hits": 2.056,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.344,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.024,
+       "se": 0.007,
+       "above_zero_in": "9/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.037,
+       "se": 0.014,
+       "above_zero_in": "12/36"
+      },
+      "top5_hits": 1.944,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.089,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.121,
+      "se": 0.115,
+      "above_zero_in": "17/36"
+     },
+     "covered_top5_logloss": 0.417,
+     "all_top5_logloss": 0.338,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": -0.003,
+      "se": 0.008,
+      "above_zero_in": "13/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.004,
+      "se": 0.007,
+      "above_zero_in": "16/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.328,
+      "all_rho": 0.383
+     },
+     "road": {
+      "covered_rho": 0.349,
+      "all_rho": 0.41
+     },
+     "superspeedway": {
+      "covered_rho": 0.084,
+      "all_rho": 0.122
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.03,
+      "se": 0.015,
+      "above_zero_in": "9/24"
+     },
+     "oval_all": {
+      "mean": -0.028,
+      "se": 0.008,
+      "above_zero_in": "5/24"
+     },
+     "road_covered": {
+      "mean": 0.005,
+      "se": 0.034,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": -0.045,
+      "se": 0.022,
+      "above_zero_in": "1/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.046,
+      "se": 0.03,
+      "above_zero_in": "5/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.01,
+      "se": 0.011,
+      "above_zero_in": "3/6"
+     }
+    }
+   },
+   {
+    "option": "measured follower cost + noise x1",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured",
+     "noise": 1.0
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 2287,
+      "caution_lap_share_pct": 17.4,
+      "cautions_per_race": 7.76,
+      "dnf_crash_pct": 10.8,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 15.2,
+       "5": 84.4
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 2628,
+      "caution_lap_share_pct": 16.8,
+      "cautions_per_race": 8.29,
+      "dnf_crash_pct": 8.9,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 15.4,
+       "5": 84.2
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 1149,
+      "caution_lap_share_pct": 14.5,
+      "cautions_per_race": 5.08,
+      "dnf_crash_pct": 8.0,
+      "dnf_mechanical_pct": 1.4,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 11.9,
+       "5": 87.9
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 2059,
+      "caution_lap_share_pct": 22.5,
+      "cautions_per_race": 8.32,
+      "dnf_crash_pct": 20.5,
+      "dnf_mechanical_pct": 3.0,
+      "push_share_pct": {
+       "3": 0.9,
+       "4": 15.3,
+       "5": 83.8
+      }
+     }
+    },
+    "finish_sd_regulars": 9.77,
+    "rank": {
+     "covered": {
+      "rho": 0.293,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.01,
+       "se": 0.012,
+       "above_zero_in": "14/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.009,
+       "se": 0.024,
+       "above_zero_in": "18/36"
+      },
+      "top5_hits": 2.056,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.339,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.029,
+       "se": 0.007,
+       "above_zero_in": "7/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.042,
+       "se": 0.015,
+       "above_zero_in": "11/36"
+      },
+      "top5_hits": 1.917,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.173,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.205,
+      "se": 0.118,
+      "above_zero_in": "24/36"
+     },
+     "covered_top5_logloss": 0.425,
+     "all_top5_logloss": 0.342,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.005,
+      "se": 0.007,
+      "above_zero_in": "17/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.008,
+      "se": 0.005,
+      "above_zero_in": "21/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.328,
+      "all_rho": 0.376
+     },
+     "road": {
+      "covered_rho": 0.354,
+      "all_rho": 0.412
+     },
+     "superspeedway": {
+      "covered_rho": 0.089,
+      "all_rho": 0.118
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.03,
+      "se": 0.012,
+      "above_zero_in": "6/24"
+     },
+     "oval_all": {
+      "mean": -0.035,
+      "se": 0.006,
+      "above_zero_in": "3/24"
+     },
+     "road_covered": {
+      "mean": 0.011,
+      "se": 0.04,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": -0.044,
+      "se": 0.031,
+      "above_zero_in": "2/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.051,
+      "se": 0.02,
+      "above_zero_in": "5/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.007,
+      "se": 0.017,
+      "above_zero_in": "2/6"
+     }
+    }
+   },
+   {
+    "option": "measured follower cost + noise by track type",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured",
+     "noise": {
+      "oval": 0.45,
+      "road": 1.35,
+      "superspeedway": 2.2
+     }
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 1778,
+      "caution_lap_share_pct": 17.4,
+      "cautions_per_race": 7.76,
+      "dnf_crash_pct": 10.9,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.9,
+       "5": 84.7
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 1558,
+      "caution_lap_share_pct": 16.8,
+      "cautions_per_race": 8.28,
+      "dnf_crash_pct": 9.2,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.7,
+       "5": 84.9
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 1404,
+      "caution_lap_share_pct": 14.6,
+      "cautions_per_race": 5.11,
+      "dnf_crash_pct": 8.0,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 12.3,
+       "5": 87.6
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 3030,
+      "caution_lap_share_pct": 22.6,
+      "cautions_per_race": 8.36,
+      "dnf_crash_pct": 20.1,
+      "dnf_mechanical_pct": 2.8,
+      "push_share_pct": {
+       "3": 1.0,
+       "4": 17.4,
+       "5": 81.6
+      }
+     }
+    },
+    "finish_sd_regulars": 9.73,
+    "rank": {
+     "covered": {
+      "rho": 0.294,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.008,
+       "se": 0.013,
+       "above_zero_in": "13/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.01,
+       "se": 0.024,
+       "above_zero_in": "19/36"
+      },
+      "top5_hits": 2.167,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.339,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.029,
+       "se": 0.009,
+       "above_zero_in": "8/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.042,
+       "se": 0.016,
+       "above_zero_in": "12/36"
+      },
+      "top5_hits": 1.694,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.065,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.097,
+      "se": 0.105,
+      "above_zero_in": "18/36"
+     },
+     "covered_top5_logloss": 0.419,
+     "all_top5_logloss": 0.338,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": -0.001,
+      "se": 0.009,
+      "above_zero_in": "16/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.004,
+      "se": 0.007,
+      "above_zero_in": "16/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.324,
+      "all_rho": 0.375
+     },
+     "road": {
+      "covered_rho": 0.346,
+      "all_rho": 0.389
+     },
+     "superspeedway": {
+      "covered_rho": 0.122,
+      "all_rho": 0.145
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.033,
+      "se": 0.012,
+      "above_zero_in": "6/24"
+     },
+     "oval_all": {
+      "mean": -0.036,
+      "se": 0.008,
+      "above_zero_in": "3/24"
+     },
+     "road_covered": {
+      "mean": 0.003,
+      "se": 0.021,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": -0.067,
+      "se": 0.027,
+      "above_zero_in": "0/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.083,
+      "se": 0.042,
+      "above_zero_in": "4/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.033,
+      "se": 0.019,
+      "above_zero_in": "5/6"
+     }
+    }
+   },
+   {
+    "option": "skill-scaled follower cost + noise by track type",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured_skill",
+     "noise": {
+      "oval": 0.45,
+      "road": 1.35,
+      "superspeedway": 2.2
+     }
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 1778,
+      "caution_lap_share_pct": 17.4,
+      "cautions_per_race": 7.76,
+      "dnf_crash_pct": 11.0,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.9,
+       "5": 84.7
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 1560,
+      "caution_lap_share_pct": 16.7,
+      "cautions_per_race": 8.27,
+      "dnf_crash_pct": 9.1,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.7,
+       "5": 84.9
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 1406,
+      "caution_lap_share_pct": 14.5,
+      "cautions_per_race": 5.09,
+      "dnf_crash_pct": 7.9,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 12.3,
+       "5": 87.6
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 3021,
+      "caution_lap_share_pct": 22.9,
+      "cautions_per_race": 8.42,
+      "dnf_crash_pct": 20.8,
+      "dnf_mechanical_pct": 3.1,
+      "push_share_pct": {
+       "3": 1.1,
+       "4": 17.6,
+       "5": 81.4
+      }
+     }
+    },
+    "finish_sd_regulars": 9.75,
+    "rank": {
+     "covered": {
+      "rho": 0.294,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.008,
+       "se": 0.012,
+       "above_zero_in": "16/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.01,
+       "se": 0.024,
+       "above_zero_in": "18/36"
+      },
+      "top5_hits": 2,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.345,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.024,
+       "se": 0.009,
+       "above_zero_in": "9/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.037,
+       "se": 0.015,
+       "above_zero_in": "14/36"
+      },
+      "top5_hits": 1.667,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.158,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.19,
+      "se": 0.127,
+      "above_zero_in": "19/36"
+     },
+     "covered_top5_logloss": 0.418,
+     "all_top5_logloss": 0.337,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": -0.002,
+      "se": 0.009,
+      "above_zero_in": "14/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.003,
+      "se": 0.007,
+      "above_zero_in": "15/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.333,
+      "all_rho": 0.385
+     },
+     "road": {
+      "covered_rho": 0.341,
+      "all_rho": 0.389
+     },
+     "superspeedway": {
+      "covered_rho": 0.092,
+      "all_rho": 0.14
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.025,
+      "se": 0.013,
+      "above_zero_in": "8/24"
+     },
+     "oval_all": {
+      "mean": -0.026,
+      "se": 0.008,
+      "above_zero_in": "5/24"
+     },
+     "road_covered": {
+      "mean": -0.002,
+      "se": 0.03,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": -0.067,
+      "se": 0.029,
+      "above_zero_in": "0/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.053,
+      "se": 0.033,
+      "above_zero_in": "5/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.029,
+      "se": 0.022,
+      "above_zero_in": "4/6"
+     }
+    }
+   }
+  ]
+ },
+ "push": {
+  "base": {
+   "dnf": "wrecks",
+   "caution_length": "data",
+   "traffic": "measured_skill",
+   "noise": {
+    "oval": 0.45,
+    "road": 1.35,
+    "superspeedway": 2.2
+   }
+  },
+  "options": [
+   {
+    "option": "engine as it is",
+    "settings": {},
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 833,
+      "caution_lap_share_pct": 12.7,
+      "cautions_per_race": 7.0,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 18.4,
+       "5": 81.1
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 880,
+      "caution_lap_share_pct": 12.3,
+      "cautions_per_race": 8.1,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 18.8,
+       "5": 80.8
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 295,
+      "caution_lap_share_pct": 17.4,
+      "cautions_per_race": 3.65,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 14.8,
+       "5": 85.1
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 1182,
+      "caution_lap_share_pct": 13.5,
+      "cautions_per_race": 5.95,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.9,
+       "4": 17.9,
+       "5": 81.2
+      }
+     }
+    },
+    "finish_sd_regulars": 8.44,
+    "rank": {
+     "covered": {
+      "rho": 0.302,
+      "change_vs_engine_as_it_is": null,
+      "sim_minus_regression": {
+       "mean": 0.018,
+       "se": 0.016,
+       "above_zero_in": "20/36"
+      },
+      "top5_hits": 2.083,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.368,
+      "change_vs_engine_as_it_is": null,
+      "sim_minus_regression": {
+       "mean": -0.013,
+       "se": 0.01,
+       "above_zero_in": "13/36"
+      },
+      "top5_hits": 2.222,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 2.801,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": -0.167,
+      "se": 0.133,
+      "above_zero_in": "8/36"
+     },
+     "covered_top5_logloss": 0.428,
+     "all_top5_logloss": 0.337,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.008,
+      "se": 0.015,
+      "above_zero_in": "12/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.003,
+      "se": 0.011,
+      "above_zero_in": "16/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.358,
+      "all_rho": 0.411
+     },
+     "road": {
+      "covered_rho": 0.344,
+      "all_rho": 0.456
+     },
+     "superspeedway": {
+      "covered_rho": 0.039,
+      "all_rho": 0.112
+     }
+    }
+   },
+   {
+    "option": "base: {\"dnf\": \"wrecks\", \"caution_length\": \"data\", \"traffic\": \"measured_skill\", \"noise\": {\"oval\": 0.45, \"road\": 1.35, \"superspeedway\": 2.2}}",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured_skill",
+     "noise": {
+      "oval": 0.45,
+      "road": 1.35,
+      "superspeedway": 2.2
+     }
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 1778,
+      "caution_lap_share_pct": 17.4,
+      "cautions_per_race": 7.76,
+      "dnf_crash_pct": 11.0,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.9,
+       "5": 84.7
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 1560,
+      "caution_lap_share_pct": 16.7,
+      "cautions_per_race": 8.27,
+      "dnf_crash_pct": 9.1,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.7,
+       "5": 84.9
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 1406,
+      "caution_lap_share_pct": 14.5,
+      "cautions_per_race": 5.09,
+      "dnf_crash_pct": 7.9,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 12.3,
+       "5": 87.6
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 3021,
+      "caution_lap_share_pct": 22.9,
+      "cautions_per_race": 8.42,
+      "dnf_crash_pct": 20.8,
+      "dnf_mechanical_pct": 3.1,
+      "push_share_pct": {
+       "3": 1.1,
+       "4": 17.6,
+       "5": 81.4
+      }
+     }
+    },
+    "finish_sd_regulars": 9.75,
+    "rank": {
+     "covered": {
+      "rho": 0.294,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.008,
+       "se": 0.012,
+       "above_zero_in": "16/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.01,
+       "se": 0.024,
+       "above_zero_in": "18/36"
+      },
+      "top5_hits": 2,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.345,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.024,
+       "se": 0.009,
+       "above_zero_in": "9/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.037,
+       "se": 0.015,
+       "above_zero_in": "14/36"
+      },
+      "top5_hits": 1.667,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.158,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.19,
+      "se": 0.127,
+      "above_zero_in": "19/36"
+     },
+     "covered_top5_logloss": 0.418,
+     "all_top5_logloss": 0.337,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": -0.002,
+      "se": 0.009,
+      "above_zero_in": "14/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.003,
+      "se": 0.007,
+      "above_zero_in": "15/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.333,
+      "all_rho": 0.385
+     },
+     "road": {
+      "covered_rho": 0.341,
+      "all_rho": 0.389
+     },
+     "superspeedway": {
+      "covered_rho": 0.092,
+      "all_rho": 0.14
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.025,
+      "se": 0.013,
+      "above_zero_in": "8/24"
+     },
+     "oval_all": {
+      "mean": -0.026,
+      "se": 0.008,
+      "above_zero_in": "5/24"
+     },
+     "road_covered": {
+      "mean": -0.002,
+      "se": 0.03,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": -0.067,
+      "se": 0.029,
+      "above_zero_in": "0/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.053,
+      "se": 0.033,
+      "above_zero_in": "5/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.029,
+      "se": 0.022,
+      "above_zero_in": "4/6"
+     }
+    }
+   },
+   {
+    "option": "balanced ladder",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured_skill",
+     "noise": {
+      "oval": 0.45,
+      "road": 1.35,
+      "superspeedway": 2.2
+     },
+     "push": "balanced"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 1763,
+      "caution_lap_share_pct": 17.5,
+      "cautions_per_race": 7.8,
+      "dnf_crash_pct": 10.8,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "2": 10.7,
+       "3": 4.9,
+       "4": 19.7,
+       "5": 64.8
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 1538,
+      "caution_lap_share_pct": 16.8,
+      "cautions_per_race": 8.32,
+      "dnf_crash_pct": 9.1,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "2": 12.2,
+       "3": 5.0,
+       "4": 19.0,
+       "5": 63.8
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 1403,
+      "caution_lap_share_pct": 14.5,
+      "cautions_per_race": 5.08,
+      "dnf_crash_pct": 7.8,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "2": 6.1,
+       "3": 2.4,
+       "4": 13.1,
+       "5": 78.4
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 3024,
+      "caution_lap_share_pct": 22.9,
+      "cautions_per_race": 8.44,
+      "dnf_crash_pct": 20.3,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "2": 3.1,
+       "3": 5.3,
+       "4": 28.0,
+       "5": 63.7
+      }
+     }
+    },
+    "finish_sd_regulars": 9.72,
+    "rank": {
+     "covered": {
+      "rho": 0.287,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.015,
+       "se": 0.014,
+       "above_zero_in": "13/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.003,
+       "se": 0.022,
+       "above_zero_in": "18/36"
+      },
+      "top5_hits": 2.028,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.331,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.038,
+       "se": 0.008,
+       "above_zero_in": "8/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.051,
+       "se": 0.015,
+       "above_zero_in": "11/36"
+      },
+      "top5_hits": 1.694,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.075,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.107,
+      "se": 0.124,
+      "above_zero_in": "19/36"
+     },
+     "covered_top5_logloss": 0.42,
+     "all_top5_logloss": 0.337,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": -0.0,
+      "se": 0.009,
+      "above_zero_in": "17/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.003,
+      "se": 0.007,
+      "above_zero_in": "16/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.327,
+      "all_rho": 0.378
+     },
+     "road": {
+      "covered_rho": 0.345,
+      "all_rho": 0.38
+     },
+     "superspeedway": {
+      "covered_rho": 0.068,
+      "all_rho": 0.093
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.03,
+      "se": 0.011,
+      "above_zero_in": "6/24"
+     },
+     "oval_all": {
+      "mean": -0.033,
+      "se": 0.008,
+      "above_zero_in": "5/24"
+     },
+     "road_covered": {
+      "mean": 0.001,
+      "se": 0.036,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": -0.076,
+      "se": 0.023,
+      "above_zero_in": "0/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.03,
+      "se": 0.065,
+      "above_zero_in": "4/6"
+     },
+     "superspeedway_all": {
+      "mean": -0.019,
+      "se": 0.032,
+      "above_zero_in": "3/6"
+     }
+    }
+   },
+   {
+    "option": "risk",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured_skill",
+     "noise": {
+      "oval": 0.45,
+      "road": 1.35,
+      "superspeedway": 2.2
+     },
+     "push": "risk"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 1779,
+      "caution_lap_share_pct": 17.6,
+      "cautions_per_race": 7.8,
+      "dnf_crash_pct": 10.9,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.8,
+       "5": 84.8
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 1563,
+      "caution_lap_share_pct": 17.0,
+      "cautions_per_race": 8.34,
+      "dnf_crash_pct": 9.1,
+      "dnf_mechanical_pct": 3.2,
+      "push_share_pct": {
+       "3": 0.3,
+       "4": 14.6,
+       "5": 85.0
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 1406,
+      "caution_lap_share_pct": 14.5,
+      "cautions_per_race": 5.05,
+      "dnf_crash_pct": 7.6,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 12.3,
+       "5": 87.6
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 3014,
+      "caution_lap_share_pct": 22.8,
+      "cautions_per_race": 8.39,
+      "dnf_crash_pct": 20.8,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 1.0,
+       "4": 17.4,
+       "5": 81.6
+      }
+     }
+    },
+    "finish_sd_regulars": 9.69,
+    "rank": {
+     "covered": {
+      "rho": 0.288,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.014,
+       "se": 0.01,
+       "above_zero_in": "13/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.004,
+       "se": 0.022,
+       "above_zero_in": "17/36"
+      },
+      "top5_hits": 2.028,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.335,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.033,
+       "se": 0.008,
+       "above_zero_in": "11/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.046,
+       "se": 0.015,
+       "above_zero_in": "13/36"
+      },
+      "top5_hits": 1.833,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.135,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.167,
+      "se": 0.12,
+      "above_zero_in": "18/36"
+     },
+     "covered_top5_logloss": 0.417,
+     "all_top5_logloss": 0.336,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": -0.003,
+      "se": 0.009,
+      "above_zero_in": "14/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.001,
+      "se": 0.007,
+      "above_zero_in": "13/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.333,
+      "all_rho": 0.379
+     },
+     "road": {
+      "covered_rho": 0.356,
+      "all_rho": 0.383
+     },
+     "superspeedway": {
+      "covered_rho": 0.042,
+      "all_rho": 0.109
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.024,
+      "se": 0.013,
+      "above_zero_in": "7/24"
+     },
+     "oval_all": {
+      "mean": -0.031,
+      "se": 0.007,
+      "above_zero_in": "8/24"
+     },
+     "road_covered": {
+      "mean": 0.012,
+      "se": 0.023,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": -0.073,
+      "se": 0.027,
+      "above_zero_in": "1/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.003,
+      "se": 0.018,
+      "above_zero_in": "3/6"
+     },
+     "superspeedway_all": {
+      "mean": -0.002,
+      "se": 0.019,
+      "above_zero_in": "2/6"
+     }
+    }
+   },
+   {
+    "option": "balanced ladder + risk",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured_skill",
+     "noise": {
+      "oval": 0.45,
+      "road": 1.35,
+      "superspeedway": 2.2
+     },
+     "push": "balanced_risk"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 1761,
+      "caution_lap_share_pct": 17.5,
+      "cautions_per_race": 7.8,
+      "dnf_crash_pct": 10.8,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "2": 10.9,
+       "3": 4.9,
+       "4": 19.7,
+       "5": 64.5
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 1536,
+      "caution_lap_share_pct": 16.9,
+      "cautions_per_race": 8.33,
+      "dnf_crash_pct": 9.0,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "2": 12.5,
+       "3": 5.1,
+       "4": 18.9,
+       "5": 63.5
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 1406,
+      "caution_lap_share_pct": 14.4,
+      "cautions_per_race": 5.05,
+      "dnf_crash_pct": 7.6,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "2": 5.9,
+       "3": 2.3,
+       "4": 13.1,
+       "5": 78.6
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 3017,
+      "caution_lap_share_pct": 22.8,
+      "cautions_per_race": 8.4,
+      "dnf_crash_pct": 20.5,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "2": 2.7,
+       "3": 5.3,
+       "4": 27.9,
+       "5": 64.1
+      }
+     }
+    },
+    "finish_sd_regulars": 9.71,
+    "rank": {
+     "covered": {
+      "rho": 0.287,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.015,
+       "se": 0.013,
+       "above_zero_in": "12/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.003,
+       "se": 0.023,
+       "above_zero_in": "17/36"
+      },
+      "top5_hits": 1.917,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.33,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.038,
+       "se": 0.006,
+       "above_zero_in": "5/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.051,
+       "se": 0.013,
+       "above_zero_in": "11/36"
+      },
+      "top5_hits": 1.778,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.174,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.206,
+      "se": 0.117,
+      "above_zero_in": "21/36"
+     },
+     "covered_top5_logloss": 0.415,
+     "all_top5_logloss": 0.336,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": -0.005,
+      "se": 0.008,
+      "above_zero_in": "12/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.001,
+      "se": 0.007,
+      "above_zero_in": "16/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.316,
+      "all_rho": 0.371
+     },
+     "road": {
+      "covered_rho": 0.371,
+      "all_rho": 0.403
+     },
+     "superspeedway": {
+      "covered_rho": 0.085,
+      "all_rho": 0.095
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.041,
+      "se": 0.012,
+      "above_zero_in": "5/24"
+     },
+     "oval_all": {
+      "mean": -0.04,
+      "se": 0.007,
+      "above_zero_in": "3/24"
+     },
+     "road_covered": {
+      "mean": 0.027,
+      "se": 0.031,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": -0.053,
+      "se": 0.021,
+      "above_zero_in": "1/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.047,
+      "se": 0.037,
+      "above_zero_in": "4/6"
+     },
+     "superspeedway_all": {
+      "mean": -0.016,
+      "se": 0.011,
+      "above_zero_in": "1/6"
+     }
+    }
+   }
+  ],
+  "strategy_test": {
+   "runs_per_race_and_level": 40,
+   "base": {
+    "all": {
+     "ai": 20.46,
+     "push_1": 31.77,
+     "push_2": 31.26,
+     "push_3": 28.47,
+     "push_4": 25.07,
+     "push_5": 20.05,
+     "push_5_minus_push_3": {
+      "mean": -8.424,
+      "se": 0.43,
+      "above_zero_in": "0/36"
+     }
+    },
+    "oval": {
+     "ai": 20.39,
+     "push_1": 31.97,
+     "push_2": 31.51,
+     "push_3": 28.89,
+     "push_4": 25.76,
+     "push_5": 20.09,
+     "push_5_minus_push_3": {
+      "mean": -8.796,
+      "se": 0.33,
+      "above_zero_in": "0/24"
+     }
+    },
+    "road": {
+     "ai": 19.22,
+     "push_1": 33.68,
+     "push_2": 33.39,
+     "push_3": 29.71,
+     "push_4": 24.54,
+     "push_5": 18.9,
+     "push_5_minus_push_3": {
+      "mean": -10.812,
+      "se": 1.128,
+      "above_zero_in": "0/6"
+     }
+    },
+    "superspeedway": {
+     "ai": 21.99,
+     "push_1": 29.05,
+     "push_2": 28.15,
+     "push_3": 25.57,
+     "push_4": 22.86,
+     "push_5": 21.02,
+     "push_5_minus_push_3": {
+      "mean": -4.546,
+      "se": 0.501,
+      "above_zero_in": "0/6"
+     }
+    }
+   },
+   "balanced ladder": {
+    "all": {
+     "ai": 20.48,
+     "push_1": 23.69,
+     "push_2": 23.13,
+     "push_3": 21.5,
+     "push_4": 20.56,
+     "push_5": 20.62,
+     "push_5_minus_push_3": {
+      "mean": -0.875,
+      "se": 0.499,
+      "above_zero_in": "13/36"
+     }
+    },
+    "oval": {
+     "ai": 20.68,
+     "push_1": 23.05,
+     "push_2": 22.76,
+     "push_3": 21.36,
+     "push_4": 20.79,
+     "push_5": 20.88,
+     "push_5_minus_push_3": {
+      "mean": -0.488,
+      "se": 0.498,
+      "above_zero_in": "7/24"
+     }
+    },
+    "road": {
+     "ai": 18.81,
+     "push_1": 24.94,
+     "push_2": 24.24,
+     "push_3": 22.64,
+     "push_4": 19.8,
+     "push_5": 19.0,
+     "push_5_minus_push_3": {
+      "mean": -3.646,
+      "se": 1.922,
+      "above_zero_in": "2/6"
+     }
+    },
+    "superspeedway": {
+     "ai": 21.32,
+     "push_1": 24.96,
+     "push_2": 23.5,
+     "push_3": 20.9,
+     "push_4": 20.42,
+     "push_5": 21.25,
+     "push_5_minus_push_3": {
+      "mean": 0.346,
+      "se": 0.478,
+      "above_zero_in": "4/6"
+     }
+    }
+   },
+   "risk": {
+    "all": {
+     "ai": 20.47,
+     "push_1": 31.78,
+     "push_2": 30.79,
+     "push_3": 28.12,
+     "push_4": 25.23,
+     "push_5": 20.33,
+     "push_5_minus_push_3": {
+      "mean": -7.796,
+      "se": 0.466,
+      "above_zero_in": "0/36"
+     }
+    },
+    "oval": {
+     "ai": 20.57,
+     "push_1": 31.78,
+     "push_2": 30.98,
+     "push_3": 28.36,
+     "push_4": 25.81,
+     "push_5": 20.62,
+     "push_5_minus_push_3": {
+      "mean": -7.745,
+      "se": 0.463,
+      "above_zero_in": "0/24"
+     }
+    },
+    "road": {
+     "ai": 19.51,
+     "push_1": 33.92,
+     "push_2": 33.18,
+     "push_3": 29.34,
+     "push_4": 25.47,
+     "push_5": 18.91,
+     "push_5_minus_push_3": {
+      "mean": -10.433,
+      "se": 1.39,
+      "above_zero_in": "0/6"
+     }
+    },
+    "superspeedway": {
+     "ai": 21.07,
+     "push_1": 29.61,
+     "push_2": 27.62,
+     "push_3": 25.96,
+     "push_4": 22.69,
+     "push_5": 20.6,
+     "push_5_minus_push_3": {
+      "mean": -5.363,
+      "se": 0.805,
+      "above_zero_in": "0/6"
+     }
+    }
+   },
+   "balanced ladder + risk": {
+    "all": {
+     "ai": 20.52,
+     "push_1": 23.31,
+     "push_2": 22.75,
+     "push_3": 21.55,
+     "push_4": 20.66,
+     "push_5": 20.67,
+     "push_5_minus_push_3": {
+      "mean": -0.884,
+      "se": 0.515,
+      "above_zero_in": "12/36"
+     }
+    },
+    "oval": {
+     "ai": 20.64,
+     "push_1": 22.28,
+     "push_2": 22.39,
+     "push_3": 21.24,
+     "push_4": 20.66,
+     "push_5": 20.63,
+     "push_5_minus_push_3": {
+      "mean": -0.617,
+      "se": 0.63,
+      "above_zero_in": "8/24"
+     }
+    },
+    "road": {
+     "ai": 19.39,
+     "push_1": 25.15,
+     "push_2": 24.5,
+     "push_3": 22.81,
+     "push_4": 20.3,
+     "push_5": 20.07,
+     "push_5_minus_push_3": {
+      "mean": -2.733,
+      "se": 1.43,
+      "above_zero_in": "1/6"
+     }
+    },
+    "superspeedway": {
+     "ai": 21.21,
+     "push_1": 25.59,
+     "push_2": 22.46,
+     "push_3": 21.54,
+     "push_4": 20.98,
+     "push_5": 21.44,
+     "push_5_minus_push_3": {
+      "mean": -0.104,
+      "se": 0.968,
+      "above_zero_in": "3/6"
+     }
+    }
+   },
+   "engine as it is": {
+    "all": {
+     "ai": 21.07,
+     "push_1": 37.3,
+     "push_2": 36.44,
+     "push_3": 33.58,
+     "push_4": 29.19,
+     "push_5": 20.41,
+     "push_5_minus_push_3": {
+      "mean": -13.168,
+      "se": 0.388,
+      "above_zero_in": "0/36"
+     }
+    },
+    "oval": {
+     "ai": 21.0,
+     "push_1": 36.67,
+     "push_2": 35.73,
+     "push_3": 32.85,
+     "push_4": 29.16,
+     "push_5": 20.32,
+     "push_5_minus_push_3": {
+      "mean": -12.523,
+      "se": 0.439,
+      "above_zero_in": "0/24"
+     }
+    },
+    "road": {
+     "ai": 19.7,
+     "push_1": 37.67,
+     "push_2": 37.16,
+     "push_3": 35.16,
+     "push_4": 28.95,
+     "push_5": 19.43,
+     "push_5_minus_push_3": {
+      "mean": -15.737,
+      "se": 0.767,
+      "above_zero_in": "0/6"
+     }
+    },
+    "superspeedway": {
+     "ai": 22.75,
+     "push_1": 39.46,
+     "push_2": 38.58,
+     "push_3": 34.95,
+     "push_4": 29.53,
+     "push_5": 21.77,
+     "push_5_minus_push_3": {
+      "mean": -13.179,
+      "se": 0.729,
+      "above_zero_in": "0/6"
+     }
+    }
+   }
+  }
+ },
+ "road": {
+  "base": {
+   "dnf": "wrecks",
+   "caution_length": "data",
+   "traffic": "measured_skill",
+   "noise": {
+    "oval": 0.45,
+    "road": 1.35,
+    "superspeedway": 2.2
+   }
+  },
+  "options": [
+   {
+    "option": "engine as it is",
+    "settings": {},
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 833,
+      "caution_lap_share_pct": 12.7,
+      "cautions_per_race": 7.0,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 18.4,
+       "5": 81.1
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 880,
+      "caution_lap_share_pct": 12.3,
+      "cautions_per_race": 8.1,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 18.8,
+       "5": 80.8
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 295,
+      "caution_lap_share_pct": 17.4,
+      "cautions_per_race": 3.65,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 14.8,
+       "5": 85.1
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 1182,
+      "caution_lap_share_pct": 13.5,
+      "cautions_per_race": 5.95,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.9,
+       "4": 17.9,
+       "5": 81.2
+      }
+     }
+    },
+    "finish_sd_regulars": 8.44,
+    "rank": {
+     "covered": {
+      "rho": 0.302,
+      "change_vs_engine_as_it_is": null,
+      "sim_minus_regression": {
+       "mean": 0.018,
+       "se": 0.016,
+       "above_zero_in": "20/36"
+      },
+      "top5_hits": 2.083,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.368,
+      "change_vs_engine_as_it_is": null,
+      "sim_minus_regression": {
+       "mean": -0.013,
+       "se": 0.01,
+       "above_zero_in": "13/36"
+      },
+      "top5_hits": 2.222,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 2.801,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": -0.167,
+      "se": 0.133,
+      "above_zero_in": "8/36"
+     },
+     "covered_top5_logloss": 0.428,
+     "all_top5_logloss": 0.337,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.008,
+      "se": 0.015,
+      "above_zero_in": "12/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.003,
+      "se": 0.011,
+      "above_zero_in": "16/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.358,
+      "all_rho": 0.411
+     },
+     "road": {
+      "covered_rho": 0.344,
+      "all_rho": 0.456
+     },
+     "superspeedway": {
+      "covered_rho": 0.039,
+      "all_rho": 0.112
+     }
+    }
+   },
+   {
+    "option": "base: {\"dnf\": \"wrecks\", \"caution_length\": \"data\", \"traffic\": \"measured_skill\", \"noise\": {\"oval\": 0.45, \"road\": 1.35, \"superspeedway\": 2.2}}",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured_skill",
+     "noise": {
+      "oval": 0.45,
+      "road": 1.35,
+      "superspeedway": 2.2
+     }
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 1778,
+      "caution_lap_share_pct": 17.4,
+      "cautions_per_race": 7.76,
+      "dnf_crash_pct": 11.0,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.9,
+       "5": 84.7
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 1560,
+      "caution_lap_share_pct": 16.7,
+      "cautions_per_race": 8.27,
+      "dnf_crash_pct": 9.1,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.7,
+       "5": 84.9
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 1406,
+      "caution_lap_share_pct": 14.5,
+      "cautions_per_race": 5.09,
+      "dnf_crash_pct": 7.9,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 12.3,
+       "5": 87.6
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 3021,
+      "caution_lap_share_pct": 22.9,
+      "cautions_per_race": 8.42,
+      "dnf_crash_pct": 20.8,
+      "dnf_mechanical_pct": 3.1,
+      "push_share_pct": {
+       "3": 1.1,
+       "4": 17.6,
+       "5": 81.4
+      }
+     }
+    },
+    "finish_sd_regulars": 9.75,
+    "rank": {
+     "covered": {
+      "rho": 0.294,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.008,
+       "se": 0.012,
+       "above_zero_in": "16/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.01,
+       "se": 0.024,
+       "above_zero_in": "18/36"
+      },
+      "top5_hits": 2,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.345,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.024,
+       "se": 0.009,
+       "above_zero_in": "9/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.037,
+       "se": 0.015,
+       "above_zero_in": "14/36"
+      },
+      "top5_hits": 1.667,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.158,
+     "regression_winner_logloss": 2.968,
+     "winner_sim_minus_regression": {
+      "mean": 0.19,
+      "se": 0.127,
+      "above_zero_in": "19/36"
+     },
+     "covered_top5_logloss": 0.418,
+     "all_top5_logloss": 0.337,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": -0.002,
+      "se": 0.009,
+      "above_zero_in": "14/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.003,
+      "se": 0.007,
+      "above_zero_in": "15/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.333,
+      "all_rho": 0.385
+     },
+     "road": {
+      "covered_rho": 0.341,
+      "all_rho": 0.389
+     },
+     "superspeedway": {
+      "covered_rho": 0.092,
+      "all_rho": 0.14
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.025,
+      "se": 0.013,
+      "above_zero_in": "8/24"
+     },
+     "oval_all": {
+      "mean": -0.026,
+      "se": 0.008,
+      "above_zero_in": "5/24"
+     },
+     "road_covered": {
+      "mean": -0.002,
+      "se": 0.03,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": -0.067,
+      "se": 0.029,
+      "above_zero_in": "0/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.053,
+      "se": 0.033,
+      "above_zero_in": "5/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.029,
+      "se": 0.022,
+      "above_zero_in": "4/6"
+     }
+    }
+   },
+   {
+    "option": "oval pace on road courses",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured_skill",
+     "noise": {
+      "oval": 0.45,
+      "road": 1.35,
+      "superspeedway": 2.2
+     },
+     "road": "oval"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 1777,
+      "caution_lap_share_pct": 17.4,
+      "cautions_per_race": 7.76,
+      "dnf_crash_pct": 11.0,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.9,
+       "5": 84.7
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 1560,
+      "caution_lap_share_pct": 16.7,
+      "cautions_per_race": 8.27,
+      "dnf_crash_pct": 9.1,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.7,
+       "5": 84.9
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 1403,
+      "caution_lap_share_pct": 14.5,
+      "cautions_per_race": 5.07,
+      "dnf_crash_pct": 7.9,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 12.3,
+       "5": 87.6
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 3021,
+      "caution_lap_share_pct": 22.9,
+      "cautions_per_race": 8.42,
+      "dnf_crash_pct": 20.8,
+      "dnf_mechanical_pct": 3.1,
+      "push_share_pct": {
+       "3": 1.1,
+       "4": 17.6,
+       "5": 81.4
+      }
+     }
+    },
+    "finish_sd_regulars": 9.75,
+    "rank": {
+     "covered": {
+      "rho": 0.293,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.009,
+       "se": 0.012,
+       "above_zero_in": "16/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.009,
+       "se": 0.023,
+       "above_zero_in": "18/36"
+      },
+      "top5_hits": 2,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.342,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.026,
+       "se": 0.009,
+       "above_zero_in": "9/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.038,
+       "se": 0.015,
+       "above_zero_in": "14/36"
+      },
+      "top5_hits": 1.694,
+      "regression_top5_hits": 2.056
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.201,
+     "regression_winner_logloss": 2.973,
+     "winner_sim_minus_regression": {
+      "mean": 0.227,
+      "se": 0.135,
+      "above_zero_in": "19/36"
+     },
+     "covered_top5_logloss": 0.418,
+     "all_top5_logloss": 0.337,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": -0.001,
+      "se": 0.009,
+      "above_zero_in": "12/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.002,
+      "se": 0.007,
+      "above_zero_in": "15/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.333,
+      "all_rho": 0.385
+     },
+     "road": {
+      "covered_rho": 0.335,
+      "all_rho": 0.374
+     },
+     "superspeedway": {
+      "covered_rho": 0.092,
+      "all_rho": 0.14
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.025,
+      "se": 0.013,
+      "above_zero_in": "8/24"
+     },
+     "oval_all": {
+      "mean": -0.026,
+      "se": 0.008,
+      "above_zero_in": "5/24"
+     },
+     "road_covered": {
+      "mean": -0.009,
+      "se": 0.028,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": -0.081,
+      "se": 0.025,
+      "above_zero_in": "0/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.053,
+      "se": 0.033,
+      "above_zero_in": "5/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.029,
+      "se": 0.022,
+      "above_zero_in": "4/6"
+     }
+    }
+   },
+   {
+    "option": "road rating rolls in the season's road races",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured_skill",
+     "noise": {
+      "oval": 0.45,
+      "road": 1.35,
+      "superspeedway": 2.2
+     },
+     "road": "rolling"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 1777,
+      "caution_lap_share_pct": 17.4,
+      "cautions_per_race": 7.76,
+      "dnf_crash_pct": 11.0,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.9,
+       "5": 84.7
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 1560,
+      "caution_lap_share_pct": 16.7,
+      "cautions_per_race": 8.27,
+      "dnf_crash_pct": 9.1,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.7,
+       "5": 84.9
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 1402,
+      "caution_lap_share_pct": 14.4,
+      "cautions_per_race": 5.06,
+      "dnf_crash_pct": 7.9,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 12.3,
+       "5": 87.6
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 3021,
+      "caution_lap_share_pct": 22.9,
+      "cautions_per_race": 8.42,
+      "dnf_crash_pct": 20.8,
+      "dnf_mechanical_pct": 3.1,
+      "push_share_pct": {
+       "3": 1.1,
+       "4": 17.6,
+       "5": 81.4
+      }
+     }
+    },
+    "finish_sd_regulars": 9.75,
+    "rank": {
+     "covered": {
+      "rho": 0.298,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.004,
+       "se": 0.012,
+       "above_zero_in": "17/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.012,
+       "se": 0.023,
+       "above_zero_in": "18/36"
+      },
+      "top5_hits": 2,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.351,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.017,
+       "se": 0.007,
+       "above_zero_in": "10/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.032,
+       "se": 0.014,
+       "above_zero_in": "13/36"
+      },
+      "top5_hits": 1.75,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.128,
+     "regression_winner_logloss": 2.951,
+     "winner_sim_minus_regression": {
+      "mean": 0.178,
+      "se": 0.124,
+      "above_zero_in": "19/36"
+     },
+     "covered_top5_logloss": 0.418,
+     "all_top5_logloss": 0.334,
+     "covered_regression_top5_logloss": 0.419,
+     "all_regression_top5_logloss": 0.333,
+     "covered_top5_sim_minus_regression": {
+      "mean": -0.001,
+      "se": 0.009,
+      "above_zero_in": "13/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": 0.001,
+      "se": 0.007,
+      "above_zero_in": "14/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.333,
+      "all_rho": 0.385
+     },
+     "road": {
+      "covered_rho": 0.364,
+      "all_rho": 0.428
+     },
+     "superspeedway": {
+      "covered_rho": 0.092,
+      "all_rho": 0.14
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.025,
+      "se": 0.013,
+      "above_zero_in": "8/24"
+     },
+     "oval_all": {
+      "mean": -0.026,
+      "se": 0.008,
+      "above_zero_in": "5/24"
+     },
+     "road_covered": {
+      "mean": 0.02,
+      "se": 0.026,
+      "above_zero_in": "4/6"
+     },
+     "road_all": {
+      "mean": -0.027,
+      "se": 0.013,
+      "above_zero_in": "1/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.053,
+      "se": 0.033,
+      "above_zero_in": "5/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.029,
+      "se": 0.022,
+      "above_zero_in": "4/6"
+     }
+    }
+   }
+  ]
+ },
+ "check_600_runs": {
+  "options": [
+   {
+    "option": "engine as it is",
+    "settings": {},
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 828,
+      "caution_lap_share_pct": 12.7,
+      "cautions_per_race": 6.98,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 18.5,
+       "5": 81.0
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 878,
+      "caution_lap_share_pct": 12.3,
+      "cautions_per_race": 8.08,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 18.9,
+       "5": 80.7
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 290,
+      "caution_lap_share_pct": 17.4,
+      "cautions_per_race": 3.66,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 14.8,
+       "5": 85.1
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 1169,
+      "caution_lap_share_pct": 13.4,
+      "cautions_per_race": 5.89,
+      "dnf_crash_pct": 0.0,
+      "dnf_mechanical_pct": 0.0,
+      "push_share_pct": {
+       "3": 0.8,
+       "4": 17.9,
+       "5": 81.3
+      }
+     }
+    },
+    "finish_sd_regulars": 8.43,
+    "rank": {
+     "covered": {
+      "rho": 0.302,
+      "change_vs_engine_as_it_is": null,
+      "sim_minus_regression": {
+       "mean": 0.018,
+       "se": 0.015,
+       "above_zero_in": "19/36"
+      },
+      "top5_hits": 2.167,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.367,
+      "change_vs_engine_as_it_is": null,
+      "sim_minus_regression": {
+       "mean": -0.015,
+       "se": 0.01,
+       "above_zero_in": "14/36"
+      },
+      "top5_hits": 2.194,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 2.773,
+     "regression_winner_logloss": 2.944,
+     "winner_sim_minus_regression": {
+      "mean": -0.171,
+      "se": 0.16,
+      "above_zero_in": "9/36"
+     },
+     "covered_top5_logloss": 0.422,
+     "all_top5_logloss": 0.33,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.002,
+      "se": 0.013,
+      "above_zero_in": "12/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": -0.004,
+      "se": 0.01,
+      "above_zero_in": "16/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.349,
+      "all_rho": 0.405
+     },
+     "road": {
+      "covered_rho": 0.36,
+      "all_rho": 0.46
+     },
+     "superspeedway": {
+      "covered_rho": 0.055,
+      "all_rho": 0.12
+     }
+    }
+   },
+   {
+    "option": "wrecks + caution lengths",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 735,
+      "caution_lap_share_pct": 17.4,
+      "cautions_per_race": 7.75,
+      "dnf_crash_pct": 10.6,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 18.7,
+       "5": 80.8
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 809,
+      "caution_lap_share_pct": 16.8,
+      "cautions_per_race": 8.28,
+      "dnf_crash_pct": 9.0,
+      "dnf_mechanical_pct": 3.3,
+      "push_share_pct": {
+       "3": 0.5,
+       "4": 18.9,
+       "5": 80.7
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 289,
+      "caution_lap_share_pct": 14.4,
+      "cautions_per_race": 5.02,
+      "dnf_crash_pct": 7.3,
+      "dnf_mechanical_pct": 1.2,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 15.6,
+       "5": 84.3
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 884,
+      "caution_lap_share_pct": 22.5,
+      "cautions_per_race": 8.34,
+      "dnf_crash_pct": 20.2,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 1.2,
+       "4": 19.1,
+       "5": 79.7
+      }
+     }
+    },
+    "finish_sd_regulars": 9.48,
+    "rank": {
+     "covered": {
+      "rho": 0.302,
+      "change_vs_engine_as_it_is": {
+       "mean": 0.0,
+       "se": 0.004,
+       "above_zero_in": "18/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.018,
+       "se": 0.014,
+       "above_zero_in": "20/36"
+      },
+      "top5_hits": 2.167,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.367,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.0,
+       "se": 0.002,
+       "above_zero_in": "19/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.015,
+       "se": 0.01,
+       "above_zero_in": "14/36"
+      },
+      "top5_hits": 2.167,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 2.708,
+     "regression_winner_logloss": 2.944,
+     "winner_sim_minus_regression": {
+      "mean": -0.236,
+      "se": 0.138,
+      "above_zero_in": "8/36"
+     },
+     "covered_top5_logloss": 0.418,
+     "all_top5_logloss": 0.327,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": -0.002,
+      "se": 0.012,
+      "above_zero_in": "13/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": -0.007,
+      "se": 0.009,
+      "above_zero_in": "15/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.352,
+      "all_rho": 0.406
+     },
+     "road": {
+      "covered_rho": 0.35,
+      "all_rho": 0.457
+     },
+     "superspeedway": {
+      "covered_rho": 0.054,
+      "all_rho": 0.117
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": 0.003,
+      "se": 0.006,
+      "above_zero_in": "14/24"
+     },
+     "oval_all": {
+      "mean": 0.001,
+      "se": 0.003,
+      "above_zero_in": "13/24"
+     },
+     "road_covered": {
+      "mean": -0.01,
+      "se": 0.007,
+      "above_zero_in": "1/6"
+     },
+     "road_all": {
+      "mean": -0.003,
+      "se": 0.005,
+      "above_zero_in": "3/6"
+     },
+     "superspeedway_covered": {
+      "mean": -0.001,
+      "se": 0.008,
+      "above_zero_in": "3/6"
+     },
+     "superspeedway_all": {
+      "mean": -0.003,
+      "se": 0.008,
+      "above_zero_in": "3/6"
+     }
+    }
+   },
+   {
+    "option": "+ measured traffic, all terms",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured_all"
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 727,
+      "caution_lap_share_pct": 17.5,
+      "cautions_per_race": 7.77,
+      "dnf_crash_pct": 10.7,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 11.5,
+       "5": 88.0
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 819,
+      "caution_lap_share_pct": 16.8,
+      "cautions_per_race": 8.29,
+      "dnf_crash_pct": 9.0,
+      "dnf_mechanical_pct": 3.4,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 11.4,
+       "5": 88.3
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 263,
+      "caution_lap_share_pct": 14.5,
+      "cautions_per_race": 5.05,
+      "dnf_crash_pct": 7.3,
+      "dnf_mechanical_pct": 1.3,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 9.8,
+       "5": 90.1
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 820,
+      "caution_lap_share_pct": 22.7,
+      "cautions_per_race": 8.4,
+      "dnf_crash_pct": 20.4,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.9,
+       "4": 13.5,
+       "5": 85.6
+      }
+     }
+    },
+    "finish_sd_regulars": 9.31,
+    "rank": {
+     "covered": {
+      "rho": 0.304,
+      "change_vs_engine_as_it_is": {
+       "mean": 0.002,
+       "se": 0.008,
+       "above_zero_in": "18/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.02,
+       "se": 0.015,
+       "above_zero_in": "19/36"
+      },
+      "top5_hits": 2.139,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.364,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.002,
+       "se": 0.004,
+       "above_zero_in": "19/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.017,
+       "se": 0.009,
+       "above_zero_in": "13/36"
+      },
+      "top5_hits": 2,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 2.88,
+     "regression_winner_logloss": 2.944,
+     "winner_sim_minus_regression": {
+      "mean": -0.064,
+      "se": 0.138,
+      "above_zero_in": "9/36"
+     },
+     "covered_top5_logloss": 0.424,
+     "all_top5_logloss": 0.332,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": 0.004,
+      "se": 0.013,
+      "above_zero_in": "12/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": -0.001,
+      "se": 0.009,
+      "above_zero_in": "18/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.358,
+      "all_rho": 0.404
+     },
+     "road": {
+      "covered_rho": 0.372,
+      "all_rho": 0.456
+     },
+     "superspeedway": {
+      "covered_rho": 0.019,
+      "all_rho": 0.111
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": 0.009,
+      "se": 0.01,
+      "above_zero_in": "14/24"
+     },
+     "oval_all": {
+      "mean": -0.001,
+      "se": 0.005,
+      "above_zero_in": "13/24"
+     },
+     "road_covered": {
+      "mean": 0.012,
+      "se": 0.014,
+      "above_zero_in": "3/6"
+     },
+     "road_all": {
+      "mean": -0.003,
+      "se": 0.008,
+      "above_zero_in": "3/6"
+     },
+     "superspeedway_covered": {
+      "mean": -0.035,
+      "se": 0.017,
+      "above_zero_in": "1/6"
+     },
+     "superspeedway_all": {
+      "mean": -0.009,
+      "se": 0.012,
+      "above_zero_in": "3/6"
+     }
+    }
+   },
+   {
+    "option": "+ skill-scaled traffic + noise by track type",
+    "settings": {
+     "dnf": "wrecks",
+     "caution_length": "data",
+     "traffic": "measured_skill",
+     "noise": {
+      "oval": 0.45,
+      "road": 1.35,
+      "superspeedway": 2.2
+     }
+    },
+    "calibration": {
+     "all": {
+      "on_track_position_changes_per_race": 1779,
+      "caution_lap_share_pct": 17.5,
+      "cautions_per_race": 7.78,
+      "dnf_crash_pct": 10.7,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.9,
+       "5": 84.7
+      }
+     },
+     "oval": {
+      "on_track_position_changes_per_race": 1559,
+      "caution_lap_share_pct": 16.9,
+      "cautions_per_race": 8.31,
+      "dnf_crash_pct": 8.9,
+      "dnf_mechanical_pct": 3.4,
+      "push_share_pct": {
+       "3": 0.4,
+       "4": 14.7,
+       "5": 85.0
+      }
+     },
+     "road": {
+      "on_track_position_changes_per_race": 1411,
+      "caution_lap_share_pct": 14.5,
+      "cautions_per_race": 5.06,
+      "dnf_crash_pct": 7.4,
+      "dnf_mechanical_pct": 1.2,
+      "push_share_pct": {
+       "3": 0.1,
+       "4": 12.2,
+       "5": 87.7
+      }
+     },
+     "superspeedway": {
+      "on_track_position_changes_per_race": 3026,
+      "caution_lap_share_pct": 22.6,
+      "cautions_per_race": 8.38,
+      "dnf_crash_pct": 20.4,
+      "dnf_mechanical_pct": 2.9,
+      "push_share_pct": {
+       "3": 1.1,
+       "4": 17.5,
+       "5": 81.4
+      }
+     }
+    },
+    "finish_sd_regulars": 9.8,
+    "rank": {
+     "covered": {
+      "rho": 0.298,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.004,
+       "se": 0.013,
+       "above_zero_in": "13/36"
+      },
+      "sim_minus_regression": {
+       "mean": 0.014,
+       "se": 0.022,
+       "above_zero_in": "18/36"
+      },
+      "top5_hits": 2.028,
+      "regression_top5_hits": 2.111
+     },
+     "all": {
+      "rho": 0.344,
+      "change_vs_engine_as_it_is": {
+       "mean": -0.023,
+       "se": 0.008,
+       "above_zero_in": "11/36"
+      },
+      "sim_minus_regression": {
+       "mean": -0.038,
+       "se": 0.014,
+       "above_zero_in": "13/36"
+      },
+      "top5_hits": 1.944,
+      "regression_top5_hits": 2.083
+     }
+    },
+    "chances": {
+     "winner_logloss": 3.067,
+     "regression_winner_logloss": 2.944,
+     "winner_sim_minus_regression": {
+      "mean": 0.123,
+      "se": 0.142,
+      "above_zero_in": "16/36"
+     },
+     "covered_top5_logloss": 0.417,
+     "all_top5_logloss": 0.334,
+     "covered_regression_top5_logloss": 0.42,
+     "all_regression_top5_logloss": 0.334,
+     "covered_top5_sim_minus_regression": {
+      "mean": -0.002,
+      "se": 0.009,
+      "above_zero_in": "13/36"
+     },
+     "all_top5_sim_minus_regression": {
+      "mean": -0.0,
+      "se": 0.006,
+      "above_zero_in": "14/36"
+     }
+    },
+    "by_type": {
+     "oval": {
+      "covered_rho": 0.327,
+      "all_rho": 0.38
+     },
+     "road": {
+      "covered_rho": 0.353,
+      "all_rho": 0.394
+     },
+     "superspeedway": {
+      "covered_rho": 0.128,
+      "all_rho": 0.147
+     }
+    },
+    "by_type_change_vs_engine_as_it_is": {
+     "oval_covered": {
+      "mean": -0.022,
+      "se": 0.012,
+      "above_zero_in": "6/24"
+     },
+     "oval_all": {
+      "mean": -0.025,
+      "se": 0.008,
+      "above_zero_in": "6/24"
+     },
+     "road_covered": {
+      "mean": -0.007,
+      "se": 0.034,
+      "above_zero_in": "2/6"
+     },
+     "road_all": {
+      "mean": -0.065,
+      "se": 0.019,
+      "above_zero_in": "0/6"
+     },
+     "superspeedway_covered": {
+      "mean": 0.074,
+      "se": 0.036,
+      "above_zero_in": "5/6"
+     },
+     "superspeedway_all": {
+      "mean": 0.027,
+      "se": 0.01,
+      "above_zero_in": "5/6"
+     }
+    }
+   }
+  ]
+ }
+}
