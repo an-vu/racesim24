@@ -51,8 +51,9 @@ def test_blank_names_get_legend_names(client):
     assert any(generated == f"{first} {last}" for first in FIRST_NAMES for last in LAST_NAMES)
 
 def test_bots_are_the_real_drivers(client):
-    """The 14 AI cars race under real drivers' names and numbers: Cup drivers in NASCAR, Formula 1 drivers in
-    Formula 1, and a mix of the two in Sandbox."""
+    """The 14 AI cars race under real drivers' names and numbers: a draw from the 2026 Cup regulars in NASCAR,
+    Formula 1 drivers in Formula 1, and a mix of the 2024 Cup field and Formula 1 in Sandbox."""
+    from backend.cup import ROSTER
     from backend.names import F1_DRIVERS, REAL_DRIVERS
 
     def field(mode):
@@ -61,8 +62,8 @@ def test_bots_are_the_real_drivers(client):
         return {car.number: car.name for car in routes.race.cars if car.ai_or_player == 3}
 
     cup = field("nascar")
-    assert len(cup) == 14 and set(cup.values()) == set(REAL_DRIVERS.values())
-    assert cup[11] == "Denny Hamlin" and cup[5] == "Kyle Larson" and cup[19] == "Martin Truex Jr."
+    assert len(cup) == 14 and set(cup.values()) <= set(ROSTER) and len(ROSTER) == 38
+    assert all(ROSTER[name]["number"] == number for number, name in cup.items()) and not {2, 3} & set(cup)
     grand_prix = field("f1")
     assert len(grand_prix) == 14 and set(grand_prix.values()) == set(F1_DRIVERS.values())
     assert grand_prix[44] == "Lewis Hamilton" and grand_prix[1] == "Max Verstappen" and grand_prix[11] == "Sergio Pérez"
@@ -358,14 +359,22 @@ def test_modes_set_the_race_length(client):
 
 
 def test_drivers_have_real_profiles(client):
-    """Every real driver has a profile from their 2024 season, and the race passes each one's headline to the page."""
+    """Every real driver has a profile from their 2024 season, or for the rest of the 2026 Cup roster their 2026
+    season from the data (no championship place: the data doesn't hold the final standings), and the race passes
+    each one's headline to the page."""
+    from backend.cup import ROSTER
     from backend.drivers import PROFILES, headline
     from backend.names import F1_DRIVERS, REAL_DRIVERS
 
-    assert set(PROFILES) == set(REAL_DRIVERS.values()) | set(F1_DRIVERS.values())
+    older = set(REAL_DRIVERS.values()) | set(F1_DRIVERS.values())
+    assert set(PROFILES) == older | set(ROSTER) and len(set(ROSTER) - older) == 25
     for name, profile in PROFILES.items():
-        assert profile["season"] == 2024 and profile["team"] and profile["born"] and profile["starts"] >= 20, name
-        assert 1 <= profile["avg_finish"] <= 40 and profile["wins"] >= 0 and profile["rank"] >= 1, name
+        if name in older:
+            assert profile["season"] == 2024 and profile["team"] and profile["born"] and profile["starts"] >= 20, name
+            assert 1 <= profile["avg_finish"] <= 40 and profile["wins"] >= 0 and profile["rank"] >= 1, name
+        else:
+            assert profile["season"] == 2026 and profile["team"] and profile["starts"] >= 10 and profile["rank"] is None, name
+            assert 1 <= profile["avg_finish"] <= 40 and profile["number"] == ROSTER[name]["number"], name
     # a few things that are a matter of record
     max_v, larson, logano = PROFILES["Max Verstappen"], PROFILES["Kyle Larson"], PROFILES["Joey Logano"]
     assert (max_v["rank"], max_v["wins"], max_v["points"], max_v["number"], max_v["team"]) == (1, 9, 437.0, 1, "Red Bull")
@@ -852,12 +861,22 @@ def test_two_saved_players(client, leaderboard_file):
 def test_cards_show_the_ratings_the_race_uses(client):
     """Every card has the three numbers the race runs that driver with, out of 99, their rank among the AI drivers and
     what they're worth in seconds; a player's car has the quickest base lap and no form on the day."""
-    larson = client.get('/api/driver', query_string={"name": "Kyle Larson"}).get_json()["ratings"]
-    assert larson["passing"]["rank"] == 1 and larson["passing"]["score"] == 99 and larson["pace"]["value"] == 30.5
-    assert larson["passing"]["lost"] == larson["passing"]["best"] < larson["passing"]["worst"], "the best passer loses the least"
-    nemechek = client.get('/api/driver', query_string={"name": "John Hunter Nemechek"}).get_json()["ratings"]
-    assert nemechek["defending"]["rank"] == 1 and nemechek["defending"]["costs"] == nemechek["defending"]["best"]
-    assert nemechek["pace"]["gap"] > 0 and nemechek["pace"]["of"] == len(routes.RATED)
+    from backend.cup import ROSTER, numbers_of
+    ratings_of = lambda name: client.get('/api/driver', query_string={"name": name}).get_json()["ratings"]
+    # the Cup drivers: their 2026 numbers, ranked among the 2026 roster
+    larson = ratings_of("Kyle Larson")
+    assert larson["pace"]["value"] == numbers_of(ROSTER["Kyle Larson"], "oval")[0] and larson["pace"]["of"] == len(ROSTER)
+    # passing and defending as NASCAR mode races them: time within a second of the car ahead
+    from backend.cup import MODEL
+    passer = ratings_of(max(ROSTER, key=lambda name: ROSTER[name]["engine_passing"]))
+    assert passer["passing"]["rank"] == 1 and passer["passing"]["gain"] == passer["passing"]["best"] >= passer["passing"]["worst"]
+    defender = ratings_of(min(ROSTER, key=lambda name: ROSTER[name]["engine_defending"]))
+    assert defender["defending"]["rank"] == 1 and defender["defending"]["holds"] == defender["defending"]["best"]
+    assert passer["cup"]["season"] == 2026 and passer["form"] > 0
+    if MODEL["settings"].get("skill"):
+        assert passer["passing"]["best"] > 0 > passer["passing"]["worst"]
+    truex = ratings_of("Martin Truex Jr.")                # not in 2026: his 2024 numbers, among every AI driver
+    assert truex["pace"]["of"] == len(routes.RATED)
     film = client.get('/api/driver', query_string={"name": "Han Lue"}).get_json()["ratings"]
     assert film["passing"]["value"] == 26.0 and film["form"] > 0
     player = client.get('/api/driver', query_string={"name": "Ann"}).get_json()["ratings"]
@@ -922,3 +941,48 @@ def test_track_card(client, leaderboard_file):
     made_up = client.get('/api/track/outback').get_json()
     assert made_up["real"] == [] and not made_up["real_track"]
     assert client.get('/api/track/nowhere').status_code == 404
+
+
+def test_nascar_races_the_2026_cup_model(client):
+    """NASCAR runs the Cup model: 14 of the 2026 regulars on their 2026 numbers, a player's car the middle of the
+    2026 field unless it drives as a real driver (who sits the race out), the grid set by qualifying, the tires
+    losing 2026's measured pace, and the chosen options. A car out of the race is classified at the back, shown
+    as out, can't be driven, and goes on the record where it was classified. Other modes don't run the model."""
+    from backend import cup
+    race = routes.race
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "bristol", "mode": "nascar",
+                                                 "player2_drive_as": "Kyle Larson", "player1_drive_as": "Nobody"}).status_code == 200
+    ann, bo = (next(car for car in race.cars if car.name == name) for name in ("Ann", "Bo"))
+    assert (ann.fast_lap_time, ann.passing, ann.defending) == cup.middle("oval"), "an unknown driver: the mid-field car"
+    assert (bo.fast_lap_time, bo.passing, bo.defending) == cup.numbers_of(cup.ROSTER["Kyle Larson"], "oval")
+    assert "Kyle Larson" not in {car.name for car in race.cars} and len(race.cars) == 16
+    assert sorted(round(car.total_race_time, 6) for car in race.cars) == [round(0.2 * i, 6) for i in range(16)], "a qualifying grid"
+    assert race.falloff_factor != 1.0 and ("maybe_crash" in race.__dict__) == (cup.MODEL["settings"].get("dnf") == "wrecks")
+    card = client.get('/api/driver', query_string={"name": "Bo"}).get_json()
+    assert card["drive_as"] == "Kyle Larson" and card["ratings"]["cup"]["season"] == 2026
+
+    client.post('/api/race/lap', json={"laps": 20})
+    out = next(car for car in race.cars if car.ai_or_player == 3)
+    cup.retire(race, out, race.lap, "crash")
+    cup.retire(race, ann, race.lap, "mechanical")
+    state = client.get('/api/race').get_json()
+    running = [car for car in state["cars"] if not car["out"]]
+    assert state["cars"][len(running):] and all(car["out"] for car in state["cars"][len(running):]), "out cars at the back"
+    gone = {car["name"]: car for car in state["cars"] if car["out"]}
+    assert gone[out.name]["out"] == "crash" and gone["Ann"]["out"] == "mechanical" and gone["Ann"]["out_lap"] == race.lap
+    assert any("OUT OF THE RACE" in event["text"] for event in state["events"])
+    assert client.post('/api/race/pit', json={"number": ann.number}).status_code == 409
+    client.post('/api/race/lap', json={"laps": 600})
+    assert client.get('/api/race').get_json()["finished"]
+    assert client.get('/home').status_code == 200, "the race page still has both players"
+    history = client.get('/api/driver', query_string={"name": out.name}).get_json()["career"]["history"]
+    assert history and history[0]["place"] >= 15, "classified behind the running cars"
+
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "bristol", "mode": "sandbox"}).status_code == 200
+    assert "maybe_crash" not in race.__dict__ and race.falloff_factor == 1.0 and not race.retired
+    assert next(car for car in race.cars if car.name == "Ann").fast_lap_time == ratings_player_lap()
+
+
+def ratings_player_lap():
+    from backend import ratings
+    return ratings.PLAYER[0]

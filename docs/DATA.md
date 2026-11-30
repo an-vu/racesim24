@@ -108,3 +108,16 @@ No feed was missing for any race. 2024 has fewer pit stops because its feed rare
 - **Formula 1, every championship race at the circuit**, from the [Jolpica F1 API](https://api.jolpi.ca) (`/ergast/f1/circuits/<circuit>/results/1.json`). Indianapolis counts the Indy 500s of 1950–60, which were rounds of the championship, and the United States Grands Prix of 2000–07.
 
 The raw responses are kept under `data/raw/`, and a second run asks only for what's missing.
+
+## The app's Cup model (NASCAR mode)
+
+`python tools/build_cup_model.py` writes `backend/cup_2026.json`, what NASCAR mode races with. It reads the cleaned tables, the 2026 ratings and the options chosen on 2025 (`datasets/nascar/final_2025.json`).
+
+- **The roster:** the 38 regulars of 2026 (`drivers.csv`), under the names NASCAR's driver list gives them (Ricky Stenhouse Jr., John Hunter Nemechek, Shane van Gisbergen). Each driver gets his most-used car number and his team over his last 10 starts. His ratings come from `ratings_2026.csv`, and the engine's numbers are mapped across the roster the way the backtest maps them across a field. A race draws 14 of them, leaving out anyone whose number a player has, or who a player drives as.
+- **Form on the day:** 0.434% of a lap, the 2026 race-to-race spread of a driver's pace.
+- **Tire rate:** 2026's median loss with tire age, 0.62% of a lap per 10 laps on ovals and superspeedways, 0.42% on road courses.
+- **Qualifying:** a real grid agrees with the race's fitted pace at a rank correlation of 0.686 (30 races of 2026 with a pace fit). A car's qualifying lap is its pace that day, give or take 0.67% of a lap, which gives the same agreement.
+- **The options' numbers:** wreck and caution rates, wreck sizes, retirement chances, caution lengths and traffic, all measured on 2026 (`tools/engine_options.py`).
+- **Cards for the rest of the roster:** 25 of the 38 had no profile in the app. Their cards show their 2026 season from `results.csv`: starts, wins, top fives and tens, poles, laps led, average start and finish, and the loop data's driver rating. Their birthdays and hometowns come from NASCAR's driver list. There's no championship place, because the data doesn't hold the final standings.
+  - Their portraits are the lead photos of their Wikipedia articles, freely licensed on Wikimedia Commons, credited on each card (`tools/fetch_driver_portraits.py`).
+  - Their hometowns were geocoded with OpenStreetMap's Nominatim (`tools/build_driver_places.py`).

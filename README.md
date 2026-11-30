@@ -15,6 +15,8 @@ It is built with Flask and plain JavaScript.
 
 The AI drivers are real Formula 1 and NASCAR Cup drivers, with profiles and careers built from real data (see `tools/`). Click any driver for their card: their record in RS24, the ratings the simulator races them with, and their real career.
 
+In **NASCAR** mode the race runs on the 2026 Cup season's data (see below). Each player's car is the middle of the 2026 field by default. For a different challenge, a player can **drive as** a real driver instead, taking that driver's ratings while he sits the race out.
+
 ---
 
 ## Getting Started
@@ -80,12 +82,16 @@ The server holds one race in memory, so it runs one race at a time, and a restar
 
 ```
 routes.py            Flask app: pages and API routes
-ai_car_info.csv      The NASCAR Cup field: driver, car number, pace, passing, defending
+ai_car_info.csv      The 2024 Cup field Sandbox and Endurance race: driver, car number, pace, passing, defending
 f1_car_info.csv      The Formula 1 field, the same way
 backend/
   car.py             Car: lap times, tire wear, fuel, pit stops
   car_ai.py          AI car: picks a strategy and decides when to pit
   race.py            Race: laps, dirty air, crashes, standings
+  cup.py             The NASCAR Cup model: wrecks, cautions, traffic, push ladder, the 2026 field
+  cup_2026.json      What NASCAR mode races with (tools/build_cup_model.py)
+datasets/nascar/     The cleaned 2024-2026 Cup data, the ratings and the backtests
+tools/               Data collection, ratings, calibration and backtests
 frontend/
   templates/         Pages: setup, home (the dashboard), end, 404
   static/            CSS, JavaScript, and images
@@ -94,17 +100,39 @@ tests/               Pytest suite
 
 ---
 
-## Data
+## NASCAR: built from real data
 
-The NASCAR ratings are being rebuilt from real race data: every lap, pit stop, caution and loop-data line of the 2024 to 2026 Cup seasons, from NASCAR's own data feeds (`cf.nascar.com`). The Formula 1 profiles come from the Jolpica F1 API (`api.jolpi.ca`). `tools/collect_nascar.py` and `tools/clean_nascar.py` collect and clean the NASCAR data; [docs/DATA.md](docs/DATA.md) has the sources, the cleaning rules, and what's missing. [docs/RATINGS.md](docs/RATINGS.md) has how the ratings are worked out and how the simulator is tested against real races.
+**Sources.**
+- **NASCAR's own data feeds** (`cf.nascar.com`): every lap, pit stop, caution, result and loop-data line of the 2024, 2025 and 2026 Cup seasons.
+- **The Jolpica F1 API** (`api.jolpi.ca`): the Formula 1 profiles and track histories.
+- **Wikimedia Commons:** driver portraits, credited on each card.
+
+[docs/DATA.md](docs/DATA.md) has the sources, the cleaning rules and what's missing.
+
+**Method, in short.** The details are in [docs/RATINGS.md](docs/RATINGS.md).
+- **Pace:** each race's clean laps are fitted for every driver, with tire age, traffic and race progress taken out.
+- **Team and driver:** pace is split into the team's and the driver's gap to his teammates, and shrunk over a season (k = 20).
+- **Passing and defending:** positions gained and lost per green lap, adjusted for pace and running position.
+- **The engine's numbers:** the ratings are mapped onto them. The engine was then tuned on 2025 alone, with ratings from 2024:
+  - wrecks and retirements at the real rates;
+  - real caution lengths;
+  - the measured tire wear and traffic;
+  - passing and defending as time within a second of the car ahead, scaled to the real spread;
+  - push levels balanced so none wins on its own.
+- **The test:** 2026 was kept back and run once at the end, 600 times a race.
+
+**The result, on 2026.**
+- **Rank order:** the simulator's predicted finishing order beats the season average and the starting grid (the grid within noise). It ties the drivers' pace rating alone.
+- **Against the regression:** it trails a plain statistical model of grid and ratings, by about 0.02 in rank correlation (2 SE for the well-covered drivers, 2.6 SE for all).
+- **Chances:** its chances of winning are a little better than that model's, and its top-five chances a little worse. Neither difference is beyond noise.
+- **By track type:** it does best on ovals. Superspeedways are close to random for every method. Road courses are only 4 races.
+- **Realism:** cautions, retirements and the spread of finishing places come out close to real. It makes about half the real position changes, mostly because it has no restarts.
 
 ---
 
 ## More
 
 - [changelog.md](changelog.md): what changed and when
-- [roadmap.md](roadmap.md): planned versions
-- [TODO.md](TODO.md): known gaps and unfinished features
 
 ## Your own pictures
 

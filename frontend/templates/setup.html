@@ -51,6 +51,17 @@
                                 <label class="setup-form-label" for="player{{ n }}-team">Team</label>
                                 <span class="setup-scroll-field"><input type="text" id="player{{ n }}-team" class="setup-form-input" maxlength="28" autocomplete="off"><span class="setup-scroll-text" id="player{{ n }}-team-text" aria-hidden="true"></span></span>
                             </div>
+                            <!-- NASCAR: the car's ratings. The middle of the 2026 field, or drive as a real
+                                 driver (their ratings; they sit the race out) -->
+                            <div class="setup-form-row setup-drive-row" hidden>
+                                <label class="setup-form-label" for="player{{ n }}-drive">Drive as</label>
+                                <span class="setup-select-wrap">
+                                    <select id="player{{ n }}-drive" class="setup-form-value setup-form-select" title="The car's ratings: the middle of the 2026 field, or a real driver's">
+                                        <option value="">Mid-field car</option>
+                                        {% for driver in cup_drivers %}<option value="{{ driver.name }}">#{{ driver.number }} {{ driver.name }}</option>{% endfor %}
+                                    </select>
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </section>

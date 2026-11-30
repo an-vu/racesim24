@@ -88,7 +88,7 @@ class AI(car.Car):
         # One candidate strategy per push level, using the same numbers the cars drive with
         fuel_laps = math.floor((100 - self.fuel_threshold) / self.fuel_per_lap) if self.refuel else laps_to_go
         strats = []
-        for push, level in car.PUSH_LEVELS.items():
+        for push, level in self.levels.items():
             tire_laps = math.floor((100 - self.tire_life_threshold) / self.wear(push))
             laps_able = max(1, min(tire_laps, fuel_laps))
             strats.append(self.calc_strat(laps_to_go, laps_able, 30.5 + level.pace + self.compound_pace(),

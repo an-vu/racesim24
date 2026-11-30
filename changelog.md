@@ -2,7 +2,7 @@
 
 ## Nov 28 Changelog
 
-Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`, `rs24x26.1128.0201.31`, `rs24x26.1128.0230.22`, `rs24x26.1128.0318.01`, `rs24x26.1128.0420.48`, `rs24x26.1128.0447.46`, `rs24x26.1128.0457.01`, `rs24x26.1128.0510.08`, `rs24x26.1128.0517.28`, `rs24x26.1128.0556.47`, `rs24x26.1128.0609.19`, `rs24x26.1128.0624.32`, `rs24x26.1128.0703.21`, `rs24x26.1128.0734.04`, `rs24x26.1128.0829.05`, `rs24x26.1128.1921.57`, `rs24x26.1128.2135.55`, `rs24x26.1128.2155.54`, `rs24x26.1128.2251.20`, `rs24x26.1128.2324.25`, `rs24x26.1128.2344.40`, and `rs24x26.1128.2350.31`. Then, past midnight, `rs24x26.1129.0023.57`, `rs24x26.1129.0041.02`, `rs24x26.1129.0059.09`, `rs24x26.1129.0104.34`, `rs24x26.1129.0154.04`, `rs24x26.1129.0210.22`, `rs24x26.1129.0309.16`, `rs24x26.1129.0332.26`, `rs24x26.1129.0347.32`, `rs24x26.1129.0420.33`, `rs24x26.1129.0450.17`, `rs24x26.1129.0503.52`, `rs24x26.1129.0526.09`, `rs24x26.1129.0540.32`, `rs24x26.1129.0818.19`, `rs24x26.1129.0854.59`, and `rs24x26.1129.1827.13`. Releases are named with a matching git tag: `rs24x26.MMDD.HHMM.SS`.
+Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`, `rs24x26.1128.0201.31`, `rs24x26.1128.0230.22`, `rs24x26.1128.0318.01`, `rs24x26.1128.0420.48`, `rs24x26.1128.0447.46`, `rs24x26.1128.0457.01`, `rs24x26.1128.0510.08`, `rs24x26.1128.0517.28`, `rs24x26.1128.0556.47`, `rs24x26.1128.0609.19`, `rs24x26.1128.0624.32`, `rs24x26.1128.0703.21`, `rs24x26.1128.0734.04`, `rs24x26.1128.0829.05`, `rs24x26.1128.1921.57`, `rs24x26.1128.2135.55`, `rs24x26.1128.2155.54`, `rs24x26.1128.2251.20`, `rs24x26.1128.2324.25`, `rs24x26.1128.2344.40`, and `rs24x26.1128.2350.31`. Then, past midnight, `rs24x26.1129.0023.57`, `rs24x26.1129.0041.02`, `rs24x26.1129.0059.09`, `rs24x26.1129.0104.34`, `rs24x26.1129.0154.04`, `rs24x26.1129.0210.22`, `rs24x26.1129.0309.16`, `rs24x26.1129.0332.26`, `rs24x26.1129.0347.32`, `rs24x26.1129.0420.33`, `rs24x26.1129.0450.17`, `rs24x26.1129.0503.52`, `rs24x26.1129.0526.09`, `rs24x26.1129.0540.32`, `rs24x26.1129.0818.19`, `rs24x26.1129.0854.59`, `rs24x26.1129.1827.13`, and `rs24x26.1129.1918.11`. Releases are named with a matching git tag: `rs24x26.MMDD.HHMM.SS`.
 
 ### Design:
   - Restyled: neutral frosted glass windows with a rim of light, and borderless capsule buttons that brighten where the pointer is.
@@ -182,6 +182,14 @@ Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`,
     - **Track cards**: a pin on the Leaderboard tab's globe opens its track: the photo, the outline with the start line, and two tabs. RS24 has the races run there, the winners, and the saved players' record; Real life has every NASCAR Cup winner since 2015 and every Formula 1 winner, from NASCAR's feeds and the Jolpica F1 API (`tools/build_track_history.py`). A winner opens their driver card.
     - The race page's lap controls read ‹ Results › after the flag.
     - The Settings globe shows only the studio's blue dot.
+  - **`rs24x26.1129.1918.11`**:
+    - **NASCAR mode races the 2026 Cup season**: 14 of the 38 regulars of 2026 on their 2026 ratings, form on the day as measured, a grid set by qualifying, the tires losing 2026's measured pace, and the engine options chosen on 2025 at 2026's rates (`backend/cup.py`, `backend/cup_2026.json`, built by `tools/build_cup_model.py`).
+    - **Retirements**: a car caught in a wreck or with a mechanical failure is out of the race. It's classified at the back with OUT and the lap it went out on, race control says so, and a player whose car is out can't pit it or change its push level.
+    - **Drive as a real driver**: in NASCAR each player's car is the middle of the 2026 field, or a real driver's, picked under Drive as on the setup card (that driver sits the race out).
+    - **25 new driver cards**: the rest of the 2026 roster, with their 2026 season from the data, a photo from Wikimedia Commons (credited on the card) and a hometown on the globe.
+    - **Ratings tab for Cup drivers**: pace scored across the 2026 roster, and passing and defending as the time they're worth within a second of the car ahead.
+    - **The last options round and the 2026 run**: passing and defending as time within a second (kept), lap-to-lap noise with no lag (dropped), the balanced push ladder (kept) and a timing-rule strategy test, all at 600 runs on 2025 (`tools/final_nascar.py`); then 2026 run once. Results and known limits are in `docs/RATINGS.md`, sections 12 and 13; the README says plainly where the simulator wins, ties and loses.
+    - The roadmap and TODO list moved out of the repository.
 
 ## Nov 27 Changelog
 

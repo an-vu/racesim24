@@ -5,7 +5,7 @@
 import copy, csv, os, random, re, unicodedata
 from datetime import datetime
 from flask import Flask, render_template, jsonify, redirect, request, send_from_directory, url_for
-from backend.car import COMPOUNDS, Car
+from backend.car import COMPOUNDS, WORN, Car
 from backend.car_ai import AI
 from backend.race import Race, restart
 from backend.tracks import REAL_HISTORY, TRACKS, TRACK_BY_ID, TRACK_IDS, pick_race_day
@@ -13,7 +13,7 @@ from backend.modes import (lap_length, ENDURANCE_START, ENGINE_LAP, MODES, SANDB
                            setup_modes)
 from backend.drivers import (FICTIONAL, FICTION_CHANCE, HISTORY, LEGEND_CHANCE, LEGENDS, PLACES, PORTRAITS, PROFILES, REAL_NUMBERS, SCREEN,
                              SCREEN_TIMELINE, flag_and_age, headline, place_of, profile_of)
-from backend import leaderboard, ratings
+from backend import cup, leaderboard, ratings
 from backend.names import F1_DRIVERS, FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, TEAM_KINDS, TEAM_WORDS, random_names, random_team, surname
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -92,6 +92,8 @@ def get_player_car(data):
     for car in race.cars:
         if car.number == car_number and not isinstance(car, AI):
             return car, None
+    if any(out["car"].number == car_number for out in race.retired):
+        return None, (jsonify({"error": f"Car {car_number} is out of the race"}), 409)
 
     return None, (jsonify({"error": f"Car {car_number} not found or is an AI car"}), 404)
 
@@ -113,17 +115,21 @@ def read_field(path, names):
         return [(names.get(row[0], row[0]), int(row[1]), float(row[2]), float(row[3]), float(row[4])) for row in reader]
 
 
-def ai_field(mode, numbers=PLAYER_CAR_NUMBERS):
+def ai_field(mode, numbers=PLAYER_CAR_NUMBERS, kind="oval", skip=()):
     """
-    The AI cars for a race: real drivers under their own names and numbers. NASCAR races the
-    Cup drivers and Formula 1 the Formula 1 drivers. Sandbox and Endurance mix the two: a
-    draw from both, skipping anyone whose number is already taken (by a player, or by a
-    driver from the other series).
+    The AI cars for a race: real drivers under their own names and numbers. NASCAR races a
+    draw from the 2026 Cup regulars on their 2026 ratings (backend/cup.py), leaving out anyone
+    whose number a player has or who a player drives as; Formula 1 races the Formula 1
+    drivers. Sandbox and Endurance mix the 2024 Cup field and the Formula 1 drivers: a draw
+    from both, skipping anyone whose number is already taken (by a player, or by a driver from
+    the other series).
     """
-    cup = read_field(AI_CAR_INFO, REAL_DRIVERS)
+    if mode == "nascar" and cup.MODEL:
+        return cup.draw_field(FIELD_SIZE, kind, numbers, skip)
+    cup_2024 = read_field(AI_CAR_INFO, REAL_DRIVERS)
     grand_prix = read_field(F1_CAR_INFO, F1_DRIVERS)
     if mode == "nascar":
-        return cup
+        return cup_2024
     # now and then a Formula 1 legend or two joins a Formula 1 or Sandbox field, first in the draw
     legends = []
     if LEGENDS and random.random() < LEGEND_CHANCE:
@@ -136,7 +142,7 @@ def ai_field(mode, numbers=PLAYER_CAR_NUMBERS):
                 field.append(driver)
                 taken.add(driver[1])
         return field
-    everyone = cup + grand_prix
+    everyone = cup_2024 + grand_prix
     random.shuffle(everyone)
     # now and then, one or two drivers who never existed take the first places in the draw
     if random.random() < FICTION_CHANCE:
@@ -232,6 +238,9 @@ def change_player(player_id):
 RATED = {name: tuple(numbers) for name, _, *numbers in read_field(AI_CAR_INFO, REAL_DRIVERS) + read_field(F1_CAR_INFO, F1_DRIVERS)}
 RATED.update({name: tuple(film["ratings"]) for name, film in FICTIONAL.items()})
 RATED.update({name: tuple(legend["ratings"]) for name, legend in LEGENDS.items()})
+# The Cup drivers race their 2026 numbers in NASCAR mode (backend/cup.py), and their cards show
+# those, ranked among the 2026 roster (RATED keeps what the other modes race with)
+CUP_RATED = {name: cup.numbers_of(driver, "oval") for name, driver in cup.ROSTER.items()}
 
 
 @app.route('/initialize_race', methods=['POST'])
@@ -258,10 +267,16 @@ def initialize_race():
 
     # Always start from a clean race, so pressing START twice can't stack a second field on top
     restart(race)
+    cup.uninstall(race)
     race.mode = mode
     race.lap_count = race_laps(mode, TRACK_BY_ID[track_id], data.get("laps"))
     race.scale = lap_seconds(mode, TRACK_BY_ID[track_id]) / ENGINE_LAP      # a real lap here, against the engine's
-    race.set_rules(rules(mode, TRACK_BY_ID[track_id], race.lap_count, race.scale))   # pit loss, tires, fuel, compounds
+    race_rules = rules(mode, TRACK_BY_ID[track_id], race.lap_count, race.scale)   # pit loss, tires, fuel, compounds
+    # NASCAR runs the Cup model: 2026's drivers, form, qualifying, tire rate and the chosen options
+    cup_kind = cup.kind_of(TRACK_BY_ID[track_id]) if mode == "nascar" and cup.MODEL else None
+    if cup_kind:
+        race_rules = cup.add_rules(race_rules, cup_kind, race.lap_count, WORN)
+    race.set_rules(race_rules)
     race.set_track(pick_race_day(track_id=track_id, lap_count=race.lap_count))
     if mode == "endurance":
         # six hours from the afternoon, so the race ends after dark
@@ -291,18 +306,26 @@ def initialize_race():
     for index, name in enumerate(names):
         if not name:
             names[index] = random_names(1, taken={other for other in names if other})[0]
+    # NASCAR: a player's car is the middle of the 2026 field, unless they drive as a real driver
+    # (that driver's ratings; he sits the race out)
+    drive_as = [data.get(f"player{slot}_drive_as") if cup_kind and data.get(f"player{slot}_drive_as") in cup.ROSTER else None
+                for slot in (1, 2)]
 
     cars = []
-    for name, number, lap_time, passing, defending in ai_field(mode, numbers):
-        ai_car = AI(name, number, lap_time + random.randint(1, 30) / 1000, passing, defending, race, 3)
+    for name, number, lap_time, passing, defending in ai_field(mode, numbers, cup_kind, [d for d in drive_as if d]):
+        lap_time = cup.form_on_the_day(lap_time) if cup_kind else lap_time + random.randint(1, 30) / 1000
+        ai_car = AI(name, number, lap_time, passing, defending, race, 3)
         ai_car.flag, ai_car.age = flag_and_age(name)
         ai_car.home = place_of(name, ai_car.flag)          # where they're from, for the feed's clock back home
         cars.append(ai_car)
 
     # Create Car instances based on input
-    player_car_1 = Car(names[0], numbers[0], *ratings.PLAYER, race, 1)
-    player_car_2 = Car(names[1], numbers[1], *ratings.PLAYER, race, 2)
-    for car, card, player_id in zip((player_car_1, player_car_2), cards, ids):
+    player_numbers = [cup.numbers_of(cup.ROSTER[d], cup_kind) if d else cup.middle(cup_kind) for d in drive_as] if cup_kind \
+        else [ratings.PLAYER, ratings.PLAYER]
+    player_car_1 = Car(names[0], numbers[0], *player_numbers[0], race, 1)
+    player_car_2 = Car(names[1], numbers[1], *player_numbers[1], race, 2)
+    for car, card, player_id, driver in zip((player_car_1, player_car_2), cards, ids, drive_as):
+        car.drive_as = driver
         car.flag, car.age, car.team, car.picture, car.player_id = card["flag"], card["age"], card["team"], card["picture"], player_id
         kept = saved.get(player_id) or {}
         car.home = kept.get("home") if player_id and kept.get("flag") == card["flag"] else None
@@ -314,6 +337,9 @@ def initialize_race():
     # Add all cars to the race
     for car in cars:
         race.add_car(car)
+    if cup_kind:
+        cup.qualify(race)                 # the grid by qualifying, not by draw
+        cup.install_model(race, cup_kind)
     race.record_trace(0)
     race.pre_race()
     race.log_event(race.lap, "Green flag", "start")
@@ -363,9 +389,16 @@ def race_state():
     real = race.real                 # the engine's seconds as real ones at this track
     timed = lambda value: None if value is None else real(value)
     cars_data = []
-    for car in race.cars:
+    out = {entry["car"].number: entry for entry in race.retired}
+    last_time = max((car.total_race_time for car in race.cars), default=0)
+    for car in race.classified():
         tire_laps, fuel_laps, stint_laps = car.laps_left()
+        retired = out.get(car.number)
         cars_data.append({
+            # NASCAR: a car out of the race, and why ("crash" or "mechanical"), on the lap it went out;
+            # it's classified behind the running cars (its time is only there to keep it at the back)
+            "out": retired and retired["cause"],
+            "out_lap": retired and retired["laps"],
             "name": car.name,
             "about": headline(car.name),
             "flag": getattr(car, "flag", None),
@@ -373,7 +406,7 @@ def race_state():
             "team": team_of(car),
             "number": car.number,
             "to_leader": real(car.to_leader),
-            "total_race_time": real(car.total_race_time),
+            "total_race_time": real(last_time + 1 + len(cars_data) if retired else car.total_race_time),
             "tire_life": car.tire_life,
             "fuel_level": car.fuel_level,
             "ai_or_player": car.ai_or_player,
@@ -400,8 +433,7 @@ def race_state():
             "best_sectors": [timed(time) for time in car.best_sectors]
         })
 
-    # Sort cars_data by 'total_race_time'
-    cars_data = sorted(cars_data, key=lambda car: car["total_race_time"])
+    # in race order already (race.classified): the running cars by time, then the retired ones
     player_cars_data = sorted(cars_data, key=lambda car: car["ai_or_player"])
 
     return {
@@ -442,7 +474,7 @@ def record_result():
     if race.recorded or not race.is_finished() or not race.cars:
         return
     race.recorded = True
-    order = sorted(race.cars, key=lambda car: car.total_race_time)
+    order = race.classified()          # a car out of the race is classified behind the running ones
     series = lambda name: (profile_of(name) or {}).get("series") or (FICTIONAL.get(name) or {}).get("from") \
         or ("Formula 1" if name in LEGENDS else None)
     grid = race.grid()
@@ -480,8 +512,9 @@ def season_rows(profile):
         keys = (("Championship", f"P{profile['rank']}"), ("Wins", count(profile["wins"])), ("Top fives", count(profile["top5"])),
                 ("Top tens", count(profile["top10"])), ("Poles", count(profile["poles"])), ("Laps led", count(profile["laps_led"])),
                 ("Starts", count(profile["starts"])), ("Average start", count(profile["avg_start"])),
-                ("Average finish", count(profile["avg_finish"])), ("Driver rating", count(profile["driver_rating"])))
-    return [list(row) for row in keys]
+                ("Average finish", count(profile["avg_finish"])), ("Driver rating", count(profile["driver_rating"] or 0)))
+    # a 2026 card (from the season's data) has no championship place: the data doesn't hold the final standings
+    return [list(row) for row in keys if row[0] != "Championship" or profile.get("rank")]
 
 
 def screen_rows(name):
@@ -524,7 +557,7 @@ def driver_card():
     if not name:
         return jsonify({"error": "A name is required"}), 400
     profile, film, legend = profile_of(name), FICTIONAL.get(name), LEGENDS.get(name)
-    car = next((car for car in race.cars if car.name == name), None)
+    car = next((car for car in race.classified() if car.name == name), None)
     career = leaderboard.career(name, app.config.get("LEADERBOARD_PATH"))
     kept = leaderboard.player_named(name, leaderboard.load(app.config.get("LEADERBOARD_PATH")))[1] or {}
     flag, age = flag_and_age(name)
@@ -554,7 +587,16 @@ def driver_card():
                     pass
     card["portrait"] = portrait_of(name)
     # the numbers the race runs them with, and what they're worth
-    card["ratings"] = ratings.card(RATED[name], RATED) if name in RATED else ratings.card(ratings.PLAYER, RATED, player=True)
+    if name in CUP_RATED:
+        card["ratings"] = ratings.cup_card(CUP_RATED[name], CUP_RATED, cup.MODEL)    # as NASCAR mode races them
+    elif name in RATED:
+        card["ratings"] = ratings.card(RATED[name], RATED)
+    elif car is not None and race.mode == "nascar" and cup.MODEL:
+        # a player's car in a NASCAR race: the middle of the field, or the real driver they drive as
+        card["ratings"] = ratings.cup_card((car.fast_lap_time, car.passing, car.defending), CUP_RATED, cup.MODEL, player=True)
+        card["drive_as"] = getattr(car, "drive_as", None)
+    else:
+        card["ratings"] = ratings.card(ratings.PLAYER, RATED, player=True)
     # where they're from, for the globe: a saved player's hometown while they keep its country
     card["home"] = kept["home"] if not profile and not film and kept.get("home") and kept.get("flag") == card["flag"] \
         else place_of(name, card["flag"])
@@ -634,7 +676,7 @@ def drivers_list():
     groups = [{**entry(line["name"], line, "players"), "id": player_id} for player_id, line in players.items()]
     for series, group in (("Formula 1", "f1"), ("NASCAR Cup Series", "cup")):
         drivers = [(name, profile) for name, profile in PROFILES.items() if profile["series"] == series]
-        groups += [entry(name, profile, group) for name, profile in sorted(drivers, key=lambda item: item[1]["rank"])]
+        groups += [entry(name, profile, group) for name, profile in sorted(drivers, key=lambda item: (item[1].get("rank") is None, item[1].get("rank") or item[1]["avg_finish"]))]
     groups += [entry(name, film, "film") for name, film in FICTIONAL.items()]
     # the legends are Formula 1 drivers like the rest, after the 2024 grid: most titles first
     legends = [entry(name, legend, "f1") for name, legend in sorted(LEGENDS.items(), key=lambda item: (-item[1]["titles"], -item[1]["wins"]))]
@@ -873,7 +915,9 @@ def setup():
     return render_template('setup.html', tracks=TRACKS, first_names=FIRST_NAMES, last_names=LAST_NAMES,
                            modes=setup_modes(TRACKS), real_numbers=sorted(REAL_NUMBERS), players=players,
                            teams={"words": TEAM_WORDS, "kinds": TEAM_KINDS},
-                           sandbox_laps=SANDBOX_LAPS, sandbox_choices=SANDBOX_CHOICES)
+                           sandbox_laps=SANDBOX_LAPS, sandbox_choices=SANDBOX_CHOICES,
+                           # NASCAR: who a player can drive as (the 2026 roster, quickest first)
+                           cup_drivers=[{"name": d["name"], "number": d["number"]} for d in (cup.MODEL or {}).get("drivers", [])])
 
 @app.route('/home')
 def home():
@@ -883,7 +927,7 @@ def home():
     """
     if not race.cars:
         return redirect(url_for('setup'))
-    players = sorted((car for car in race.cars if car.ai_or_player != 3), key=lambda car: car.ai_or_player)
+    players = sorted((car for car in race.classified() if car.ai_or_player != 3), key=lambda car: car.ai_or_player)
     return render_template('home.html', players=[(car.ai_or_player, car.number, surname(car.name)) for car in players])
 
 @app.route("/end", methods=['POST', 'GET'])

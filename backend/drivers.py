@@ -1,12 +1,15 @@
 """ The real drivers' profiles: who they drive for, where they're from, and their 2024 season.
 
 The figures are in driver_profiles.json, built by tools/build_driver_profiles.py from the
-Jolpica F1 API (Formula 1) and NASCAR's public data feeds (the Cup Series).
+Jolpica F1 API (Formula 1) and NASCAR's public data feeds (the Cup Series). The 2026 Cup
+regulars it doesn't have get their 2026 season instead, from the Cup model (backend/cup.py).
 """
 
 import json
 import os
 from datetime import date
+
+from backend.cup import MODEL as CUP_MODEL
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "driver_profiles.json"), encoding="utf-8") as _file:
     PROFILES = json.load(_file)
@@ -195,10 +198,16 @@ SCREEN = {
 # The flag of each driver's country, as an emoji
 FLAGS = {"United States": "🇺🇸", "Netherlands": "🇳🇱", "United Kingdom": "🇬🇧", "Monaco": "🇲🇨", "Australia": "🇦🇺",
          "Spain": "🇪🇸", "Mexico": "🇲🇽", "France": "🇫🇷", "Germany": "🇩🇪", "Japan": "🇯🇵", "Canada": "🇨🇦",
-         "South Korea": "🇰🇷", "Brazil": "🇧🇷", "Austria": "🇦🇹", "Argentina": "🇦🇷", "Finland": "🇫🇮"}
+         "South Korea": "🇰🇷", "Brazil": "🇧🇷", "Austria": "🇦🇹", "Argentina": "🇦🇷", "Finland": "🇫🇮",
+         "New Zealand": "🇳🇿"}
 # Car numbers that belong to a driver in RS24, real or not, so a player can't have them (the
 # legends' aren't among them: they're guests, and sit out a race where their number is taken)
 REAL_NUMBERS = {profile["number"] for profile in PROFILES.values()} | {driver["number"] for driver in FICTIONAL.values()}
+
+# The rest of the 2026 Cup roster, after the numbers above: their cards come from the 2026 data,
+# and their numbers aren't kept from the players (a NASCAR field leaves out a driver whose
+# number a player has)
+PROFILES.update({name: profile for name, profile in ((CUP_MODEL or {}).get("profiles") or {}).items() if name not in PROFILES})
 
 
 def flag_and_age(name):
@@ -215,7 +224,11 @@ def flag_and_age(name):
     profile = PROFILES.get(name)
     if not profile:
         return None, None
-    return FLAGS.get(profile["country"]), profile["season"] - int(profile["born"][:4])
+    born = profile.get("born")
+    if not born:
+        return FLAGS.get(profile["country"]), None
+    # their age in the season their figures are from
+    return FLAGS.get(profile["country"]), profile["season"] - int(born[:4])
 
 
 def profile_of(name):
@@ -246,4 +259,5 @@ def headline(name):
         season = f"{won}, {profile['top5']} top fives, {profile['laps_led']:,} laps led, average finish {profile['avg_finish']}"
     home = profile.get("hometown") or profile["country"]
     series = "Formula 1" if profile["series"] == "Formula 1" else "the Cup Series"
-    return f"{profile['team']} · {home} · {profile['season']}: P{profile['rank']} in {series}, {season}"
+    place = f"P{profile['rank']} in {series}" if profile.get("rank") else f"in {series}"
+    return f"{profile['team']} · {home} · {profile['season']}: {place}, {season}"

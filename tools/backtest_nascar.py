@@ -64,6 +64,7 @@ sys.path.insert(0, ROOT)
 from backend.car_ai import AI                    # noqa: E402
 from backend.modes import ENGINE_LAP, rules      # noqa: E402
 from backend.race import Race                    # noqa: E402
+from backend.cup import DEFENDING, PASSING, falloff_for, ladder_levels   # noqa: E402
 
 def _load(name):
     spec = importlib.util.spec_from_file_location(name, os.path.join(ROOT, "tools", f"{name}.py"))
@@ -77,12 +78,11 @@ options = _load("engine_options")
 from backend import car as car_module             # noqa: E402
 
 GRID_GAP = 0.2                   # engine seconds between grid slots (the engine's own)
-PASSING = (21.0, 2.5)            # the engine's passing: middle, and its spread for one standard deviation
-DEFENDING = (-13.0, 2.0)         # the engine's defending (more negative is harder to pass)
 STATE = {}
 BASELINES = ("grid", "season_avg", "pace", "regression")
 PARAMS_SEASON = 2025             # the engine options' numbers come from the tuning season, whatever is run
 REGRESSION_DRAWS = 4000          # draws for the regression's chances
+PER_CAR_RUNS = 60                # runs of each race whose per-car counts are kept (the passing spread)
 
 
 def setup(args):
@@ -108,7 +108,20 @@ def setup(args):
                 if nxt and nxt["pit_lap"] == "True" and nxt["green"] == "True":
                     loss.append(float(r["seconds"]) + float(nxt["seconds"]) - 2 * medians[race_id])
         losses[race_id] = statistics.median(loss) if len(loss) >= 5 else None
-    STATE.update(medians=medians, pit_loss=losses, params=options.measure(PARAMS_SEASON, races, results, laps, per_race))
+    STATE.update(medians=medians, pit_loss=losses, params=options.measure(PARAMS_SEASON, races, results, laps, per_race),
+                 tire_rates=tire_rates(races, per_race))
+
+
+def tire_rates(races, per_race):
+    """Each season's measured tire-age loss by track type: % of a lap per 10 laps (the median race; superspeedways take the oval's)."""
+    out = defaultdict(dict)
+    for season in sorted({races[rid]["season"] for rid in per_race}):
+        for kind in ("oval", "road"):
+            values = [per_race[rid]["beta"]["tire_age"] for rid in per_race
+                      if races[rid]["season"] == season and races[rid]["track_type"] == kind]
+            out[int(season)][kind] = 1000 * statistics.median(values)
+        out[int(season)]["superspeedway"] = out[int(season)]["oval"]
+    return out
 
 
 def season_races(season):
@@ -204,14 +217,15 @@ def build_race(race_id, field, numbers, settings, extra=()):
         race_rules.update(pit_time=pit, sc_pit_time=pit * 0.6, penalty_time=pit * 2)
     if race_row["stage_1"] and race_row["stage_2"]:
         race_rules["stages"] = [int(race_row["stage_1"]), int(race_row["stage_1"]) + int(race_row["stage_2"])]
+    if settings.get("tire"):
+        # the tires lose the given season's measured pace with age, at this kind of track
+        race_rules["falloff_factor"] = falloff_for(STATE["tire_rates"][int(settings["tire"])][race_row["track_type"]],
+                                                   race_rules["tire_factor"])
+    if settings.get("push") in ("balanced", "balanced_risk"):
+        race_rules["push_levels"] = ladder_levels(race_rules, laps, car_module.WORN, 5)
     race.set_rules(race_rules)
     race.set_track(track)
     saved = None
-    if settings.get("push") in ("balanced", "balanced_risk"):
-        saved = dict(car_module.PUSH_LEVELS)
-        ladder = options.balanced_ladder(saved, race_rules, laps, car_module.WORN, 5)
-        for level, pace in ladder.items():
-            car_module.PUSH_LEVELS[level] = saved[level]._replace(pace=saved[3].pace + pace)
     entries = [(row["driver_id"], *numbers[row["driver_id"]], int(row["start"] or len(field))) for row in field] + list(extra)
     for driver, base, passing, defending, slot in sorted(entries, key=lambda entry: entry[4]):
         row = next((r for r in field if r["driver_id"] == driver), None)
@@ -226,12 +240,15 @@ def build_race(race_id, field, numbers, settings, extra=()):
     return race, saved
 
 
-def run_one(race, saved=None):
+def run_one(race, saved=None, keep=False):
     """
     Runs a built race to the flag. Returns the finishing order (driver ids: the running cars by
     time, then the retired ones by laps run) and what happened.
     """
     stats = {"cautions": 0, "caution_laps": 0, "changes": 0, "crash": 0, "mechanical": 0, "push": Counter()}
+    # per car: positions gained and lost on green laps (counted as the real ones are), those
+    # laps, the sum of its running positions and the laps run, and its pace that day
+    per_car = {car.name: [0, 0, 0, 0, 0, car.fast_lap_time / ENGINE_LAP - 1] for car in race.cars} if keep else None
     last_stop = {}
     previous_caution = True                      # lap 1 is a start, like a restart: not counted
     try:
@@ -244,6 +261,11 @@ def run_one(race, saved=None):
             for car in race.cars:
                 if car.pit_stops != stops.get(car.name, car.pit_stops):
                     last_stop[car.name] = lap
+            after = sorted(race.cars, key=lambda car: car.total_race_time)
+            if keep:
+                for i, car in enumerate(after):
+                    per_car[car.name][3] += i + 1
+                    per_car[car.name][4] += 1
             if caution:
                 stats["caution_laps"] += 1
             else:
@@ -251,10 +273,13 @@ def run_one(race, saved=None):
                     stats["push"][car.push_tire] += 1
                 if not previous_caution:
                     # positions gained on track: green laps both, no stop this lap or the one before
-                    after = sorted(race.cars, key=lambda car: car.total_race_time)
                     for i, car in enumerate(after):
                         if last_stop.get(car.name, -9) < lap - 1:
                             stats["changes"] += max(0, before[car.name] - i)
+                            if keep:
+                                per_car[car.name][0] += max(0, before[car.name] - i)
+                                per_car[car.name][1] += max(0, i - before[car.name])
+                                per_car[car.name][2] += 1
             previous_caution = caution
     finally:
         if saved:
@@ -266,19 +291,21 @@ def run_one(race, saved=None):
         stats[out["cause"]] += 1
     order = [car.name for car in sorted(race.cars, key=lambda car: car.total_race_time)]
     order += [out["car"].name for out in sorted(retired, key=lambda out: -out["laps"])]
+    if keep:
+        stats["per_car"] = per_car
     return order, stats
 
 
 def run_race(task):
     """One race, run args.runs times: its expected values, each run's finishing order (driver ids) and counts."""
-    race_id, seed, settings = task if len(task) == 3 else (*task, {})
+    race_id, seed, settings, runs = (*task, {}, None)[:4] if len(task) == 2 else (*task, None)[:4]
     field, values, numbers = race_values(race_id, settings)
     rng = random.Random(seed)
     orders, stats = [], []
-    for run in range(STATE["args"].runs):
+    for run in range(runs or STATE["args"].runs):
         random.seed(rng.random())
         race, saved = build_race(race_id, field, numbers, settings)
-        order, counts = run_one(race, saved)
+        order, counts = run_one(race, saved, keep=run < PER_CAR_RUNS)
         orders.append(order)
         stats.append(counts)
     return race_id, values, orders, stats
@@ -457,6 +484,59 @@ def finish_spread(done, ids):
             "sim_median_sd": round(statistics.mean(sim_medians), 2), "sim_runs_used": runs}
 
 
+def spread_of(rows):
+    """
+    The between-driver spread (standard deviation, over drivers with 10+ starts) of positions
+    gained and lost per green lap, adjusted for pace and running position the way the ratings
+    are (tools/derive_nascar.py: a fit across the drivers with 3+ starts, unshrunk here).
+    rows: (driver, green laps, gained a lap, lost a lap, pace, average running position).
+    """
+    per_driver = defaultdict(list)
+    for row in rows:
+        if row[1]:
+            per_driver[row[0]].append(row)
+    fitted = [d for d, rs in per_driver.items() if len(rs) >= 3]
+    if len(fitted) < 10:
+        return None
+    x = np.array([[1.0, statistics.mean(r[4] for r in per_driver[d]), statistics.mean(r[5] for r in per_driver[d])] for d in fitted])
+    out = {}
+    for name, col in (("gained", 2), ("lost", 3)):
+        y = np.array([sum(r[col] * r[1] for r in per_driver[d]) / sum(r[1] for r in per_driver[d]) for d in fitted])
+        beta, *_ = np.linalg.lstsq(x, y, rcond=None)
+        resid = y - x @ beta
+        out[name] = float(np.std([resid[i] for i, d in enumerate(fitted) if len(per_driver[d]) >= 10]))
+    return out
+
+
+def real_spread(ids):
+    """The real season's spread of adjusted positions gained and lost per green lap (spread_of)."""
+    chosen = set(ids)
+    spread = spread_of([(r["driver"], r["laps"], r["gained"], r["lost"], r["pace"], r["position"]) for r in STATE["rows"] if r["race_id"] in chosen])
+    return spread and {k: round(v, 5) for k, v in spread.items()}
+
+
+def sim_spread(done, ids):
+    """The same in the simulation: each run as a season of its own (the races' run i together), averaged over the runs kept."""
+    runs = min(len([s for s in done[ids[0]][2] if "per_car" in s]), PER_CAR_RUNS)
+    if not runs:
+        return None
+    seasons = []
+    for run in range(runs):
+        rows = []
+        for rid in ids:
+            if rid not in STATE["per_race"]:
+                continue        # as on the real side: no pace fit (superspeedways), no passing rows
+            for driver, (gained, lost, green, position_sum, laps_run, pace) in done[rid][2][run]["per_car"].items():
+                if green and laps_run:
+                    rows.append((driver, green, gained / green, lost / green, pace, position_sum / laps_run))
+        seasons.append(spread_of(rows))
+    if None in seasons:
+        return None
+    out = {name: round(statistics.mean(s[name] for s in seasons), 5) for name in ("gained", "lost")}
+    out["runs"] = runs
+    return out
+
+
 def roster_gap(season):
     """The drivers the rating season doesn't cover well: no start in it, fewer than 10, or another team since."""
     drivers = derive.read("drivers.csv")
@@ -470,7 +550,7 @@ def evaluate(args, ids, pool, settings=None, seed=1000):
     races = STATE["races"]
     STATE["gap_drivers"] = roster_gap(args.season)
     done = {rid: (values, orders, stats) for rid, values, orders, stats in
-            pool.map(run_race, [(rid, seed + i, settings) for i, rid in enumerate(ids)])}
+            pool.map(run_race, [(rid, seed + i, settings, args.runs) for i, rid in enumerate(ids)])}
 
     # the regression baseline: fitted leaving each race out (the tuning season), or on the season before
     rows_by_race = {rid: features(rid, done[rid][0]) for rid in ids}
@@ -505,6 +585,7 @@ def evaluate(args, ids, pool, settings=None, seed=1000):
                          "regression_residual_sd_share_of_field": round(statistics.mean(spreads), 4),
                          "logloss_smoothing": "winner: (wins + 0.5) / (runs + 0.5 x cars in the race); top five: (count + 0.5) / (runs + 1)"},
             "roster_gap_drivers": len(STATE["gap_drivers"]), "finish_spread": finish_spread(done, ids),
+            "passing_spread": {"real": real_spread(ids), "sim": sim_spread(done, ids)},
             "calibration": calibration(done, ids), "summary": summary(scores), "races": scores}
 
 

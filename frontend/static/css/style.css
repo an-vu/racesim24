@@ -740,6 +740,36 @@ p {
     cursor: pointer;
 }
 
+/* NASCAR's "Drive as": a plain menu that reads like the other rows, a chevron at the end */
+.setup-select-wrap {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+}
+.setup-form-select {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    padding-right: 18px;
+    text-overflow: ellipsis;
+}
+.setup-select-wrap::after {
+    content: "";
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid var(--text-2);
+    border-bottom: 1.5px solid var(--text-2);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+}
+.setup-form-select option {
+    color: #000;
+}
+
 .setup-form-value:hover {
     color: var(--text-2);
 }
@@ -3402,6 +3432,20 @@ p {
 /* Gap within a second of the car ahead */
 .standings-table .is-battle {
     color: var(--timing-cyan);
+}
+
+/* NASCAR: a car out of the race, classified at the back, dimmed */
+.standings-table tr.is-out td {
+    opacity: 0.45;
+}
+.standings-table td.is-out {
+    color: var(--timing-red);
+    letter-spacing: 0.04em;
+}
+.player-card.is-out .tire-panel,
+.player-card.is-out .pit-window,
+.player-card.is-out .strategy {
+    opacity: 0.4;
 }
 
 /* Position, with places gained or lost */

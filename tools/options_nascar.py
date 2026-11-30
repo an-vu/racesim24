@@ -105,42 +105,68 @@ def row(name, settings, result, reference):
     return out
 
 
+def timing_rule(car, race):
+    """
+    The strategy test's timing rule: the middle level (3), and flat out (5) for the last third of
+    each stint. A stint runs until the tires or the fuel (at push 3) or the race run out; the car
+    is in its last third when what's left is a third of the stint or less.
+    """
+    def push(_level):
+        laps_to_go = race.lap_count - race.lap + 1
+        tires = (car.tire_life - car.tire_life_threshold) / car.wear(3)
+        fuel = (car.fuel_level - car.fuel_threshold) / car.fuel_per_lap if car.refuel else laps_to_go
+        left = max(0.0, min(tires, fuel, laps_to_go))
+        car.push_tire = 5 if left <= (car.tire_age + left) / 3 else 3
+    return push
+
+
 def strategy_race(task):
-    """The strategy test in one race: the test car's place in each run, at a push level (0: the AI's own)."""
-    race_id, seed, settings, level = task
+    """The strategy test in one race: the test car's place in each run, at a push level (0: the AI's own; "timing": timing_rule)."""
+    race_id, seed, settings, level, runs = task
     field, values, numbers = bt.race_values(race_id, settings)
     pace = statistics.median(v[0] for v in values.values())
     test = ("TEST", ENGINE_LAP * (1 + pace), bt.PASSING[0], bt.DEFENDING[0], len(field) / 2 + 0.5)
     rng = random.Random(seed)
     places = []
-    for run in range(STRATEGY_RUNS):
+    for run in range(runs):
         random.seed(rng.random())
         race, saved = bt.build_race(race_id, field, numbers, settings, extra=[test])
         if level:
             car = next(c for c in race.cars if c.name == "TEST")
-            car.push_tire = car.push_level = level
-            car.edit_push = lambda push, car=car: setattr(car, "push_tire", level)
+            if level == "timing":
+                car.edit_push = timing_rule(car, race)
+                car.edit_push(3)
+            else:
+                car.push_tire = car.push_level = level
+                car.edit_push = lambda push, car=car: setattr(car, "push_tire", level)
         order, _ = bt.run_one(race, saved)
         places.append(order.index("TEST") + 1)
     return race_id, level, places
 
 
-def strategy_test(pool, ids, settings):
-    """The test car's average place at each fixed push level and with the AI's own choice, overall and by track type."""
-    tasks = [(rid, 5000 + i, settings, level) for i, rid in enumerate(ids) for level in range(6)]
+def strategy_test(pool, ids, settings, runs=STRATEGY_RUNS, levels=(0, 1, 2, 3, 4, 5)):
+    """The test car's average place at each fixed push level, with the AI's own choice (and the timing rule), overall and by track type."""
+    tasks = [(rid, 5000 + i, settings, level, runs) for i, rid in enumerate(ids) for level in levels]
     places = defaultdict(dict)
     for rid, level, values in pool.map(strategy_race, tasks):
         places[level][rid] = values
     races = bt.STATE["races"]
+    name = lambda level: "ai" if level == 0 else ("timing_rule" if level == "timing" else f"push_{level}")
     out = {}
     for kind in ("all", "oval", "road", "superspeedway"):
         chosen = [rid for rid in ids if kind == "all" or races[rid]["track_type"] == kind]
         block = {}
-        for level in range(6):
-            block["ai" if level == 0 else f"push_{level}"] = round(statistics.mean(p for rid in chosen for p in places[level][rid]), 2)
+        for level in levels:
+            block[name(level)] = round(statistics.mean(p for rid in chosen for p in places[level][rid]), 2)
         # how much better push 5 does than push 3, race by race (paired: the same draws)
         diffs = [statistics.mean(places[5][rid]) - statistics.mean(places[3][rid]) for rid in chosen]
         block["push_5_minus_push_3"] = bt.lead(diffs) if len(diffs) > 1 else None
+        if "timing" in levels:
+            fixed = {level: statistics.mean(p for rid in chosen for p in places[level][rid]) for level in levels if isinstance(level, int) and level}
+            best = min(fixed, key=fixed.get)
+            diffs = [statistics.mean(places["timing"][rid]) - statistics.mean(places[best][rid]) for rid in chosen]
+            block["best_fixed_level"] = best
+            block["timing_minus_best_fixed"] = bt.lead(diffs) if len(diffs) > 1 else None
         out[kind] = block
     return out
 

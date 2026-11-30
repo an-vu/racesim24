@@ -1246,6 +1246,174 @@
     139.373
    ],
    "place": "Sagamihara, Japan"
+  },
+  "AJ Allmendinger": {
+   "place": "Los Gatos, California",
+   "coords": [
+    37.227,
+    -121.975
+   ]
+  },
+  "Alex Bowman": {
+   "place": "Tucson, Arizona",
+   "coords": [
+    32.223,
+    -110.975
+   ]
+  },
+  "Austin Cindric": {
+   "place": "Mooresville, North Carolina",
+   "coords": [
+    35.585,
+    -80.81
+   ]
+  },
+  "Austin Dillon": {
+   "place": "Welcome, North Carolina",
+   "coords": [
+    35.909,
+    -80.254
+   ]
+  },
+  "Austin Hill": {
+   "place": "Winston, Georgia",
+   "coords": [
+    33.725,
+    -84.825
+   ]
+  },
+  "Bubba Wallace": {
+   "place": "Mobile, Alabama",
+   "coords": [
+    30.691,
+    -88.044
+   ]
+  },
+  "Carson Hocevar": {
+   "place": "Portage, Michigan",
+   "coords": [
+    42.201,
+    -85.58
+   ]
+  },
+  "Chase Briscoe": {
+   "place": "Mitchell, Indiana",
+   "coords": [
+    38.733,
+    -86.474
+   ]
+  },
+  "Cody Ware": {
+   "place": "Greensboro, North Carolina",
+   "coords": [
+    36.073,
+    -79.792
+   ]
+  },
+  "Cole Custer": {
+   "place": "Ladera Ranch, California",
+   "coords": [
+    33.551,
+    -117.644
+   ]
+  },
+  "Connor Zilisch": {
+   "place": "Mooresville, North Carolina",
+   "coords": [
+    35.585,
+    -80.81
+   ]
+  },
+  "Corey Heim": {
+   "place": "Marietta, Georgia",
+   "coords": [
+    33.953,
+    -84.55
+   ]
+  },
+  "Daniel Suárez": {
+   "place": "Monterrey, Mexico",
+   "coords": [
+    25.68,
+    -100.315
+   ]
+  },
+  "Erik Jones": {
+   "place": "Byron, Michigan",
+   "coords": [
+    42.823,
+    -83.944
+   ]
+  },
+  "Josh Berry": {
+   "place": "Hendersonville, Tennessee",
+   "coords": [
+    36.305,
+    -86.621
+   ]
+  },
+  "Michael McDowell": {
+   "place": "Glendale, Arizona",
+   "coords": [
+    33.539,
+    -112.186
+   ]
+  },
+  "Noah Gragson": {
+   "place": "Las Vegas, Nevada",
+   "coords": [
+    36.167,
+    -115.148
+   ]
+  },
+  "Ricky Stenhouse Jr.": {
+   "place": "Olive Branch, Mississippi",
+   "coords": [
+    34.962,
+    -89.83
+   ]
+  },
+  "Riley Herbst": {
+   "place": "Las Vegas, Nevada",
+   "coords": [
+    36.167,
+    -115.148
+   ]
+  },
+  "Ryan Preece": {
+   "place": "Berlin, Connecticut",
+   "coords": [
+    41.621,
+    -72.746
+   ]
+  },
+  "Shane van Gisbergen": {
+   "place": "Auckland, New Zealand",
+   "coords": [
+    -36.852,
+    174.763
+   ]
+  },
+  "Todd Gilliland": {
+   "place": "Sherrills Ford, North Carolina",
+   "coords": [
+    35.62,
+    -80.986
+   ]
+  },
+  "Ty Dillon": {
+   "place": "Welcome, North Carolina",
+   "coords": [
+    35.909,
+    -80.254
+   ]
+  },
+  "Zane Smith": {
+   "place": "Huntington Beach, California",
+   "coords": [
+    33.678,
+    -118.0
+   ]
   }
  }
 }

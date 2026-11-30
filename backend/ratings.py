@@ -11,6 +11,7 @@ race scales them to the track's real lap).
 """
 
 from backend.car import PUSH_LEVELS
+from backend.cup import DEFENDING, PASSING, SKILL_GAP
 from backend.modes import ENGINE_LAP
 from backend.race import CRASH_CHANCE_IN_1000
 
@@ -89,3 +90,35 @@ RACE = {"push": round(real(PUSH_LEVELS[3].pace - PUSH_LEVELS[5].pace), 2),      
         "push_wear": round(100 * (PUSH_LEVELS[5].wear / PUSH_LEVELS[3].wear - 1)),     # and how much faster the tires go, %
         "gap": round(real(GAP), 1),                                                      # how close is in the dirty air
         "crash": round(100 * (CRASH_CHANCE_IN_1000 + 1) / 1001)}                         # a crash on a lap, %
+
+
+def cup_card(numbers, field, model, player=False):
+    """
+    A card's ratings in NASCAR mode (backend/cup.py): the same scores and ranks among the 2026
+    roster, but passing and defending as the Cup model races them, as time within SKILL_GAP of
+    the car ahead: "gain" is what this passer makes up a lap on an average defender, "holds"
+    what an average passer loses a lap behind this defender (both on the reference lap; the
+    field's "best" and "worst" with them). "cup" says how the model works, for the card's words.
+    """
+    out = card(numbers, field, player)
+    settings = model.get("settings") or {}
+    skill = settings.get("skill") or 0
+    gain = lambda passing: round(skill / 100 * (passing - PASSING[0]) / PASSING[1] * REFERENCE_LAP, 3)
+    hold = lambda defending: round(skill / 100 * (DEFENDING[0] - defending) / DEFENDING[1] * REFERENCE_LAP, 3)
+    out["passing"].update(gain=gain(numbers[1]), best=max(gain(v[1]) for v in field.values()), worst=min(gain(v[1]) for v in field.values()))
+    out["defending"].update(holds=hold(numbers[2]), best=max(hold(v[2]) for v in field.values()),
+                            worst=min(hold(v[2]) for v in field.values()))
+    out["form"] = None if player else round(model["form_sd_pct"] / 100 * REFERENCE_LAP, 2)
+    # pace out of 99 across the roster (the quickest 99, the slowest 40): the 2026 laps spread about
+    # 1% either side of 30.5 s, where the usual scale stops at 99
+    laps = [values[0] for values in field.values()]
+    quickest, slowest = min(laps), max(laps)
+    pace_score = lambda lap: max(1, min(99, round(99 - 59 * (lap - quickest) / ((slowest - quickest) or 1))))
+    out["pace"]["score"] = pace_score(numbers[0])
+    out["field"]["pace"] = sorted(pace_score(lap) for lap in laps)
+    out["cup"] = {"season": model["season"], "skill_pct": skill, "gap": SKILL_GAP, "form_pct": model["form_sd_pct"],
+                  "tire_pct": model["tire_pct_per_10_laps"]["oval"], "qualifying_pct": model["qualifying"]["qualifying_sd_pct"],
+                  "ladder": settings.get("push") == "balanced", "noise": bool(settings.get("noise")),
+                  "wrecks_per_100_laps": round(100 * model["params"]["oval"]["wreck_per_green_lap"], 2),
+                  "retire_in_wreck_pct": round(100 * model["params"]["oval"]["retire_in_wreck"])}
+    return out

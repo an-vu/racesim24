@@ -126,6 +126,7 @@ class Race:
 
         self.lap = 1
         self.cars = []
+        self.retired = []       # NASCAR: cars out of the race ({"car", "laps", "cause"}), classified behind the running ones
         self.lap_map = None
         self.lap_count = 267
         self.mode = "sandbox" # the kind of race (see backend.modes)
@@ -217,6 +218,8 @@ class Race:
         self.sc_pit_time = rules.get("sc_pit_time", SC_PIT_TIME)
         self.penalty_time = rules.get("penalty_time", FORCED_PIT_PENALTY)
         self.tire_factor = rules.get("tire_factor", 1.0)
+        self.falloff_factor = rules.get("falloff_factor", 1.0)   # NASCAR: set so the tires lose the season's measured pace
+        self.push_levels = rules.get("push_levels")              # NASCAR: the balanced ladder (None: the engine's own)
         self.fuel_per_lap = rules.get("fuel_per_lap", FUEL_PER_LAP)
         self.refuel = rules.get("refuel", True)
         self.compounds = rules.get("compounds", False)
@@ -1028,7 +1031,7 @@ class Race:
         if len(self.cars) < 2:
             return
         rng = self.radio_rng
-        cars = {car.number: car for car in self.cars}
+        cars = {car.number: car for car in self.classified()}
         order = [car.number for car in sorted(self.cars, key=lambda car: car.total_race_time)]
         last = lambda number: surname(cars[number].name)
         to_go = self.lap_count - lap
@@ -1140,8 +1143,9 @@ class Race:
             if world.get("homepart") in ("late", "early"):
                 add(f"home_{world['homepart']}", **world)
         season = profile_of(cars[order[0]].name)
-        if season and 0 < to_go:
-            # who the leader really is: their team, where they're from, and their 2024
+        if season and season.get("rank") and 0 < to_go:
+            # who the leader really is: their team, where they're from, and their 2024 (the 2026
+            # cards have no championship place, and the lines are about 2024)
             formula_1 = season["series"] == "Formula 1"
             add("profile", team=season["team"], home=season.get("hometown") or season["country"], wins=season["wins"],
                 rank=season["rank"], series="Formula 1" if formula_1 else "the Cup Series", finish=season["avg_finish"],
@@ -1256,7 +1260,7 @@ class Race:
         if len(self.cars) < 2:
             return
         rng = self.radio_rng
-        cars = {car.number: car for car in self.cars}
+        cars = {car.number: car for car in self.classified()}
         order_after = [car.number for car in sorted(self.cars, key=lambda car: car.total_race_time)]
         name = lambda number: cars[number].name if number in cars else None
         other = lambda number: name(rng.choice([n for n in order_after if n != number]))
@@ -1674,6 +1678,15 @@ class Race:
                     )
                 }
 
+    def on_retire(self, car, lap, why):
+        """A car is out of the race (backend/cup.py): race control says so."""
+        self.control(lap, f"{self.tag(car)} OUT OF THE RACE: {'ACCIDENT DAMAGE' if why == 'crash' else 'MECHANICAL'}", "incident", car)
+
+    def classified(self):
+        """Every car in race order: the running cars by time, then the retired ones, most laps run first."""
+        running = sorted(self.cars, key=lambda car: car.total_race_time)
+        return running + [out["car"] for out in sorted(self.retired, key=lambda out: -out["laps"])]
+
     def control(self, lap, text, code, car=None):
         """
         Logs a race control notice for the dashboard, e.g. "SAFETY CAR DEPLOYED".
@@ -1793,6 +1806,7 @@ def restart(race_instance):
     """
     race_instance.lap = 1
     race_instance.cars = []
+    race_instance.retired = []
     race_instance.standings = []
     race_instance.lap_data = {} # init dictionary for lap data
     race_instance.events = []

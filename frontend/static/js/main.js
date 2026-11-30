@@ -1196,6 +1196,7 @@ function createStandings(tbody, columns, rowCount = 16) {
             row.tr.classList.toggle('player-row', isPlayer(car));
             row.tr.classList.toggle('player-1', car.ai_or_player === 1);
             row.tr.classList.toggle('player-2', car.ai_or_player === 2);
+            row.tr.classList.toggle('is-out', Boolean(car.out));       // NASCAR: out of the race
             columns.forEach((column, i) => column.render(row.cells[i], car, index + 1, context));
         });
     };
@@ -1506,6 +1507,9 @@ function ratingParts(numbers, player) {
     // each figure: a label, the value, and for the seconds which way is better (fewer lost is
     // better for pace and passing; more cost to the passer is better for defending)
     const LOWER = 'lower', HIGHER = 'higher';
+    // NASCAR mode's Cup model: passing and defending as time within a second of the car ahead
+    const cup = numbers.cup;
+    const plus = value => (value > 0 ? `+${seconds(value)}` : value < 0 ? `−${seconds(-value)}` : seconds(0));
     const specs = {
         pace: [['Base lap', `${numbers.pace.value.toFixed(3)} s`],
             ['Off the quickest', numbers.pace.gap ? `+${seconds(numbers.pace.gap)}/lap` : '0.00 s/lap', LOWER],
@@ -1516,12 +1520,29 @@ function ratingParts(numbers, player) {
         defending: [['Rating', signed(numbers.defending.value)], ['Costs a passer', `≤ ${seconds(numbers.defending.costs)}/lap`, HIGHER],
             ['Field, best–worst', `${numbers.defending.best.toFixed(2)}–${seconds(numbers.defending.worst)}/lap`, HIGHER]]
     };
+    if (cup) {
+        specs.pace[3] = ['Form on the day', player || numbers.form === null ? 'none' : `± ${seconds(numbers.form)}/lap, one SD`];
+        specs.passing = [['Rating', signed(numbers.passing.value)], [`Gained within ${cup.gap} s`, `${plus(numbers.passing.gain)}/lap`, HIGHER],
+            ['Field, best–worst', `${plus(numbers.passing.best)} to ${plus(numbers.passing.worst)}/lap`, HIGHER]];
+        specs.defending = [['Rating', signed(numbers.defending.value)], ['Costs a passer', `${plus(numbers.defending.holds)}/lap`, HIGHER],
+            ['Field, best–worst', `${plus(numbers.defending.best)} to ${plus(numbers.defending.worst)}/lap`, HIGHER]];
+    }
     const words = {
         pace: player ? 'A player\'s car always starts from the quickest base lap: the race is won on strategy.'
             : 'Every lap starts from the base lap; tires, push level and weather move it from there.',
         passing: 'How much time is lost each lap stuck within reach of an average defender. Lower is better.',
         defending: 'How much time an average passer loses each lap stuck behind them. Higher is better.'
     };
+    if (cup) {
+        words.pace = player ? `In NASCAR a player's car is the middle of the ${cup.season} field, or the real driver it drives as.`
+            : `From the driver's ${cup.season} laps: every lap starts from the base lap; tires, push level and weather move it from there.`;
+        words.passing = cup.skill_pct
+            ? `Within ${cup.gap} s of the car ahead, time gained each lap on an average defender: ${cup.skill_pct}% of a lap for each standard deviation of passing over the defending ahead, set so the spread of places gained per green lap matches the real one.`
+            : 'Places gained per green lap, against what pace and running position give. Descriptive: it doesn\'t change how a race runs.';
+        words.defending = cup.skill_pct
+            ? `Within ${cup.gap} s, what an average passer loses each lap behind this driver. Higher is better.`
+            : 'Places lost per green lap, against what pace and running position give. Descriptive: it doesn\'t change how a race runs.';
+    }
     RATINGS.forEach(([key, label]) => {
         const rating = numbers[key];
         const row = el('div', `dc-rating is-${key}`);
@@ -1548,13 +1569,21 @@ function ratingParts(numbers, player) {
 
     const race = numbers.race;
     const how = el('ol', 'dc-activity dc-how');
-    [['pace', 'Pace', 'Each lap starts from the base lap and slows as the tires wear. New tires at a stop bring it back.'],
+    (cup ? [
+        ['pace', 'Pace', `Each lap starts from the base lap and slows as the tires wear: ${cup.tire_pct.toFixed(2)}% of a lap every 10 laps on a set, as the ${cup.season} cars lost on ovals. New tires at a stop bring it back.`],
+        ['push', 'Push', cup.ladder ? 'The five push levels are set at each track so they all take the same time over a race: harder is quicker a lap, but wears the tires faster and stops more.'
+            : `Flat out is ${seconds(race.push)} a lap quicker than the middle level, and wears the tires ${race.push_wear}% faster.`],
+        ['traffic', 'Traffic', `Within ${cup.gap} s of another car, laps go as they did in 2025: a slower car ahead costs a little, a quicker car ahead or a car close behind makes a lap quicker. ${cup.skill_pct ? 'Passing against the defending ahead adds or takes time on top.' : 'Passing and defending are measured, but don\'t change the race.'}`],
+        ['pit', 'Pit stops', 'A stop costs time, less behind the caution. Run out of tires or fuel and the stop is forced, and costs more.'],
+        ['weather', 'Weather', 'Rain slows everyone, some cars a little more than others, and changes how fast the tires go.'],
+        ['luck', 'Luck', `Qualifying sets the grid: each car's pace that day, give or take ${cup.qualifying_pct.toFixed(2)}% of a lap, as ${cup.season}'s grids strayed. Each AI driver's form on the day is drawn. Wrecks come at ${cup.season}'s rates, about ${cup.wrecks_per_100_laps} every 100 green laps on an oval, and a car caught in one is out of the race ${cup.retire_in_wreck_pct}% of the time.`]
+    ] : [['pace', 'Pace', 'Each lap starts from the base lap and slows as the tires wear. New tires at a stop bring it back.'],
         ['push', 'Push', `Flat out is ${seconds(race.push)} a lap quicker than the middle level, and wears the tires ${race.push_wear}% faster.`],
         ['traffic', 'Traffic', `Within ${race.gap} s of the car ahead, a car loses a random bit of time each lap. Passing, the defending ahead and pushing harder decide how much.`],
         ['pit', 'Pit stops', 'A stop costs time, less behind the safety car. Run out of tires or fuel and the stop is forced, and costs more.'],
         ['weather', 'Weather', 'Rain slows everyone, some cars a little more than others, and changes how fast the tires go.'],
         ['luck', 'Luck', `The grid is drawn, so is each AI driver's form on the day, and about ${race.crash}% of laps bring a crash and the safety car.`]
-    ].forEach(([kind, title, text]) => {
+    ]).forEach(([kind, title, text]) => {
         const row = el('li', `dc-moment is-${kind}`);
         const body = el('div', 'dc-moment-body');
         const head = el('p', 'dc-moment-head');
@@ -2031,6 +2060,13 @@ const COLUMNS = {
     gap: {
         numeric: true,
         render(cell, car, place, context) {
+            if (car.out) {
+                cell.textContent = 'OUT';
+                cell.className = 'num timing is-out';
+                cell.title = `Out of the race on lap ${car.out_lap}: ${outWhy(car)}`;
+                return;
+            }
+            cell.title = '';
             if (place === 1) {
                 cell.textContent = 'LEADER';
                 cell.className = 'num timing is-green';
@@ -2053,14 +2089,14 @@ const COLUMNS = {
     lastLap: {
         numeric: true,
         render(cell, car, place, context) {
-            cell.textContent = car.last_lap ? lapText(car.last_lap) : '--.---';
+            cell.textContent = car.out ? `L${car.out_lap}` : car.last_lap ? lapText(car.last_lap) : '--.---';
             cell.className = `num timing ${lapColor(car, context.fastest)}`;
         }
     },
     total: {
         numeric: true,
         render(cell, car) {
-            cell.textContent = raceText(car.total_race_time);
+            cell.textContent = car.out ? `OUT · L${car.out_lap}` : raceText(car.total_race_time);
             cell.className = 'num timing';
         }
     },
@@ -2086,6 +2122,9 @@ const COLUMNS = {
         }
     }
 };
+
+// Why a NASCAR car is out of the race, in words
+const outWhy = car => (car.out === 'crash' ? 'accident damage' : 'mechanical');
 
 // Gap helpers built from total race time, right even before the first lap
 function timingContext(cars) {
@@ -2831,10 +2870,27 @@ function initializeSetupPage() {
         teamText: document.getElementById(`player${n}-team`),
         teamShown: document.getElementById(`player${n}-team-text`),
         nameShown: document.getElementById(`player${n}-name-text`),
+        drive: document.getElementById(`player${n}-drive`),
         id: saved[n - 1] ? saved[n - 1].id : null,
         saved: Boolean(saved[n - 1]),          // false once shuffled
         imageIndex: savedPicture(n, n === 1 ? firstPicture : secondPicture)
     }));
+
+    // NASCAR: each car is the middle of the 2026 field, or a real driver's (kept in the browser);
+    // two players can't drive as the same driver
+    players.forEach((player, i) => {
+        if (!player.drive) return;
+        const kept = localStorage.getItem(`player${i + 1}DriveAs`) || '';
+        if ([...player.drive.options].some(option => option.value === kept)) player.drive.value = kept;
+        player.drive.addEventListener('change', () => {
+            const other = players[1 - i].drive;
+            if (other && player.drive.value && other.value === player.drive.value) {
+                other.value = '';
+                localStorage.setItem(`player${2 - i}DriveAs`, '');
+            }
+            localStorage.setItem(`player${i + 1}DriveAs`, player.drive.value);
+        });
+    });
 
     // Suggested names: a random legend's first name with a random legend's last name
     // (sometimes they match, and you get the real legend). A blank field races under
@@ -3170,6 +3226,7 @@ function initializeSetupPage() {
         });
         chooseTrack(chosenTrack);        // falls back to Random if the mode doesn't race there
         showModeLine();
+        document.querySelectorAll('.setup-drive-row').forEach(row => { row.hidden = chosenMode !== 'nascar'; });
     }
     modeOptions.forEach(option => option.addEventListener('click', () => {
         showSettings(false);
@@ -3554,7 +3611,9 @@ function initializeSetupPage() {
                     [`player${i + 1}_number`, player.number], [`player${i + 1}_age`, player.age], [`player${i + 1}_flag`, player.flag],
                     [`player${i + 1}_team`, teamOf(player)], [`player${i + 1}_picture`, PROFILE_IMAGES[player.imageIndex]],
                     // a saved player's race goes on their record; a shuffled one's doesn't
-                    [`player${i + 1}_id`, player.saved ? player.id : null]])),
+                    [`player${i + 1}_id`, player.saved ? player.id : null],
+                    // NASCAR: drive as a real driver (empty: the mid-field car)
+                    [`player${i + 1}_drive_as`, chosenMode === 'nascar' && player.drive ? player.drive.value || null : null]])),
                 track: chosenTrack,
                 mode: chosenMode,
                 laps: sandboxLaps()            // only Sandbox goes by it
@@ -3600,6 +3659,7 @@ function initializeHomePage() {
         const slot = i + 1;
         return {
             number: Number(section.dataset.car),
+            section,
             who: document.getElementById(`car-${slot}-who`),
             nameBox: document.getElementById(`car-${slot}-name`),
             first: document.getElementById(`car-${slot}-first`),
@@ -5168,7 +5228,9 @@ function initializeHomePage() {
 
         let previous = -Infinity;
         const spacing = map.onGrid ? MAP_GRID_SPACING : MAP_MIN_SPACING;
-        data.cars.forEach((car, index) => {
+        const running = data.cars.filter(car => !car.out);
+        data.cars.filter(car => car.out).forEach(car => map.cars.delete(car.number));   // out of the race: off the track
+        running.forEach((car, index) => {
             const behind = Math.max(gapOf(car) / lapTime, previous + spacing);
             previous = behind;
             const shown = map.cars.get(car.number);
@@ -5180,7 +5242,7 @@ function initializeHomePage() {
                 map.cars.set(car.number, { behind, target: behind, leader: index === 0, order: index, slot: isPlayer(car) ? car.ai_or_player : 0 });
             }
         });
-        backdrop.setField(data.cars.map(car => ({ number: car.number, behind: map.cars.get(car.number).target, slot: map.cars.get(car.number).slot })));
+        backdrop.setField(running.map(car => ({ number: car.number, behind: map.cars.get(car.number).target, slot: map.cars.get(car.number).slot })));
 
         // Left: flag, lap, leader, fastest lap
         const flag = document.getElementById('pit-flag');
@@ -5239,9 +5301,16 @@ function initializeHomePage() {
             renderCompounds(card, car, data);
             card.radios.forEach(radio => {
                 radio.checked = Number(radio.value) === car.push_tire;
-                radio.disabled = Boolean(car.auto_strategy);
+                radio.disabled = Boolean(car.auto_strategy || car.out);
             });
             card.strategy.classList.toggle('is-auto', Boolean(car.auto_strategy));
+            // NASCAR: a car out of the race has nothing left to do
+            if (card.section) card.section.classList.toggle('is-out', Boolean(car.out));
+            card.pitButton.disabled = Boolean(car.out);
+            if (car.out) {
+                card.pitButton.textContent = `Out · lap ${car.out_lap}`;
+                card.pitButton.title = `Out of the race: ${outWhy(car)}`;
+            }
         });
     }
 
@@ -5253,7 +5322,7 @@ function initializeHomePage() {
 
     function renderPitWindow(card, car) {
         const plan = car.pit_window;
-        if (!plan || !raceData) {
+        if (!plan || !raceData || car.out) {
             return;
         }
         const { root, bar, open, ideal, text } = card.window;
@@ -6090,7 +6159,7 @@ function initializeHomePage() {
         const low = [];
         playerCards.forEach(card => {
             const car = card.car;
-            if (!car) {
+            if (!car || car.out) {
                 return;
             }
             const refuel = !(raceData && raceData.rules && raceData.rules.refuel === false);
@@ -6618,7 +6687,8 @@ function initializeEndPage() {
         const leader = data.cars[0].total_race_time;
         const rows = data.cars.map((car, index) => ({
             pos: index + 1, car: car.number, driver: car.name, flag: car.flag || '', age: car.age || '',
-            gap: index ? `+${(car.total_race_time - leader).toFixed(2)}` : 'Winner', total: car.total_race_time.toFixed(2),
+            gap: car.out ? `OUT (lap ${car.out_lap}, ${outWhy(car)})` : index ? `+${(car.total_race_time - leader).toFixed(2)}` : 'Winner',
+            total: car.out ? '' : car.total_race_time.toFixed(2),
             stops: car.stops, best: car.best_lap ? car.best_lap.toFixed(3) : '', who: isPlayer(car) ? `Player ${car.ai_or_player}` : 'AI'
         }));
         const now = new Date();

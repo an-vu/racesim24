@@ -97,6 +97,8 @@ class Car:
         self.sc_pit_time = getattr(race_state, "sc_pit_time", SC_PIT_TIME)
         self.penalty_time = getattr(race_state, "penalty_time", FORCED_PIT_PENALTY)
         self.tire_factor = getattr(race_state, "tire_factor", 1.0)
+        self.falloff_factor = getattr(race_state, "falloff_factor", 1.0)   # the tires' loss of pace, against the engine's own
+        self.levels = getattr(race_state, "push_levels", None) or PUSH_LEVELS   # the push levels this race is run with
         self.fuel_per_lap = getattr(race_state, "fuel_per_lap", FUEL_PER_LAP)
         self.refuel = getattr(race_state, "refuel", True)
         self.compound = "M" if getattr(race_state, "compounds", False) is True else None
@@ -117,13 +119,13 @@ class Car:
 
     def wear(self, level=None, compound=None):
         """Tire life lost a lap, in percent, at a push level (the current one) on a compound (the current one)."""
-        wear = PUSH_LEVELS[level or self.push_tire].wear * self.weather.wear * self.tire_factor
+        wear = self.levels[level or self.push_tire].wear * self.weather.wear * self.tire_factor
         compound = compound or self.compound
         return wear * COMPOUNDS[compound].wear if compound else wear
 
     def falloff(self, level=None, compound=None):
         """Seconds a lap the tires lose each lap they get older, at a push level on a compound."""
-        falloff = PUSH_LEVELS[level or self.push_tire].falloff * self.tire_factor
+        falloff = self.levels[level or self.push_tire].falloff * self.tire_factor * self.falloff_factor
         compound = compound or self.compound
         return falloff * COMPOUNDS[compound].falloff if compound else falloff
 
@@ -160,7 +162,7 @@ class Car:
         of push levels to appropriate performance actions.
         """
 
-        level = PUSH_LEVELS.get(self.push_tire)
+        level = self.levels.get(self.push_tire)
         if level:
             # Bad weather costs time every lap, a bit more or less each lap, and changes tire wear
             loss = self.weather.pace * random.uniform(1 - PACE_SPREAD, 1 + PACE_SPREAD) if self.weather.pace else 0
@@ -264,7 +266,7 @@ class Car:
         Returns:
             tuple: (laps left on these tires, laps left on this fuel, laps in a full stint)
         """
-        wear = self.wear(self.push_tire if self.push_tire in PUSH_LEVELS else 3)
+        wear = self.wear(self.push_tire if self.push_tire in self.levels else 3)
         laps = lambda amount, per_lap: max(0, int((amount - 1e-9) // per_lap))  # never quite to zero
         tire_laps = laps(self.tire_life, wear)
         fuel_laps = laps(self.fuel_level, self.fuel_per_lap)
@@ -284,7 +286,7 @@ class Car:
         Returns:
             float: Estimated seconds to the flag.
         """
-        push = PUSH_LEVELS[level]
+        push = self.levels[level]
         wear, falloff = self.wear(level), self.falloff(level)
         on_board = min(int((self.tire_life - 1e-9) // wear), int((self.fuel_level - 1e-9) // self.fuel_per_lap))
         full_stint = int((100 - 1e-9) // wear)
@@ -317,7 +319,7 @@ class Car:
         """
         if laps_to_go <= 0:
             return self.push_tire
-        times = {level: self.time_to_finish(level, laps_to_go) for level in PUSH_LEVELS}
+        times = {level: self.time_to_finish(level, laps_to_go) for level in self.levels}
         best = min(times, key=times.get)
         return best if times[self.push_tire] - times[best] > margin else self.push_tire
 

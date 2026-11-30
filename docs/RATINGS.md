@@ -11,6 +11,8 @@ python tools/derive_nascar.py 2026           # ratings_2026.csv (shipped)
 python tools/calibrate_nascar.py             # calibration_2025.json: real 2025 against the engine
 python tools/backtest_nascar.py              # backtest_*.json
 python tools/options_nascar.py --group dnf   # options_2025.json: engine options (also traffic, push, road)
+python tools/final_nascar.py                 # final_2025.json, backtest_2026_final.json: the last round, then 2026 once
+python tools/build_cup_model.py              # backend/cup_2026.json: what the app's NASCAR mode races with
 ```
 
 ## 1. Race pace
@@ -437,11 +439,159 @@ All on top of the same base.
 - **Wrecks + caution lengths doesn't change rank correlation at all** (+0.000 ± 0.004 covered, −0.000 ± 0.002 all). Its −0.009 at 200 runs was the runs' noise.
 - **Neither does measured traffic with all terms.**
 - **Noise by track type costs all-drivers rank correlation for real** (−0.023 ± 0.008), but not the covered drivers' (−0.004 ± 0.013). It also costs the winner's log loss: 3.07, against 2.71 without it and the regression's 2.94.
-- **Realism against prediction:** the noise that makes the races look real (position changes, the finish spread) is the noise that makes the simulator a worse forecaster of who finishes where. Its AR(1) persistence (lag-1 0.67) swings a car's running order for whole stints. Noise with less persistence might give the position changes without the swings; it isn't tried yet.
+- **Realism against prediction:** the noise that makes the races look real (position changes, the finish spread) is the noise that makes the simulator a worse forecaster of who finishes where. Its AR(1) persistence (lag-1 0.67) swings a car's running order for whole stints. Noise with less persistence might give the position changes without the swings; section 12 tries it with no lag at all.
+
+## 12. The last round (2025, 600 runs a check)
+
+`tools/final_nascar.py` (final_2025.json). Every check runs each 2025 race 600 times: ratings from 2024, k = 20, the options' numbers measured on 2025. The base is what was already chosen:
+
+- **Wrecks and real caution lengths** (section 11).
+- **2025's tire rate.** At push 3 the tires lose 2025's measured pace with age: 0.43% of a lap per 10 laps on ovals and superspeedways, 0.40% on road courses. A falloff factor in the race's rules sets it.
+
+Two of the steps need a scale, for passing and defending and for the noise. It is found with 60-run probes, and the setting it gives is then checked at 600 runs. Each choice is kept or dropped by its rule, in order.
+
+### Choice 2, traffic: kept
+
+The measured traffic terms (section 11), and passing and defending as time. Within 1.0 s of the car ahead, the follower gains c% of a lap for each standard deviation its passing is above the defending of the car ahead.
+
+**How c is set.** The simulation's between-driver spread of positions gained and lost per green lap has to match the real one, measured the same way:
+- Each driver's gains and losses per green lap over the season, adjusted for pace and running position as the ratings are, unshrunk.
+- The standard deviation across drivers with 10+ starts.
+- Ovals and road courses only (superspeedways have no pace fit).
+- In the simulation, each run of the season is a season of its own.
+
+| Spread of adjusted positions per green lap (mean of gained and lost) | |
+|---|---|
+| **Real 2025** | **0.0207** (gained 0.0223, lost 0.0192) |
+| Measured traffic alone (c = 0) | 0.0121 |
+| c = 0.05 | 0.0146 |
+| c = 0.15 | 0.0253 |
+| **c = 0.107, chosen** (600 runs) | **0.0204** (gained 0.0220, lost 0.0189) |
+
+**The rule:** rank within 1 SE of the base. Covered −0.003 ± 0.011, all −0.002 ± 0.006, so it's kept. Passing and defending now count in NASCAR races: one standard deviation between a passer and the defender ahead is worth about 0.1 s a lap on a 90-second lap while they're within a second.
+
+### Choice 3, noise with no lag: dropped
+
+The noise was a fresh draw every lap (lag-1 = 0), its size by track type set to the real position changes:
+- **Ovals:** 0.344 of the measured 1.55% of a lap.
+- **Road:** 1.276 of 1.77%.
+- **Superspeedways:** 2.016 of 1.55%.
+
+| Position changes per race | Ovals | Road | Superspeedways |
+|---|---|---|---|
+| **Real 2025** | **1,553** | **1,441** | **3,529** |
+| Base + choice 2 | 986 | 296 | 878 |
+| + noise with no lag | 1,467 | 1,481 | 3,556 |
+
+**The rule:** all-driver rank within 1 SE of the base, and the winner's log loss no worse. Rank moved −0.008 ± 0.008, just within. The winner's log loss rose by 0.37 ± 0.10 (2.70 to 3.07), so the noise is dropped. With no noise, the position-change target is dropped too.
+
+**Where real position changes happen.** Of the 67,091 counted in 2025:
+- **22.8%** come in the 5 laps after a restart.
+- **38.6%** come in green pit cycles (3 or more cars stopping under green on the lap or the one before).
+- **59.0%** come in one or the other.
+
+The engine has no restart: the field goes green in order. That accounts for much of the gap.
+
+### Choice 4, push: the ladder ships; the timing rule doesn't win
+
+**Rank.** The balanced ladder, with no risk term and no noise, against the same setup without it: covered −0.003 ± 0.006, all −0.001 ± 0.003. That's within.
+
+**The strategy test.** A test car with the field's middle ratings starts mid-grid, 600 runs per race and level, with the same draws for every level. Its average finishing place:
+
+| Test car's average place | Push 1 | 2 | 3 | 4 | 5 | AI's own | Timing rule | Timing − best fixed | Push 5 − push 3 |
+|---|---|---|---|---|---|---|---|---|---|
+| All races | 23.6 | 23.1 | 21.9 | 21.0 | 21.1 | 20.8 | 20.7 | −0.29 ± 0.31 (vs push 4) | −0.74 ± 0.54 |
+| Ovals | 22.9 | 22.7 | 21.4 | 20.6 | 21.2 | 20.6 | 20.0 | −0.60 ± 0.31 (vs push 4) | −0.12 ± 0.64 |
+| Road | 24.1 | 23.6 | 23.9 | 21.9 | 20.6 | 20.4 | 23.0 | +2.43 ± 1.42 (vs push 5) | −3.33 ± 1.55 |
+| Superspeedways | 25.6 | 23.9 | 22.0 | 21.6 | 21.3 | 21.6 | 21.2 | −0.12 ± 0.62 (vs push 5) | −0.66 ± 0.71 |
+
+The timing rule runs push 3, and flat out for the last third of each stint. It beats the best fixed level by 0.29 ± 0.31 places, short of the full place the rule asks. On ovals it's 0.60 ± 0.31 better; on road courses it loses 2.4 places to staying flat out. That's a known limit, and the ladder ships anyway.
+
+On the ladder:
+- Push 3, 4 and 5 finish within a place of each other.
+- Push 1 and 2 still lose about 2 places.
+- The AI runs push 5 on 66% of green laps and push 4 on 20%.
+
+### The final setup on 2025
+
+Wrecks, real caution lengths, 2025's tire rate, measured traffic with passing and defending (c = 0.107), and the balanced ladder.
+
+| 2025 | Real | Base | Final |
+|---|---|---|---|
+| Position changes per race | 1,864 | 739 | 905 |
+| Laps under caution | 16.9% | 17.4% | 17.4% |
+| Cautions per race | 7.53 | 7.76 | 7.76 |
+| Crash / mechanical retirements | 10.6% / 3.1% | 10.7% / 2.9% | 10.8% / 2.9% |
+| A regular's finish spread | 9.7 | 9.48 | 9.61 |
+
+| 2025, final setup | Races | Covered ρ: sim / regression | sim − regression | All ρ: sim / regression | sim − regression | Winner log loss: sim / regression | sim − regression |
+|---|---|---|---|---|---|---|---|
+| All races | 36 | 0.287 / 0.284 | +0.003 ± 0.014 | 0.362 / 0.381 | −0.019 ± 0.010 | 2.87 / 2.94 | −0.07 ± 0.14 |
+| Ovals | 24 | 0.344 / 0.345 | −0.001 ± 0.019 | 0.402 / 0.426 | −0.024 ± 0.013 | 2.82 / 2.90 | −0.07 ± 0.20 |
+| Road | 6 | 0.330 / 0.339 | −0.009 ± 0.016 | 0.453 / 0.459 | −0.006 ± 0.007 | 3.18 / 3.05 | +0.13 ± 0.14 |
+| Superspeedways | 6 | 0.017 / −0.015 | +0.032 ± 0.024 | 0.115 / 0.127 | −0.012 ± 0.029 | 2.74 / 3.03 | −0.29 ± 0.26 |
+
+Top-5 log loss on 2025: covered 0.415 against the regression's 0.420 (−0.005 ± 0.010), all 0.328 against 0.334 (−0.006 ± 0.007). All-driver rank sits 1.9 SE behind the regression; as agreed, it's reported as it is and not tuned for.
+
+## 13. 2026, the final run
+
+2026 was run once before, in sections 7 and 8, with the engine as it was then, before the rule that kept it back. This is the second and last run on 2026. It uses the setup chosen on 2025 (section 12):
+- 2025's ratings, form (0.442% of a lap), options' numbers and tire rate.
+- 600 runs a race.
+
+Nothing was changed after it. `backtest_2026_final.json`.
+
+**Covered** leaves out the 19 drivers 2025 doesn't cover well. Each figure is the 2026 mean over races; the brackets give the simulator's lead over that baseline, race by race, ± its standard error.
+
+| 2026, covered drivers: rank correlation | Races | Simulator | Regression | Pace alone | Grid | Season average |
+|---|---|---|---|---|---|---|
+| All races | 36 | **0.404** | 0.424 (−0.021 ± 0.011) | 0.397 (+0.007 ± 0.013) | 0.378 (+0.026 ± 0.025) | 0.322 (+0.081 ± 0.022) |
+| Ovals | 26 | **0.491** | 0.511 (−0.020 ± 0.013) | 0.499 (−0.008 ± 0.013) | 0.441 (+0.050 ± 0.029) | 0.418 (+0.072 ± 0.026) |
+| Road | 4 | **0.416** | 0.441 (−0.025 ± 0.010) | 0.299 (+0.117 ± 0.039) | 0.473 (−0.057 ± 0.058) | 0.252 (+0.164 ± 0.051) |
+| Superspeedways | 6 | **0.019** | 0.037 (−0.019 ± 0.037) | 0.018 (+0.000 ± 0.024) | 0.042 (−0.023 ± 0.069) | −0.047 (+0.066 ± 0.063) |
+
+| 2026, all drivers: rank correlation | Races | Simulator | Regression | Pace alone | Grid | Season average |
+|---|---|---|---|---|---|---|
+| All races | 36 | **0.434** | 0.461 (−0.026 ± 0.010) | 0.420 (+0.014 ± 0.010) | 0.413 (+0.022 ± 0.022) | 0.370 (+0.064 ± 0.022) |
+| Ovals | 26 | **0.501** | 0.531 (−0.029 ± 0.012) | 0.499 (+0.002 ± 0.011) | 0.469 (+0.032 ± 0.027) | 0.451 (+0.050 ± 0.025) |
+| Road | 4 | **0.436** | 0.451 (−0.015 ± 0.009) | 0.341 (+0.095 ± 0.042) | 0.435 (+0.000 ± 0.065) | 0.255 (+0.180 ± 0.070) |
+| Superspeedways | 6 | **0.143** | 0.165 (−0.022 ± 0.023) | 0.129 (+0.014 ± 0.017) | 0.154 (−0.011 ± 0.048) | 0.097 (+0.046 ± 0.051) |
+
+| 2026, chances | Winner log loss: sim / regression | sim − regression | Top-5 log loss, covered: sim / regression | sim − regression | Top-5 log loss, all: sim / regression | sim − regression |
+|---|---|---|---|---|---|---|
+| All races | 2.83 / 2.89 | −0.06 ± 0.09 | 0.356 / 0.348 | +0.008 ± 0.006 | 0.330 / 0.326 | +0.005 ± 0.005 |
+| Ovals | 2.69 / 2.81 | −0.11 ± 0.11 | 0.338 / 0.337 | +0.001 ± 0.006 | 0.314 / 0.316 | −0.002 ± 0.005 |
+| Road | 3.40 / 3.27 | +0.13 ± 0.36 | 0.368 / 0.348 | +0.020 ± 0.017 | 0.345 / 0.333 | +0.012 ± 0.016 |
+| Superspeedways | 3.02 / 3.01 | +0.01 ± 0.19 | 0.428 / 0.396 | +0.033 ± 0.021 | 0.392 / 0.363 | +0.028 ± 0.018 |
+
+Of the real top five, the simulator's top five has 1.78 a race (covered), against the regression's 1.94, pace alone's 1.86, the grid's 1.72 and the season average's 1.58.
+
+| 2026 | Real | Simulator |
+|---|---|---|
+| Position changes per race | 1,711 | 899 |
+| Laps under caution | 14.6% | 17.5% |
+| Cautions per race | 6.56 | 7.9 |
+| Crash / mechanical retirements | 9.9% / 2.1% | 10.8% / 3.0% |
+| A regular's finish spread | 9.53 | 9.64 |
+
+**In short:**
+- **Against the regression, the simulator is behind on rank order.** Covered drivers −0.021 ± 0.011 (1.9 SE), all drivers −0.026 ± 0.010 (2.6 SE). It doesn't meet the bar's first test on 2026, for either.
+- **Its chances are no better than the regression's.** For the winner, 2.83 against 2.89: a little better, within noise. For the top five, a little worse (+0.008 ± 0.006 covered). It doesn't meet the bar's second test either.
+- **Against the simple baselines:**
+  - It beats the season average (+0.081 ± 0.022 covered).
+  - It's ahead of the grid, within noise (+0.026 ± 0.025).
+  - It's level with pace alone (+0.007 ± 0.013).
+- **By track type:** ovals carry it. Superspeedways are close to random for everything. Road courses are 4 races.
+- **Realism:**
+  - The finish spread matches 2026's (9.64 against 9.53).
+  - Cautions and retirements run at 2025's rates, which were higher than 2026's.
+  - It makes about half the real position changes.
 
 ## Known limits
 
-- **Superspeedways** are close to random in real races and in the simulator. No baseline does much better.
-- **Road ratings** rest on 4 to 6 races a season. Section 11 tries the alternatives; six races can't tell them apart.
-- **The rank check is partly the runs' own noise.** At 200 runs, a race's simulated order still moves a little from one set of draws to the next, and the standard errors of a change are about 0.006–0.012. Section 11's recheck puts the key options through 600 runs with fresh draws.
-- **Passing and defending** only enter the engine through its dirty air. If the measured traffic model replaces it, they need another way in.
+- **It trails a plain regression on 2026** by about 0.02 in rank correlation, and its chances are no better (section 13).
+- **Superspeedways** are close to random, in real races and in the simulator.
+- **Road ratings** rest on 4 to 6 races a season, shrunk toward the oval rating.
+- **No restarts.** The simulator makes about half the real position changes; most real ones come after restarts and in green pit cycles.
+- **Push timing** barely pays: flat out for the last third of each stint beats the best fixed level by 0.3 places.
+- **The app's NASCAR field** is 16 cars, against real fields of about 38, so a wreck takes a bigger share of it.
