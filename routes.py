@@ -437,13 +437,13 @@ def get_race_state():
     except (ValueError, KeyError):
         return jsonify({"error": f"No lap {lap} to show"}), 404
     return jsonify({**past["state"], "events": race.events[:past["events"]], "feed": race.feed[:past["feed"]],
-                    "aftermath": [], "awards": [], "past": True, "laps_kept": kept})
+                    "aftermath": [], "awards": [], "highlights": [], "past": True, "laps_kept": kept})
 
 
 def snapshot():
     """Keeps the race as it stands now, for going back to it later (see get_race_state)."""
     state = race_state()
-    for key in ("events", "feed", "aftermath", "awards"):
+    for key in ("events", "feed", "aftermath", "awards", "highlights"):
         state.pop(key)
     # places gained or lost on the lap just run, from the trace (the page works these out live)
     places = lambda entry: {number: rank for rank, number in enumerate(sorted(entry["gaps"], key=entry["gaps"].get), start=1)}
@@ -533,6 +533,7 @@ def race_state():
         "feed": race.feed,
         "aftermath": race.aftermath,
         "awards": race.awards,
+        "highlights": getattr(race, "highlights", []),
         "lead_changes": race.lead_changes,
         "cars": cars_data
     }

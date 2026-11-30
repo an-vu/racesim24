@@ -1,0 +1,175 @@
+""" The race's highlights, for the finished screen: the story of the race as the outlets would
+tell it after the flag, a few lines each. Every story is worked out from what happened (the grid,
+the laps led, the stops, the crashes and safety cars, the weather, the retirements, the players'
+races), so no two races read alike. The Feed has the reactions; these say what happened and why.
+"""
+
+import statistics
+
+from backend.car_ai import AI
+from backend.names import surname
+
+# Who tells the story, by the kind of race
+OUTLETS = {
+    "f1": ["Sky Sports F1", "Formula 1", "The Race", "Autosport", "ESPN F1", "BBC Sport"],
+    "nascar": ["FOX Sports", "NBC Sports", "NASCAR.com", "The Athletic", "ESPN", "Jayski"],
+    "other": ["ESPN", "Sky Sports", "The Athletic", "Motorsport.com", "BBC Sport", "Autosport"],
+}
+MOST = 8
+
+
+def plural(count, word):
+    return f"{count} {word}{'' if count == 1 else 's'}"
+
+
+def place_text(place):
+    return f"P{place}"
+
+
+def stories(race, order, started, finished, rng):
+    """
+    The race told in a few stories, the headline first.
+
+    Args:
+        race (Race): The finished race.
+        order (list): The cars in finishing order (a car out of the race behind the running ones).
+        started, finished (dict): Each car number's place on the grid and at the flag.
+        rng: The race's own random draw, so the wording varies from race to race.
+
+    Returns:
+        list: {"by": the outlet, "title": the headline, "text": a sentence or two}.
+    """
+    if len(order) < 3:
+        return []
+    laps = race.lap_count
+    track = (race.track or {}).get("short", "the track")
+    out = {entry["car"].number: entry for entry in race.retired}
+    running = [car for car in order if car.number not in out]
+    led = lambda car: race.laps_led.get(car.number, 0)
+    grid = lambda car: started.get(car.number, finished[car.number])
+    median_stops = statistics.median(car.pit_stops for car in running) if running else 0
+    # who led each lap, from the trace
+    leaders = [(entry["lap"], min(entry["gaps"], key=entry["gaps"].get)) for entry in race.trace if entry["lap"] >= 1 and entry["gaps"]]
+    by_number = {car.number: car for car in order}
+    told = []
+
+    def tell(title, text):
+        told.append({"title": title, "text": text})
+
+    # 1. How the winner won it
+    winner, second = order[0], order[1]
+    w, start = surname(winner.name), grid(winner)
+    margin = race.real(second.total_race_time - winner.total_race_time) if second.number not in out else None
+    took = next((lap for lap, number in leaders if number == winner.number), None)
+    if start == 1 and led(winner) >= 0.8 * laps:
+        title = rng.choice([f"{w} wins from pole, never headed", f"Lights to flag for {w}", f"{w} owns {track}"])
+    elif start == 1:
+        title = rng.choice([f"{w} turns pole into the win", f"{w} does it from the front"])
+    elif start >= 6:
+        title = rng.choice([f"{w} wins from {place_text(start)}", f"From {place_text(start)} to the top step: {w}"])
+    else:
+        title = rng.choice([f"{w} takes {track}", f"{w} wins at {track}"])
+    if led(winner) >= laps:
+        sentence = rng.choice([f"{winner.name} led every one of the {laps} laps", f"Nobody else led a lap: {winner.name} had all {laps}"])
+    elif took and took > 1:
+        sentence = rng.choice([f"{winner.name} took the lead on lap {took} and led {led(winner)} of {laps} laps from there",
+                               f"{winner.name} didn't hit the front until lap {took}, then led {led(winner)} of the {laps} laps"])
+    else:
+        sentence = f"{winner.name} led {plural(led(winner), 'lap')} of {laps}"
+    if winner.pit_stops < median_stops:
+        sentence += f", one stop fewer than most of the field ({plural(winner.pit_stops, 'stop')})"
+    elif winner.pit_stops > median_stops:
+        sentence += f", and made an extra stop pay ({plural(winner.pit_stops, 'stop')})"
+    sentence += "."
+    if margin is not None:
+        sentence += f" {surname(second.name)} was {margin:.2f}s back at the flag." if margin < 10 else f" {surname(second.name)} finished {margin:.1f}s behind."
+    tell(title, sentence)
+
+    # 2. A finish decided by a second or less
+    if margin is not None and margin < 1:
+        tell(rng.choice([f"Decided by {margin:.2f}s", "Down to the line"]),
+             f"{surname(second.name)} ran {w} all the way to the flag and lost by {margin:.3f}s"
+             + (f", after {plural(race.lead_changes, 'lead change')}." if race.lead_changes else "."))
+    elif race.lead_changes >= 4:
+        tell(f"{plural(race.lead_changes, 'lead change')}", f"The lead changed hands {race.lead_changes} times before {w} made it stick.")
+
+    # 3. The turning point: the first safety car, and whether it changed who led
+    caution = next((event for event in race.events if event["kind"] == "control" and event.get("code") == "sc_out" and event["lap"] >= 1), None)
+    if caution:
+        lap = caution["lap"]
+        crash = next((event for event in race.events if event["kind"] == "crash" and event["lap"] == lap), None)
+        who = by_number.get(crash["car"]).name if crash and crash["car"] in by_number else None
+        before = next((number for at, number in reversed(leaders) if at < lap), None)
+        after = next((number for at, number in leaders if at >= lap + 3), None)
+        text = (f"{who} crashed on lap {lap} and brought out the safety car" if who else f"The safety car came out on lap {lap}")
+        if before and after and before != after and after in by_number:
+            text += f"; when it pulled in, {surname(by_number[after].name)} was leading."
+        else:
+            text += ", bunching the field up again."
+        tell(rng.choice([f"Lap {lap} changed the race", "The turning point", "Safety car"]), text)
+
+    # 4. The weather, when it mattered: the track getting wet, or drying out again
+    wet = lambda word: any(key in str(word or "").lower() for key in ("rain", "storm", "drizzle", "downpour", "shower", "snow", "wet", "damp", "flood"))
+    for turn in (event for event in race.events if event["kind"] == "weather" and event.get("code") == "change" and event["lap"] >= 1):
+        surface = turn["text"].split("TRACK ")[-1].lower() if "TRACK " in turn["text"] else ""
+        was, now = turn.get("was") or "", str(turn.get("condition") or "")
+        if wet(surface) and not wet(was):
+            crashes_after = sum(1 for event in race.events if event["kind"] == "crash" and event["lap"] >= turn["lap"])
+            text = f"{now} arrived on lap {turn['lap']} and the track went {surface}"
+            text += f": {plural(crashes_after, 'crash')} followed." if crashes_after else ", and nobody put a wheel wrong."
+            tell(rng.choice(["The weather turned", f"{now} on lap {turn['lap']}"]), text)
+            break
+        if wet(was) and not wet(surface):
+            tell("Drying out", f"The {was.lower()} cleared on lap {turn['lap']} and the track dried out; the race was there for whoever got the timing right.")
+            break
+
+    # 5. The players' races: where they finished against where they started, and why
+    for car in sorted((car for car in order if not isinstance(car, AI)), key=lambda car: car.ai_or_player):
+        p, place, begin = surname(car.name), finished[car.number], grid(car)
+        if car.number in out:
+            entry = out[car.number]
+            cause = "a crash" if entry["cause"] == "crash" else "a mechanical failure"
+            tell(f"Rough day for {p}", f"{car.name}'s race ended on lap {entry['laps']} with {cause}, from {place_text(begin)} on the grid.")
+        elif begin - place >= 3:
+            why = (" Fewer stops than the cars around them, and it paid." if car.pit_stops < median_stops
+                   else f" {plural(car.pit_stops, 'stop')}, each one well timed." if car.pit_stops else "")
+            tell(rng.choice([f"{p} on the move", f"A strong one for {p}"]), f"{car.name} went from {place_text(begin)} to {place_text(place)}.{why}")
+        elif place - begin >= 3:
+            if car.pit_stops > median_stops:
+                why = f"{plural(car.pit_stops, 'stop')} when most made {median_stops:g}: the extra time in the pits cost {plural(place - begin, 'place')}."
+            else:
+                why = f"The pace wasn't there: {plural(place - begin, 'place')} lost from {place_text(begin)}."
+            tell(f"Where it went wrong for {p}", f"{car.name} finished {place_text(place)}. {why}")
+        else:
+            tell(rng.choice([f"{p} holds station", f"A quiet one for {p}"]),
+                 f"{car.name} started {place_text(begin)} and finished {place_text(place)} on {plural(car.pit_stops, 'stop')}: nothing gained, nothing thrown away.")
+
+    # 6. The climber of the day
+    mover = max(running, key=lambda car: grid(car) - finished[car.number])
+    gained = grid(mover) - finished[mover.number]
+    if gained >= 4 and mover is not winner and not (not isinstance(mover, AI) and any(item["title"].startswith((f"{surname(mover.name)} on", "A strong")) for item in told)):
+        tell(rng.choice([f"{surname(mover.name)}, the climber", "Drive of the day?", f"{surname(mover.name)} through the field"]),
+             rng.choice([f"{mover.name} started {place_text(grid(mover))} and finished {place_text(finished[mover.number])}: {plural(gained, 'place')}, more than anyone made up.",
+                         f"Nobody gained more than {mover.name}, {place_text(grid(mover))} on the grid and {place_text(finished[mover.number])} at the flag."]))
+
+    # 7. The fastest lap
+    best = race.fastest_lap or {}
+    if best.get("number") in by_number:
+        quick = by_number[best["number"]]
+        text = f"{race.lap_text(best['time'])} on lap {best['lap']}"
+        text += "." if quick is winner else f", though it only bought {place_text(finished[quick.number])}."
+        tell(f"Fastest lap: {surname(quick.name)}", f"{quick.name} set the race's quickest lap, {text}")
+
+    # 8. Who didn't make it to the flag
+    if out:
+        lines = [f"{entry['car'].name} ({'crash' if entry['cause'] == 'crash' else 'mechanical'}, lap {entry['laps']})"
+                 for entry in sorted(out.values(), key=lambda entry: entry["laps"])]
+        tell(f"{plural(len(lines), 'car')} out", "Out of the race: " + ", ".join(lines) + ".")
+
+    # the outlets, in turn, so the same one doesn't tell two stories in a row
+    outlets = list(OUTLETS.get(race.mode, OUTLETS["other"]))
+    rng.shuffle(outlets)
+    told = told[:MOST]
+    for index, item in enumerate(told):
+        item["by"] = outlets[index % len(outlets)]
+    return told

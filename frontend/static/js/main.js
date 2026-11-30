@@ -6834,6 +6834,38 @@ function initializeEndPage() {
         });
     }
 
+    // ---- Highlights: one story at a time under the podium, turning over every few seconds; a click
+    // shows the next, the pointer on it holds it, and the dots say where in the reel it is ----
+    function showHighlights(stories) {
+        const box = document.getElementById('highlights');
+        if (!box || !stories.length) return;
+        const by = document.getElementById('highlights-by');
+        const title = document.getElementById('highlights-title');
+        const text = document.getElementById('highlights-text');
+        const dots = document.getElementById('highlights-dots');
+        dots.replaceChildren(...stories.map(() => el('span')));
+        let index = 0, held = false;
+        const show = next => {
+            index = (next + stories.length) % stories.length;
+            const story = stories[index];
+            box.classList.remove('is-turning');
+            void box.offsetWidth;                       // start the fade again
+            box.classList.add('is-turning');
+            by.textContent = story.by || '';
+            title.textContent = story.title || '';
+            text.textContent = story.text || '';
+            [...dots.children].forEach((dot, i) => dot.classList.toggle('is-on', i === index));
+        };
+        box.hidden = false;
+        show(0);
+        box.addEventListener('click', () => show(index + 1));
+        box.addEventListener('pointerenter', () => { held = true; });
+        box.addEventListener('pointerleave', () => { held = false; });
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            setInterval(() => { if (!held && !document.hidden) show(index + 1); }, 7000);
+        }
+    }
+
     // Podium: second, first, third from left to right, like the real thing
     function renderPodium(cars, gapOf) {
         const podium = document.getElementById('podium');
@@ -6872,15 +6904,13 @@ function initializeEndPage() {
             fillStandings(data.cars, context);
             renderPodium(data.cars, context.gapOf);
 
-            // The winner's words crossing the line, in a bubble over them, as a message comes in
+            // The race's highlights, then the winner's words crossing the line
             const winner = data.cars[0];
-            const top = document.querySelector('#podium .place-1');
-            if (winner && data.winner_quote && top) {
-                const bubble = el('p', 'podium-bubble', `“${data.winner_quote}”`);
-                bubble.title = `${winner.name}, race winner`;
-                top.prepend(bubble);
-                document.getElementById('podium').classList.add('has-bubble');
+            const stories = [...(data.highlights || [])];
+            if (winner && data.winner_quote) {
+                stories.push({ by: `${winner.name}, race winner`, title: 'In their words', text: `“${data.winner_quote}”` });
             }
+            showHighlights(stories);
 
             // e.g. "An finished P3 · Michael finished P10", in player order
             document.getElementById('player-finishes').textContent = data.cars

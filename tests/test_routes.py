@@ -1141,3 +1141,16 @@ def test_a_formula_one_card_radar_is_car_driver_and_qualifying():
     for name, ratings in cards.items():
         teams.setdefault(ROSTER[name]["team"], set()).add(ratings["car"]["score"])
     assert all(len(scores) == 1 for scores in teams.values())
+
+
+def test_a_finished_race_has_its_highlights(client):
+    """After the flag the race is told as a few stories (backend/highlights.py), each from an outlet: the
+    winner's first, and one about each player's race."""
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1"}).status_code == 200
+    client.post('/api/race/lap', json={"laps": 1000})
+    state = client.get('/api/race').get_json()
+    stories = state["highlights"]
+    winner = state["cars"][0]["name"].split()[-1]
+    assert 3 <= len(stories) <= 8 and all(story["by"] and story["title"] and story["text"] for story in stories)
+    assert winner in stories[0]["title"] or winner in stories[0]["text"]
+    assert all(any(name in story["title"] or name in story["text"] for story in stories) for name in ("Ann", "Bo"))

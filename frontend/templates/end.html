@@ -16,9 +16,17 @@
         </header>
 
         <div class="end-grid">
-            <!-- Left, always: the podium (the winner's words in a bubble over them) and where each player finished -->
+            <!-- Left, always: the podium, the race's highlights, and where each player finished -->
             <div class="end-left">
                 <div id="podium" class="podium" aria-label="Podium"></div>
+
+                <!-- The race as the outlets tell it, one story at a time, turning over by itself (a click
+                     shows the next, the pointer on it holds it); the winner's own words come last -->
+                <section id="highlights" class="highlights" aria-label="Highlights" aria-live="polite" hidden>
+                    <p class="highlights-head"><span id="highlights-by" class="highlights-by"></span><span id="highlights-dots" class="highlights-dots" aria-hidden="true"></span></p>
+                    <h3 id="highlights-title" class="highlights-title"></h3>
+                    <p id="highlights-text" class="highlights-text"></p>
+                </section>
 
                 <p id="player-finishes" class="player-finishes"></p>
             </div>

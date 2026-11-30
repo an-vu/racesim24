@@ -10,6 +10,7 @@ from backend.modes import STAGE_CAUTION_LAPS, STAGE_POINTS
 from backend.car_ai import AI
 from backend.names import surname
 from backend.drivers import profile_of
+from backend.highlights import stories as highlight_stories
 from backend.radio_team import ODD_CHANCE, ODD_EVENTS, ROLE_NAMES, TEAM_ROLES
 from backend.feed import (BOOTH, BOOTH_LINES, BOOTH_PER_LAP, FEED_CHANCE, POSTERS, POSTS, POSTS_PER_LAP, PRE_RACE,
                           AFTER_BOOTH, AFTER_POSTS, AFTERMATH, DRIVER_REPLIES, DRIVER_REPLY_SHARE, LATE_BOOTH, LATE_POSTS,
@@ -152,6 +153,7 @@ class Race:
         self.aftermath = [] # what's said after the flag, for the finished screen (see wrap_up)
         self.after_fields = {} # the race's story in words, for what is said later (see later_reaction)
         self.awards = [] # the race's awards, for the finished screen (see give_awards)
+        self.highlights = [] # the race's story, a few lines from each outlet, for the finished screen (backend/highlights.py)
         self.recorded = False # whether this race has been added to the leaderboard
         self.odd_seen = set() # the odd events (radio_team.ODD_EVENTS) that have happened this race
         self.winner_quote = None # what the winner said crossing the line, for the podium
@@ -684,6 +686,7 @@ class Race:
             fields[f"p{slot}"], fields[f"p{slot}place"] = surname(car.name), finished[car.number]
         self.after_fields = fields
         self.give_awards(order, started, finished)
+        self.highlights = highlight_stories(self, order, started, finished, rng)
         items = []
         stat = lambda label, value: items.append({"kind": "stat", "label": label, "text": str(value)})
         stat("Winning margin", f"{fields['margin']}s")
@@ -1802,6 +1805,7 @@ def restart(race_instance):
     race_instance.snapshots = {}
     race_instance.after_fields = {}
     race_instance.awards = []
+    race_instance.highlights = []
     race_instance.recorded = False
     race_instance.odd_seen = set()
     race_instance.trace = []
