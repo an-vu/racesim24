@@ -121,3 +121,8 @@ The raw responses are kept under `data/raw/`, and a second run asks only for wha
 - **Cards for the rest of the roster:** 25 of the 38 had no profile in the app. Their cards show their 2026 season from `results.csv`: starts, wins, top fives and tens, poles, laps led, average start and finish, and the loop data's driver rating. Their birthdays and hometowns come from NASCAR's driver list. There's no championship place, because the data doesn't hold the final standings.
   - Their portraits are the lead photos of their Wikipedia articles, freely licensed on Wikimedia Commons, credited on each card (`tools/fetch_driver_portraits.py`).
   - Their hometowns were geocoded with OpenStreetMap's Nominatim (`tools/build_driver_places.py`).
+
+## Formula 1
+
+The Formula 1 data (2021 to 2026) is in [F1_DATA.md](F1_DATA.md). It comes from the Jolpica F1 database and API and from OpenF1. Like NASCAR's feeds, OpenF1 is unofficial: a community relay of the live timing feed, not checked against the FIA's documents.
+

@@ -1,0 +1,181 @@
+{
+ "by_season": {
+  "2021": {
+   "races": 22,
+   "usable": 21,
+   "from_dump": 22,
+   "from_api": 0,
+   "starts": 440,
+   "laps": 23688,
+   "clean_laps": 19951,
+   "pit_stops": 798,
+   "races_without_pit_stops": [
+    "Belgian Grand Prix"
+   ],
+   "flags_from_race_control": 0,
+   "sc_laps": 48,
+   "vsc_laps": 24,
+   "red_flag_laps": 25,
+   "wet_races": [],
+   "wet_known": false,
+   "drivers": 21,
+   "regulars": 20,
+   "retirements": {
+    "unknown": 3,
+    "mechanical": 21,
+    "crash": 31,
+    "did not start": 3,
+    "disqualified": 1
+   }
+  },
+  "2022": {
+   "races": 22,
+   "usable": 22,
+   "from_dump": 22,
+   "from_api": 0,
+   "starts": 440,
+   "laps": 23529,
+   "clean_laps": 18061,
+   "pit_stops": 805,
+   "races_without_pit_stops": [],
+   "flags_from_race_control": 0,
+   "sc_laps": 107,
+   "vsc_laps": 46,
+   "red_flag_laps": 15,
+   "wet_races": [],
+   "wet_known": false,
+   "drivers": 22,
+   "regulars": 20,
+   "retirements": {
+    "mechanical": 41,
+    "crash": 32,
+    "did not start": 1
+   }
+  },
+  "2023": {
+   "races": 22,
+   "usable": 20,
+   "from_dump": 22,
+   "from_api": 0,
+   "starts": 440,
+   "laps": 24386,
+   "clean_laps": 20120,
+   "pit_stops": 912,
+   "races_without_pit_stops": [],
+   "flags_from_race_control": 22,
+   "sc_laps": 55,
+   "vsc_laps": 21,
+   "red_flag_laps": 7,
+   "wet_races": [
+    "Monaco Grand Prix",
+    "Dutch Grand Prix"
+   ],
+   "wet_known": true,
+   "drivers": 22,
+   "regulars": 19,
+   "retirements": {
+    "unknown": 53,
+    "crash": 5,
+    "mechanical": 1,
+    "did not start": 5,
+    "disqualified": 2
+   }
+  },
+  "2024": {
+   "races": 24,
+   "usable": 21,
+   "from_dump": 24,
+   "from_api": 0,
+   "starts": 479,
+   "laps": 26574,
+   "clean_laps": 21416,
+   "pit_stops": 825,
+   "races_without_pit_stops": [],
+   "flags_from_race_control": 24,
+   "sc_laps": 55,
+   "vsc_laps": 22,
+   "red_flag_laps": 3,
+   "wet_races": [
+    "Canadian Grand Prix",
+    "British Grand Prix",
+    "S\u00e3o Paulo Grand Prix"
+   ],
+   "wet_known": true,
+   "drivers": 24,
+   "regulars": 19,
+   "retirements": {
+    "unknown": 49,
+    "did not start": 3,
+    "disqualified": 2
+   }
+  },
+  "2025": {
+   "races": 24,
+   "usable": 22,
+   "from_dump": 24,
+   "from_api": 0,
+   "starts": 479,
+   "laps": 26657,
+   "clean_laps": 21677,
+   "pit_stops": 821,
+   "races_without_pit_stops": [],
+   "flags_from_race_control": 24,
+   "sc_laps": 80,
+   "vsc_laps": 29,
+   "red_flag_laps": 1,
+   "wet_races": [
+    "Australian Grand Prix",
+    "British Grand Prix"
+   ],
+   "wet_known": true,
+   "drivers": 21,
+   "regulars": 20,
+   "retirements": {
+    "unknown": 51,
+    "disqualified": 6,
+    "did not start": 3
+   }
+  },
+  "2026": {
+   "races": 21,
+   "usable": 20,
+   "from_dump": 20,
+   "from_api": 1,
+   "starts": 462,
+   "laps": 24524,
+   "clean_laps": 19456,
+   "pit_stops": 860,
+   "races_without_pit_stops": [],
+   "flags_from_race_control": 21,
+   "sc_laps": 71,
+   "vsc_laps": 55,
+   "red_flag_laps": 0,
+   "wet_races": [
+    "Brazilian Grand Prix"
+   ],
+   "wet_known": true,
+   "drivers": 25,
+   "regulars": 22,
+   "retirements": {
+    "unknown": 83,
+    "did not start": 9
+   }
+  }
+ },
+ "flags_check_2023_on": {
+  "green / green": 4972,
+  "green / red": 28,
+  "green / sc": 63,
+  "green / vsc": 55,
+  "red / green": 3,
+  "red / red": 7,
+  "sc / green": 14,
+  "sc / red": 19,
+  "sc / sc": 197,
+  "vsc / green": 12,
+  "vsc / red": 1,
+  "vsc / sc": 34,
+  "vsc / vsc": 79
+ },
+ "race_control_periods_trimmed": 7
+}

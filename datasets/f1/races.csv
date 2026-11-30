@@ -1,0 +1,136 @@
+race_id,season,round,name,circuit,locality,country,date,source,laps,cars,flags_from,sc_laps,vsc_laps,red_flag_laps,wet_share,wet,green_pace_s,pit_stops,usable
+202101,2021,1,Bahrain Grand Prix,bahrain,Sakhir,Bahrain,2021-03-28,dump,56,20,lap times,4,0,0,,,96.406,40,True
+202102,2021,2,Emilia Romagna Grand Prix,imola,Imola,Italy,2021-04-18,dump,63,20,lap times,6,0,4,,,81.691,56,True
+202103,2021,3,Portuguese Grand Prix,portimao,Portimão,Portugal,2021-05-02,dump,66,20,lap times,6,0,0,,,83.072,60,True
+202104,2021,4,Spanish Grand Prix,catalunya,Barcelona,Spain,2021-05-09,dump,66,20,lap times,3,0,0,,,84.061,37,True
+202105,2021,5,Monaco Grand Prix,monaco,Monte Carlo,Monaco,2021-05-23,dump,78,20,lap times,0,0,0,,,76.693,19,True
+202106,2021,6,Azerbaijan Grand Prix,baku,Baku,Azerbaijan,2021-06-06,dump,51,20,lap times,6,0,4,,,107.316,59,True
+202107,2021,7,French Grand Prix,ricard,Le Castellet,France,2021-06-20,dump,53,20,lap times,0,0,0,,,99.877,22,True
+202108,2021,8,Styrian Grand Prix,red_bull_ring,Spielberg,Austria,2021-06-27,dump,71,20,lap times,0,0,0,,,70.426,24,True
+202109,2021,9,Austrian Grand Prix,red_bull_ring,Spielberg,Austria,2021-07-04,dump,71,20,lap times,3,0,0,,,69.824,27,True
+202110,2021,10,British Grand Prix,silverstone,Silverstone,UK,2021-07-18,dump,52,20,lap times,0,0,4,,,93.172,41,True
+202111,2021,11,Hungarian Grand Prix,hungaroring,Budapest,Hungary,2021-08-01,dump,70,20,lap times,0,0,4,,,83.202,52,True
+202112,2021,12,Belgian Grand Prix,spa,Spa,Belgium,2021-08-29,dump,1,20,lap times,0,0,0,,,,0,False
+202113,2021,13,Dutch Grand Prix,zandvoort,Zandvoort,Netherlands,2021-09-05,dump,72,20,lap times,0,0,0,,,76.375,29,True
+202114,2021,14,Italian Grand Prix,monza,Monza,Italy,2021-09-12,dump,53,20,lap times,6,2,0,,,86.925,22,True
+202115,2021,15,Russian Grand Prix,sochi,Sochi,Russia,2021-09-26,dump,53,20,lap times,0,5,0,,,101.413,39,True
+202116,2021,16,Turkish Grand Prix,istanbul,Istanbul,Turkey,2021-10-10,dump,58,20,lap times,0,0,0,,,95.035,20,True
+202117,2021,17,United States Grand Prix,americas,Austin,USA,2021-10-24,dump,56,20,lap times,0,0,0,,,102.311,41,True
+202118,2021,18,Mexico City Grand Prix,rodriguez,Mexico City,Mexico,2021-11-07,dump,71,20,lap times,4,0,0,,,81.987,25,True
+202119,2021,19,São Paulo Grand Prix,interlagos,São Paulo,Brazil,2021-11-14,dump,71,20,lap times,5,5,0,,,75.063,79,True
+202120,2021,20,Qatar Grand Prix,losail,Lusail,Qatar,2021-11-21,dump,57,20,lap times,0,2,0,,,89.167,30,True
+202121,2021,21,Saudi Arabian Grand Prix,jeddah,Jeddah,Saudi Arabia,2021-12-05,dump,50,20,lap times,0,8,9,,,94.075,47,True
+202122,2021,22,Abu Dhabi Grand Prix,yas_marina,Abu Dhabi,UAE,2021-12-12,dump,58,20,lap times,5,2,0,,,89.632,29,True
+202201,2022,1,Bahrain Grand Prix,bahrain,Sakhir,Bahrain,2022-03-20,dump,57,20,lap times,6,0,0,,,99.473,58,True
+202202,2022,2,Saudi Arabian Grand Prix,jeddah,Jeddah,Saudi Arabia,2022-03-27,dump,50,20,lap times,6,4,0,,,95.166,19,True
+202203,2022,3,Australian Grand Prix,albert_park,Melbourne,Australia,2022-04-10,dump,58,20,lap times,10,2,0,,,84.365,22,True
+202204,2022,4,Emilia Romagna Grand Prix,imola,Imola,Italy,2022-04-24,dump,63,20,lap times,5,3,0,,,82.054,25,True
+202205,2022,5,Miami Grand Prix,miami,Miami,USA,2022-05-08,dump,57,20,lap times,7,0,0,,,94.86,25,True
+202206,2022,6,Spanish Grand Prix,catalunya,Barcelona,Spain,2022-05-22,dump,66,20,lap times,0,0,0,,,88.884,53,True
+202207,2022,7,Monaco Grand Prix,monaco,Monte Carlo,Monaco,2022-05-29,dump,64,20,lap times,11,0,7,,,79.079,53,True
+202208,2022,8,Azerbaijan Grand Prix,baku,Baku,Azerbaijan,2022-06-12,dump,51,20,lap times,0,6,0,,,109.75,27,True
+202209,2022,9,Canadian Grand Prix,villeneuve,Montreal,Canada,2022-06-19,dump,70,20,lap times,7,6,0,,,78.818,32,True
+202210,2022,10,British Grand Prix,silverstone,Silverstone,UK,2022-07-03,dump,52,20,lap times,5,0,3,,,94.141,47,True
+202211,2022,11,Austrian Grand Prix,red_bull_ring,Spielberg,Austria,2022-07-10,dump,71,20,lap times,0,3,0,,,71.175,42,True
+202212,2022,12,French Grand Prix,ricard,Le Castellet,France,2022-07-24,dump,53,20,lap times,4,2,0,,,99.76,25,True
+202213,2022,13,Hungarian Grand Prix,hungaroring,Budapest,Hungary,2022-07-31,dump,70,20,lap times,0,4,0,,,84.754,42,True
+202214,2022,14,Belgian Grand Prix,spa,Spa,Belgium,2022-08-28,dump,44,20,lap times,4,0,0,,,114.26,38,True
+202215,2022,15,Dutch Grand Prix,zandvoort,Zandvoort,Netherlands,2022-09-04,dump,72,20,lap times,6,3,0,,,77.011,72,True
+202216,2022,16,Italian Grand Prix,monza,Monza,Italy,2022-09-11,dump,53,20,lap times,4,2,0,,,87.157,28,True
+202217,2022,17,Singapore Grand Prix,marina_bay,Marina Bay,Singapore,2022-10-02,dump,59,20,lap times,9,7,0,,,119.358,21,True
+202218,2022,18,Japanese Grand Prix,suzuka,Suzuka,Japan,2022-10-09,dump,28,20,lap times,0,2,5,,,109.106,42,True
+202219,2022,19,United States Grand Prix,americas,Austin,USA,2022-10-23,dump,56,20,lap times,9,0,0,,,103.164,36,True
+202220,2022,20,Mexico City Grand Prix,rodriguez,Mexico City,Mexico,2022-10-30,dump,71,20,lap times,0,2,0,,,84.169,23,True
+202221,2022,21,São Paulo Grand Prix,interlagos,São Paulo,Brazil,2022-11-13,dump,71,20,lap times,14,0,0,,,76.715,44,True
+202222,2022,22,Abu Dhabi Grand Prix,yas_marina,Abu Dhabi,UAE,2022-11-20,dump,58,20,lap times,0,0,0,,,91.272,31,True
+202301,2023,1,Bahrain Grand Prix,bahrain,Sakhir,Bahrain,2023-03-05,dump,57,20,race control,0,2,0,0.0,False,98.404,50,True
+202302,2023,2,Saudi Arabian Grand Prix,jeddah,Jeddah,Saudi Arabia,2023-03-19,dump,50,20,race control,3,0,0,0.0,False,95.13,24,True
+202303,2023,3,Australian Grand Prix,albert_park,Melbourne,Australia,2023-04-02,dump,58,20,race control,7,2,4,0.0,False,82.458,65,True
+202304,2023,4,Azerbaijan Grand Prix,baku,Baku,Azerbaijan,2023-04-30,dump,51,20,race control,3,0,0,0.0,False,107.106,23,True
+202305,2023,5,Miami Grand Prix,miami,Miami,USA,2023-05-07,dump,57,20,race control,0,0,0,0.0,False,92.768,20,True
+202306,2023,6,Monaco Grand Prix,monaco,Monte Carlo,Monaco,2023-05-28,dump,78,20,race control,0,0,0,0.304,True,79.165,37,False
+202307,2023,7,Spanish Grand Prix,catalunya,Barcelona,Spain,2023-06-04,dump,66,20,race control,0,0,0,0.0,False,80.178,43,True
+202308,2023,8,Canadian Grand Prix,villeneuve,Montreal,Canada,2023-06-18,dump,70,20,race control,5,1,0,0.0,False,77.393,33,True
+202309,2023,9,Austrian Grand Prix,red_bull_ring,Spielberg,Austria,2023-07-02,dump,71,20,race control,3,3,0,0.0,False,70.431,63,True
+202310,2023,10,British Grand Prix,silverstone,Silverstone,UK,2023-07-09,dump,52,20,race control,6,6,0,0.0,False,93.152,24,True
+202311,2023,11,Hungarian Grand Prix,hungaroring,Budapest,Hungary,2023-07-23,dump,70,20,race control,0,0,0,0.0,False,84.572,36,True
+202312,2023,12,Belgian Grand Prix,spa,Spa,Belgium,2023-07-30,dump,44,20,race control,0,0,0,0.0,False,112.849,37,True
+202313,2023,13,Dutch Grand Prix,zandvoort,Zandvoort,Netherlands,2023-08-27,dump,72,20,race control,6,1,1,0.244,True,76.861,101,False
+202314,2023,14,Italian Grand Prix,monza,Monza,Italy,2023-09-03,dump,51,20,race control,0,0,0,0.0,False,86.966,25,True
+202315,2023,15,Singapore Grand Prix,marina_bay,Marina Bay,Singapore,2023-09-17,dump,62,20,race control,3,2,0,0.0,False,100.4,25,True
+202316,2023,16,Japanese Grand Prix,suzuka,Suzuka,Japan,2023-09-24,dump,53,20,race control,4,1,0,0.0,False,98.574,43,True
+202317,2023,17,Qatar Grand Prix,losail,Lusail,Qatar,2023-10-08,dump,57,20,race control,4,0,0,0.0,False,88.136,54,True
+202318,2023,18,United States Grand Prix,americas,Austin,USA,2023-10-22,dump,56,20,race control,0,0,0,0.0,False,102.346,36,True
+202319,2023,19,Mexico City Grand Prix,rodriguez,Mexico City,Mexico,2023-10-29,dump,71,20,race control,2,1,1,0.0,False,83.937,38,True
+202320,2023,20,São Paulo Grand Prix,interlagos,São Paulo,Brazil,2023-11-05,dump,71,20,race control,2,0,1,0.0,False,76.18,67,True
+202321,2023,21,Las Vegas Grand Prix,vegas,Las Vegas,USA,2023-11-19,dump,50,20,race control,7,2,0,0.0,False,98.585,31,True
+202322,2023,22,Abu Dhabi Grand Prix,yas_marina,Abu Dhabi,UAE,2023-11-26,dump,58,20,race control,0,0,0,0.0,False,90.245,37,True
+202401,2024,1,Bahrain Grand Prix,bahrain,Sakhir,Bahrain,2024-03-02,dump,57,20,race control,0,0,0,0.0,False,96.886,43,True
+202402,2024,2,Saudi Arabian Grand Prix,jeddah,Jeddah,Saudi Arabia,2024-03-09,dump,50,20,race control,3,0,0,0.0,False,94.042,19,True
+202403,2024,3,Australian Grand Prix,albert_park,Melbourne,Australia,2024-03-24,dump,58,19,race control,0,3,0,0.0,False,82.608,36,True
+202404,2024,4,Japanese Grand Prix,suzuka,Suzuka,Japan,2024-04-07,dump,53,20,race control,0,0,1,0.0,False,97.42,54,True
+202405,2024,5,Chinese Grand Prix,shanghai,Shanghai,China,2024-04-21,dump,56,20,race control,9,10,0,0.0,False,101.543,40,True
+202406,2024,6,Miami Grand Prix,miami,Miami,USA,2024-05-05,dump,57,20,race control,5,1,0,0.0,False,93.01,28,True
+202407,2024,7,Emilia Romagna Grand Prix,imola,Imola,Italy,2024-05-19,dump,63,20,race control,0,0,0,0.0,False,81.964,27,True
+202408,2024,8,Monaco Grand Prix,monaco,Monte Carlo,Monaco,2024-05-26,dump,78,20,race control,0,0,1,0.0,False,79.436,23,True
+202409,2024,9,Canadian Grand Prix,villeneuve,Montreal,Canada,2024-06-09,dump,70,20,race control,10,0,0,0.653,True,87.138,42,False
+202410,2024,10,Spanish Grand Prix,catalunya,Barcelona,Spain,2024-06-23,dump,66,20,race control,0,0,0,0.0,False,80.666,42,True
+202411,2024,11,Austrian Grand Prix,red_bull_ring,Spielberg,Austria,2024-06-30,dump,71,20,race control,0,1,0,0.0,False,71.135,45,True
+202412,2024,12,British Grand Prix,silverstone,Silverstone,UK,2024-07-07,dump,52,20,race control,0,0,0,0.243,True,92.897,45,False
+202413,2024,13,Hungarian Grand Prix,hungaroring,Budapest,Hungary,2024-07-21,dump,70,20,race control,0,0,0,0.0,False,84.379,40,True
+202414,2024,14,Belgian Grand Prix,spa,Spa,Belgium,2024-07-28,dump,44,20,race control,0,0,0,0.0,False,109.042,34,True
+202415,2024,15,Dutch Grand Prix,zandvoort,Zandvoort,Netherlands,2024-08-25,dump,72,20,race control,0,0,0,0.0,False,76.31,26,True
+202416,2024,16,Italian Grand Prix,monza,Monza,Italy,2024-09-01,dump,53,20,race control,0,0,0,0.0,False,84.862,30,True
+202417,2024,17,Azerbaijan Grand Prix,baku,Baku,Azerbaijan,2024-09-15,dump,51,20,race control,0,1,0,0.0,False,108.851,22,True
+202418,2024,18,Singapore Grand Prix,marina_bay,Marina Bay,Singapore,2024-09-22,dump,62,20,race control,0,0,0,0.0,False,98.526,23,True
+202419,2024,19,United States Grand Prix,americas,Austin,USA,2024-10-20,dump,56,20,race control,3,0,0,0.0,False,100.097,23,True
+202420,2024,20,Mexico City Grand Prix,rodriguez,Mexico City,Mexico,2024-10-27,dump,71,20,race control,6,0,0,0.0,False,81.954,21,True
+202421,2024,21,São Paulo Grand Prix,interlagos,São Paulo,Brazil,2024-11-03,dump,69,20,race control,7,1,1,1.0,True,84.51,35,False
+202422,2024,22,Las Vegas Grand Prix,vegas,Las Vegas,USA,2024-11-23,dump,50,20,race control,0,0,0,0.0,False,98.424,39,True
+202423,2024,23,Qatar Grand Prix,losail,Lusail,Qatar,2024-12-01,dump,57,20,race control,12,3,0,0.0,False,86.031,60,True
+202424,2024,24,Abu Dhabi Grand Prix,yas_marina,Abu Dhabi,UAE,2024-12-08,dump,58,20,race control,0,2,0,0.0,False,89.65,28,True
+202501,2025,1,Australian Grand Prix,albert_park,Melbourne,Australia,2025-03-16,dump,57,20,race control,20,0,0,0.739,True,91.778,82,False
+202502,2025,2,Chinese Grand Prix,shanghai,Shanghai,China,2025-03-23,dump,56,20,race control,0,0,0,0.0,False,97.71,25,True
+202503,2025,3,Japanese Grand Prix,suzuka,Suzuka,Japan,2025-04-06,dump,53,20,race control,0,0,0,0.0,False,93.196,21,True
+202504,2025,4,Bahrain Grand Prix,bahrain,Sakhir,Bahrain,2025-04-13,dump,57,20,race control,4,0,0,0.0,False,98.434,42,True
+202505,2025,5,Saudi Arabian Grand Prix,jeddah,Jeddah,Saudi Arabia,2025-04-20,dump,50,20,race control,3,0,0,0.0,False,94.335,19,True
+202506,2025,6,Miami Grand Prix,miami,Miami,USA,2025-05-04,dump,57,20,race control,0,6,0,0.0,False,92.39,18,True
+202507,2025,7,Emilia Romagna Grand Prix,imola,Imola,Italy,2025-05-18,dump,63,20,race control,8,3,0,0.0,False,81.613,37,True
+202508,2025,8,Monaco Grand Prix,monaco,Monte Carlo,Monaco,2025-05-25,dump,78,20,race control,0,3,0,0.0,False,77.242,40,True
+202509,2025,9,Spanish Grand Prix,catalunya,Barcelona,Spain,2025-06-01,dump,66,19,race control,6,0,0,0.0,False,81.11,54,True
+202510,2025,10,Canadian Grand Prix,villeneuve,Montreal,Canada,2025-06-15,dump,70,20,race control,3,0,0,0.0,False,76.776,82,True
+202511,2025,11,Austrian Grand Prix,red_bull_ring,Spielberg,Austria,2025-06-29,dump,70,20,race control,3,0,0,0.0,False,70.705,32,True
+202512,2025,12,British Grand Prix,silverstone,Silverstone,UK,2025-07-06,dump,52,20,race control,8,6,0,0.737,True,102.669,35,False
+202513,2025,13,Belgian Grand Prix,spa,Spa,Belgium,2025-07-27,dump,44,20,race control,0,0,1,0.023,False,107.786,26,True
+202514,2025,14,Hungarian Grand Prix,hungaroring,Budapest,Hungary,2025-08-03,dump,70,20,race control,0,0,0,0.0,False,82.276,29,True
+202515,2025,15,Dutch Grand Prix,zandvoort,Zandvoort,Netherlands,2025-08-31,dump,72,20,race control,13,2,0,0.0,False,76.125,40,True
+202516,2025,16,Italian Grand Prix,monza,Monza,Italy,2025-09-07,dump,53,20,race control,0,0,0,0.0,False,83.571,19,True
+202517,2025,17,Azerbaijan Grand Prix,baku,Baku,Azerbaijan,2025-09-21,dump,51,20,race control,4,0,0,0.0,False,105.977,21,True
+202518,2025,18,Singapore Grand Prix,marina_bay,Marina Bay,Singapore,2025-10-05,dump,62,20,race control,0,0,0,0.0,False,97.953,23,True
+202519,2025,19,United States Grand Prix,americas,Austin,USA,2025-10-19,dump,56,20,race control,0,2,0,0.0,False,100.085,21,True
+202520,2025,20,Mexico City Grand Prix,rodriguez,Mexico City,Mexico,2025-10-26,dump,71,20,race control,0,1,0,0.0,False,82.702,27,True
+202521,2025,21,São Paulo Grand Prix,interlagos,São Paulo,Brazil,2025-11-09,dump,71,20,race control,4,2,0,0.0,False,74.747,37,True
+202522,2025,22,Las Vegas Grand Prix,vegas,Las Vegas,USA,2025-11-22,dump,50,20,race control,0,4,0,0.0,False,95.98,23,True
+202523,2025,23,Qatar Grand Prix,losail,Lusail,Qatar,2025-11-30,dump,57,20,race control,4,0,0,0.0,False,86.066,41,True
+202524,2025,24,Abu Dhabi Grand Prix,yas_marina,Abu Dhabi,UAE,2025-12-07,dump,58,20,race control,0,0,0,0.0,False,89.653,27,True
+202601,2026,1,Australian Grand Prix,albert_park,Melbourne,Australia,2026-03-08,dump,58,22,race control,0,7,0,0.0,False,84.876,32,True
+202602,2026,2,Chinese Grand Prix,shanghai,Shanghai,China,2026-03-15,dump,56,22,race control,4,0,0,0.0,False,98.063,19,True
+202603,2026,3,Japanese Grand Prix,suzuka,Suzuka,Japan,2026-03-29,dump,53,22,race control,6,0,0,0.0,False,95.307,29,True
+202604,2026,4,Miami Grand Prix,miami,Miami,USA,2026-05-03,dump,57,22,race control,6,0,0,0.0,False,94.303,22,True
+202605,2026,5,Canadian Grand Prix,villeneuve,Montreal,Canada,2026-05-24,dump,68,22,race control,0,5,0,0.007,False,77.135,34,True
+202606,2026,6,Monaco Grand Prix,monaco,Monte Carlo,Monaco,2026-06-07,dump,78,22,race control,12,0,0,0.0,False,78.745,86,True
+202607,2026,7,Barcelona Grand Prix,catalunya,Barcelona,Spain,2026-06-14,dump,66,22,race control,0,5,0,0.0,False,83.822,48,True
+202608,2026,8,Austrian Grand Prix,red_bull_ring,Spielberg,Austria,2026-06-28,dump,71,22,race control,0,4,0,0.0,False,72.909,41,True
+202609,2026,9,British Grand Prix,silverstone,Silverstone,UK,2026-07-05,dump,52,22,race control,5,2,0,0.0,False,95.561,51,True
+202610,2026,10,Belgian Grand Prix,spa,Spa,Belgium,2026-07-19,dump,44,22,race control,4,3,0,0.0,False,111.731,28,True
+202611,2026,11,Hungarian Grand Prix,hungaroring,Budapest,Hungary,2026-07-26,dump,70,22,race control,0,2,0,0.0,False,86.236,45,True
+202612,2026,12,Dutch Grand Prix,zandvoort,Zandvoort,Netherlands,2026-08-23,dump,72,22,race control,0,4,0,0.0,False,77.976,65,True
+202613,2026,13,Italian Grand Prix,monza,Monza,Italy,2026-09-06,dump,53,22,race control,4,2,0,0.0,False,86.549,30,True
+202614,2026,14,Spanish Grand Prix,madring,Madrid,Spain,2026-09-13,dump,57,22,race control,0,2,0,0.0,False,99.657,25,True
+202615,2026,15,Azerbaijan Grand Prix,baku,Baku,Azerbaijan,2026-09-26,dump,51,22,race control,8,0,0,0.0,False,108.697,36,True
+202616,2026,16,Bahrain Grand Prix in Malaysia,sepang,Kuala Lumpur,Malaysia,2026-10-04,dump,55,22,race control,11,9,0,0.021,False,103.354,73,True
+202617,2026,17,Singapore Grand Prix,marina_bay,Marina Bay,Singapore,2026-10-11,dump,62,22,race control,0,4,0,0.0,False,98.928,25,True
+202618,2026,18,United States Grand Prix,americas,Austin,USA,2026-10-25,dump,56,22,race control,0,4,0,0.0,False,101.669,32,True
+202619,2026,19,Mexico City Grand Prix,rodriguez,Mexico City,Mexico,2026-11-01,dump,71,22,race control,4,2,0,0.0,False,81.945,58,True
+202620,2026,20,Brazilian Grand Prix,interlagos,São Paulo,Brazil,2026-11-08,dump,71,22,race control,0,0,0,0.359,True,78.102,58,False
+202621,2026,21,Las Vegas Grand Prix,vegas,Las Vegas,USA,2026-11-22,api,50,22,race control,7,0,0,0.0,False,98.391,23,True
