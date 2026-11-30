@@ -1,33 +1,33 @@
 season,driver_id,driver,code,nationality,dob,team,teams,starts,regular,teammates,starts_prev,rookie,team_change
 2021,alonso,Fernando Alonso,ALO,Spanish,1981-07-29,Alpine F1 Team,1,22,True,ocon,0,True,False
-2021,bottas,Valtteri Bottas,BOT,Finnish,1989-08-28,Mercedes,1,22,True,hamilton,0,True,False
-2021,gasly,Pierre Gasly,GAS,French,1996-02-07,AlphaTauri,1,22,True,tsunoda,0,True,False
-2021,giovinazzi,Antonio Giovinazzi,GIO,Italian,1993-12-14,Alfa Romeo,1,22,True,kubica raikkonen,0,True,False
-2021,hamilton,Lewis Hamilton,HAM,British,1985-01-07,Mercedes,1,22,True,bottas,0,True,False
+2021,bottas,Valtteri Bottas,BOT,Finnish,1989-08-28,Mercedes,1,22,True,hamilton,0,False,False
+2021,gasly,Pierre Gasly,GAS,French,1996-02-07,AlphaTauri,1,22,True,tsunoda,0,False,False
+2021,giovinazzi,Antonio Giovinazzi,GIO,Italian,1993-12-14,Alfa Romeo,1,22,True,kubica raikkonen,0,False,False
+2021,hamilton,Lewis Hamilton,HAM,British,1985-01-07,Mercedes,1,22,True,bottas,0,False,False
 2021,kubica,Robert Kubica,KUB,Polish,1984-12-07,Alfa Romeo,1,2,False,giovinazzi raikkonen,0,True,False
-2021,latifi,Nicholas Latifi,LAT,Canadian,1995-06-29,Williams,1,22,True,russell,0,True,False
-2021,leclerc,Charles Leclerc,LEC,Monegasque,1997-10-16,Ferrari,1,21,True,sainz,0,True,False
-2021,max_verstappen,Max Verstappen,VER,Dutch,1997-09-30,Red Bull,1,22,True,perez,0,True,False
+2021,latifi,Nicholas Latifi,LAT,Canadian,1995-06-29,Williams,1,22,True,russell,0,False,False
+2021,leclerc,Charles Leclerc,LEC,Monegasque,1997-10-16,Ferrari,1,21,True,sainz,0,False,False
+2021,max_verstappen,Max Verstappen,VER,Dutch,1997-09-30,Red Bull,1,22,True,perez,0,False,False
 2021,mazepin,Nikita Mazepin,MAZ,Russian,1999-03-02,Haas F1 Team,1,21,True,mick_schumacher,0,True,False
 2021,mick_schumacher,Mick Schumacher,MSC,German,1999-03-22,Haas F1 Team,1,22,True,mazepin,0,True,False
-2021,norris,Lando Norris,NOR,British,1999-11-13,McLaren,1,22,True,ricciardo,0,True,False
-2021,ocon,Esteban Ocon,OCO,French,1996-09-17,Alpine F1 Team,1,22,True,alonso,0,True,False
-2021,perez,Sergio Pérez,PER,Mexican,1990-01-26,Red Bull,1,22,True,max_verstappen,0,True,False
-2021,raikkonen,Kimi Räikkönen,RAI,Finnish,1979-10-17,Alfa Romeo,1,20,True,giovinazzi kubica,0,True,False
-2021,ricciardo,Daniel Ricciardo,RIC,Australian,1989-07-01,McLaren,1,22,True,norris,0,True,False
-2021,russell,George Russell,RUS,British,1998-02-15,Williams,1,22,True,latifi,0,True,False
-2021,sainz,Carlos Sainz,SAI,Spanish,1994-09-01,Ferrari,1,22,True,leclerc,0,True,False
-2021,stroll,Lance Stroll,STR,Canadian,1998-10-29,Aston Martin,1,22,True,vettel,0,True,False
+2021,norris,Lando Norris,NOR,British,1999-11-13,McLaren,1,22,True,ricciardo,0,False,False
+2021,ocon,Esteban Ocon,OCO,French,1996-09-17,Alpine F1 Team,1,22,True,alonso,0,False,False
+2021,perez,Sergio Pérez,PER,Mexican,1990-01-26,Red Bull,1,22,True,max_verstappen,0,False,False
+2021,raikkonen,Kimi Räikkönen,RAI,Finnish,1979-10-17,Alfa Romeo,1,20,True,giovinazzi kubica,0,False,False
+2021,ricciardo,Daniel Ricciardo,RIC,Australian,1989-07-01,McLaren,1,22,True,norris,0,False,False
+2021,russell,George Russell,RUS,British,1998-02-15,Williams,1,22,True,latifi,0,False,False
+2021,sainz,Carlos Sainz,SAI,Spanish,1994-09-01,Ferrari,1,22,True,leclerc,0,False,False
+2021,stroll,Lance Stroll,STR,Canadian,1998-10-29,Aston Martin,1,22,True,vettel,0,False,False
 2021,tsunoda,Yuki Tsunoda,TSU,Japanese,2000-05-11,AlphaTauri,1,21,True,gasly,0,True,False
-2021,vettel,Sebastian Vettel,VET,German,1987-07-03,Aston Martin,1,22,True,stroll,0,True,False
-2022,albon,Alexander Albon,ALB,Thai,1996-03-23,Williams,1,21,True,de_vries latifi,0,True,False
+2021,vettel,Sebastian Vettel,VET,German,1987-07-03,Aston Martin,1,22,True,stroll,0,False,False
+2022,albon,Alexander Albon,ALB,Thai,1996-03-23,Williams,1,21,True,de_vries latifi,0,False,False
 2022,alonso,Fernando Alonso,ALO,Spanish,1981-07-29,Alpine F1 Team,1,22,True,ocon,22,False,False
 2022,bottas,Valtteri Bottas,BOT,Finnish,1989-08-28,Alfa Romeo,1,22,True,zhou,22,False,True
 2022,de_vries,Nyck de Vries,DEV,Dutch,1995-02-06,Williams,1,1,False,albon latifi,0,True,False
 2022,gasly,Pierre Gasly,GAS,French,1996-02-07,AlphaTauri,1,22,True,tsunoda,22,False,False
 2022,hamilton,Lewis Hamilton,HAM,British,1985-01-07,Mercedes,1,22,True,russell,22,False,False
-2022,hulkenberg,Nico Hülkenberg,HUL,German,1987-08-19,Aston Martin,1,2,False,stroll vettel,0,True,False
-2022,kevin_magnussen,Kevin Magnussen,MAG,Danish,1992-10-05,Haas F1 Team,1,22,True,mick_schumacher,0,True,False
+2022,hulkenberg,Nico Hülkenberg,HUL,German,1987-08-19,Aston Martin,1,2,False,stroll vettel,0,False,False
+2022,kevin_magnussen,Kevin Magnussen,MAG,Danish,1992-10-05,Haas F1 Team,1,22,True,mick_schumacher,0,False,False
 2022,latifi,Nicholas Latifi,LAT,Canadian,1995-06-29,Williams,1,22,True,albon de_vries,22,False,False
 2022,leclerc,Charles Leclerc,LEC,Monegasque,1997-10-16,Ferrari,1,22,True,sainz,21,False,False
 2022,max_verstappen,Max Verstappen,VER,Dutch,1997-09-30,Red Bull,1,22,True,perez,22,False,False

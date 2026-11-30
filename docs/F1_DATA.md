@@ -36,6 +36,7 @@ The raw files are kept under `data/raw/f1/`, which isn't in the repository. The 
   - on intermediates or wets;
   - more than 1.5 times the race's green pace (damage, a spin).
 - **Tire age** is the laps since the car's last stop. From 2023 it's OpenF1's, along with the compound.
+- **Rookie** means no Grand Prix start since 2020; the 2020 entries come from the dump. Drivers coming back count: 2021's are Alonso and Kubica as well as Mazepin, Schumacher and Tsunoda.
 - **Retirement causes** come from the status text: accident, collision, spun off or damage is a crash; any other named failure is mechanical; a plain "Retired" is unknown.
 
 ### Safety cars, virtual safety cars and red flags
@@ -95,4 +96,3 @@ The 22 regulars of 2026 have between 19 races (Arvid Lindblad, a rookie) and 123
 - **Wet laps, tire compounds and race control before 2023** (OpenF1 starts in 2023). The flags for 2021 and 2022 come from the lap times alone.
 - **The 2026 races not yet in:** Qatar (run on the day this was collected) and Abu Dhabi (December 6). The Saudi Arabian Grand Prix of 2026 was cancelled.
 - **Sprint races**, left out on purpose (above).
-- **A rookie in 2021:** with no 2020, everyone in 2021 looks new.

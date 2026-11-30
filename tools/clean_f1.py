@@ -500,8 +500,21 @@ def main():
     coverage(races, race_rows, result_rows, lap_rows, drivers, check, trimmed)
 
 
+def entries_2020():
+    """The drivers who started a Grand Prix in 2020 (from the dump), so 2021's rookies are real ones."""
+    seasons = {s["id"]: int(s["year"]) for s in read("season")}
+    rounds = {r["id"] for r in read("round") if seasons[r["season_id"]] == 2020}
+    sessions = {s["id"] for s in read("session") if s["round_id"] in rounds and s["type"] == "R"}
+    round_entries = {e["id"]: e for e in read("roundentry") if e["round_id"] in rounds}
+    team_drivers = {t["id"]: t for t in read("teamdriver")}
+    drivers = {d["id"]: d["reference"] for d in read("driver")}
+    return {drivers[team_drivers[round_entries[e["round_entry_id"]]["team_driver_id"]]["driver_id"]]
+            for e in read("sessionentry") if e["session_id"] in sessions and e["status"] != "30"}
+
+
 def season_drivers(races):
     """One row per driver per season: main team, starts, regular (two thirds of the races), teammates, rookie, team change."""
+    started_2020 = entries_2020()
     by = defaultdict(lambda: defaultdict(list))
     info = {}
     for race in races.values():
@@ -521,7 +534,7 @@ def season_drivers(races):
                          "nationality": info[driver].get("nationality"), "dob": info[driver].get("dob"), "team": team_of[driver],
                          "teams": len({t for _, t in starts}), "starts": len(starts), "regular": len(starts) >= 2 * races_in / 3,
                          "teammates": " ".join(mates), "starts_prev": len(prev) if prev else 0,
-                         "rookie": not any(driver in by[s] for s in by if s < season),
+                         "rookie": not any(driver in by[s] for s in by if s < season) and driver not in started_2020,
                          "team_change": bool(prev) and Counter(t for _, t in prev).most_common(1)[0][0] != team_of[driver]})
     return rows
 

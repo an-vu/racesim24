@@ -1,0 +1,165 @@
+{
+ "races_with_pace": 126,
+ "tuning": {
+  "team": {
+   "beta": {
+    "normal": 0.725,
+    "change": 0.642
+   },
+   "pairs": {
+    "normal": 30,
+    "change": 10
+   },
+   "m": 1,
+   "rmse_by_m": {
+    "0.5": 0.4185,
+    "1": 0.4183,
+    "2": 0.4186,
+    "4": 0.4205,
+    "8": 0.4248
+   }
+  },
+  "gap": {
+   "tau": 10,
+   "rmse_by_tau": {
+    "5": 0.00367,
+    "10": 0.00363,
+    "20": 0.00364,
+    "40": 0.00369,
+    "80": 0.00374,
+    "none": 0.0038
+   },
+   "races_scored": 401
+  },
+  "quali": {
+   "tau": 10,
+   "rmse_by_tau": {
+    "5": 0.00246,
+    "10": 0.00242,
+    "20": 0.00243,
+    "40": 0.00247,
+    "80": 0.0025,
+    "none": 0.00253
+   },
+   "races_scored": 437
+  },
+  "tire": {
+   "tau": 1000000000.0,
+   "rmse_by_tau": {
+    "5": 0.04785,
+    "10": 0.04773,
+    "20": 0.04757,
+    "40": 0.0475,
+    "80": 0.04749,
+    "none": 0.04747
+   },
+   "races_scored": 395
+  },
+  "passing": {
+   "tau": 1000000000.0,
+   "rmse_by_tau": {
+    "5": 0.0778,
+    "10": 0.07764,
+    "20": 0.0773,
+    "40": 0.07697,
+    "80": 0.07679,
+    "none": 0.07668
+   },
+   "races_scored": 418
+  },
+  "defending": {
+   "tau": 80,
+   "rmse_by_tau": {
+    "5": 0.03699,
+    "10": 0.03705,
+    "20": 0.03697,
+    "40": 0.03689,
+    "80": 0.03687,
+    "none": 0.03689
+   },
+   "races_scored": 418
+  }
+ },
+ "reliability": {
+  "2024": {
+   "gap": {
+    "drivers": 19,
+    "split_half_r": 0.422
+   },
+   "quali": {
+    "drivers": 19,
+    "split_half_r": 0.917,
+    "r_with_pace": 0.801
+   },
+   "tire": {
+    "drivers": 19,
+    "split_half_r": 0.071,
+    "r_with_pace": -0.066
+   },
+   "passing": {
+    "drivers": 19,
+    "split_half_r": -0.271,
+    "r_with_pace": 0.062
+   },
+   "defending": {
+    "drivers": 19,
+    "split_half_r": -0.029,
+    "r_with_pace": 0.12
+   }
+  },
+  "2025": {
+   "gap": {
+    "drivers": 20,
+    "split_half_r": 0.793
+   },
+   "quali": {
+    "drivers": 20,
+    "split_half_r": 0.913,
+    "r_with_pace": 0.834
+   },
+   "tire": {
+    "drivers": 20,
+    "split_half_r": 0.206,
+    "r_with_pace": 0.303
+   },
+   "passing": {
+    "drivers": 20,
+    "split_half_r": 0.204,
+    "r_with_pace": -0.349
+   },
+   "defending": {
+    "drivers": 20,
+    "split_half_r": 0.577,
+    "r_with_pace": 0.518
+   }
+  }
+ },
+ "pace_effects_median_pct": {
+  "2021 progress": -3.877,
+  "2021 tire_age": 0.371,
+  "2021 traffic": 0.555,
+  "2022 progress": -3.343,
+  "2022 tire_age": 0.614,
+  "2022 traffic": 0.279,
+  "2023 hard": 0.004,
+  "2023 progress": -3.731,
+  "2023 soft": 0.022,
+  "2023 tire_age": 0.637,
+  "2023 traffic": 0.224,
+  "2024 hard": 0.071,
+  "2024 progress": -3.785,
+  "2024 soft": 0.05,
+  "2024 tire_age": 0.593,
+  "2024 traffic": 0.306,
+  "2025 hard": 0.011,
+  "2025 progress": -3.839,
+  "2025 soft": 0.0,
+  "2025 tire_age": 0.43,
+  "2025 traffic": 0.287,
+  "2026 hard": 0.0,
+  "2026 progress": -2.745,
+  "2026 soft": -0.188,
+  "2026 tire_age": 0.317,
+  "2026 traffic": 0.244
+ }
+}
