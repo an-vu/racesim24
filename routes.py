@@ -618,7 +618,7 @@ def legend_rows(legend):
 def driver_card():
     """
     Everything on someone's driver card: who they are (number, flag, country, age, team), a
-    portrait with its credit, and two records kept apart: the real one (a real driver's 2024
+    portrait with its credit, and two records kept apart: the real one (a real driver's latest
     season, or what a film driver did on screen) and their record in RS24. A player has
     only the RS24 one. ?name= says whose; for a player, number, flag, age and team can be sent
     too (the setup page's, before the race), and win over what was kept.

@@ -1,6 +1,18 @@
 {
  "Brad Keselowski": [
   {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 2 top fives, 244 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 6 top fives, 222 laps led"
+  },
+  {
    "date": "2024-11-10",
    "kind": "season",
    "text": "1 win, 9 top fives, 318 laps led",
@@ -126,6 +138,24 @@
  ],
  "Carlos Sainz": [
   {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P16 in the championship so far",
+   "text": "11 points, 0 wins"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P9 in the championship",
+   "text": "64 points, 0 wins"
+  },
+  {
+   "date": "2025-03-16",
+   "kind": "team",
+   "title": "Joined Williams",
+   "text": "First race for them: the Australian Grand Prix"
+  },
+  {
    "date": "2024-12-08",
    "kind": "season",
    "text": "290 points, 2 wins",
@@ -248,6 +278,24 @@
  ],
  "Charles Leclerc": [
   {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P6 in the championship so far",
+   "text": "256 points, 1 win"
+  },
+  {
+   "date": "2026-07-05",
+   "kind": "win",
+   "title": "Won the British Grand Prix",
+   "text": "Ferrari, from P2 on the grid"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P5 in the championship",
+   "text": "242 points, 0 wins"
+  },
+  {
    "date": "2024-12-08",
    "kind": "season",
    "text": "356 points, 3 wins",
@@ -363,6 +411,42 @@
   }
  ],
  "Chase Elliott": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "2 wins, 8 top fives, 318 laps led"
+  },
+  {
+   "date": "2026-05-03",
+   "kind": "win",
+   "title": "Won the Würth 400 presented by LIQUI MOLY",
+   "text": "Texas Motor Speedway"
+  },
+  {
+   "date": "2026-03-29",
+   "kind": "win",
+   "title": "Won the Cook Out 400",
+   "text": "Martinsville Speedway"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "2 wins, 11 top fives, 454 laps led"
+  },
+  {
+   "date": "2025-09-28",
+   "kind": "win",
+   "title": "Won the Hollywood Casino 400 Presented by ESPN BET",
+   "text": "Kansas Speedway"
+  },
+  {
+   "date": "2025-06-28",
+   "kind": "win",
+   "title": "Won the Quaker State 400 Available at Walmart",
+   "text": "Atlanta Motor Speedway"
+  },
   {
    "date": "2024-11-10",
    "kind": "season",
@@ -505,6 +589,18 @@
  ],
  "Chris Buescher": [
   {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 2 top fives, 134 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 5 top fives, 47 laps led"
+  },
+  {
    "date": "2024-11-10",
    "kind": "season",
    "text": "1 win, 6 top fives, 208 laps led",
@@ -555,6 +651,48 @@
   }
  ],
  "Christopher Bell": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "1 win, 16 top fives, 841 laps led"
+  },
+  {
+   "date": "2026-09-06",
+   "kind": "win",
+   "title": "Won the Cook Out Southern 500",
+   "text": "Darlington Raceway"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "4 wins, 13 top fives, 282 laps led"
+  },
+  {
+   "date": "2025-09-13",
+   "kind": "win",
+   "title": "Won the Bass Pro Shops Night Race",
+   "text": "Bristol Motor Speedway"
+  },
+  {
+   "date": "2025-03-09",
+   "kind": "win",
+   "title": "Won the Shriners Children's 500",
+   "text": "Phoenix Raceway"
+  },
+  {
+   "date": "2025-03-02",
+   "kind": "win",
+   "title": "Won the EchoPark Automotive Grand Prix",
+   "text": "Circuit of The Americas"
+  },
+  {
+   "date": "2025-02-23",
+   "kind": "win",
+   "title": "Won the Ambetter Health 400",
+   "text": "Atlanta Motor Speedway"
+  },
   {
    "date": "2024-11-10",
    "kind": "season",
@@ -630,6 +768,78 @@
   }
  ],
  "Denny Hamlin": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "4 wins, 16 top fives, 1,120 laps led"
+  },
+  {
+   "date": "2026-06-14",
+   "kind": "win",
+   "title": "Won the Great American Getaway 400 presented by VISITPA",
+   "text": "Pocono Raceway"
+  },
+  {
+   "date": "2026-06-07",
+   "kind": "win",
+   "title": "Won the FireKeepers Casino 400",
+   "text": "Michigan International Speedway"
+  },
+  {
+   "date": "2026-05-31",
+   "kind": "win",
+   "title": "Won the Cracker Barrel 400",
+   "text": "Nashville Superspeedway"
+  },
+  {
+   "date": "2026-03-15",
+   "kind": "win",
+   "title": "Won the Pennzoil 400 presented by Jiffy Lube",
+   "text": "Las Vegas Motor Speedway"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "6 wins, 14 top fives, 1,024 laps led"
+  },
+  {
+   "date": "2025-10-12",
+   "kind": "win",
+   "title": "Won the South Point 400",
+   "text": "Las Vegas Motor Speedway"
+  },
+  {
+   "date": "2025-09-07",
+   "kind": "win",
+   "title": "Won the Enjoy Illinois 300",
+   "text": "World Wide Technology Raceway"
+  },
+  {
+   "date": "2025-07-20",
+   "kind": "win",
+   "title": "Won the Autotrader EchoPark Automotive 400",
+   "text": "Dover Motor Speedway"
+  },
+  {
+   "date": "2025-06-08",
+   "kind": "win",
+   "title": "Won the FireKeepers Casino 400",
+   "text": "Michigan International Speedway"
+  },
+  {
+   "date": "2025-04-06",
+   "kind": "win",
+   "title": "Won the Goodyear 400",
+   "text": "Darlington Raceway"
+  },
+  {
+   "date": "2025-03-30",
+   "kind": "win",
+   "title": "Won the Cook Out 400",
+   "text": "Martinsville Speedway"
+  },
   {
    "date": "2024-11-10",
    "kind": "season",
@@ -809,6 +1019,24 @@
  ],
  "Esteban Ocon": [
   {
+   "date": "2026-10-25",
+   "kind": "season",
+   "title": "2026: P17 in the championship so far",
+   "text": "7 points, 0 wins"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P15 in the championship",
+   "text": "38 points, 0 wins"
+  },
+  {
+   "date": "2025-03-16",
+   "kind": "team",
+   "title": "Joined Haas F1 Team",
+   "text": "First race for them: the Australian Grand Prix"
+  },
+  {
    "date": "2024-12-01",
    "kind": "season",
    "text": "23 points, 0 wins",
@@ -894,6 +1122,18 @@
   }
  ],
  "Fernando Alonso": [
+  {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P18 in the championship so far",
+   "text": "7 points, 0 wins"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P10 in the championship",
+   "text": "56 points, 0 wins"
+  },
   {
    "date": "2024-12-08",
    "kind": "season",
@@ -1269,6 +1509,48 @@
  ],
  "George Russell": [
   {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P3 in the championship so far",
+   "text": "282 points, 3 wins"
+  },
+  {
+   "date": "2026-09-26",
+   "kind": "win",
+   "title": "Won the Azerbaijan Grand Prix",
+   "text": "Mercedes, from P1 on the grid"
+  },
+  {
+   "date": "2026-06-28",
+   "kind": "win",
+   "title": "Won the Austrian Grand Prix",
+   "text": "Mercedes, from P1 on the grid"
+  },
+  {
+   "date": "2026-03-08",
+   "kind": "win",
+   "title": "Won the Australian Grand Prix",
+   "text": "Mercedes, from P1 on the grid"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P4 in the championship",
+   "text": "319 points, 2 wins"
+  },
+  {
+   "date": "2025-10-05",
+   "kind": "win",
+   "title": "Won the Singapore Grand Prix",
+   "text": "Mercedes, from P1 on the grid"
+  },
+  {
+   "date": "2025-06-15",
+   "kind": "win",
+   "title": "Won the Canadian Grand Prix",
+   "text": "Mercedes, from P1 on the grid"
+  },
+  {
    "date": "2024-12-08",
    "kind": "season",
    "text": "245 points, 2 wins",
@@ -1360,6 +1642,42 @@
   }
  ],
  "Joey Logano": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "3 wins, 7 top fives, 832 laps led"
+  },
+  {
+   "date": "2026-09-19",
+   "kind": "win",
+   "title": "Won the Bass Pro Shops Night Race",
+   "text": "Bristol Motor Speedway"
+  },
+  {
+   "date": "2026-08-15",
+   "kind": "win",
+   "title": "Won the Cook Out 400",
+   "text": "Richmond Raceway"
+  },
+  {
+   "date": "2026-07-19",
+   "kind": "win",
+   "title": "Won the Window World 450",
+   "text": "North Wilkesboro Speedway"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "1 win, 7 top fives, 576 laps led"
+  },
+  {
+   "date": "2025-05-04",
+   "kind": "win",
+   "title": "Won the Würth 400 presented by LIQUI MOLY",
+   "text": "Texas Motor Speedway"
+  },
   {
    "date": "2024-11-10",
    "kind": "win",
@@ -1515,6 +1833,18 @@
  ],
  "John Hunter Nemechek": [
   {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 1 top five, 64 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 2 top fives, 37 laps led"
+  },
+  {
    "date": "2024-11-10",
    "kind": "season",
    "text": "0 wins, 0 top fives, 36 laps led",
@@ -1529,6 +1859,60 @@
   }
  ],
  "Kyle Larson": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "3 wins, 15 top fives, 1,238 laps led"
+  },
+  {
+   "date": "2026-10-25",
+   "kind": "win",
+   "title": "Won the YellaWood 500",
+   "text": "Talladega Superspeedway"
+  },
+  {
+   "date": "2026-09-27",
+   "kind": "win",
+   "title": "Won the Hollywood Casino 400",
+   "text": "Kansas Speedway"
+  },
+  {
+   "date": "2026-09-13",
+   "kind": "win",
+   "title": "Won the Enjoy Illinois 300",
+   "text": "World Wide Technology Raceway"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "title",
+   "title": "Cup Series champion, 2025",
+   "text": "Won the title at Phoenix Raceway"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "3 wins, 15 top fives, 1,105 laps led"
+  },
+  {
+   "date": "2025-05-11",
+   "kind": "win",
+   "title": "Won the AdventHealth 400",
+   "text": "Kansas Speedway"
+  },
+  {
+   "date": "2025-04-13",
+   "kind": "win",
+   "title": "Won the Food City 500",
+   "text": "Bristol Motor Speedway"
+  },
+  {
+   "date": "2025-03-23",
+   "kind": "win",
+   "title": "Won the Straight Talk Wireless 400",
+   "text": "Homestead-Miami Speedway"
+  },
   {
    "date": "2024-11-10",
    "kind": "season",
@@ -1725,6 +2109,18 @@
  ],
  "Lance Stroll": [
   {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P22 in the championship so far",
+   "text": "0 points, 0 wins"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P16 in the championship",
+   "text": "33 points, 0 wins"
+  },
+  {
    "date": "2024-12-08",
    "kind": "season",
    "text": "24 points, 0 wins",
@@ -1805,6 +2201,78 @@
  ],
  "Lando Norris": [
   {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P5 in the championship so far",
+   "text": "274 points, 3 wins"
+  },
+  {
+   "date": "2026-11-08",
+   "kind": "win",
+   "title": "Won the Brazilian Grand Prix",
+   "text": "McLaren, from P1 on the grid"
+  },
+  {
+   "date": "2026-08-23",
+   "kind": "win",
+   "title": "Won the Dutch Grand Prix",
+   "text": "McLaren, from P1 on the grid"
+  },
+  {
+   "date": "2026-07-26",
+   "kind": "win",
+   "title": "Won the Hungarian Grand Prix",
+   "text": "McLaren, from P1 on the grid"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "title",
+   "title": "World Champion, 2025",
+   "text": "423 points, 7 wins"
+  },
+  {
+   "date": "2025-11-09",
+   "kind": "win",
+   "title": "Won the São Paulo Grand Prix",
+   "text": "McLaren, from P1 on the grid"
+  },
+  {
+   "date": "2025-10-26",
+   "kind": "win",
+   "title": "Won the Mexico City Grand Prix",
+   "text": "McLaren, from P1 on the grid"
+  },
+  {
+   "date": "2025-08-03",
+   "kind": "win",
+   "title": "Won the Hungarian Grand Prix",
+   "text": "McLaren, from P3 on the grid"
+  },
+  {
+   "date": "2025-07-06",
+   "kind": "win",
+   "title": "Won the British Grand Prix",
+   "text": "McLaren, from P3 on the grid"
+  },
+  {
+   "date": "2025-06-29",
+   "kind": "win",
+   "title": "Won the Austrian Grand Prix",
+   "text": "McLaren, from P1 on the grid"
+  },
+  {
+   "date": "2025-05-25",
+   "kind": "win",
+   "title": "Won the Monaco Grand Prix",
+   "text": "McLaren, from P1 on the grid"
+  },
+  {
+   "date": "2025-03-16",
+   "kind": "win",
+   "title": "Won the Australian Grand Prix",
+   "text": "McLaren, from P1 on the grid"
+  },
+  {
    "date": "2024-12-08",
    "kind": "win",
    "text": "McLaren, from pole",
@@ -1884,6 +2352,30 @@
   }
  ],
  "Lewis Hamilton": [
+  {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P4 in the championship so far",
+   "text": "275 points, 1 win"
+  },
+  {
+   "date": "2026-06-14",
+   "kind": "win",
+   "title": "Won the Barcelona Grand Prix",
+   "text": "Ferrari, from P2 on the grid"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P6 in the championship",
+   "text": "156 points, 0 wins"
+  },
+  {
+   "date": "2025-03-16",
+   "kind": "team",
+   "title": "Joined Ferrari",
+   "text": "First race for them: the Australian Grand Prix"
+  },
   {
    "date": "2024-12-08",
    "kind": "season",
@@ -2845,6 +3337,90 @@
  ],
  "Max Verstappen": [
   {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P2 in the championship so far",
+   "text": "316 points, 4 wins"
+  },
+  {
+   "date": "2026-11-22",
+   "kind": "win",
+   "title": "Won the Las Vegas Grand Prix",
+   "text": "Red Bull, from P1 on the grid"
+  },
+  {
+   "date": "2026-11-01",
+   "kind": "win",
+   "title": "Won the Mexico City Grand Prix",
+   "text": "Red Bull, from P5 on the grid"
+  },
+  {
+   "date": "2026-10-11",
+   "kind": "win",
+   "title": "Won the Singapore Grand Prix",
+   "text": "Red Bull, from P1 on the grid"
+  },
+  {
+   "date": "2026-10-04",
+   "kind": "win",
+   "title": "Won the Bahrain Grand Prix in Malaysia",
+   "text": "Red Bull, from P1 on the grid"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "win",
+   "title": "Won the Abu Dhabi Grand Prix",
+   "text": "Red Bull, from P1 on the grid"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P2 in the championship",
+   "text": "421 points, 8 wins"
+  },
+  {
+   "date": "2025-11-30",
+   "kind": "win",
+   "title": "Won the Qatar Grand Prix",
+   "text": "Red Bull, from P3 on the grid"
+  },
+  {
+   "date": "2025-11-22",
+   "kind": "win",
+   "title": "Won the Las Vegas Grand Prix",
+   "text": "Red Bull, from P2 on the grid"
+  },
+  {
+   "date": "2025-10-19",
+   "kind": "win",
+   "title": "Won the United States Grand Prix",
+   "text": "Red Bull, from P1 on the grid"
+  },
+  {
+   "date": "2025-09-21",
+   "kind": "win",
+   "title": "Won the Azerbaijan Grand Prix",
+   "text": "Red Bull, from P1 on the grid"
+  },
+  {
+   "date": "2025-09-07",
+   "kind": "win",
+   "title": "Won the Italian Grand Prix",
+   "text": "Red Bull, from P1 on the grid"
+  },
+  {
+   "date": "2025-05-18",
+   "kind": "win",
+   "title": "Won the Emilia Romagna Grand Prix",
+   "text": "Red Bull, from P2 on the grid"
+  },
+  {
+   "date": "2025-04-06",
+   "kind": "win",
+   "title": "Won the Japanese Grand Prix",
+   "text": "Red Bull, from P1 on the grid"
+  },
+  {
    "date": "2024-12-08",
    "kind": "title",
    "text": "437 points, 9 wins",
@@ -3303,6 +3879,30 @@
  ],
  "Nico Hülkenberg": [
   {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P15 in the championship so far",
+   "text": "14 points, 0 wins"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P11 in the championship",
+   "text": "51 points, 0 wins"
+  },
+  {
+   "date": "2025-07-06",
+   "kind": "podium",
+   "title": "First podium",
+   "text": "P3 at the British Grand Prix"
+  },
+  {
+   "date": "2025-03-16",
+   "kind": "team",
+   "title": "Joined Sauber",
+   "text": "First race for them: the Australian Grand Prix"
+  },
+  {
    "date": "2024-12-08",
    "kind": "season",
    "text": "41 points, 0 wins",
@@ -3437,6 +4037,66 @@
  ],
  "Oscar Piastri": [
   {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P7 in the championship so far",
+   "text": "182 points, 0 wins"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P3 in the championship",
+   "text": "410 points, 7 wins"
+  },
+  {
+   "date": "2025-08-31",
+   "kind": "win",
+   "title": "Won the Dutch Grand Prix",
+   "text": "McLaren, from P1 on the grid"
+  },
+  {
+   "date": "2025-07-27",
+   "kind": "win",
+   "title": "Won the Belgian Grand Prix",
+   "text": "McLaren, from P2 on the grid"
+  },
+  {
+   "date": "2025-06-01",
+   "kind": "win",
+   "title": "Won the Spanish Grand Prix",
+   "text": "McLaren, from P1 on the grid"
+  },
+  {
+   "date": "2025-05-04",
+   "kind": "win",
+   "title": "Won the Miami Grand Prix",
+   "text": "McLaren, from P4 on the grid"
+  },
+  {
+   "date": "2025-04-20",
+   "kind": "win",
+   "title": "Won the Saudi Arabian Grand Prix",
+   "text": "McLaren, from P2 on the grid"
+  },
+  {
+   "date": "2025-04-13",
+   "kind": "win",
+   "title": "Won the Bahrain Grand Prix",
+   "text": "McLaren, from P1 on the grid"
+  },
+  {
+   "date": "2025-03-23",
+   "kind": "win",
+   "title": "Won the Chinese Grand Prix",
+   "text": "McLaren, from P1 on the grid"
+  },
+  {
+   "date": "2025-03-23",
+   "kind": "pole",
+   "title": "First pole position",
+   "text": "Chinese Grand Prix, McLaren"
+  },
+  {
    "date": "2024-12-08",
    "kind": "season",
    "text": "292 points, 2 wins",
@@ -3474,6 +4134,24 @@
   }
  ],
  "Pierre Gasly": [
+  {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P10 in the championship so far",
+   "text": "52 points, 0 wins"
+  },
+  {
+   "date": "2026-09-06",
+   "kind": "pole",
+   "title": "First pole position",
+   "text": "Italian Grand Prix, Alpine F1 Team"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P18 in the championship",
+   "text": "22 points, 0 wins"
+  },
   {
    "date": "2024-12-08",
    "kind": "season",
@@ -3567,6 +4245,24 @@
  ],
  "Ross Chastain": [
   {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 3 top fives, 141 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "1 win, 4 top fives, 83 laps led"
+  },
+  {
+   "date": "2025-05-25",
+   "kind": "win",
+   "title": "Won the Coca-Cola 600",
+   "text": "Charlotte Motor Speedway"
+  },
+  {
    "date": "2024-11-10",
    "kind": "season",
    "text": "1 win, 6 top fives, 311 laps led",
@@ -3617,6 +4313,66 @@
   }
  ],
  "Ryan Blaney": [
+  {
+   "date": "2026-11-08",
+   "kind": "win",
+   "title": "Won the NASCAR Cup Series Championship Race",
+   "text": "Homestead-Miami Speedway"
+  },
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "4 wins, 12 top fives, 1,107 laps led"
+  },
+  {
+   "date": "2026-08-23",
+   "kind": "win",
+   "title": "Won the Dollar Tree 301",
+   "text": "New Hampshire Motor Speedway"
+  },
+  {
+   "date": "2026-07-12",
+   "kind": "win",
+   "title": "Won the Quaker State 400 Available at Walmart",
+   "text": "Atlanta Motor Speedway"
+  },
+  {
+   "date": "2026-03-08",
+   "kind": "win",
+   "title": "Won the Straight Talk Wireless 500",
+   "text": "Phoenix Raceway"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "win",
+   "title": "Won the NASCAR Cup Series Championship",
+   "text": "Phoenix Raceway"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "4 wins, 15 top fives, 852 laps led"
+  },
+  {
+   "date": "2025-09-21",
+   "kind": "win",
+   "title": "Won the Mobil 1 301",
+   "text": "New Hampshire Motor Speedway"
+  },
+  {
+   "date": "2025-08-23",
+   "kind": "win",
+   "title": "Won the Coke Zero Sugar 400",
+   "text": "Daytona International Speedway"
+  },
+  {
+   "date": "2025-06-01",
+   "kind": "win",
+   "title": "Won the Cracker Barrel 400",
+   "text": "Nashville Superspeedway"
+  },
   {
    "date": "2024-11-10",
    "kind": "season",
@@ -3722,6 +4478,18 @@
   }
  ],
  "Sergio Pérez": [
+  {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P24 in the championship so far",
+   "text": "0 points, 0 wins"
+  },
+  {
+   "date": "2026-03-08",
+   "kind": "team",
+   "title": "Joined Cadillac F1 Team",
+   "text": "First race for them: the Australian Grand Prix"
+  },
   {
    "date": "2024-12-08",
    "kind": "season",
@@ -3887,6 +4655,30 @@
  ],
  "Ty Gibbs": [
   {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "2 wins, 13 top fives, 446 laps led"
+  },
+  {
+   "date": "2026-08-09",
+   "kind": "win",
+   "title": "Won the Iowa Corn 350 Powered by Ethanol",
+   "text": "Iowa Speedway"
+  },
+  {
+   "date": "2026-04-12",
+   "kind": "win",
+   "title": "Won the Food City 500",
+   "text": "Bristol Motor Speedway"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 5 top fives, 304 laps led"
+  },
+  {
    "date": "2024-11-10",
    "kind": "season",
    "text": "0 wins, 8 top fives, 417 laps led",
@@ -3907,6 +4699,54 @@
   }
  ],
  "Tyler Reddick": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "6 wins, 15 top fives, 595 laps led"
+  },
+  {
+   "date": "2026-10-18",
+   "kind": "win",
+   "title": "Won the Freeway Insurance 500",
+   "text": "Phoenix Raceway"
+  },
+  {
+   "date": "2026-04-19",
+   "kind": "win",
+   "title": "Won the AdventHealth 400",
+   "text": "Kansas Speedway"
+  },
+  {
+   "date": "2026-03-22",
+   "kind": "win",
+   "title": "Won the Goodyear 400",
+   "text": "Darlington Raceway"
+  },
+  {
+   "date": "2026-03-01",
+   "kind": "win",
+   "title": "Won the DuraMAX Texas Grand Prix Powered by RelaDyne",
+   "text": "Circuit of The Americas"
+  },
+  {
+   "date": "2026-02-22",
+   "kind": "win",
+   "title": "Won the Autotrader 400",
+   "text": "Atlanta Motor Speedway"
+  },
+  {
+   "date": "2026-02-15",
+   "kind": "win",
+   "title": "Won the Daytona 500",
+   "text": "Daytona International Speedway"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 7 top fives, 169 laps led"
+  },
   {
    "date": "2024-11-10",
    "kind": "season",
@@ -3976,6 +4816,42 @@
   }
  ],
  "William Byron": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "1 win, 8 top fives, 578 laps led"
+  },
+  {
+   "date": "2026-11-01",
+   "kind": "win",
+   "title": "Won the Xfinity 500",
+   "text": "Martinsville Speedway"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "3 wins, 11 top fives, 1,331 laps led"
+  },
+  {
+   "date": "2025-10-26",
+   "kind": "win",
+   "title": "Won the Xfinity 500",
+   "text": "Martinsville Speedway"
+  },
+  {
+   "date": "2025-08-03",
+   "kind": "win",
+   "title": "Won the Iowa Corn 350 Powered by Ethanol",
+   "text": "Iowa Speedway"
+  },
+  {
+   "date": "2025-02-16",
+   "kind": "win",
+   "title": "Won the Daytona 500",
+   "text": "Daytona International Speedway"
+  },
   {
    "date": "2024-11-10",
    "kind": "season",
@@ -4076,6 +4952,30 @@
  ],
  "Yuki Tsunoda": [
   {
+   "date": "2026-09-13",
+   "kind": "season",
+   "title": "2026: P20 in the championship so far",
+   "text": "1 point, 0 wins"
+  },
+  {
+   "date": "2026-08-23",
+   "kind": "team",
+   "title": "Joined RB F1 Team",
+   "text": "First race for them: the Dutch Grand Prix"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P17 in the championship",
+   "text": "33 points, 0 wins"
+  },
+  {
+   "date": "2025-04-06",
+   "kind": "team",
+   "title": "Joined Red Bull",
+   "text": "First race for them: the Japanese Grand Prix"
+  },
+  {
    "date": "2024-12-08",
    "kind": "season",
    "text": "30 points, 0 wins",
@@ -4110,6 +5010,1230 @@
    "kind": "debut",
    "text": "Bahrain Grand Prix in Sakhir, for AlphaTauri",
    "title": "Formula 1 debut"
+  }
+ ],
+ "Liam Lawson": [
+  {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P9 in the championship so far",
+   "text": "91 points, 0 wins"
+  },
+  {
+   "date": "2026-09-26",
+   "kind": "team",
+   "title": "Joined RB F1 Team",
+   "text": "First race for them: the Azerbaijan Grand Prix"
+  },
+  {
+   "date": "2026-08-23",
+   "kind": "team",
+   "title": "Joined Red Bull",
+   "text": "First race for them: the Dutch Grand Prix"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P14 in the championship",
+   "text": "38 points, 0 wins"
+  },
+  {
+   "date": "2025-04-06",
+   "kind": "team",
+   "title": "Joined RB F1 Team",
+   "text": "First race for them: the Japanese Grand Prix"
+  },
+  {
+   "date": "2025-03-16",
+   "kind": "team",
+   "title": "Joined Red Bull",
+   "text": "First race for them: the Australian Grand Prix"
+  },
+  {
+   "date": "2024-12-08",
+   "kind": "season",
+   "title": "2024: P21 in the championship",
+   "text": "4 points, 0 wins"
+  },
+  {
+   "date": "2023-10-08",
+   "kind": "season",
+   "title": "2023: P20 in the championship",
+   "text": "2 points, 0 wins"
+  },
+  {
+   "date": "2023-08-27",
+   "kind": "debut",
+   "title": "Formula 1 debut",
+   "text": "Dutch Grand Prix, for AlphaTauri"
+  }
+ ],
+ "Franco Colapinto": [
+  {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P12 in the championship so far",
+   "text": "35 points, 0 wins"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P20 in the championship",
+   "text": "0 points, 0 wins"
+  },
+  {
+   "date": "2025-05-18",
+   "kind": "team",
+   "title": "Joined Alpine F1 Team",
+   "text": "First race for them: the Emilia Romagna Grand Prix"
+  },
+  {
+   "date": "2024-12-08",
+   "kind": "season",
+   "title": "2024: P19 in the championship",
+   "text": "5 points, 0 wins"
+  },
+  {
+   "date": "2024-09-01",
+   "kind": "debut",
+   "title": "Formula 1 debut",
+   "text": "Italian Grand Prix, for Williams"
+  }
+ ],
+ "Oliver Bearman": [
+  {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P13 in the championship so far",
+   "text": "23 points, 0 wins"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P13 in the championship",
+   "text": "41 points, 0 wins"
+  },
+  {
+   "date": "2024-11-03",
+   "kind": "season",
+   "title": "2024: P18 in the championship",
+   "text": "7 points, 0 wins"
+  },
+  {
+   "date": "2024-09-15",
+   "kind": "team",
+   "title": "Joined Haas F1 Team",
+   "text": "First race for them: the Azerbaijan Grand Prix"
+  },
+  {
+   "date": "2024-03-09",
+   "kind": "debut",
+   "title": "Formula 1 debut",
+   "text": "Saudi Arabian Grand Prix, for Ferrari"
+  }
+ ],
+ "Alexander Albon": [
+  {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P19 in the championship so far",
+   "text": "5 points, 0 wins"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P8 in the championship",
+   "text": "73 points, 0 wins"
+  },
+  {
+   "date": "2024-12-08",
+   "kind": "season",
+   "title": "2024: P16 in the championship",
+   "text": "12 points, 0 wins"
+  },
+  {
+   "date": "2023-11-26",
+   "kind": "season",
+   "title": "2023: P13 in the championship",
+   "text": "27 points, 0 wins"
+  },
+  {
+   "date": "2022-11-20",
+   "kind": "season",
+   "title": "2022: P19 in the championship",
+   "text": "4 points, 0 wins"
+  },
+  {
+   "date": "2022-03-20",
+   "kind": "team",
+   "title": "Joined Williams",
+   "text": "First race for them: the Bahrain Grand Prix"
+  },
+  {
+   "date": "2020-12-13",
+   "kind": "season",
+   "title": "2020: P7 in the championship",
+   "text": "105 points, 0 wins"
+  },
+  {
+   "date": "2020-09-13",
+   "kind": "podium",
+   "title": "First podium",
+   "text": "P3 at the Tuscan Grand Prix"
+  },
+  {
+   "date": "2019-12-01",
+   "kind": "season",
+   "title": "2019: P8 in the championship",
+   "text": "92 points, 0 wins"
+  },
+  {
+   "date": "2019-09-01",
+   "kind": "team",
+   "title": "Joined Red Bull",
+   "text": "First race for them: the Belgian Grand Prix"
+  },
+  {
+   "date": "2019-03-17",
+   "kind": "debut",
+   "title": "Formula 1 debut",
+   "text": "Australian Grand Prix, for Toro Rosso"
+  }
+ ],
+ "Valtteri Bottas": [
+  {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P23 in the championship so far",
+   "text": "0 points, 0 wins"
+  },
+  {
+   "date": "2026-03-08",
+   "kind": "team",
+   "title": "Joined Cadillac F1 Team",
+   "text": "First race for them: the Australian Grand Prix"
+  },
+  {
+   "date": "2024-12-08",
+   "kind": "season",
+   "title": "2024: P22 in the championship",
+   "text": "0 points, 0 wins"
+  },
+  {
+   "date": "2023-11-26",
+   "kind": "season",
+   "title": "2023: P15 in the championship",
+   "text": "10 points, 0 wins"
+  },
+  {
+   "date": "2022-11-20",
+   "kind": "season",
+   "title": "2022: P10 in the championship",
+   "text": "49 points, 0 wins"
+  },
+  {
+   "date": "2022-03-20",
+   "kind": "team",
+   "title": "Joined Alfa Romeo",
+   "text": "First race for them: the Bahrain Grand Prix"
+  },
+  {
+   "date": "2021-12-12",
+   "kind": "season",
+   "title": "2021: P3 in the championship",
+   "text": "226 points, 1 win"
+  },
+  {
+   "date": "2021-10-10",
+   "kind": "win",
+   "title": "Won the Turkish Grand Prix",
+   "text": "Mercedes, from P1 on the grid"
+  },
+  {
+   "date": "2020-12-13",
+   "kind": "season",
+   "title": "2020: P2 in the championship",
+   "text": "223 points, 2 wins"
+  },
+  {
+   "date": "2020-09-27",
+   "kind": "win",
+   "title": "Won the Russian Grand Prix",
+   "text": "Mercedes, from P3 on the grid"
+  },
+  {
+   "date": "2020-07-05",
+   "kind": "win",
+   "title": "Won the Austrian Grand Prix",
+   "text": "Mercedes, from P1 on the grid"
+  },
+  {
+   "date": "2019-12-01",
+   "kind": "season",
+   "title": "2019: P2 in the championship",
+   "text": "326 points, 4 wins"
+  },
+  {
+   "date": "2019-11-03",
+   "kind": "win",
+   "title": "Won the United States Grand Prix",
+   "text": "Mercedes, from P1 on the grid"
+  },
+  {
+   "date": "2019-10-13",
+   "kind": "win",
+   "title": "Won the Japanese Grand Prix",
+   "text": "Mercedes, from P3 on the grid"
+  },
+  {
+   "date": "2019-04-28",
+   "kind": "win",
+   "title": "Won the Azerbaijan Grand Prix",
+   "text": "Mercedes, from P1 on the grid"
+  },
+  {
+   "date": "2019-03-17",
+   "kind": "win",
+   "title": "Won the Australian Grand Prix",
+   "text": "Mercedes, from P2 on the grid"
+  },
+  {
+   "date": "2018-11-25",
+   "kind": "season",
+   "title": "2018: P5 in the championship",
+   "text": "247 points, 0 wins"
+  },
+  {
+   "date": "2017-11-26",
+   "kind": "win",
+   "title": "Won the Abu Dhabi Grand Prix",
+   "text": "Mercedes, from P1 on the grid"
+  },
+  {
+   "date": "2017-11-26",
+   "kind": "season",
+   "title": "2017: P3 in the championship",
+   "text": "305 points, 3 wins"
+  },
+  {
+   "date": "2017-07-09",
+   "kind": "win",
+   "title": "Won the Austrian Grand Prix",
+   "text": "Mercedes, from P1 on the grid"
+  },
+  {
+   "date": "2017-04-30",
+   "kind": "win",
+   "title": "First win: the Russian Grand Prix",
+   "text": "Mercedes, from P3 on the grid"
+  },
+  {
+   "date": "2017-04-16",
+   "kind": "pole",
+   "title": "First pole position",
+   "text": "Bahrain Grand Prix, Mercedes"
+  },
+  {
+   "date": "2017-03-26",
+   "kind": "team",
+   "title": "Joined Mercedes",
+   "text": "First race for them: the Australian Grand Prix"
+  },
+  {
+   "date": "2016-11-27",
+   "kind": "season",
+   "title": "2016: P8 in the championship",
+   "text": "85 points, 0 wins"
+  },
+  {
+   "date": "2015-11-29",
+   "kind": "season",
+   "title": "2015: P5 in the championship",
+   "text": "136 points, 0 wins"
+  },
+  {
+   "date": "2014-11-23",
+   "kind": "season",
+   "title": "2014: P4 in the championship",
+   "text": "186 points, 0 wins"
+  },
+  {
+   "date": "2014-06-22",
+   "kind": "podium",
+   "title": "First podium",
+   "text": "P3 at the Austrian Grand Prix"
+  },
+  {
+   "date": "2013-11-24",
+   "kind": "season",
+   "title": "2013: P17 in the championship",
+   "text": "4 points, 0 wins"
+  },
+  {
+   "date": "2013-03-17",
+   "kind": "debut",
+   "title": "Formula 1 debut",
+   "text": "Australian Grand Prix, for Williams"
+  }
+ ],
+ "Chase Briscoe": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "3 wins, 13 top fives, 701 laps led"
+  },
+  {
+   "date": "2026-10-11",
+   "kind": "win",
+   "title": "Won the Bank of America 400",
+   "text": "Charlotte Motor Speedway"
+  },
+  {
+   "date": "2026-10-04",
+   "kind": "win",
+   "title": "Won the South Point 400",
+   "text": "Las Vegas Motor Speedway"
+  },
+  {
+   "date": "2026-07-05",
+   "kind": "win",
+   "title": "Won the eero 400",
+   "text": "Chicagoland Speedway"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "3 wins, 15 top fives, 884 laps led"
+  },
+  {
+   "date": "2025-10-19",
+   "kind": "win",
+   "title": "Won the YellaWood 500",
+   "text": "Talladega Superspeedway"
+  },
+  {
+   "date": "2025-08-31",
+   "kind": "win",
+   "title": "Won the Cook Out Southern 500",
+   "text": "Darlington Raceway"
+  },
+  {
+   "date": "2025-06-22",
+   "kind": "win",
+   "title": "Won the The Great American Getaway 400 Presented by VISITPA.COM",
+   "text": "Pocono Raceway"
+  },
+  {
+   "date": "2025-02-16",
+   "kind": "team",
+   "title": "Joined Joe Gibbs Racing",
+   "text": "First race for them: the Daytona 500"
+  },
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "1 win, 3 top fives, 43 laps led"
+  },
+  {
+   "date": "2024-09-01",
+   "kind": "win",
+   "title": "Won the Cook Out Southern 500",
+   "text": "Darlington Raceway"
+  }
+ ],
+ "Austin Cindric": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 4 top fives, 85 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "1 win, 2 top fives, 325 laps led"
+  },
+  {
+   "date": "2025-04-27",
+   "kind": "win",
+   "title": "Won the Jack Link's 500",
+   "text": "Talladega Superspeedway"
+  },
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "1 win, 4 top fives, 256 laps led"
+  },
+  {
+   "date": "2024-06-02",
+   "kind": "win",
+   "title": "Won the Enjoy Illinois 300",
+   "text": "World Wide Technology Raceway"
+  }
+ ],
+ "Bubba Wallace": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 5 top fives, 317 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "1 win, 6 top fives, 378 laps led"
+  },
+  {
+   "date": "2025-07-27",
+   "kind": "win",
+   "title": "Won the Brickyard 400",
+   "text": "Indianapolis Motor Speedway"
+  },
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "0 wins, 6 top fives, 139 laps led"
+  }
+ ],
+ "Carson Hocevar": [
+  {
+   "date": "2026-11-01",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "1 win, 6 top fives, 198 laps led"
+  },
+  {
+   "date": "2026-04-26",
+   "kind": "win",
+   "title": "Won the Jack Link's 500",
+   "text": "Talladega Superspeedway"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 2 top fives, 122 laps led"
+  },
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "0 wins, 1 top five, 16 laps led"
+  }
+ ],
+ "Alex Bowman": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 4 top fives, 0 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 6 top fives, 165 laps led"
+  },
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "1 win, 8 top fives, 67 laps led"
+  },
+  {
+   "date": "2024-07-07",
+   "kind": "win",
+   "title": "Won the Grant Park 165",
+   "text": "Chicago Street Race"
+  }
+ ],
+ "Ryan Preece": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "1 win, 1 top five, 119 laps led"
+  },
+  {
+   "date": "2026-08-29",
+   "kind": "win",
+   "title": "Won the Coke Zero Sugar 400",
+   "text": "Daytona International Speedway"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 3 top fives, 133 laps led"
+  },
+  {
+   "date": "2025-02-16",
+   "kind": "team",
+   "title": "Joined RFK Racing",
+   "text": "First race for them: the Daytona 500"
+  },
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "0 wins, 1 top five, 2 laps led"
+  }
+ ],
+ "Josh Berry": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 4 top fives, 102 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "1 win, 3 top fives, 207 laps led"
+  },
+  {
+   "date": "2025-03-16",
+   "kind": "win",
+   "title": "Won the Pennzoil 400 presented by Jiffy Lube",
+   "text": "Las Vegas Motor Speedway"
+  },
+  {
+   "date": "2025-02-16",
+   "kind": "team",
+   "title": "Joined Wood Brothers Racing",
+   "text": "First race for them: the Daytona 500"
+  },
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "0 wins, 2 top fives, 96 laps led"
+  }
+ ],
+ "Daniel Suárez": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "1 win, 3 top fives, 42 laps led"
+  },
+  {
+   "date": "2026-05-24",
+   "kind": "win",
+   "title": "Won the Coca-Cola 600",
+   "text": "Charlotte Motor Speedway"
+  },
+  {
+   "date": "2026-02-15",
+   "kind": "team",
+   "title": "Joined Spire Motorsports",
+   "text": "First race for them: the Daytona 500"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 2 top fives, 35 laps led"
+  },
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "1 win, 4 top fives, 209 laps led"
+  },
+  {
+   "date": "2024-02-25",
+   "kind": "win",
+   "title": "Won the Ambetter Health 400",
+   "text": "Atlanta Motor Speedway"
+  }
+ ],
+ "Erik Jones": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 2 top fives, 23 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 4 top fives, 11 laps led"
+  },
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "0 wins, 1 top five, 0 laps led"
+  }
+ ],
+ "Austin Dillon": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 0 top fives, 5 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "1 win, 1 top five, 119 laps led"
+  },
+  {
+   "date": "2025-08-16",
+   "kind": "win",
+   "title": "Won the Cook Out 400",
+   "text": "Richmond Raceway"
+  },
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "1 win, 1 top five, 36 laps led"
+  },
+  {
+   "date": "2024-08-11",
+   "kind": "win",
+   "title": "Won the Cook Out 400",
+   "text": "Richmond Raceway"
+  }
+ ],
+ "AJ Allmendinger": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 1 top five, 9 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 2 top fives, 42 laps led"
+  },
+  {
+   "date": "2024-10-27",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "0 wins, 0 top fives, 36 laps led"
+  }
+ ],
+ "Michael McDowell": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 3 top fives, 24 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 3 top fives, 97 laps led"
+  },
+  {
+   "date": "2025-02-16",
+   "kind": "team",
+   "title": "Joined Spire Motorsports",
+   "text": "First race for them: the Daytona 500"
+  },
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "0 wins, 2 top fives, 256 laps led"
+  }
+ ],
+ "Zane Smith": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 2 top fives, 77 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 1 top five, 22 laps led"
+  },
+  {
+   "date": "2025-02-16",
+   "kind": "team",
+   "title": "Joined Front Row Motorsports",
+   "text": "First race for them: the Daytona 500"
+  },
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "0 wins, 2 top fives, 6 laps led"
+  }
+ ],
+ "Shane van Gisbergen": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "2 wins, 6 top fives, 270 laps led"
+  },
+  {
+   "date": "2026-06-28",
+   "kind": "win",
+   "title": "Won the Toyota / Save Mart 350",
+   "text": "Sonoma Raceway"
+  },
+  {
+   "date": "2026-05-10",
+   "kind": "win",
+   "title": "Won the Go Bowling at The Glen",
+   "text": "Watkins Glen International"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "5 wins, 5 top fives, 312 laps led"
+  },
+  {
+   "date": "2025-10-05",
+   "kind": "win",
+   "title": "Won the Bank of America ROVAL 400",
+   "text": "Charlotte Motor Speedway Road Course"
+  },
+  {
+   "date": "2025-08-10",
+   "kind": "win",
+   "title": "Won the Go Bowling at The Glen",
+   "text": "Watkins Glen International"
+  },
+  {
+   "date": "2025-07-13",
+   "kind": "win",
+   "title": "Won the Toyota / Save Mart 350",
+   "text": "Sonoma Raceway"
+  },
+  {
+   "date": "2025-07-06",
+   "kind": "win",
+   "title": "Won the Grant Park 165",
+   "text": "Chicago Street Race"
+  },
+  {
+   "date": "2025-06-15",
+   "kind": "win",
+   "title": "Won the Viva Mexico 250",
+   "text": "Autódromo Hermanos Rodríguez"
+  },
+  {
+   "date": "2025-02-16",
+   "kind": "team",
+   "title": "Joined Trackhouse Racing",
+   "text": "First race for them: the Daytona 500"
+  },
+  {
+   "date": "2024-11-03",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "0 wins, 1 top five, 49 laps led"
+  }
+ ],
+ "Noah Gragson": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 0 top fives, 2 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 1 top five, 7 laps led"
+  },
+  {
+   "date": "2025-02-16",
+   "kind": "team",
+   "title": "Joined Front Row Motorsports",
+   "text": "First race for them: the Daytona 500"
+  },
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "0 wins, 1 top five, 13 laps led"
+  }
+ ],
+ "Kyle Busch": [
+  {
+   "date": "2026-05-10",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 0 top fives, 19 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 3 top fives, 88 laps led"
+  },
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "0 wins, 5 top fives, 229 laps led"
+  }
+ ],
+ "Todd Gilliland": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 0 top fives, 27 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 1 top five, 24 laps led"
+  },
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "0 wins, 0 top fives, 130 laps led"
+  }
+ ],
+ "Ricky Stenhouse Jr.": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 4 top fives, 16 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 1 top five, 8 laps led"
+  },
+  {
+   "date": "2025-02-16",
+   "kind": "team",
+   "title": "Joined HYAK Motorsports",
+   "text": "First race for them: the Daytona 500"
+  },
+  {
+   "date": "2024-11-10",
+   "kind": "season",
+   "title": "2024 season",
+   "text": "1 win, 3 top fives, 28 laps led"
+  },
+  {
+   "date": "2024-10-06",
+   "kind": "win",
+   "title": "Won the YellaWood 500",
+   "text": "Talladega Superspeedway"
+  }
+ ],
+ "Andrea Kimi Antonelli": [
+  {
+   "date": "2026-11-29",
+   "kind": "win",
+   "title": "Won the Qatar Grand Prix",
+   "text": "Mercedes, from P2 on the grid"
+  },
+  {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P1 in the championship so far",
+   "text": "427 points, 10 wins"
+  },
+  {
+   "date": "2026-10-25",
+   "kind": "win",
+   "title": "Won the United States Grand Prix",
+   "text": "Mercedes, from P1 on the grid"
+  },
+  {
+   "date": "2026-09-13",
+   "kind": "win",
+   "title": "Won the Spanish Grand Prix",
+   "text": "Mercedes, from P2 on the grid"
+  },
+  {
+   "date": "2026-09-06",
+   "kind": "win",
+   "title": "Won the Italian Grand Prix",
+   "text": "Mercedes, from P19 on the grid"
+  },
+  {
+   "date": "2026-07-19",
+   "kind": "win",
+   "title": "Won the Belgian Grand Prix",
+   "text": "Mercedes, from P1 on the grid"
+  },
+  {
+   "date": "2026-06-07",
+   "kind": "win",
+   "title": "Won the Monaco Grand Prix",
+   "text": "Mercedes, from P1 on the grid"
+  },
+  {
+   "date": "2026-05-24",
+   "kind": "win",
+   "title": "Won the Canadian Grand Prix",
+   "text": "Mercedes, from P2 on the grid"
+  },
+  {
+   "date": "2026-05-03",
+   "kind": "win",
+   "title": "Won the Miami Grand Prix",
+   "text": "Mercedes, from P1 on the grid"
+  },
+  {
+   "date": "2026-03-29",
+   "kind": "win",
+   "title": "Won the Japanese Grand Prix",
+   "text": "Mercedes, from P1 on the grid"
+  },
+  {
+   "date": "2026-03-15",
+   "kind": "win",
+   "title": "First win: the Chinese Grand Prix",
+   "text": "Mercedes, from P1 on the grid"
+  },
+  {
+   "date": "2026-03-15",
+   "kind": "pole",
+   "title": "First pole position",
+   "text": "Chinese Grand Prix, Mercedes"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P7 in the championship",
+   "text": "150 points, 0 wins"
+  },
+  {
+   "date": "2025-06-15",
+   "kind": "podium",
+   "title": "First podium",
+   "text": "P3 at the Canadian Grand Prix"
+  },
+  {
+   "date": "2025-03-16",
+   "kind": "debut",
+   "title": "Formula 1 debut",
+   "text": "Australian Grand Prix, for Mercedes"
+  }
+ ],
+ "Arvid Lindblad": [
+  {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P11 in the championship so far",
+   "text": "38 points, 0 wins"
+  },
+  {
+   "date": "2026-03-08",
+   "kind": "debut",
+   "title": "Formula 1 debut",
+   "text": "Australian Grand Prix, for RB F1 Team"
+  }
+ ],
+ "Gabriel Bortoleto": [
+  {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P14 in the championship so far",
+   "text": "15 points, 0 wins"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P19 in the championship",
+   "text": "19 points, 0 wins"
+  },
+  {
+   "date": "2025-03-16",
+   "kind": "debut",
+   "title": "Formula 1 debut",
+   "text": "Australian Grand Prix, for Sauber"
+  }
+ ],
+ "Isack Hadjar": [
+  {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P8 in the championship so far",
+   "text": "126 points, 0 wins"
+  },
+  {
+   "date": "2026-03-08",
+   "kind": "team",
+   "title": "Joined Red Bull",
+   "text": "First race for them: the Australian Grand Prix"
+  },
+  {
+   "date": "2025-12-07",
+   "kind": "season",
+   "title": "2025: P12 in the championship",
+   "text": "51 points, 0 wins"
+  },
+  {
+   "date": "2025-08-31",
+   "kind": "podium",
+   "title": "First podium",
+   "text": "P3 at the Dutch Grand Prix"
+  },
+  {
+   "date": "2025-03-16",
+   "kind": "debut",
+   "title": "Formula 1 debut",
+   "text": "Australian Grand Prix, for RB F1 Team"
+  }
+ ],
+ "Ryo Hirakawa": [
+  {
+   "date": "2026-11-01",
+   "kind": "debut",
+   "title": "Formula 1 debut",
+   "text": "Mexico City Grand Prix, for Haas F1 Team"
+  },
+  {
+   "date": "2026-11-01",
+   "kind": "season",
+   "title": "2026: P21 in the championship so far",
+   "text": "1 point, 0 wins"
+  }
+ ],
+ "Rafael Camara": [
+  {
+   "date": "2026-11-29",
+   "kind": "season",
+   "title": "2026: P25 in the championship so far",
+   "text": "0 points, 0 wins"
+  },
+  {
+   "date": "2026-11-08",
+   "kind": "debut",
+   "title": "Formula 1 debut",
+   "text": "Brazilian Grand Prix, for Haas F1 Team"
+  }
+ ],
+ "Corey Heim": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "2 wins, 3 top fives, 141 laps led"
+  },
+  {
+   "date": "2026-07-26",
+   "kind": "win",
+   "title": "Won the Brickyard 400 presented by PPG",
+   "text": "Indianapolis Motor Speedway"
+  },
+  {
+   "date": "2026-06-21",
+   "kind": "win",
+   "title": "Won the Anduril 250",
+   "text": "San Diego Street Course"
+  },
+  {
+   "date": "2025-05-11",
+   "kind": "team",
+   "title": "Joined 23XI Racing",
+   "text": "First race for them: the AdventHealth 400"
+  }
+ ],
+ "Riley Herbst": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 0 top fives, 7 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 0 top fives, 2 laps led"
+  },
+  {
+   "date": "2025-02-16",
+   "kind": "team",
+   "title": "Joined 23XI Racing",
+   "text": "First race for them: the Daytona 500"
+  }
+ ],
+ "Connor Zilisch": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 0 top fives, 9 laps led"
+  }
+ ],
+ "Austin Hill": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 0 top fives, 34 laps led"
+  }
+ ],
+ "Cole Custer": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 1 top five, 3 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 2 top fives, 10 laps led"
+  }
+ ],
+ "Ty Dillon": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 0 top fives, 3 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 0 top fives, 19 laps led"
+  }
+ ],
+ "Cody Ware": [
+  {
+   "date": "2026-11-08",
+   "kind": "season",
+   "title": "2026 season",
+   "text": "0 wins, 0 top fives, 19 laps led"
+  },
+  {
+   "date": "2025-11-02",
+   "kind": "season",
+   "title": "2025 season",
+   "text": "0 wins, 0 top fives, 31 laps led"
   }
  ]
 }

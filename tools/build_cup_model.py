@@ -14,8 +14,9 @@
   car's pace that day which gives the same correlation.
 - The options' numbers (wrecks, cautions, retirements, traffic, noise), measured on 2026
   (tools/engine_options.py), and the options chosen (datasets/nascar/final_2025.json).
-- A card for each roster driver the app has no profile for: his 2026 season from the cleaned
-  results, his birthday and hometown from NASCAR's driver list (data/raw/nascar/drivers.json).
+- A card for every roster driver: his 2026 season from the cleaned results, his birthday and
+  hometown from NASCAR's driver list (data/raw/nascar/drivers.json). It replaces the 2024 season
+  backend/driver_profiles.json has for the Cup drivers who were in RS24 first.
 
   python tools/build_cup_model.py
 """
@@ -40,7 +41,6 @@ SEASON = 2026
 OUT = os.path.join(ROOT, "backend", f"cup_{SEASON}.json")
 RAW_DRIVERS = os.path.join(ROOT, "data", "raw", "nascar", "drivers.json")
 FINAL = os.path.join(derive.DATA, "final_2025.json")
-PROFILES = os.path.join(ROOT, "backend", "driver_profiles.json")
 COUNTRIES = {"United States": "United States", "USA": "United States", "New Zealand": "New Zealand", "Mexico": "Mexico",
              "Australia": "Australia", "Canada": "Canada"}
 
@@ -117,8 +117,6 @@ def main():
     races, results, entry, laps, per_race, rows = derive.build()
     with open(RAW_DRIVERS, encoding="utf-8") as file:
         people = {str(d["Nascar_Driver_ID"]): d for d in json.load(file)["response"]}
-    with open(PROFILES, encoding="utf-8") as file:
-        app_profiles = json.load(file)
     report = json.load(open(os.path.join(derive.DATA, "derivation_report.json"), encoding="utf-8"))
     rated = {r["driver_id"]: r for r in read(f"ratings_{SEASON}.csv")}
     roster = [r for r in read("drivers.csv") if r["season"] == str(SEASON) and r["regular"] == "True" and r["driver_id"] in rated]
@@ -148,8 +146,7 @@ def main():
                         "lap": round(ENGINE_LAP * (1 + pace), 5), "road_lap": round(ENGINE_LAP * (1 + road), 5),
                         "engine_passing": round(PASSING[0] + PASSING[1] * clamp((float(rating["passing"]) - pz[0]) / pz[1]), 3),
                         "engine_defending": round(DEFENDING[0] - DEFENDING[1] * clamp((float(rating["defending"]) - dz[0]) / dz[1]), 3)})
-        if name not in app_profiles:
-            profiles[name] = season_profile(mine, person, number, team, make)
+        profiles[name] = season_profile(mine, person, number, team, make)
     drivers.sort(key=lambda d: d["lap"])
 
     tire = {}
@@ -178,7 +175,7 @@ def main():
     with open(OUT, "w", encoding="utf-8") as file:
         json.dump(model, file, indent=1, ensure_ascii=False)
     print(json.dumps({k: model[k] for k in ("middle", "form_sd_pct", "tire_pct_per_10_laps", "qualifying", "settings")}, indent=1))
-    print(len(drivers), "drivers,", len(profiles), "new cards:", ", ".join(profiles))
+    print(len(drivers), "drivers,", len(profiles), "cards")
 
 
 if __name__ == "__main__":

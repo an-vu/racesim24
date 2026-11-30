@@ -160,13 +160,16 @@
                 <canvas id="globe" class="globe-layer" role="img" aria-label="Globe showing where the chosen track is"></canvas>
                 <div id="globe-hit" class="globe-hit" title="Drag or scroll to spin, pinch to zoom, click a pin to pick that track"></div>
             </div>
-            <button type="button" id="globe-locate" class="btn icon-btn globe-locate" title="Show where you are" aria-label="Show where you are">
-                <span class="icon" style="--icon: url('{{ url_for('static', filename='icons/location.svg') }}')" aria-hidden="true"></span>
-            </button>
-            <div class="globe-ornament ornament">
-                <span id="globe-series" class="globe-series">World</span>
-                <span id="globe-name" class="globe-name">Random track</span>
-                <span id="globe-place" class="globe-place">Anywhere in the world</span>
+            <!-- the chosen track's ornament, and on its line the locate button in the same glass -->
+            <div class="globe-row">
+                <div class="globe-ornament ornament">
+                    <span id="globe-series" class="globe-series">World</span>
+                    <span id="globe-name" class="globe-name">Random track</span>
+                    <span id="globe-place" class="globe-place">Anywhere in the world</span>
+                </div>
+                <button type="button" id="globe-locate" class="ornament globe-locate" title="Show where you are" aria-label="Show where you are">
+                    <span class="icon" style="--icon: url('{{ url_for('static', filename='icons/location.svg') }}')" aria-hidden="true"></span>
+                </button>
             </div>
             <button id="start-button" class="btn btn-primary btn-lg">Start Race</button>
         </div>

@@ -132,7 +132,8 @@ def f1_card(numbers, field, model, player=False, driver=None):
     roster (the quickest 99, the slowest 40), with its rank and what it's worth on the reference
     lap. numbers: (base lap, one-lap lap); field: name -> the same for every roster driver;
     driver: the roster entry, for the gaps to his teammate. "keys" lists the ratings shown, in
-    order; "f1" says how the model works, for the card's words.
+    order: the car and the driver (the two parts of race pace, "pace", which the card gives under
+    the driver) and qualifying; "f1" says how the model works, for the card's words.
     """
     others = list(field.values()) if player else [values for values in field.values() if values != numbers]
 
@@ -151,9 +152,30 @@ def f1_card(numbers, field, model, player=False, driver=None):
     rates = model["rates"]
     pace["teammate"] = teammate(driver["gap_pct"]) if driver else None
     qualifying["teammate"] = teammate(driver["quali_gap_pct"]) if driver else None
-    return {"keys": ["pace", "qualifying"], "pace": pace, "qualifying": qualifying,
+    # the radar's three corners: race pace in its two parts, the car (the team's pace) and the
+    # driver (his gap to his teammate), and qualifying; a player's car is the field's middle in both
+    roster = model["drivers"]
+    split = {"car": [d["team_pace_pct"] for d in roster], "driver": [d["gap_pct"] for d in roster]}
+    middle = lambda values: sorted(values)[len(values) // 2]
+    own = {"car": driver["team_pace_pct"] if driver else middle(split["car"]),
+           "driver": driver["gap_pct"] if driver else middle(split["driver"])}
+    radar_field = {"qualifying": qualifying_field}
+    parts = {}
+    seconds = lambda pct: round(pct / 100 * REFERENCE_LAP, 2)          # a share of a lap, on the reference lap
+    for key, values in split.items():
+        quickest, slowest = min(values), max(values)
+        score = lambda pct: max(1, min(99, round(99 - 59 * (pct - quickest) / ((slowest - quickest) or 1))))
+        rest = list(values) if player else [v for v in values if v != own[key]] + [own[key]] * (values.count(own[key]) - 1)
+        parts[key] = {"score": score(own[key]), "rank": 1 + sum(v < own[key] for v in rest), "of": len(rest) + 1,
+                      # the car: seconds off the quickest team; the driver: seconds against his teammate
+                      "gap": seconds(own[key] - quickest), "teammate": seconds(own[key]),
+                      "best": seconds(quickest), "worst": seconds(slowest)}
+        radar_field[key] = sorted(score(v) for v in values)
+    return {"keys": ["car", "driver", "qualifying"], "pace": pace, "qualifying": qualifying,
+            "car": parts["car"], "driver": parts["driver"],
             "form": round(model["form_sd_pct"] / 100 * REFERENCE_LAP, 2),
-            "reference_lap": REFERENCE_LAP, "race": RACE, "field": {"pace": pace_field, "qualifying": qualifying_field},
+            "reference_lap": REFERENCE_LAP, "race": RACE,
+            "field": {"pace": pace_field, "qualifying": qualifying_field, "car": radar_field["car"], "driver": radar_field["driver"]},
             "f1": {"season": model["season"], "through": model["through"], "form_pct": model["form_sd_pct"],
                    "tire_pct": model["tire_pct_per_10_laps"], "qualifying_pct": model["qualifying"]["qualifying_sd_pct"],
                    "sc_per_100_laps": round(100 * rates["sc"], 2), "vsc_per_100_laps": round(100 * rates["vsc"], 2),

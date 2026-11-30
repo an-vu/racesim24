@@ -1391,17 +1391,6 @@ function figures(rows) {
     return statBlock(rows, short);
 }
 
-// Figures as a grid of tiles: the value big, its label under it
-function tileGrid(rows, className = '') {
-    const tiles = el('div', `dc-tiles${className ? ` ${className}` : ''}`);
-    rows.forEach(([label, value]) => {
-        const tile = el('div', 'dc-tile');
-        tile.append(el('span', 'dc-tile-value', value), el('span', 'dc-tile-label', label));
-        tiles.append(tile);
-    });
-    return tiles;
-}
-
 // A name's initials, for a driver with no photo yet: "Kimi Antonelli" is KA
 function initialsOf(name) {
     const words = String(name).split(/\s+/).filter(word => word && !SUFFIXES.has(word.toLowerCase()));
@@ -1429,14 +1418,20 @@ function statBlock(rows, tileLabels) {
     const block = el('div', 'dc-stats');
     const tiles = el('div', 'dc-tiles');
     const more = el('dl', 'dc-more');
-    rows.forEach(([label, value]) => {
+    // a figure can carry a small grey part after it ("#14", "of 35"), like a score's place; a
+    // unit after a number is that small part too ("274 pts" is 274, then "pts")
+    rows.forEach(([label, value, small]) => {
+        const unit = !small && /^(\S+) (pts|laps|races|km|mph|s)$/.exec(String(value));
+        if (unit) [value, small] = [unit[1], unit[2]];
         if (tileLabels.includes(label)) {
             const tile = el('div', 'dc-tile');
-            tile.append(el('span', 'dc-tile-value', value), el('span', 'dc-tile-label', label));
+            const figure = el('span', 'dc-tile-value', value);
+            if (small) figure.append(el('span', 'dc-tile-small', ` ${small}`));
+            tile.append(figure, el('span', 'dc-tile-label', label));
             tiles.append(tile);
         } else {
             const row = el('div', 'dc-row');
-            row.append(el('dt', '', label), el('dd', '', value));
+            row.append(el('dt', '', label), el('dd', '', small ? `${value} ${small}` : value));
             more.append(row);
         }
     });
@@ -1453,7 +1448,7 @@ function activityParts(moments, empty) {
 // The three ratings, each with its own color; a card shows only the ones that passed for its
 // series ("keys": Formula 1's are pace and qualifying)
 const RATINGS = [['pace', 'Pace'], ['passing', 'Passing'], ['defending', 'Defending']];
-const RATING_NAMES = { pace: 'Pace', passing: 'Passing', defending: 'Defending', qualifying: 'Qualifying' };
+const RATING_NAMES = { pace: 'Pace', passing: 'Passing', defending: 'Defending', qualifying: 'Qualifying', car: 'Car', driver: 'Driver' };
 const ratingKeys = numbers => numbers.keys || RATINGS.map(([key]) => key);
 const ordinal = n => `${n}${[, 'st', 'nd', 'rd'][(n % 100 >> 3 ^ 1) && n % 10] || 'th'}`;
 const seconds = value => `${value.toFixed(2)} s`;
@@ -1463,8 +1458,9 @@ const median = list => list.length ? list[Math.floor(list.length / 2)] : null;
 
 // The ratings as one shape, like a footballer's card radar, for three or more of them: the
 // first at the top and the rest round the circle, on the 40–100 scale. Rings at 60, 70, 80 and
-// 90, labelled; the field's average faint; the driver's own shape lightly filled, with each
-// score at its point. A click opens the Ratings tab.
+// 90, unlabelled (each corner gives its score); the field's average faint; the driver's own
+// shape washed in the ratings' colors, with each score at its point. A click opens the Ratings tab.
+let radarCount = 0;       // each radar's own gradient id
 function ratingRadar(numbers) {
     const keys = ratingKeys(numbers);
     const box = el('button', 'dc-radar');
@@ -1482,12 +1478,6 @@ function ratingRadar(numbers) {
     [60, 70, 80, 90, 100].forEach(level => {
         const share = along(level);
         grid += `<polygon class="dc-radar-ring${level === 100 ? ' is-outer' : ''}" points="${shape(Object.fromEntries(keys.map(key => [key, share])))}"/>`;
-        if (level < 100) {
-            // the ring's number, halfway between the first two axes, clear of the corners
-            const angle = -Math.PI / 2 + Math.PI / keys.length;
-            const x = cx + R * share * Math.cos(angle), y = cy + R * share * Math.sin(angle);
-            grid += `<text class="dc-radar-level" x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle">${level}</text>`;
-        }
     });
     keys.forEach((key, i) => {
         const [x, y] = at(i, 1);
@@ -1499,7 +1489,7 @@ function ratingRadar(numbers) {
     const own = Object.fromEntries(keys.map(key => [key, along(numbers[key].score)]));
     const dots = keys.map((key, i) => {
         const [x, y] = at(i, own[key]);
-        return `<circle class="dc-radar-dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3"/>`;
+        return `<circle class="dc-radar-dot is-${key}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5"/>`;
     }).join('');
     // each corner's name and score (with its place in the field), centred above the top corner
     // and under the others, so the labels stay inside a narrow card
@@ -1507,48 +1497,23 @@ function ratingRadar(numbers) {
         const [x, y] = at(i, 1);
         const top = Math.sin(angleOf(i)) < -0.5;
         const nameY = top ? y - 22 : y + 16, scoreY = top ? y - 8 : y + 31;
-        return `<text class="dc-radar-name" x="${x.toFixed(1)}" y="${nameY.toFixed(1)}" text-anchor="middle">${RATING_NAMES[key]}</text>`
+        return `<text class="dc-radar-name is-${key}" x="${x.toFixed(1)}" y="${nameY.toFixed(1)}" text-anchor="middle">${RATING_NAMES[key]}</text>`
             + `<text class="dc-radar-score" x="${x.toFixed(1)}" y="${scoreY.toFixed(1)}" text-anchor="middle">${numbers[key].score}`
             + `<tspan class="dc-radar-rank"> ${ordinal(numbers[key].rank)}</tspan></text>`;
     }).join('');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 260 226');
+    svg.setAttribute('viewBox', '0 -6 260 186');
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', keys.map(key => `${RATING_NAMES[key]} ${numbers[key].score}`).join(', '));
-    svg.innerHTML = grid + field + `<polygon class="dc-radar-shape" points="${shape(own)}"/>` + dots + labels;
+    // the shape washed in its ratings' colors, corner to corner (the colors are the stylesheet's)
+    const fill = `dc-radar-fill-${++radarCount}`;
+    const stops = keys.map((key, i) => `<stop class="dc-radar-stop is-${key}" offset="${keys.length > 1 ? i / (keys.length - 1) : 0}"/>`).join('');
+    svg.innerHTML = `<defs><linearGradient id="${fill}" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient></defs>`
+        + grid + field + `<polygon class="dc-radar-shape" points="${shape(own)}" fill="url(#${fill})"/>` + dots + labels;
     box.append(svg);
     const legend = el('p', 'dc-radar-legend');
     legend.append(el('span', 'dc-radar-key is-own', 'This driver'), el('span', 'dc-radar-key is-field', 'Field average'));
     box.append(legend);
-    return box;
-}
-
-// Two ratings, too few for a radar: a bar each on the 40–100 scale, the field's middle marked,
-// with the score and its place in the field. A click opens the Ratings tab, as the radar's does
-function ratingBars(numbers) {
-    const box = el('button', 'dc-bars');
-    box.type = 'button';
-    box.title = 'The ratings the race runs this driver with; the mark is the field\'s middle';
-    ratingKeys(numbers).forEach(key => {
-        const rating = numbers[key];
-        const row = el('div', `dc-bar is-${key}`);
-        const head = el('div', 'dc-bar-head');
-        const score = el('span', 'dc-bar-score', String(rating.score));
-        score.append(el('span', 'dc-bar-rank', ` ${ordinal(rating.rank)}`));
-        head.append(el('span', 'dc-bar-name', RATING_NAMES[key]), score);
-        const track = el('span', 'dc-bar-track');
-        const fill = el('span', 'dc-bar-fill');
-        fill.style.width = `${along(rating.score) * 100}%`;
-        track.append(fill);
-        const middle = median((numbers.field || {})[key] || []);
-        if (middle !== null) {
-            const mark = el('i', 'dc-bar-middle');
-            mark.style.left = `${along(middle) * 100}%`;
-            track.append(mark);
-        }
-        row.append(head, track);
-        box.append(row);
-    });
     return box;
 }
 
@@ -1608,6 +1573,13 @@ function ratingParts(numbers, player) {
         specs.qualifying = [['Off the quickest', numbers.qualifying.gap ? `+${seconds(numbers.qualifying.gap)}/lap` : '0.00 s/lap'],
             ['Field, best–worst', `${numbers.qualifying.best.toFixed(2)}–${seconds(numbers.qualifying.worst)}/lap`]];
         if (teammate(numbers.qualifying.teammate)) specs.qualifying.splice(1, 0, ['Against the teammate', teammate(numbers.qualifying.teammate)]);
+        // race pace in its two parts: the car (the team's pace) and the driver (against his teammate)
+        specs.car = [['Off the quickest team', numbers.car.gap ? `+${seconds(numbers.car.gap)}/lap` : '0.00 s/lap'],
+            ['Field, best–worst', `0.00–${seconds(numbers.car.worst - numbers.car.best)}/lap`]];
+        specs.driver = [['Against the teammate', `${plus(numbers.driver.teammate)}/lap`],
+            ['Field, best–worst', `${plus(numbers.driver.best)} to ${plus(numbers.driver.worst)}/lap`],
+            ['Race pace, car and driver', `${numbers.pace.score}, ${ordinal(numbers.pace.rank)} of ${numbers.pace.of}`],
+            ['Form on the day', numbers.form === null ? 'none' : `± ${seconds(numbers.form)}/lap, one SD`]];
     }
     if (cup) {
         specs.pace[2] = ['Form on the day', numbers.form === null ? 'none' : `± ${seconds(numbers.form)}/lap, one SD`];
@@ -1636,6 +1608,10 @@ function ratingParts(numbers, player) {
         words.pace = player ? `In Formula 1 a player's car is the middle of the ${f1.season} field.`
             : `From the ${f1.season} laps through the ${f1.through}: the team's race pace, plus the driver's gap to his teammate. Every lap starts from the base lap; tires, push level and weather move it from there.`;
         words.qualifying = `The team's pace plus the driver's one-lap gap to his teammate in qualifying. It sets the grid, give or take ${f1.qualifying_pct.toFixed(2)}% of a lap, as ${f1.season}'s grids strayed.`;
+        words.car = player ? `In Formula 1 a player's car is the middle of the ${f1.season} field.`
+            : `The team's race pace from the ${f1.season} laps through the ${f1.through}, the same for both its drivers.`;
+        words.driver = player ? `A player drives like the middle of the ${f1.season} field: the race is won on strategy.`
+            : 'How much quicker or slower he is than his teammate in the same car. Car and driver together are his race pace: every lap starts from it; tires, push level and weather move it from there.';
     }
     // each rating a compact row (name, place, score, where it sits in the field) that opens on a
     // click to its figures and what it means
@@ -1757,31 +1733,23 @@ function driverCardBody(card, extra = {}) {
     const sides = [];
     const career = card.career;
     const recordRows = career ? [['Races', career.races], ['Wins', career.wins], ['Podiums', career.podiums], ['Avg finish', `P${career.average}`],
-        ['Best finish', `P${career.best}`], ['Points a race', career.per_race], ...(career.rank ? [['Leaderboard', `#${career.rank} of ${career.of}`]] : []),
+        ['Best finish', `P${career.best}`], ['Points a race', career.per_race], ...(career.rank ? [['Leaderboard', `#${career.rank}`, `of ${career.of}`]] : []),
         ['Laps led', career.led.toLocaleString('en-US')], ['Fastest laps', career.fastest], ['Places gained', career.gained]]
-        .map(([label, value]) => [label, String(value)]) : [];
-    // Four tiles under the ratings: the real season's (or a film driver's screen career's), or
-    // for a player their record in RS24; the tabs then hold the rest, as tiles too
+        .map(([label, value, small]) => [label, String(value), small]) : [];
+    // the figures live in the tabs, so the left side is who they are and their ratings
     const legend = card.kind === 'legend';
-    const seasonTiles = legend ? ['World titles', 'Wins', 'Poles', 'Podiums']
-        : card.series === 'Formula 1' ? ['Championship', 'Wins', 'Podiums', 'Poles'] : ['Championship', 'Wins', 'Top fives', 'Laps led'];
-    const recordTiles = ['Races', 'Wins', 'Podiums', 'Avg finish'];
-    const screenTiles = ['Films', 'Wins on screen', 'First film', 'Latest film'];
-    const front = card.season ? [card.season, seasonTiles] : card.screen ? [card.screen, screenTiles] : career ? [recordRows, recordTiles] : null;
-    const rest = (rows, used) => rows.filter(([label]) => !(front && front[0] === rows && used.includes(label)));
     sides.push({ key: 'rs24', label: 'Record', parts: () => [
-        career ? figures(rest(recordRows, recordTiles)) : el('p', 'dc-empty', 'No finished races yet. Every race finished adds to this.'),
+        career ? figures(recordRows) : el('p', 'dc-empty', 'No finished races yet. Every race finished adds to this.'),
         ...activityParts(career ? (career.history || []).map(raceMoment) : [], 'Races run from now on show up here, newest first.')] });
     if (card.ratings) sides.push({ key: 'ratings', label: 'Ratings', parts: () => ratingParts(card.ratings, card.kind === 'player') });
     if (card.season) {
         // a legend's whole career, or a driver's season
         const heading = legend && card.seasons ? `Formula 1, ${card.seasons[0]}–${card.seasons[1]}` : `${card.season_year} season`;
         sides.push({ key: 'real', label: 'Career', parts: () => [el('h3', 'dc-heading is-first', heading),
-            figures(rest(card.season, seasonTiles)), ...activityParts(card.activity || [], 'Nothing to show yet.')] });
+            figures(card.season), ...activityParts(card.activity || [], 'Nothing to show yet.')] });
     } else if (card.screen) {
-        // a film driver's career is the one on screen, laid out the same way: their films, then the moments
-        sides.push({ key: 'real', label: 'Career', parts: () => [el('h3', 'dc-heading is-first', card.film || 'On screen'),
-            figures(rest(card.screen, screenTiles)), ...activityParts(card.activity || [], 'Nothing to show yet.')] });
+        // a film driver's career is the one on screen: just the moments
+        sides.push({ key: 'real', label: 'Career', parts: () => activityParts(card.activity || [], 'Nothing to show yet.') });
     }
 
     const views = sides.map(side => {
@@ -1814,15 +1782,11 @@ function driverCardBody(card, extra = {}) {
     const split = el('div', 'dc-split');
     const left = el('div', 'dc-split-left');
     left.append(hero);
-    // the ratings as one radar (bars when there are fewer than three); a click opens the Ratings tab
+    // the ratings as one radar (a Formula 1 card: car, driver and qualifying); a click opens the Ratings tab
     if (card.ratings) {
-        const radar = ratingKeys(card.ratings).length >= 3 ? ratingRadar(card.ratings) : ratingBars(card.ratings);
+        const radar = ratingRadar(card.ratings);
         radar.addEventListener('click', () => showSide(sides.findIndex(side => side.key === 'ratings')));
         left.append(radar);
-    }
-    if (front) {
-        const tiles = front[0].filter(([label]) => front[1].includes(label));
-        if (tiles.length) left.append(tileGrid(tiles, 'dc-front-tiles'));
     }
     const right = el('div', 'dc-split-right');
     if (bar) right.append(bar);

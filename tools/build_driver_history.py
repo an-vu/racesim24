@@ -1,5 +1,6 @@
 """ Builds backend/driver_history.json: each real driver's career as a timeline, for the
-Activity on their driver card, through the 2024 season (the season their profiles are from).
+Activity on their driver card, through the 2024 season (the season their first profiles are from).
+tools/add_recent_history.py then adds 2025 and 2026.
 
 Formula 1, from the Jolpica F1 API (api.jolpi.ca): every race result of a driver's career and
 their place in each season's championship: the debut, each move to a new team, the first

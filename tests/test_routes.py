@@ -364,10 +364,10 @@ def test_modes_set_the_race_length(client):
 
 
 def test_drivers_have_real_profiles(client):
-    """Every real driver has a profile from their 2024 season, or for the rest of the 2026 Cup roster their 2026
-    season from the data (no championship place: the data doesn't hold the final standings); every Formula 1
-    driver who started a 2026 Grand Prix has his 2026 season, with his place in the standings. The race passes
-    each one's headline to the page."""
+    """Every 2026 Cup regular has his 2026 season from the data (no championship place: the data doesn't hold
+    the final standings), and every Formula 1 driver who started a 2026 Grand Prix his 2026 season, with his
+    place in the standings; a driver who didn't race in 2026 keeps his 2024 season. The race passes each one's
+    headline to the page."""
     from backend.cup import ROSTER
     from backend.drivers import PROFILES, headline
     from backend.f1sim import MODEL as F1
@@ -380,19 +380,19 @@ def test_drivers_have_real_profiles(client):
         if name in F1["profiles"]:
             assert profile["season"] == 2026 and profile["team"] and profile["born"] and 1 <= profile["rank"] <= 25, name
             assert profile["starts"] >= 1 and profile["podiums"] >= profile["wins"] >= 0, name
-        elif name in older:
-            assert profile["season"] == 2024 and profile["team"] and profile["born"] and profile["starts"] >= 20, name
-            assert 1 <= profile["avg_finish"] <= 40 and profile["wins"] >= 0 and profile["rank"] >= 1, name
-        else:
+        elif name in ROSTER:
             assert profile["season"] == 2026 and profile["team"] and profile["starts"] >= 10 and profile["rank"] is None, name
             assert 1 <= profile["avg_finish"] <= 40 and profile["number"] == ROSTER[name]["number"], name
+        else:
+            assert name in older and profile["season"] == 2024 and profile["team"] and profile["born"], name
+            assert profile["starts"] >= 20 and 1 <= profile["avg_finish"] <= 40 and profile["rank"] >= 1, name
     # a few things that are a matter of record
     max_v, larson, logano = PROFILES["Max Verstappen"], PROFILES["Kyle Larson"], PROFILES["Joey Logano"]
     assert (max_v["rank"], max_v["wins"], max_v["points"], max_v["number"], max_v["team"]) == (2, 4, 316.0, 3, "Red Bull")
     assert (PROFILES["Andrea Kimi Antonelli"]["rank"], PROFILES["Lewis Hamilton"]["team"]) == (1, "Ferrari")
-    assert (larson["wins"], larson["laps_led"], larson["team"], larson["hometown"]) == (6, 1700, "Hendrick Motorsports", "Elk Grove, California")
-    assert logano["rank"] == 1 and PROFILES["Lewis Hamilton"]["number"] == 44
-    assert "4 wins" in headline("Max Verstappen") and "1,700 laps led" in headline("Kyle Larson") and headline("Ann") is None
+    assert (larson["wins"], larson["laps_led"], larson["team"], larson["hometown"]) == (3, 1238, "Hendrick Motorsports", "Elk Grove, California")
+    assert (logano["season"], PROFILES["Martin Truex Jr."]["season"], PROFILES["Lewis Hamilton"]["number"]) == (2026, 2024, 44)
+    assert "4 wins" in headline("Max Verstappen") and "1,238 laps led" in headline("Kyle Larson") and headline("Ann") is None
 
     assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1"}).status_code == 200
     cars = client.get('/api/race').get_json()["cars"]
@@ -895,7 +895,7 @@ def test_cards_show_the_ratings_the_race_uses(client):
     # the Formula 1 drivers: only the two ratings that passed for Formula 1, pace and qualifying, among the 2026 field
     from backend import f1sim
     max_v = ratings_of("Max Verstappen")
-    assert max_v["keys"] == ["pace", "qualifying"] and "passing" not in max_v and max_v["pace"]["of"] == len(f1sim.ROSTER) == 22
+    assert max_v["keys"] == ["car", "driver", "qualifying"] and "passing" not in max_v and max_v["pace"]["of"] == len(f1sim.ROSTER) == 22
     assert max_v["pace"]["value"] == f1sim.ROSTER["Max Verstappen"]["lap"] and max_v["f1"]["season"] == 2026 and max_v["form"] > 0
     quickest = ratings_of(min(f1sim.ROSTER, key=lambda name: f1sim.ROSTER[name]["one_lap_pct"]))["qualifying"]
     assert (quickest["rank"], quickest["score"], quickest["gap"]) == (1, 99, 0) and max_v["qualifying"]["teammate"] is not None
@@ -1033,7 +1033,7 @@ def test_formula_one_races_the_2026_model(client):
     assert race.pit_time * race.scale == pytest.approx(f1sim.MODEL["pit_loss_s"]["monza"]) and race.falloff_factor != 1.0
     assert {"maybe_crash", "squeeze_field", "count_down_safety_car"} <= set(race.__dict__)
     card = client.get('/api/driver', query_string={"name": "Ann"}).get_json()
-    assert "drive_as" not in card and card["ratings"]["keys"] == ["pace", "qualifying"] and card["ratings"]["form"] > 0
+    assert "drive_as" not in card and card["ratings"]["keys"] == ["car", "driver", "qualifying"] and card["ratings"]["form"] > 0
     assert card["ratings"]["pace"]["value"] == f1sim.middle()[0], "the card shows the rating, not the day's form"
 
     # a virtual safety car: the gaps stay, race control says so, and it ends in its own words
@@ -1116,3 +1116,28 @@ def test_every_formula_one_and_cup_driver_has_his_photo():
         assert os.path.isfile(path), name
         with open(path, "rb") as file:
             assert file.read(3) == b"\xff\xd8\xff", f"{name}: a JPEG"
+
+
+def test_every_2026_driver_card_is_his_2026_season():
+    """A Cup regular or Formula 1 driver of 2026 shows his 2026 season, not an older one, and his
+    timeline runs past 2024 (tools/add_recent_history.py)."""
+    from backend.cup import ROSTER
+    from backend.drivers import HISTORY, PROFILES
+    from backend.f1sim import MODEL
+    for name in list(MODEL["profiles"]) + list(ROSTER):
+        assert PROFILES[name]["season"] == 2026, name
+        assert any(moment["date"] >= "2025" for moment in HISTORY.get(name, [])), name
+
+
+def test_a_formula_one_card_radar_is_car_driver_and_qualifying():
+    """A Formula 1 card's ratings, on its radar and in its Ratings tab, split race pace into the car (the team's
+    pace, the same for teammates) and the driver (his gap to his teammate), with qualifying."""
+    from backend.f1sim import ROSTER
+    cards = {name: routes.app.test_client().get(f'/api/driver?name={name}').get_json()["ratings"] for name in ROSTER}
+    for name, ratings in cards.items():
+        assert ratings["keys"] == ["car", "driver", "qualifying"] and ratings["pace"]["score"], name
+        assert all(1 <= ratings[key]["score"] <= 99 and 1 <= ratings[key]["rank"] <= ratings[key]["of"] for key in ratings["keys"]), name
+    teams = {}
+    for name, ratings in cards.items():
+        teams.setdefault(ROSTER[name]["team"], set()).add(ratings["car"]["score"])
+    assert all(len(scores) == 1 for scores in teams.values())

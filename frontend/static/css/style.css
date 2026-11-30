@@ -839,7 +839,7 @@ p {
 }
 
 /* The ornament and Start Race stay above the globe when it's zoomed in */
-.globe-volume .globe-ornament,
+.globe-volume .globe-row,
 .globe-volume #start-button {
     position: relative;
     z-index: 3;
@@ -906,13 +906,40 @@ body.is-spinning-globe {
     user-select: none;
 }
 
-/* The locate button, like the one in Apple Maps: outlined until it's found you, then blue.
-   It sits still in the globe's bottom right corner, outside the planet. */
+/* Under the globe, one line: the ornament naming the chosen track, and the locate button */
+.globe-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: var(--globe-size);
+    margin-top: calc(var(--globe-size) * -0.05);
+}
+
+/* The locate button, like the one in Apple Maps: the ornament's glass, a circle as tall as it,
+   outlined until it's found you */
 .globe-locate {
-    position: absolute;
-    top: calc(var(--globe-size) * 0.86 - 19px);
-    left: calc(50% + var(--globe-size) * 0.37);
-    z-index: 3;
+    flex: none;
+    align-self: center;
+    justify-content: center;
+    width: 36px;                  /* the ornament's height: 9px, a line, 9px */
+    height: 36px;
+    padding: 0;
+    border: 0;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.globe-locate .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.globe-locate:hover {
+    background: linear-gradient(var(--fill), var(--fill)), var(--glass);
+}
+
+.globe-locate[hidden] {
+    display: none;
 }
 
 .globe-locate[data-state="on"] {
@@ -944,8 +971,7 @@ body.is-spinning-globe {
 .globe-ornament {
     align-items: baseline;
     gap: 8px;
-    max-width: var(--globe-size);
-    margin-top: calc(var(--globe-size) * -0.05);
+    min-width: 0;
     padding: 9px 16px;
 }
 
@@ -1791,9 +1817,9 @@ img.flag {
     color: var(--tire);
 }
 
-.tire.is-cold     { --tire: var(--text-2); }
-.tire.is-cool     { --tire: var(--text-2); }
-.tire.is-good     { --tire: var(--text-2); }
+.tire.is-cold     { --tire: #64d2ff; }
+.tire.is-cool     { --tire: #66d4cf; }
+.tire.is-good     { --tire: var(--timing-green); }
 .tire.is-hot      { --tire: var(--timing-orange); }
 .tire.is-overheat { --tire: var(--timing-red); }
 
@@ -1921,9 +1947,9 @@ img.flag {
     background: var(--compound);
 }
 
-.tire-temp.is-cold     { color: var(--text-2); }
-.tire-temp.is-cool     { color: var(--text-2); }
-.tire-temp.is-good     { color: var(--text-2); }
+.tire-temp.is-cold     { color: #64d2ff; }
+.tire-temp.is-cool     { color: #66d4cf; }
+.tire-temp.is-good     { color: var(--timing-green); }
 .tire-temp.is-hot      { color: var(--timing-orange); }
 .tire-temp.is-overheat { color: var(--timing-red); }
 
@@ -2749,9 +2775,9 @@ img.flag {
 }
 
 .battle-row[data-state="catching"],
-.battle-row[data-state="clear"] { --tone: var(--text-2); }
-.battle-row[data-state="threat"] { --tone: var(--text-2); }
-.battle-row[data-state="dropping"] { --tone: var(--text-2); }
+.battle-row[data-state="clear"] { --tone: var(--timing-green); }
+.battle-row[data-state="threat"] { --tone: var(--timing-red); }
+.battle-row[data-state="dropping"] { --tone: var(--timing-orange); }
 .battle-row[data-state="caution"] { --tone: var(--timing-yellow); }
 .battle-row.is-empty .battle-rival { color: var(--text-2); }
 
@@ -2947,8 +2973,9 @@ img.flag {
 }
 
 /* Colour has one meaning each. The timing colours (purple: the fastest of the race, green: a
-   driver's own best, yellow: slower) only in lap and sector cells; orange and red only for low
-   tires and fuel and for flags. Everywhere else these classes are plain text. */
+   driver's own best, yellow: slower) in lap and sector cells; green up and red down for places;
+   a thermometer for tire temperatures (cyan cold to red overheating); orange and red for low
+   tires and fuel and for flags; cyan for a gap within a second. Elsewhere these classes are plain. */
 .is-purple, .is-green, .is-yellow, .is-blue, .is-cyan, .is-good { color: inherit; }
 .is-warn   { color: var(--timing-orange); }
 .is-bad,
@@ -3230,6 +3257,18 @@ img.flag {
     box-shadow: inset -2px 0 0 var(--accent), inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent);
 }
 
+/* The timing tower's columns are set, each as wide as its widest figure, and the driver takes
+   the rest: nothing shifts when a place arrow comes or goes or a gap gains a digit (each width
+   holds the 12px padding either side) */
+.timing-table { table-layout: fixed; }
+.timing-table th.col-pos     { width: 74px; }      /* "16 ▼15" */
+.timing-table th.col-car     { width: 54px; }
+.timing-table th.col-gap     { width: 78px; }      /* "+12.345", "+1 lap", "Leader" */
+.timing-table th.col-sectors { width: 76px; }
+.timing-table th.col-lap     { width: 86px; }      /* "1:32.456" */
+.timing-table th.col-tire    { width: 78px; }      /* a compound and "100%" */
+.timing-table th.col-fuel    { width: 58px; }      /* "100%" */
+
 /* The driver column takes the room the others leave, and a long name ends in "…" */
 .standings-table td.driver-cell {
     width: 100%;
@@ -3285,7 +3324,7 @@ img.flag {
 
 /* Gap within a second of the car ahead */
 .standings-table .is-battle {
-    color: var(--text-2);
+    color: var(--timing-cyan);
 }
 
 /* NASCAR: a car out of the race, classified at the back, dimmed */
@@ -3308,17 +3347,18 @@ img.flag {
     font: 600 var(--size-body) var(--font);
 }
 
-.standings-table td[data-place="1"] .pos-num { color: var(--text-2); }
-.standings-table td[data-place="2"] .pos-num { color: var(--text-2); }
-.standings-table td[data-place="3"] .pos-num { color: var(--text-2); }
+/* the top three in their medals' colors */
+.standings-table td[data-place="1"] .pos-num { color: var(--timing-yellow); }
+.standings-table td[data-place="2"] .pos-num { color: #d1d1d6; }
+.standings-table td[data-place="3"] .pos-num { color: #e0a46e; }
 
 .pos-delta {
     margin-left: 4px;
     font: 600 var(--size-caption) var(--font);
 }
 
-.pos-delta.is-up   { color: var(--text-2); }
-.pos-delta.is-down { color: var(--text-2); }
+.pos-delta.is-up   { color: var(--timing-green); }
+.pos-delta.is-down { color: var(--timing-red); }
 
 /* Car number, plain: the team bar beside the name is the one team cue */
 .car-badge {
@@ -3945,9 +3985,9 @@ img.flag {
     font: 600 var(--size-caption) var(--font);
 }
 
-.board-move.is-up { color: var(--text-2); }
-.board-move.is-down { color: var(--text-2); }
-.board-move.is-new { color: var(--text-2); }
+.board-move.is-up { color: var(--timing-green); }
+.board-move.is-down { color: var(--timing-red); }
+.board-move.is-new { color: var(--timing-cyan); }
 
 /* Points a race: the number to beat */
 .board-table .board-score {
@@ -4422,12 +4462,14 @@ body.shows-driver-card > :not(.driver-card-layer) {
     text-align: center;
 }
 
+/* the car number, big and faint behind the top right, like a number on a race suit's back */
 .dc-watermark {
     position: absolute;
     top: -6px;
     right: 8px;
     color: rgba(255, 255, 255, 0.06);
-    font: 600 var(--size-display)/1 var(--font);
+    font: 900 120px/1 var(--font);
+    letter-spacing: -0.05em;
     font-variant-numeric: tabular-nums;
     pointer-events: none;
 }
@@ -4440,6 +4482,18 @@ body.shows-driver-card > :not(.driver-card-layer) {
     border-radius: 50%;
     background: var(--recessed) center / cover no-repeat;
     box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14), 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* a short window: a smaller photo, so the radar under it keeps its size */
+@media (max-height: 800px) {
+    .dc-hero {
+        padding-top: 16px;
+    }
+
+    .dc-photo {
+        width: 88px;
+        height: 88px;
+    }
 }
 
 .dc-photo img {
@@ -4477,11 +4531,6 @@ body.shows-driver-card > :not(.driver-card-layer) {
     color: var(--text-2);
     font-size: var(--size-body);
     white-space: pre;
-}
-
-/* The four tiles under the ratings on the card's left */
-.dc-front-tiles {
-    margin: 0 14px 14px;
 }
 
 .dc-chips {
@@ -4612,6 +4661,8 @@ body.shows-driver-card > :not(.driver-card-layer) {
     gap: 8px;
 }
 
+/* every tile the same width, whatever its figure; the figures never wrap, and in a narrow card
+   they all get smaller together */
 .dc-tile {
     display: grid;
     gap: 3px;
@@ -4619,11 +4670,19 @@ body.shows-driver-card > :not(.driver-card-layer) {
     border-radius: 16px;
     background: var(--recessed);
     text-align: center;
+    container-type: inline-size;
 }
 
 .dc-tile-value {
-    font: 600 var(--size-title)/1 var(--font);
+    font: 600 min(var(--size-title), 26cqi)/1 var(--font);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.dc-tile-small {
+    color: var(--text-3);
+    font-size: var(--size-footnote);
+    font-weight: 400;
 }
 
 .dc-tile-label {
@@ -4668,86 +4727,35 @@ body.shows-driver-card > :not(.driver-card-layer) {
     font: 600 var(--size-headline) var(--font);
 }
 
-.dc-heading.is-first {
+.dc-heading.is-first,
+.dc-side > .dc-heading:first-child {
     margin-top: 0;
     margin-bottom: 10px;
 }
 
-/* The ratings, each in its own color, like the readouts on an instrument panel */
-.is-pace { --rating: var(--text); }
-.is-passing { --rating: var(--text); }
-.is-defending { --rating: var(--text); }
-.is-qualifying { --rating: var(--text); }
-
-/* Two ratings (a Formula 1 card): a bar each, under the hero, where the radar goes */
-.dc-bars {
-    display: grid;
-    gap: 12px;
-    margin: 0 14px 18px;
-    padding: 14px 4px 0;
-    border: 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-}
-
-.dc-bar-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 6px;
-}
-
-.dc-bar-name {
-    color: var(--rating);
-    font-size: var(--size-body);
-    font-weight: 600;
-}
-
-.dc-bar-score {
-    color: var(--text);
-    font-size: var(--size-headline);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-}
-
-.dc-bar-rank {
-    color: var(--text-3);
-    font-size: var(--size-footnote);
-    font-weight: 400;
-}
-
-.dc-bar-track {
-    position: relative;
-    display: block;
-    height: 6px;
-    border-radius: 3px;
-    background: rgba(255, 255, 255, 0.08);
-}
-
-.dc-bar-fill {
-    position: absolute;
-    inset: 0 auto 0 0;
-    border-radius: 3px;
-    background: var(--rating);
-}
-
-.dc-bar-middle {
-    position: absolute;
-    top: -3px;
-    width: 2px;
-    height: 12px;
-    margin-left: -1px;
-    border-radius: 1px;
-    background: rgba(255, 255, 255, 0.7);
-}
+/* The ratings, each in one of the system colors, the way Health and Fitness color a kind of
+   figure: the name and the marks take it, the numbers stay white */
+.is-pace { --rating: #ff9f0a; }
+.is-passing { --rating: #30d158; }
+.is-defending { --rating: #64d2ff; }
+.is-qualifying { --rating: #bf5af2; }
+.is-car { --rating: #63e6e2; }
+.is-driver { --rating: #ff9f0a; }       /* the driver's part of race pace, in pace's color */
 
 /* on the left, under who they are: the ratings as one radar, the field's average dashed under it */
+/* it takes the pane's height left over (down to 150px), so nothing under it is cut off */
+.dc-split-left > * {
+    flex: none;
+}
+
+.dc-split-left > .dc-radar {
+    flex: 1 1 0;
+    min-height: 150px;
+}
+
 .dc-radar {
     display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
     justify-items: center;
     margin: 0 14px 18px;
     padding: 12px 0 0;
@@ -4762,7 +4770,8 @@ body.shows-driver-card > :not(.driver-card-layer) {
 .dc-radar svg {
     display: block;
     width: 100%;
-    max-width: 290px;
+    height: 100%;
+    max-width: 320px;
     overflow: visible;
 }
 
@@ -4785,19 +4794,20 @@ body.shows-driver-card > :not(.driver-card-layer) {
 }
 
 .dc-radar-shape {
-    fill: rgba(255, 255, 255, 0.1);
-    stroke: #fff;
+    fill-opacity: 0.3;
+    stroke: rgba(255, 255, 255, 0.9);
     stroke-width: 1.5;
     stroke-linejoin: round;
 }
 
-.dc-radar-level {
-    fill: var(--text-3);
-    font: 400 var(--size-caption) var(--font);
+.dc-radar-stop {
+    stop-color: var(--rating);
 }
 
 .dc-radar-dot {
-    fill: #fff;
+    fill: var(--rating);
+    stroke: #1c1e2c;
+    stroke-width: 1.5;
 }
 
 .dc-radar-score {
@@ -4807,8 +4817,8 @@ body.shows-driver-card > :not(.driver-card-layer) {
 }
 
 .dc-radar-name {
-    fill: var(--text-2);
-    font: 400 var(--size-caption) var(--font);
+    fill: var(--rating, var(--text-2));
+    font: 600 var(--size-caption) var(--font);
 }
 
 .dc-radar-rank {
@@ -4994,12 +5004,12 @@ body.shows-driver-card > :not(.driver-card-layer) {
 }
 
 /* what decides a race: a list like the activity's, each with its own symbol */
-.dc-how .dc-icon.is-pace    { background: var(--fill);  color: #ff4d7a; }
-.dc-how .dc-icon.is-push    { background: var(--fill); color: var(--text-2); }
-.dc-how .dc-icon.is-traffic { background: var(--fill); color: var(--text-2); }
-.dc-how .dc-icon.is-pit     { background: var(--fill); color: var(--text-2); }
+.dc-how .dc-icon.is-pace    { background: rgba(250, 17, 79, 0.16); color: #ff4d7a; }
+.dc-how .dc-icon.is-push    { background: rgba(255, 159, 10, 0.16); color: #ff9f0a; }
+.dc-how .dc-icon.is-traffic { background: rgba(100, 210, 255, 0.14); color: #64d2ff; }
+.dc-how .dc-icon.is-pit     { background: rgba(191, 90, 242, 0.16); color: #bf5af2; }
 .dc-how .dc-icon.is-weather { background: rgba(90, 200, 250, 0.14); color: #5ac8fa; }
-.dc-how .dc-icon.is-luck    { background: var(--fill);  color: var(--text-2); }
+.dc-how .dc-icon.is-luck    { background: rgba(48, 209, 88, 0.15); color: #30d158; }
 
 .dc-empty {
     margin: 8px 4px 0;
@@ -5047,12 +5057,18 @@ body.shows-driver-card > :not(.driver-card-layer) {
     height: 20px;
 }
 
-.dc-icon.is-win    { background: var(--fill);  color: var(--text-2); }
-.dc-icon.is-title  { background: var(--fill);  color: var(--text-2); }
-.dc-icon.is-podium { background: var(--fill); color: var(--text-2); }
-.dc-icon.is-pole   { background: var(--fill);  color: var(--text-2); }
-.dc-icon.is-debut  { background: var(--fill);   color: var(--text-2); }
-.dc-icon.is-team   { background: var(--fill);  color: var(--text-2); }
+/* The moments that matter in their colors, the rest grey (a season, a race): a title and a win
+   gold, a podium cyan, a pole purple, a debut green, a move orange; a title's line gold too */
+.dc-icon.is-win    { background: rgba(255, 214, 10, 0.16); color: #ffd60a; }
+.dc-icon.is-title  { background: rgba(255, 214, 10, 0.28); color: #ffd60a; }
+.dc-icon.is-podium { background: rgba(100, 210, 255, 0.14); color: #64d2ff; }
+.dc-icon.is-pole   { background: rgba(191, 90, 242, 0.16); color: #bf5af2; }
+.dc-icon.is-debut  { background: rgba(48, 209, 88, 0.15); color: #30d158; }
+.dc-icon.is-team   { background: rgba(255, 159, 10, 0.15); color: #ff9f0a; }
+
+.dc-moment.is-title .dc-moment-title {
+    color: #ffd60a;
+}
 
 .dc-moment-head {
     display: flex;
@@ -5400,11 +5416,10 @@ body.shows-driver-card > :not(.driver-card-layer) {
 }
 
 .dc-split-left {
-    display: grid;
-    grid-auto-rows: max-content;      /* nothing on the left is squeezed to fit: it scrolls instead */
-    align-content: start;
+    display: flex;
+    flex-direction: column;
     min-width: 0;
-    overflow: hidden auto;
+    overflow: hidden auto;            /* only a very short window scrolls it */
     scrollbar-width: none;
     border-radius: 20px;
     background: rgba(255, 255, 255, 0.04);
@@ -5461,3 +5476,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
         border-top-color: rgba(255, 255, 255, 0.22);
     }
 }
+
+/* places gained and lost in a results or stats table */
+td.is-up   { color: var(--timing-green); }
+td.is-down { color: var(--timing-red); }

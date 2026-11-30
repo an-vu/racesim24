@@ -135,5 +135,6 @@ The Formula 1 data (2021 to 2026) is in [F1_DATA.md](F1_DATA.md). It comes from 
 | [Formula 1](https://www.formula1.com/en/drivers)'s 2026 driver photos | The Formula 1 drivers' cards (`tools/fetch_driver_photos.py`) |
 | NASCAR's 2026 driver photos (`Firesuit_Image` in NASCAR's driver feed) | The Cup drivers' cards (saved by hand in a browser: nascar.com refuses scripts) |
 | The Fast & Furious, Pixar, Initial D, F1 film, NASCAR and Movie Database wikis | The film drivers' cards |
+| A 2024 photo of Martin Truex Jr. at driver introductions, Las Vegas (Wikimedia Commons) | His card (he retired after 2024, so NASCAR's 2026 feed has no photo of him) |
 
 Every driver picture goes through `tools/frame_driver_photos.swift` (`--lift` for one that isn't cut out), so they match. A driver without one in `frontend/static/images/drivers/` shows their initials.

@@ -1,9 +1,10 @@
-""" The real drivers' profiles: who they drive for, where they're from, and their 2024 season.
+""" The real drivers' profiles: who they drive for, where they're from, and their latest season.
 
-The figures are in driver_profiles.json, built by tools/build_driver_profiles.py from the
-Jolpica F1 API (Formula 1) and NASCAR's public data feeds (the Cup Series). The 2026 Cup
-regulars it doesn't have get their 2026 season instead, from the Cup model (backend/cup.py),
-and every Formula 1 driver's card is his 2026 season, from the Formula 1 model (backend/f1sim.py).
+Every 2026 Cup regular's card is his 2026 season, from the Cup model (backend/cup.py), and every
+Formula 1 driver's is his 2026 season, from the Formula 1 model (backend/f1sim.py). The first
+drivers' 2024 profiles, in driver_profiles.json (built by tools/build_driver_profiles.py from the
+Jolpica F1 API and NASCAR's public data feeds), are kept for their numbers and for anyone not
+racing in 2026.
 """
 
 import json
@@ -16,8 +17,9 @@ from backend.f1sim import MODEL as F1_MODEL
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "driver_profiles.json"), encoding="utf-8") as _file:
     PROFILES = json.load(_file)
 
-# Each real driver's career as a timeline, newest first, through 2024: built by
-# tools/build_driver_history.py from the Jolpica F1 API and NASCAR's feeds (see there)
+# Each real driver's career as a timeline, newest first: through 2024 by
+# tools/build_driver_history.py (the Jolpica F1 API and NASCAR's feeds), then 2025 and 2026 by
+# tools/add_recent_history.py (the cleaned seasons in datasets/ and Jolpica's dump)
 try:
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "driver_history.json"), encoding="utf-8") as _file:
         HISTORY = json.load(_file)
@@ -199,10 +201,10 @@ FLAGS = {"United States": "🇺🇸", "Netherlands": "🇳🇱", "United Kingdom
 # legends' aren't among them: they're guests, and sit out a race where their number is taken)
 REAL_NUMBERS = {profile["number"] for profile in PROFILES.values()} | {driver["number"] for driver in FICTIONAL.values()}
 
-# The rest of the 2026 Cup roster, after the numbers above: their cards come from the 2026 data,
-# and their numbers aren't kept from the players (a NASCAR field leaves out a driver whose
-# number a player has)
-PROFILES.update({name: profile for name, profile in ((CUP_MODEL or {}).get("profiles") or {}).items() if name not in PROFILES})
+# Every 2026 Cup regular's card is his 2026 season, after the numbers above (the first Cup
+# drivers' 2024 cards stay only for anyone not racing in 2026). The rest of the roster's numbers
+# aren't kept from the players (a NASCAR field leaves out a driver whose number a player has)
+PROFILES.update((CUP_MODEL or {}).get("profiles") or {})
 # Every Formula 1 card is the 2026 season, after the numbers above (the 2024 grid's): the 2026
 # field's numbers aren't kept from the players either (a Grand Prix leaves out a driver whose
 # number a player has). Every driver who started a 2026 Grand Prix has one.
