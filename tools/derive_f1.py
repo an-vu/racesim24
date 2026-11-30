@@ -133,9 +133,10 @@ def race_pace(race, rows):
         beta, *_ = np.linalg.lstsq(demean(X), demean(y), rcond=None)
         resid = y - X @ beta
     terms = {c: float(resid[idx == i].mean()) for i, c in enumerate(cars)}
+    spread = {c: float(resid[idx == i].std()) for i, c in enumerate(cars)}     # what's left lap to lap
     mean = statistics.mean(terms.values())
     names = ["tire_age", "progress", "traffic"] + (["soft", "hard"] if compounds else [])
-    return {c: t - mean for c, t in terms.items()}, dict(zip(names, (float(b) for b in beta)))
+    return {c: t - mean for c, t in terms.items()}, dict(zip(names, (float(b) for b in beta))), spread
 
 
 # --- per-race measures ------------------------------------------------------------------------------
@@ -207,6 +208,74 @@ def tire_gaps(rows, teams, race_id):
             d = statistics.mean(diffs) / 2
             out[a], out[b] = d, -d
     return out
+
+
+def against_teammate(values, teams, race_id):
+    """{driver: value against his team's average} for two-car teams with both values."""
+    by = defaultdict(list)
+    for d, v in values.items():
+        by[teams[(race_id, d)]].append((d, v))
+    return {d: v - statistics.mean(x for _, x in cars) for cars in by.values() if len(cars) == 2 for d, v in cars}
+
+
+def lap_one(rows, results, race_id):
+    """Each starter's grid slot and place after lap 1 (pit-lane starts and lap-1 retirements left out)."""
+    after = {r["driver_id"]: int(r["position"]) for r in rows if r["lap"] == "1" and r["position"]}
+    return {r["driver_id"]: (int(r["grid"]), after[r["driver_id"]]) for r in results
+            if r["race_id"] == race_id and r["pit_lane_start"] == "False" and r["driver_id"] in after}
+
+
+def traffic_fit(order, races, laps, series, last_season):
+    """
+    The traffic effects in Formula 1, fitted the NASCAR way (tools/engine_options.py) on the usable
+    races through last_season: each clean lap against tire age, progress, the compound and a term for
+    each gap band to the car ahead (split by whether it's slower or quicker on the race's pace) and to
+    the car behind, within each driver in each race. Values in % of a lap.
+    """
+    bands = ((0.0, 0.25), (0.25, 0.5), (0.5, 1.0))
+    X, Y, groups = [], [], []
+    for rid in order:
+        if int(races[rid]["season"]) > last_season or rid not in series["pace"]:
+            continue
+        pace = series["pace"][rid]
+        rows = laps[rid]
+        gap = gaps_ahead(rows)
+        by_lap = defaultdict(dict)
+        for r in rows:
+            if r["position"]:
+                by_lap[int(r["lap"])][int(r["position"])] = r
+        clean = [r for r in rows if r["clean"] == "True" and r["driver_id"] in pace]
+        median = statistics.median(float(r["seconds"]) for r in clean)
+        n = int(races[rid]["laps"])
+        for r in clean:
+            lap, pos = int(r["lap"]), int(r["position"])
+            ahead, behind = by_lap[lap].get(pos - 1), by_lap[lap].get(pos + 1)
+            gap_ahead = gap.get((r["driver_id"], lap), 99.0)
+            gap_behind = gap.get((behind["driver_id"], lap), 99.0) if behind else 99.0
+            slower = bool(ahead) and pace.get(ahead["driver_id"], -1) > pace[r["driver_id"]]
+            row = [int(r["tire_age"]), lap / n, float(r["compound"] == "SOFT"), float(r["compound"] == "HARD")]
+            row += [float(slower and a <= gap_ahead < b) for a, b in bands]
+            row += [float(not slower and a <= gap_ahead < b) for a, b in bands]
+            row += [float(a <= gap_behind < b) for a, b in bands]
+            X.append(row)
+            Y.append(float(r["seconds"]) / median - 1)
+            groups.append((rid, r["driver_id"]))
+    X, Y = np.array(X), np.array(Y)
+    index = {g: i for i, g in enumerate(sorted(set(groups)))}
+    gi = np.array([index[g] for g in groups])
+    def demean(v):
+        sums = np.zeros((len(index),) + v.shape[1:])
+        np.add.at(sums, gi, v)
+        counts = np.bincount(gi, minlength=len(index)).reshape((-1,) + (1,) * (v.ndim - 1))
+        return v - (sums / counts)[gi]
+    with np.errstate(all="ignore"):
+        beta, *_ = np.linalg.lstsq(demean(X), demean(Y), rcond=None)
+        resid = demean(Y) - demean(X) @ beta
+        se = np.sqrt(np.diag(resid.var() * np.linalg.inv(demean(X).T @ demean(X))))
+    pct = lambda i: round(100 * float(beta[i]), 4)
+    return {"laps": len(Y), "through": last_season, "follow_slower_pct": [pct(4 + i) for i in range(3)],
+            "follow_faster_pct": [pct(7 + i) for i in range(3)], "car_behind_pct": [pct(10 + i) for i in range(3)],
+            "se_pct": [round(100 * float(x), 4) for x in se[4:]]}
 
 
 def passing_rows(rows, paces):
@@ -341,10 +410,39 @@ def reliability(series, order, season, regulars, against=None):
     return out
 
 
+STATE_LAPS = {}
+
+
+def year_to_year(series, order, drivers, names, last):
+    """Each regular's season average against his next season's, for each pair of seasons through `last`."""
+    regs = defaultdict(set)
+    for x in drivers:
+        if x["regular"] == "True":
+            regs[int(x["season"])].add(x["driver_id"])
+    def means(name, season):
+        vals = defaultdict(list)
+        for rid in order:
+            if rid[:4] == str(season) and rid in series[name]:
+                for d, v in series[name][rid].items():
+                    vals[d].append(v)
+        return {d: statistics.mean(v) for d, v in vals.items() if len(v) >= 8}
+    out = {}
+    for name in names:
+        pairs = {}
+        for a in range(2021, last):
+            ma, mb = means(name, a), means(name, a + 1)
+            both = [d for d in ma if d in mb and d in regs[a] and d in regs[a + 1]]
+            if len(both) >= 8:
+                pairs[f"{a}->{a + 1}"] = round(float(np.corrcoef([ma[d] for d in both], [mb[d] for d in both])[0, 1]), 3)
+        out[name] = pairs
+    return out
+
+
 def build():
     """Every race's measures: (races, order, teams, series) where series holds per-race {driver: value} by measure."""
     races, order, results, laps, quali, teams = load()
-    series = {k: {} for k in ("pace", "team", "gap", "quali", "tire", "passing", "defending")}
+    series = {k: {} for k in ("pace", "team", "gap", "quali", "tire", "passing", "defending", "consistency", "starts")}
+    starts_raw = defaultdict(dict)
     effects = {}
     starts_by_season = defaultdict(dict)
     for rid in order:
@@ -352,23 +450,37 @@ def build():
         q = quali_gaps(quali.get(rid, []), teams, rid)
         if q:
             series["quali"][rid] = q
+        for d, (grid, place) in lap_one(laps[rid], results, rid).items():
+            starts_raw[race["season"]][(rid, d)] = (grid, place)
         if race["usable"] != "True":
             continue
         fit = race_pace(race, laps[rid])
         if not fit:
             continue
-        paces, effects[rid] = fit
+        paces, effects[rid], spread = fit
         series["pace"][rid] = paces
+        c = against_teammate(spread, teams, rid)
+        if c:
+            series["consistency"][rid] = {d: 100 * v for d, v in c.items()}
         series["team"][rid], series["gap"][rid] = team_split(paces, teams, rid)
         t = tire_gaps(laps[rid], teams, rid)
         if t:
             series["tire"][rid] = t
         for d, row in passing_rows(laps[rid], paces).items():
             starts_by_season[race["season"]][(rid, d)] = row
+    # starts: places gained on lap 1 against what the grid slot gives (a fit in each season: slot and slot squared)
+    for season, starts in starts_raw.items():
+        keys = list(starts)
+        x = np.array([[1.0, g, g * g] for g, _ in (starts[k] for k in keys)])
+        y = np.array([g - p for g, p in (starts[k] for k in keys)], dtype=float)
+        beta, *_ = np.linalg.lstsq(x, y, rcond=None)
+        for i, (rid, d) in enumerate(keys):
+            series["starts"].setdefault(rid, {})[d] = float(y[i] - x[i] @ beta)
     for season, starts in starts_by_season.items():
         for (rid, d), (g, l) in adjust(starts).items():
             series["passing"].setdefault(rid, {})[d] = g
             series["defending"].setdefault(rid, {})[d] = l
+    STATE_LAPS["laps"] = laps
     return races, order, teams, series, effects
 
 
@@ -406,10 +518,12 @@ def main():
             eff[(races[rid]["season"], k)].append(v)
     report["pace_effects_median_pct"] = {f"{s} {k}": round(100 * statistics.median(v) * (10 if k == "tire_age" else 1), 3)
                                          for (s, k), v in sorted(eff.items())}
+    report["traffic"] = traffic_fit(order, races, STATE_LAPS["laps"], series, 2025)
+    report["year_to_year"] = year_to_year(series, order, drivers, ("gap", "quali", "tire", "passing", "defending", "starts", "consistency"), 2025)
     for season in (2024, 2025):
         regs = {d["driver_id"] for d in drivers if d["season"] == str(season) and d["regular"] == "True"}
         block = {}
-        for name in ("gap", "quali", "tire", "passing", "defending"):
+        for name in ("gap", "quali", "tire", "passing", "defending", "starts", "consistency"):
             block[name] = reliability(series[name], order, season, regs, None if name == "gap" else series["gap"])
         report["reliability"][season] = block
     # each driver's ratings after the last race, for the app (and the backtest's season-start view)

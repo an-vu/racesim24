@@ -38,6 +38,8 @@ Everything is rolling: a race's ratings, rates and track values use only the rac
 - **Qualifying.** The one-lap gap to the teammate, in the deepest session both set a time in, against their average. Gaps past 2% are a crash or no lap, and are left out. Rolled the same way, **τ = 10**.
 - **Tire saving** (2023 on, where compounds are known). In each stint of 8+ clean laps, the slope of lap time on tire age, against the teammate's on the same compound in the same race. Rolled the same way.
 - **Passing and defending.** Positions gained and lost per green lap (consecutive green laps, no stops, no restarts), against what pace and running position give (a fit in each season). Rolled the same way.
+- **Starts** (display only). Places gained on lap 1, against what the grid slot gives (a fit in each season on slot and slot squared). Pit-lane starts and lap-1 retirements are left out.
+- **Consistency** (display only). The spread of a driver's clean laps after the race's fit, against his teammate's.
 
 ## 2. Are they stable, and are they pace again?
 
@@ -50,8 +52,12 @@ Split-half: each driver's average over the season's odd races against his even o
 | Tire saving | 0.07 | 0.21 | (2023→) 0.18, 0.36 | −0.07, 0.30 |
 | Passing | −0.27 | 0.20 | 0.15, 0.49, 0.12, 0.22 | 0.06, −0.35 |
 | Defending | −0.03 | 0.58 | 0.07, 0.30, −0.04, 0.31 | 0.12, 0.52 |
+| Starts | 0.28 | 0.28 | 0.48, 0.71, 0.45, 0.32 | −0.04, −0.22 |
+| Consistency | −0.35 | −0.04 | −0.19, 0.38, −0.39, −0.53 | 0.09, −0.21 |
 
 **Qualifying goes much of the way with race pace, but it's more than pace.** The part of the one-lap gap that race pace doesn't explain is itself stable: split-half 0.65 in 2024 and 0.73 in 2025. That's a skill of its own, so Qualifying goes on the card, and it sets the grid in the app's qualifying step.
+
+**Starts carry over from one season to the next (0.32–0.71) but are noisy within one (split-half 0.28), and aren't pace again: borderline, kept off the card for now. Consistency isn't stable at all.**
 
 **Tire saving, passing and defending aren't stable enough to rate in Formula 1.** Their split-half and year-to-year correlations are weak (Formula 1 cars pass little, and a stint's slope is noisy). They stay off the card for F1 drivers, and in the engine every F1 car races with the field's middle passing and defending.
 
@@ -91,6 +97,35 @@ Each Grand Prix of 2025 is run 600 times, each race predicted from the races bef
 - **Chances:** the winner's chances tie the regression's (+0.03 ± 0.09); the top five's are a little worse, within 1 SE.
 - **Wet races:** leaving the 2 wet races out moves nothing.
 
+**The cards show only what passed for the series:**
+- **NASCAR:** Pace, Passing, Defending.
+- **Formula 1:** Pace and Qualifying.
+
+The radar takes three or more axes and falls back to bars below that.
+
+### Traffic: one attempt
+
+The traffic costs are fitted the NASCAR way on the usable races through 2025 (98,081 clean laps, % of a lap, within driver and race):
+
+| Gap | 0–0.25 s | 0.25–0.5 s | 0.5–1.0 s |
+|---|---|---|---|
+| Behind a slower car | +0.66 | +0.50 | +0.23 |
+| Behind a quicker car | +0.65 | +0.54 | +0.07 |
+| With a car close behind | +0.72 | +0.47 | +0.10 |
+
+Unlike NASCAR, where close running was quicker (the draft), in Formula 1 any car close by costs time.
+
+Run in the engine in place of its dirty air (backend/cup.py, "measured_all"):
+
+| 2025, 600 runs | Engine's dirty air | Measured traffic | Change |
+|---|---|---|---|
+| Rank, covered | 0.627 | 0.612 | −0.015 ± 0.007 |
+| Rank, all | 0.608 | 0.593 | −0.015 ± 0.007 |
+| Winner log loss | 1.58 | 1.69 | +0.10 ± 0.03 |
+| Positions gained per race (real 123) | 151 | 167 | |
+
+The rule was to keep it if rank didn't drop by more than 1 SE. It dropped 2.1 SE, so it's dropped, and the engine keeps its dirty air. The cost to the car ahead slows the leaders, so passing went up, not down.
+
 ## 4. Calibration on 2025
 
 | 2025 | Real | Engine |
@@ -112,4 +147,4 @@ The rates roll forward from the races before: 2023 and 2024 had fewer safety car
 - **Tire saving, passing and defending** aren't stable enough to rate in Formula 1.
 - **The 2026 prior** uses the carry-over measured across 2022's rules change (0.64). That's only a little harder than a normal year (0.73), though the brief asked for a hard shrink. Worth one race, it matters only at the start of the season.
 - **Retirement causes** are known only for 2021–22, so the crash share comes from those two seasons.
-- **Too many passes:** the engine passes about 25% more than real Formula 1.
+- **Too many passes:** the engine passes about 25% more than real Formula 1. The measured traffic costs made it worse, and were dropped.

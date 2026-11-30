@@ -44,7 +44,7 @@ from backend.car_ai import AI                    # noqa: E402
 from backend.cup import DEFENDING, PASSING, falloff_for   # noqa: E402
 from backend.modes import ENGINE_LAP, rules      # noqa: E402
 from backend.race import Race                    # noqa: E402
-from backend import f1sim                        # noqa: E402
+from backend import cup, f1sim                   # noqa: E402
 
 GRID_GAP = 0.2
 COVERED = 10                     # races against a teammate before, for a driver to count as covered
@@ -82,6 +82,7 @@ def setup(args):
     laps = defaultdict(list)
     for row in derive.read("laps.csv.gz"):
         laps[row["race_id"]].append(row)
+    STATE.update(traffic=report.get("traffic"))
     STATE.update(args=args, races=races, order=order, teams=teams, series=series, effects=effects, results=results,
                  team_rolling=team_rolling, gap_rolling=gap_rolling, quali_rolling=quali_rolling,
                  pit_loss=pit_losses(races, order, laps), periods={rid: periods(flags[rid], "race_control") for rid in order
@@ -202,6 +203,9 @@ def build_race(rid, values, rates, pit, tire, form):
         car.weather = race.weather
         car.set_starting_pos(GRID_GAP * (v["grid"] - 1))
         race.cars.append(car)
+    if STATE["args"].traffic:
+        # the measured traffic costs (tools/derive_f1.py, races through 2025), the way NASCAR's engine runs them
+        cup.install(race, {"traffic": "measured_all"}, {"f1": {"traffic": STATE["traffic"]}}, "f1")
     f1sim.install(race, rates)
     race.record_trace(0)
     return race
@@ -368,7 +372,8 @@ def evaluate(args, ids, pool):
                        "pace": {d: v["pace"] for d, v in values.items()},
                        "regression": {d: float(np.dot(beta, f[d])) for d in values}}
         scores[rid] = score(rid, values, done[rid][3], predictions, spread)
-    return {"settings": {"season": args.season, "runs": args.runs, "rolling": True, "covered": f"{COVERED}+ races against a teammate before"},
+    return {"settings": {"season": args.season, "runs": args.runs, "rolling": True, "traffic": "measured" if args.traffic else "engine dirty air",
+                         "covered": f"{COVERED}+ races against a teammate before"},
             "summary": {"all_races": summary(scores), "dry_races": summary(scores, lambda s: not s["wet"])},
             "calibration": calibration(done, ids),
             "used": {rid: done[rid][1] for rid in ids}, "races": scores}
@@ -378,12 +383,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--season", type=int, default=2025)
     parser.add_argument("--runs", type=int, default=600)
+    parser.add_argument("--traffic", action="store_true", help="the measured traffic costs in place of the engine's dirty air")
     args = parser.parse_args()
     setup(args)
     ids = [rid for rid in STATE["order"] if rid[:4] == str(args.season)]
     with multiprocessing.Pool(initializer=setup, initargs=(args,)) as pool:
         result = evaluate(args, ids, pool)
-    out = os.path.join(derive.DATA, f"backtest_{args.season}_rolling.json")
+    out = os.path.join(derive.DATA, f"backtest_{args.season}_rolling{'_traffic' if args.traffic else ''}.json")
     with open(out, "w", encoding="utf-8") as file:
         json.dump(result, file, indent=1)
     print(json.dumps({k: result[k] for k in ("settings", "calibration")}, indent=1))

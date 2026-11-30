@@ -3,6 +3,7 @@
   "season": 2025,
   "runs": 600,
   "rolling": true,
+  "traffic": "engine dirty air",
   "covered": "10+ races against a teammate before"
  },
  "summary": {
