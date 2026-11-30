@@ -1,6 +1,6 @@
 # RS24 data: NASCAR Cup Series
 
-Where the race data behind RS24's NASCAR ratings comes from, how it is cleaned, and what is missing; Formula 1's is in [F1_DATA.md](F1_DATA.md). The credits and terms for everything RS24 uses are at the end.
+Where the race data behind RS24's NASCAR ratings comes from, how it is cleaned, and what is missing; Formula 1's is in [F1_DATA.md](F1_DATA.md). Where the pictures and symbols come from is at the end.
 
 ## Sources
 
@@ -126,19 +126,14 @@ The raw responses are kept under `data/raw/`, and a second run asks only for wha
 The Formula 1 data (2021 to 2026) is in [F1_DATA.md](F1_DATA.md). It comes from the Jolpica F1 database and API and from OpenF1. Like NASCAR's feeds, OpenF1 is unofficial: a community relay of the live timing feed, not checked against the FIA's documents.
 
 
-## Credits and terms
+## Sources of the pictures and symbols
 
-What RS24 uses that someone else made, and on what terms:
+| Source | What RS24 uses |
+| --- | --- |
+| [flag-icons](https://github.com/lipis/flag-icons) | The country flags (`frontend/static/images/flags/`) |
+| SF Symbols, by Apple | The interface symbols (`frontend/static/icons/`, drawn from the SF Symbols app by `tools/sf_symbols.swift`) |
+| [Formula 1](https://www.formula1.com/en/drivers)'s 2026 driver photos | The Formula 1 drivers' cards (`tools/fetch_driver_photos.py`) |
+| NASCAR's 2026 driver photos (`Firesuit_Image` in NASCAR's driver feed) | The Cup drivers' cards (saved by hand in a browser: nascar.com refuses scripts) |
+| The Fast & Furious, Pixar, Initial D, F1 film, NASCAR and Movie Database wikis | The film drivers' cards |
 
-| Source | What RS24 uses | Terms |
-| --- | --- | --- |
-| NASCAR's data feeds (`cf.nascar.com`) | Cup results, laps, pit stops, cautions, loop data, drivers (2015–2026) | Public but undocumented; the data belongs to NASCAR. Used here for a non-commercial project, with a raw copy kept locally and not redistributed. |
-| [Jolpica F1](https://github.com/jolpica/jolpica-f1) (database dump and API) | Formula 1 results, grids, qualifying, laps, pit stops, standings (2021–2026), the F1 profiles and track histories | Free for non-commercial use, as Jolpica publishes it; the data is the Ergast set's successor, rebuilt from published results. |
-| [OpenF1](https://openf1.org) | Race control messages and tire stints, 2023 on | A free, unofficial community relay of the live timing feed; not affiliated with Formula 1. |
-| [OpenStreetMap](https://www.openstreetmap.org/copyright) via Nominatim | Drivers' hometowns as points on the globe | © OpenStreetMap contributors, under the Open Database Licence; Nominatim's usage policy (one request a second). |
-| [flag-icons](https://github.com/lipis/flag-icons) by Panayiotis Lipiridis | The country flags (`frontend/static/images/flags/`) | MIT licence, kept beside the files. |
-| SF Symbols, by Apple | The interface symbols (`frontend/static/icons/`, drawn from the SF Symbols app by `tools/sf_symbols.swift`) | Apple's SF Symbols licence. |
-| [Formula 1](https://www.formula1.com/en/drivers)'s official 2026 driver photos | The Formula 1 drivers' photos on their cards (`frontend/static/images/drivers/`; fetched by `tools/fetch_driver_photos.py`, framed alike by `tools/frame_driver_photos.swift`) | © Formula One World Championship Limited. Used without a licence; they come down if Formula 1 asks. |
-| NASCAR's official 2026 driver photos (each driver's `Firesuit_Image` in NASCAR's driver feed) | The Cup drivers' photos on their cards (saved by hand in a browser, since nascar.com refuses scripts; framed alike by `tools/frame_driver_photos.swift`) | © NASCAR. Used without a licence; they come down if NASCAR asks. |
-
-A driver without a photo in `frontend/static/images/drivers/` shows their initials.
+Every driver picture goes through `tools/frame_driver_photos.swift` (`--lift` for one that isn't cut out), so they match. A driver without one in `frontend/static/images/drivers/` shows their initials.

@@ -6,9 +6,6 @@ background (formula1.com/en/drivers). This finds those photos for every driver w
 saves each as a PNG named for the driver as the app wants it (max-verstappen.png). Then
 tools/frame_driver_photos.swift frames them alike into frontend/static/images/drivers/.
 
-The photos are Formula One World Championship Limited's, used without a licence: they come down
-if Formula 1 asks (docs/DATA.md, Credits and terms).
-
   python tools/fetch_driver_photos.py <out dir>
 """
 

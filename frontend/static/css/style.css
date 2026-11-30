@@ -179,21 +179,14 @@ p {
     position: relative;
 }
 
-/* Text panels (the timing, the feed, the radio, the brief, the results, the leaderboard, the
-   drivers, settings, the track list, a driver's card) are regular glass: frosted, with a 35%
-   dark layer, so the scene behind never runs through words. The widgets stay clear glass. */
-.standings-card,
-.feed-card,
-.log-card,
-.brief-card,
-.pager-card,
-.end-card,
-.home-board-card,
-.settings-card,
-.track-picker,
-.driver-card,
-.not-found-card {
+/* Every window is the same glass, never a mix. Settings picks which: clear (the default, as
+   above), or frosted with a 35% dark layer, so the scene behind never runs through words.
+   The track photo is a picture of its own either way. */
+:root[data-glass="frosted"] :is(.card, .ornament):not(.scene-card) {
     background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), var(--glass);
+}
+
+:root[data-glass="frosted"] :is(.card, .ornament, .tabs, .mode-switch):not(.scene-card) {
     -webkit-backdrop-filter: var(--frost-blur);
     backdrop-filter: var(--frost-blur);
 }

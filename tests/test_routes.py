@@ -1103,14 +1103,15 @@ def test_text_goes_out_gzipped(client):
 
 
 def test_every_formula_one_and_cup_driver_has_his_photo():
-    """Each Formula 1 driver with a 2026 card, and each 2026 Cup regular, has his official photo in the drivers' folder,
-    framed alike: a square JPEG named for him as the cards look for it (accents dropped: daniel-suarez)."""
+    """Each Formula 1 driver with a 2026 card, each 2026 Cup regular and each film driver has his picture in the drivers'
+    folder, framed alike: a square JPEG named for him as the cards look for it (accents dropped: daniel-suarez)."""
     import os
     from backend.cup import ROSTER
     from backend.f1sim import MODEL
     folder = routes.OWN_PORTRAITS
     assert routes.portrait_slug("Daniel Suárez") == "daniel-suarez"
-    for name in list(MODEL["profiles"]) + list(ROSTER):
+    from backend.drivers import FICTIONAL
+    for name in list(MODEL["profiles"]) + list(ROSTER) + list(FICTIONAL):
         path = os.path.join(folder, routes.portrait_slug(name) + ".jpg")
         assert os.path.isfile(path), name
         with open(path, "rb") as file:

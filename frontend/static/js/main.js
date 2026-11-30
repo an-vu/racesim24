@@ -3747,6 +3747,9 @@ function initializeSetupPage() {
                 localStorage.setItem(group.dataset.setting, option.dataset.value);
                 show();
                 showModeLine();
+                if (group.dataset.setting === 'glass') {
+                    document.documentElement.dataset.glass = option.dataset.value;   // every window at once
+                }
             }
         });
         show();

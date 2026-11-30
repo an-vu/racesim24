@@ -5,6 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>{% block title %}RS24{% endblock %}</title>
         <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+        {# the windows' glass from Settings, set before the first paint so a page never flashes the other one #}
+        {% block glass %}<script>document.documentElement.dataset.glass = localStorage.getItem('glass') === 'frosted' ? 'frosted' : 'clear';</script>{% endblock %}
     </head>
     <body id="{% block page_id %}{% endblock %}">
         <!-- Backdrop: the circuit from a drone, every car painting a trail of light round it, under
