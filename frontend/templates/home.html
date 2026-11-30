@@ -65,8 +65,12 @@
         </section>
 
         <!-- Readout: what a pit stop costs right now (one idea a tile; wind and grip are the weather's) -->
-        <section id="readouts" class="card readouts" aria-label="Pit loss">
+        <!-- What a strategist watches: what a stop costs, how many cautions so far (each one a cheap
+             stop), and how many cars are out -->
+        <section id="readouts" class="card readouts" aria-label="Pit loss, cautions and retirements">
             <p class="readout" id="readout-pit"><span class="readout-label">Pit loss</span><span class="readout-value"><b id="pit-loss">--</b><small>s</small></span></p>
+            <p class="readout" id="readout-cautions" title="Safety cars so far: each one makes a stop cheaper"><span class="readout-label">Cautions</span><span class="readout-value"><b id="cautions">0</b></span></p>
+            <p class="readout" id="readout-out" title="Cars out of the race"><span class="readout-label">Out</span><span class="readout-value"><b id="retired">0</b></span></p>
         </section>
 
         <!-- Two screens, like the weather card: the battle around each player's car, then the
@@ -213,6 +217,10 @@
         <div class="lap-controls ornament">
             <button id="nav-prev-button" class="btn btn-ghost icon-btn" aria-label="Previous lap" title="Previous lap"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/chevron.backward.svg') }}')" aria-hidden="true"></span></button>
             <button id="autoplay-button" class="btn" aria-pressed="false"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/play.fill.svg') }}')" aria-hidden="true"></span>Auto Play</button>
+            <!-- for both cars: the planner picks the push level every lap; each car pits by itself
+                 on the planned lap, or when it runs low -->
+            <button type="button" id="dock-autostrategy" class="btn dock-toggle" role="switch" aria-checked="false" title="The planner picks both cars' push level every lap"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/gauge.with.dots.needle.67percent.svg') }}')" aria-hidden="true"></span>Auto-strategy</button>
+            <button type="button" id="dock-autopit" class="btn dock-toggle" role="switch" aria-checked="false" title="Both cars stop by themselves on the planned lap, or when they run low"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/wrench.and.screwdriver.svg') }}')" aria-hidden="true"></span>Auto-pit</button>
             <button id="lap-button" class="btn btn-primary">Advance Lap</button>
             <!-- After the flag, looking back from the finished screen: the way back to it, between the lap arrows -->
             <button id="results-button" class="btn btn-primary" hidden>Results</button>
@@ -266,24 +274,18 @@
                     </div>
                 </fieldset>
 
-                <!-- This car's switches: the planner picks its push level every lap; it pits by itself
-                     on the planned lap, or when it runs low -->
-                <div class="car-switches">
-                    <span class="car-switches-label">Auto</span>
-                    <button type="button" class="switch-row" role="switch" aria-checked="false" aria-label="Auto-strategy" title="The planner picks the push level every lap" id="player-car-{{ slot }}-autostrategy"><span>Strategy</span><span class="switch" aria-hidden="true"></span></button>
-                    <button type="button" class="switch-row" role="switch" aria-checked="false" aria-label="Auto-pit" title="Stops by itself on the planned lap, or when it runs low" id="player-car-{{ slot }}-autopit"><span>Pit</span><span class="switch" aria-hidden="true"></span></button>
-                </div>
-
-                <!-- Formula 1: the tires for the next stop (or, on the grid, to start on); Auto lets the team pick -->
-                <div class="pit-actions">
-                    <div class="mini-switch compound-switch" id="player-car-{{ slot }}-compounds" role="group" aria-label="Next tires" hidden>
+                <!-- Formula 1: the tires for the next stop (on the grid, the ones to start on); Auto lets
+                     the team pick. Auto-strategy and Auto-pit are in the dock, for both cars. -->
+                <fieldset class="next-tires" id="player-car-{{ slot }}-compounds" hidden>
+                    <legend>Next tires</legend>
+                    <div class="mini-switch compound-switch" role="group" aria-label="Next tires">
                         <button class="mini-option" data-compound="" aria-pressed="true" title="The team picks the tires">Auto</button>
-                        <button class="mini-option" data-compound="S" aria-pressed="false" title="Soft: quickest, wears fastest"><span class="compound-dot" data-compound="S"></span>S</button>
-                        <button class="mini-option" data-compound="M" aria-pressed="false" title="Medium"><span class="compound-dot" data-compound="M"></span>M</button>
-                        <button class="mini-option" data-compound="H" aria-pressed="false" title="Hard: slowest, lasts longest"><span class="compound-dot" data-compound="H"></span>H</button>
+                        <button class="mini-option" data-compound="S" aria-pressed="false" title="Soft: quickest, wears fastest"><span class="compound-dot" data-compound="S"></span>Soft</button>
+                        <button class="mini-option" data-compound="M" aria-pressed="false" title="Medium: between the two"><span class="compound-dot" data-compound="M"></span>Medium</button>
+                        <button class="mini-option" data-compound="H" aria-pressed="false" title="Hard: slowest, lasts longest"><span class="compound-dot" data-compound="H"></span>Hard</button>
                     </div>
-                    <button id="player-car-{{ slot }}-pit" class="btn btn-block pit-button"><span>Pit</span><span id="player-car-{{ slot }}-pit-cost" class="pit-cost"></span></button>
-                </div>
+                </fieldset>
+                <button id="player-car-{{ slot }}-pit" class="btn btn-block pit-button"><span>Pit</span><span id="player-car-{{ slot }}-pit-cost" class="pit-cost"></span></button>
             </section>
             {% endfor %}
         </div>

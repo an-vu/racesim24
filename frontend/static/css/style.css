@@ -1772,10 +1772,11 @@ img.flag {
 /* Tire diagram: the car from above beside the tire, temperature, and fuel readouts */
 .tire-panel {
     display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-columns: 76px minmax(0, 1fr);
     align-items: center;
-    gap: 8px;
-    margin: 6px 0 2px;
+    gap: 16px;              /* the tires stick out past the drawing's box: room so they never touch the words */
+    margin: 8px 0 4px;
+    padding-left: 4px;
 }
 
 /* with a compound badge beside the tire figure, the car drawing gives up a little width */
@@ -1785,7 +1786,7 @@ img.flag {
 
 .tire-car {
     display: block;
-    width: 88px;
+    width: 76px;
     height: auto;
     overflow: visible;
 }
@@ -1845,9 +1846,9 @@ img.flag {
 
 .tire-line {
     display: grid;
-    grid-template-columns: 31px auto minmax(0, 1fr);
+    grid-template-columns: 34px auto minmax(0, 1fr);
     align-items: baseline;
-    gap: 5px;
+    gap: 4px;
     font-size: var(--size-footnote);
 }
 
@@ -1908,36 +1909,34 @@ img.flag {
     font-weight: 600;
 }
 
-/* The tire switch beside the Pit button, in Formula 1 */
-.pit-actions {
-    display: flex;
-    flex-wrap: wrap;        /* in a narrow card the switch takes its own line over the button */
-    gap: 6px 8px;
-    align-items: stretch;
+.next-tires {
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
 }
 
-.pit-actions .compound-switch {
-    flex: 1 1 auto;
-    justify-content: space-between;
+.next-tires[hidden] { display: none; }
+
+.next-tires legend {
+    margin-bottom: 7px;
+    padding: 0;
+    color: var(--text-2);
+    font-size: var(--size-body);
 }
 
-.pit-actions .compound-switch .mini-option {
-    flex: 1;
-    justify-content: center;
+.compound-switch {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-
-.pit-actions .btn-block {
-    flex: 1 1 150px;
-    min-width: 0;
-}
-
-.compound-switch[hidden] { display: none; }
 
 .compound-switch .mini-option {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 0 8px;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    padding: 5px 4px;
+    font-size: var(--size-footnote);
 }
 
 .compound-switch .mini-option[hidden] { display: none; }
@@ -2115,20 +2114,6 @@ img.flag {
     color: var(--on-accent);
 }
 
-/* Each car's switches, side by side: Auto-strategy and Auto-pit */
-.car-switches {
-    display: grid;
-    grid-template-columns: auto 1fr 1fr;
-    align-items: center;
-    gap: 8px;
-    margin-top: 8px;
-}
-
-.car-switches-label {
-    color: var(--text-3);
-    font-size: var(--size-footnote);
-}
-
 .switch-row {
     display: flex;
     align-items: center;
@@ -2196,6 +2181,27 @@ img.flag {
     align-items: baseline;
     justify-content: center;
     gap: 8px;
+    width: 100%;
+}
+
+/* The dock's Auto-strategy and Auto-pit: lit when on, like a toolbar's toggle */
+.dock-toggle {
+    gap: 6px;
+}
+
+.dock-toggle .icon {
+    width: 16px;
+    height: 16px;
+    color: var(--text-3);
+}
+
+.dock-toggle[aria-checked="true"] {
+    background: var(--fill-selected);
+    color: var(--text);
+}
+
+.dock-toggle[aria-checked="true"] .icon {
+    color: var(--timing-green);
 }
 
 .pit-cost {
@@ -2562,11 +2568,20 @@ img.flag {
     font-weight: 600;
 }
 
+/* verified, as the apps show it: a blue seal for a person, gold for a brand, green for a driver */
 .feed-tick {
     flex: none;
     width: 15px;
     height: 15px;
-    color: var(--text-2);
+    color: #0a84ff;
+}
+
+.feed-item[data-group="brand"] .feed-tick {
+    color: var(--timing-yellow);
+}
+
+.feed-item[data-group="driver"] .feed-tick {
+    color: var(--timing-green);
 }
 
 .feed-tag {
@@ -2616,10 +2631,11 @@ img.flag {
    Readouts: three figures in a row, each a small label over a number
    ========================================================================== */
 
-/* The pit-loss tile: one figure */
+/* The strategist's tile: pit loss, cautions, cars out, three to a row */
 .readouts {
     display: grid;
-    padding: 12px 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 12px 8px;
     border-radius: 24px;
 }
 
@@ -2661,8 +2677,7 @@ img.flag {
     font-weight: 600;
 }
 
-/* The arrow points the way the wind is blowing */
-.readout[data-tone="good"] .readout-value { --tone: var(--text-2); }
+.readout[data-tone="good"] .readout-value { --tone: var(--timing-green); }
 .readout[data-tone="warn"] .readout-value { --tone: var(--timing-yellow); }
 .readout[data-tone="bad"] .readout-value { --tone: var(--timing-red); }
 
@@ -2814,16 +2829,45 @@ img.flag {
     height: 17px;
 }
 
-.clock-phase[data-phase="Dawn"]   { --phase-color: var(--text-2); }
-.clock-phase[data-phase="Sunset"] { --phase-color: var(--text-2); }
-.clock-phase[data-phase="Dusk"]   { --phase-color: var(--text-2); }
-.clock-phase[data-phase="Night"]  { --phase-color: var(--text-2); }
+.clock-phase[data-phase="Dawn"]   { --phase-color: #ff9f8a; }
+.clock-phase[data-phase="Sunset"] { --phase-color: var(--timing-orange); }
+.clock-phase[data-phase="Dusk"]   { --phase-color: var(--timing-purple); }
+.clock-phase[data-phase="Night"]  { --phase-color: var(--timing-cyan); }
 
-/* The local time: plain digits at the display size */
+/* The local time in seven-segment LED digits: lit segments glow amber, unlit ones stay faint */
 .clock-digits {
-    margin: 4px 0 2px;
-    color: var(--text);
-    font: 600 var(--size-display)/var(--lh-display) var(--font);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 9px 0 6px;
+    transform: skewX(-6deg);
+    filter: drop-shadow(0 0 8px rgba(255, 159, 10, 0.45));
+}
+
+.clock-digits .seg-digit { height: 52px; width: 28.4px; }
+.clock-digits .seg-colon { height: 52px; width: 10px; }
+
+.seg-digit .on,
+.seg-colon rect {
+    fill: #ffb340;
+}
+
+.seg-digit .off {
+    fill: rgba(255, 179, 64, 0.07);
+}
+
+/* the colon between the hours and the minutes blinks */
+.clock-digits .seg-colon {
+    animation: colon 1s steps(2) infinite;
+}
+
+@keyframes colon {
+    50% { opacity: 0.15; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .clock-digits .seg-colon { animation: none; }
 }
 
 /* The sun's path: a curve that peaks at noon, bright above the horizon, faint below */
@@ -3026,7 +3070,8 @@ img.flag {
 
 /* and the players' controls, done for this race, step back */
 .is-looking-back .player-card .strategy,
-.is-looking-back .player-card .pit-actions {
+.is-looking-back .player-card .next-tires,
+.is-looking-back .player-card .pit-button {
     opacity: 0.4;
     pointer-events: none;
 }
@@ -3268,8 +3313,32 @@ img.flag {
 .timing-table th.col-gap     { width: 78px; }      /* "+12.345", "+1 lap", "Leader" */
 .timing-table th.col-sectors { width: 76px; }
 .timing-table th.col-lap     { width: 86px; }      /* "1:32.456" */
-.timing-table th.col-tire    { width: 78px; }      /* a compound and "100%" */
-.timing-table th.col-fuel    { width: 58px; }      /* "100%" */
+.timing-table th.col-tire    { width: 104px; }     /* a compound, "100%" and its gauge */
+.timing-table th.col-fuel    { width: 84px; }      /* "100%" and its gauge */
+
+/* A share's gauge, like a battery's: green, then yellow, then red as it runs down */
+.gauge {
+    display: inline-block;
+    position: relative;
+    width: 20px;
+    height: 5px;
+    margin-left: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.12);
+    vertical-align: 1px;
+}
+
+.gauge i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 3px;
+    background: var(--timing-green);
+    transition: width 0.6s var(--ease);
+}
+
+.gauge.is-warn i { background: var(--timing-yellow); }
+.gauge.is-bad i { background: var(--timing-red); }
 
 /* The driver column takes the room the others leave, and a long name ends in "…" */
 .standings-table td.driver-cell {
@@ -3309,6 +3378,12 @@ img.flag {
 .standings-table tr.player-row td {
     font-weight: 600;
 }
+
+/* a player's row lit in their color the whole way across, so you find your cars at a glance */
+.standings-table tr.player-1 td { background: color-mix(in srgb, var(--player-1) 16%, transparent); }
+.standings-table tr.player-2 td { background: color-mix(in srgb, var(--player-2) 18%, transparent); }
+.standings-table tr.player-1:hover td { background: color-mix(in srgb, var(--player-1) 24%, transparent); }
+.standings-table tr.player-2:hover td { background: color-mix(in srgb, var(--player-2) 26%, transparent); }
 
 .standings-table tr.player-1 td:first-child,
 .board-table tr.player-1 td:first-child { box-shadow: inset 3px 0 0 var(--player-1); }
@@ -3363,13 +3438,15 @@ img.flag {
 .pos-delta.is-down { color: var(--timing-red); }
 
 /* Car number, plain: the team bar beside the name is the one team cue */
+/* the car's number on a block of its team's color, like a number board */
 .car-badge {
     display: inline-block;
     min-width: 28px;
     padding: 1px 5px;
-    border: 1px solid var(--line);
+    border: 1px solid color-mix(in srgb, var(--team, #8e8e93) 70%, transparent);
     border-radius: 6px;
-    color: var(--text-2);
+    background: color-mix(in srgb, var(--team, #8e8e93) 24%, transparent);
+    color: #fff;
     /* A set line height: left to the font, Safari's badge came out 2px taller than Chrome's,
        which made its rows taller, and over 16 rows the page a few pixels too tall to fit */
     font: 600 var(--size-footnote)/var(--lh-footnote) var(--font);
@@ -3597,12 +3674,12 @@ img.flag {
     background: var(--text-3);
 }
 
-.kind-crash   .log-dot { background: var(--text-3); box-shadow: 0 0 8px transparent; }
-.kind-pit     .log-dot { background: var(--text-3); }
-.kind-penalty .log-dot { background: var(--text-3); }
-.kind-start   .log-dot { background: var(--text-3); }
-.kind-strategy .log-dot { background: var(--text-3); }
-.kind-weather .log-dot { background: var(--text-3); box-shadow: 0 0 8px transparent; }
+.kind-crash   .log-dot { background: var(--timing-red); box-shadow: 0 0 8px var(--timing-red); }
+.kind-pit     .log-dot { background: var(--timing-cyan); }
+.kind-penalty .log-dot { background: var(--timing-orange); }
+.kind-start   .log-dot { background: var(--timing-green); }
+.kind-strategy .log-dot { background: var(--timing-purple); }
+.kind-weather .log-dot { background: var(--timing-yellow); box-shadow: 0 0 8px var(--timing-yellow); }
 .kind-control .log-dot { border-radius: 2px; background: var(--text-3); }
 .kind-control .log-text { font-size: var(--size-footnote); font-weight: 600; }
 
@@ -3619,12 +3696,13 @@ img.flag {
     margin-top: 4px;
 }
 
-.mood-angry .log-dot { background: var(--text-3); }
-.mood-cocky .log-dot { background: var(--text-3); }
-.mood-funny .log-dot { background: var(--text-3); }
-.mood-calm  .log-dot { background: var(--text-3); }
-.mood-happy .log-dot { background: var(--text-3); }
-.mood-sad   .log-dot { background: var(--text-3); }
+/* the mood, by color: angry red, cocky purple, funny yellow, calm cyan, happy green, sad blue */
+.mood-angry .log-dot { background: var(--timing-red); }
+.mood-cocky .log-dot { background: var(--timing-purple); }
+.mood-funny .log-dot { background: var(--timing-yellow); }
+.mood-calm  .log-dot { background: var(--timing-cyan); }
+.mood-happy .log-dot { background: var(--timing-green); }
+.mood-sad   .log-dot { background: #0a84ff; }
 
 /* The rest of the team, each in a color of their own */
 
@@ -3783,16 +3861,17 @@ img.flag {
     margin-bottom: 10px;
 }
 
-/* A dot on the Feed tab when something has come in that hasn't been seen */
+/* A red dot that beats on the Feed and Radio tabs when something has come in unseen: live */
 .tab-new {
     display: inline-block;
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     margin-left: 6px;
     border-radius: 50%;
-    background: var(--accent);
+    background: var(--timing-red);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--timing-red) 60%, transparent);
     vertical-align: 1px;
-    animation: tab-new 1.4s ease-in-out infinite;
+    animation: tab-new 1.2s ease-out infinite;
 }
 
 .tab-new[hidden] {
@@ -3800,7 +3879,9 @@ img.flag {
 }
 
 @keyframes tab-new {
-    50% { opacity: 0.35; }
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--timing-red) 60%, transparent); }
+    70% { box-shadow: 0 0 0 6px transparent; opacity: 0.55; }
+    100% { box-shadow: 0 0 0 0 transparent; }
 }
 
 /* The four views share one place. Results sets its size; the others lie over it and scroll. */
@@ -4621,8 +4702,11 @@ img.flag {
     }
 
     .clock-digits {
-        margin: 2px 0;
+        margin: 6px 0 4px;
     }
+
+    .clock-digits .seg-digit { height: 44px; width: 24px; }
+    .clock-digits .seg-colon { height: 44px; width: 8.5px; }
 
     .standings-table td {
         padding-block: 3px;
@@ -4865,41 +4949,95 @@ body.shows-driver-card > :not(.driver-card-layer) {
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
+/* The circuit as the pit wall shows it: tilted away on a grid that fades toward the horizon,
+   filling what the card's left side leaves */
+.dc-split-left > .tc-map {
+    flex: 1 1 0;
+    min-height: 180px;
+}
+
 .tc-map {
-    margin: 0 14px 18px;
-    padding: 14px 6px 6px;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    margin: 0 14px 14px;
+    padding-top: 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.tc-map-stage {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 16px;
+    perspective: 700px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 85%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 85%, transparent);
 }
 
 .tc-map svg {
     display: block;
     width: 100%;
-    max-width: 300px;
-    margin: 0 auto;
+    height: 100%;
     overflow: visible;
+    transform: rotateX(40deg) scale(0.92);
+    transform-origin: 50% 55%;
 }
 
+.tc-map-grid {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.07);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+.tc-map-glow,
 .tc-map-edge,
-.tc-map-road {
+.tc-map-road,
+.tc-map-flow {
     fill: none;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 
+.tc-map-glow {
+    stroke: rgba(255, 255, 255, 0.06);
+    stroke-width: 30;
+}
+
 .tc-map-edge {
-    stroke: rgba(255, 255, 255, 0.12);
-    stroke-width: 16;
+    stroke: rgba(255, 255, 255, 0.14);
+    stroke-width: 15;
 }
 
 .tc-map-road {
-    stroke: rgba(255, 255, 255, 0.85);
+    stroke: rgba(255, 255, 255, 0.9);
     stroke-width: 5;
+}
+
+/* dashes running round the circuit the way the race goes */
+.tc-map-flow {
+    stroke: var(--bg-deep, #0b0c12);
+    stroke-width: 2;
+    stroke-dasharray: 6 14;
+    animation: tc-flow 1.4s linear infinite;
+}
+
+.tc-map-flow.is-with {
+    animation-direction: reverse;
+}
+
+@keyframes tc-flow {
+    to { stroke-dashoffset: 20; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tc-map-flow { animation: none; }
 }
 
 .tc-map-start {
     fill: var(--accent);
-    stroke: #fff;
-    stroke-width: 3;
+    stroke: rgba(255, 255, 255, 0.35);
+    stroke-width: 6;
 }
 
 .tc-more {
@@ -5386,9 +5524,17 @@ body.shows-driver-card > :not(.driver-card-layer) {
 
 /* a moment that names someone with a card: a tap opens it */
 .dc-moment.is-link {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
     cursor: pointer;
     border-radius: 12px;
     transition: background 0.2s;
+}
+
+.dc-moment-chevron {
+    align-self: center;
+    width: 12px;
+    height: 12px;
+    color: var(--text-3);
 }
 
 .dc-moment.is-link:hover {

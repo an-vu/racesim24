@@ -1266,6 +1266,38 @@ function icon(name, className = '') {
     return span;
 }
 
+// Seven-segment LED digits, drawn as shapes so the clock looks like a real race clock; the
+// unlit segments stay faintly visible behind the lit ones
+const SEGMENT_DIGITS = {
+    '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc',
+    '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', ' ': ''
+};
+
+const SEGMENT_SHAPES = (() => {
+    const t = 4.4, half = t / 2, gap = 1;
+    const left = 2.7, right = 21.3, top = 2.7, mid = 22, bottom = 41.3;
+    const across = (y, x1, x2) => `${x1},${y} ${x1 + half},${y - half} ${x2 - half},${y - half} ${x2},${y} ${x2 - half},${y + half} ${x1 + half},${y + half}`;
+    const down = (x, y1, y2) => `${x},${y1} ${x + half},${y1 + half} ${x + half},${y2 - half} ${x},${y2} ${x - half},${y2 - half} ${x - half},${y1 + half}`;
+    return {
+        a: across(top, left + gap, right - gap), b: down(right, top + gap, mid - gap), c: down(right, mid + gap, bottom - gap),
+        d: across(bottom, left + gap, right - gap), e: down(left, mid + gap, bottom - gap), f: down(left, top + gap, mid - gap),
+        g: across(mid, left + gap, right - gap)
+    };
+})();
+
+// The LED markup for a string of digits, colons and dashes
+function segmentDisplay(text) {
+    return [...text].map(char => {
+        if (char === ':') {
+            return '<svg class="seg-colon" viewBox="0 0 8 44"><rect x="2" y="12" width="4.4" height="4.4"/><rect x="2" y="27" width="4.4" height="4.4"/></svg>';
+        }
+        const lit = SEGMENT_DIGITS[char] || '';
+        const shapes = Object.entries(SEGMENT_SHAPES)
+            .map(([name, points]) => `<polygon class="${lit.includes(name) ? 'on' : 'off'}" points="${points}"/>`).join('');
+        return `<svg class="seg-digit" viewBox="0 0 24 44">${shapes}</svg>`;
+    }).join('');
+}
+
 // A driver's last name: "Martin Truex Jr." is Truex (as backend/names.py has it)
 const SUFFIXES = new Set(['jr', 'jr.', 'sr', 'sr.', 'ii', 'iii']);
 function surname(name) {
@@ -1388,6 +1420,8 @@ function activityList(moments) {
         body.append(head);
         if (item.text) body.append(el('p', 'dc-moment-text', item.text));
         row.append(activityIcon(item.kind), body);
+        // a row that opens someone's card says so, like a row in Settings: a chevron at its end
+        if (item.driver) row.append(icon('chevron.forward', 'dc-moment-chevron'));
         list.append(row);
     });
     return list;
@@ -1818,7 +1852,10 @@ function trackCardBody(track) {
     chips.append(el('span', 'dc-chip', track.series));
     if (track.night) chips.append(el('span', 'dc-chip is-quiet', 'Night race'));
     if (!track.real_track) chips.append(el('span', 'dc-chip is-quiet', 'Made for RS24'));
-    hero.append(photo, name, el('p', 'dc-meta', [track.location, track.length].filter(Boolean).join('  ·  ')), chips);
+    // the length of a lap, said as people say it: "6.2 km lap" (the official 6.201 read like six
+    // thousand), "0.533 mi lap" (a short oval's own number)
+    const lap = track.length && track.length.replace(/^(\d+\.\d+) km$/, (whole, km) => `${Number(km).toFixed(1)} km`);
+    hero.append(photo, name, el('p', 'dc-meta', [track.location, lap && `${lap} lap`].filter(Boolean).join('  ·  ')), chips);
 
     // RS24: the races finished here, who has won most, how the players have done
     const record = track.rs24;
@@ -1856,7 +1893,7 @@ function trackCardBody(track) {
         const most = block.most_wins.filter(line => line.wins === top.wins).map(line => line.name);
         const span = block.first === block.last ? String(block.first) : `${block.first}–${block.last}`;
         const moments = block.winners.map(race => ({
-            date: race.date, kind: 'win', title: race.winner, driver: race.rs24 || undefined, badge: race.rs24 ? 'RS24' : '',
+            date: race.date, kind: 'win', title: race.winner, driver: race.rs24 || undefined,   // a › if they race in RS24
             text: [race.race, race.team].filter(Boolean).join(' · ')
         }));
         const list = el('div', 'tc-winners');
@@ -1914,12 +1951,32 @@ function trackCardBody(track) {
     return split;
 }
 
-// The circuit like a map: its outline and the start and finish line
+// The circuit like the pit wall's map: the outline laid on a ground that tilts away, its grid
+// fading toward the horizon, the road glowing, dashes running round it the way the race goes, and
+// the start and finish line; framed to the circuit itself, so it fills the space
+let trackMapCount = 0;
 function trackMap(track) {
     const box = el('div', 'tc-map');
     const [x, y] = track.start;
-    box.innerHTML = `<svg viewBox="0 0 400 160" aria-hidden="true"><path class="tc-map-edge" d="${track.outline}"/>` +
-        `<path class="tc-map-road" d="${track.outline}"/><circle class="tc-map-start" cx="${x}" cy="${y}" r="7"/></svg>`;
+    const grid = `tc-grid-${++trackMapCount}`;
+    const flow = track.direction === 'with' ? 'is-with' : 'is-against';
+    box.innerHTML = `<div class="tc-map-stage"><svg viewBox="0 0 400 160" aria-hidden="true">`
+        + `<defs><pattern id="${grid}" width="24" height="24" patternUnits="userSpaceOnUse"><path class="tc-map-grid" d="M 24 0 L 0 0 0 24"/></pattern></defs>`
+        + `<rect x="-600" y="-600" width="1600" height="1360" fill="url(#${grid})"/>`
+        + `<path class="tc-map-glow" d="${track.outline}"/><path class="tc-map-edge" d="${track.outline}"/>`
+        + `<path class="tc-map-road" d="${track.outline}"/><path class="tc-map-flow ${flow}" d="${track.outline}"/>`
+        + `<circle class="tc-map-start" cx="${x}" cy="${y}" r="7"/></svg></div>`;
+    // frame the outline itself (its box in the 400 × 160 drawing), once the card is on screen
+    const fit = (tries = 0) => {
+        const road = box.querySelector('.tc-map-road');
+        if (!box.isConnected || !road.getBBox().width) {
+            if (tries < 20) requestAnimationFrame(() => fit(tries + 1));
+            return;
+        }
+        const b = road.getBBox(), pad = Math.max(b.width, b.height) * 0.12;
+        box.querySelector('svg').setAttribute('viewBox', `${(b.x - pad).toFixed(1)} ${(b.y - pad).toFixed(1)} ${(b.width + 2 * pad).toFixed(1)} ${(b.height + 2 * pad).toFixed(1)}`);
+    };
+    requestAnimationFrame(() => fit());
     return box;
 }
 
@@ -2236,6 +2293,7 @@ const COLUMNS = {
                 dot.textContent = car.compound;
                 cell.prepend(dot);
             }
+            cell.append(gauge(car.tire_life, healthClass(car.tire_life, 50, 25)));
             cell.className = `num timing ${healthClass(car.tire_life, 50, 25)}`;
         }
     },
@@ -2243,10 +2301,21 @@ const COLUMNS = {
         numeric: true,
         render(cell, car) {
             cell.textContent = `${car.fuel_level.toFixed(0)}%`;
+            cell.append(gauge(car.fuel_level, healthClass(car.fuel_level, 40, 15)));
             cell.className = `num timing ${healthClass(car.fuel_level, 40, 15)}`;
         }
     }
 };
+
+// A small gauge after a share, like a battery's: it drains as the stint goes, green, then
+// yellow, then red
+function gauge(share, health) {
+    const bar = el('span', `gauge ${health}`);
+    const fill = el('i');
+    fill.style.width = `${Math.max(0, Math.min(100, share))}%`;
+    bar.append(fill);
+    return bar;
+}
 
 // Why a NASCAR car is out of the race, in words
 const outWhy = car => (car.out === 'crash' ? 'accident damage' : 'mechanical');
@@ -4100,6 +4169,16 @@ function initializeHomePage() {
         const pit = document.getElementById('readout-pit');
         pit.dataset.tone = cheap ? 'good' : '';
         pit.title = cheap ? 'A stop costs less while the safety car is out' : 'The time a pit stop costs';
+        // the cautions so far (a safety car, a virtual one, a stage break), yellow while one is out;
+        // the cars out of the race, red once there are any
+        const cautions = document.getElementById('cautions');
+        if (cautions) {
+            cautions.textContent = (data.events || []).filter(event => event.code === 'sc_out').length;
+            document.getElementById('readout-cautions').dataset.tone = data.flag === 'sc' || data.neutral ? 'warn' : '';
+            const out = (data.cars || []).filter(car => car.out).length;
+            document.getElementById('retired').textContent = out;
+            document.getElementById('readout-out').dataset.tone = out ? 'bad' : '';
+        }
 
         // wind and grip are the weather's: on the weather widget, under the conditions
         const from = weather.wind_from ?? 0;
@@ -4691,7 +4770,7 @@ function initializeHomePage() {
         const mm = String(local % 60).padStart(2, '0');
         if (clockTime.dataset.time !== `${hh}:${mm}`) {
             clockTime.dataset.time = `${hh}:${mm}`;
-            clockTime.textContent = `${hh}:${mm}`;
+            clockTime.innerHTML = segmentDisplay(`${hh}:${mm}`);
             clockTime.setAttribute('aria-label', `Track time ${hh}:${mm}`);
         }
         const race = Math.max(0, Math.floor(leaderTime));
@@ -5494,7 +5573,7 @@ function initializeHomePage() {
             const data = raceData || {};
             const refuel = !(data.rules && data.rules.refuel === false);
             setMeter(card.fuelBar, card.fuelText, car.fuel_level, refuel ? LOW_FUEL : -1);   // no refuelling: never "low"
-            card.fuelLaps.textContent = refuel ? `~${car.fuel_laps} laps` : 'to the flag';
+            card.fuelLaps.textContent = refuel ? `${car.fuel_laps} laps` : 'to the flag';
             renderCompounds(card, car, data);
             card.radios.forEach(radio => {
                 radio.checked = Number(radio.value) === car.push_tire;
@@ -5506,6 +5585,7 @@ function initializeHomePage() {
             setSwitch(card.autoPitSwitch, autoPitOn(card));
             if (card.autoStrategySwitch) card.autoStrategySwitch.disabled = Boolean(car.out);
             if (card.autoPitSwitch) card.autoPitSwitch.disabled = Boolean(car.out);
+            showDockSwitches();
             // NASCAR: a car out of the race has nothing left to do
             if (card.section) card.section.classList.toggle('is-out', Boolean(car.out));
             card.pitButton.disabled = Boolean(car.out);
@@ -5624,6 +5704,8 @@ function initializeHomePage() {
                 const onGrid = data.lap === 1;
                 const picked = onGrid ? car.compound : (car.next_compound || '');
                 card.compoundSwitch.setAttribute('aria-label', onGrid ? 'Start on' : 'Next tires');
+                const heading = card.compoundSwitch.querySelector('legend');
+                if (heading) heading.textContent = onGrid ? 'Start on' : 'Next tires';
                 card.compoundSwitch.querySelectorAll('.mini-option').forEach(button => {
                     button.setAttribute('aria-pressed', String(button.dataset.compound === picked));
                     button.hidden = onGrid && button.dataset.compound === '';
@@ -5660,7 +5742,9 @@ function initializeHomePage() {
         const [, label, color] = tempState(average);
         card.tireText.textContent = `${car.tire_life.toFixed(0)}%`;
         card.tireText.className = `tire-value ${car.tire_life <= LOW_TIRE ? 'is-bad' : ''}`;
-        card.tireLaps.textContent = `~${car.tire_laps} laps`;
+        // the laps the tires have left, short enough to sit beside the compound and the share
+        card.tireLaps.textContent = `${car.tire_laps} laps`;
+        card.tireLaps.title = `About ${car.tire_laps} laps left on these tires`;
         card.tempText.textContent = tireTempText(average);
         card.tempText.className = `tire-value tire-temp ${color}`;
         card.tempState.textContent = label;
@@ -5848,7 +5932,11 @@ function initializeHomePage() {
                 const text = el('span', 'log-text');
                 const who = el('span', 'radio-who');
                 const role = event.engineer ? TEAM_TAGS[event.role] || 'engineer' : 'driver';
-                who.append(el('span', 'radio-speaker', event.speaker), ` · ${role}`);
+                const speaker = el('span', 'radio-speaker', event.speaker);
+                // the speaker in their team's color, as the timing shows the team
+                const carOf = raceData && (raceData.cars || []).find(car => car.number === event.car);
+                if (carOf) speaker.style.color = teamColor(carOf);
+                who.append(speaker, ` · ${role}`);
                 text.append(who, el('span', 'radio-quote', `“${event.text}”`));
                 item.append(lapCell(event), el('span', 'log-dot'), text);
                 return item;
@@ -6367,6 +6455,15 @@ function initializeHomePage() {
         if (changed) await refresh();
     }
 
+    // The dock's two switches, for both cars: on while either car has it on
+    const dockStrategy = document.getElementById('dock-autostrategy');
+    const dockPit = document.getElementById('dock-autopit');
+    function showDockSwitches() {
+        setSwitch(document.getElementById('dock-autostrategy'),
+            playerCards.some(card => (card.car ? Boolean(card.car.auto_strategy) : autoStrategyBySlot[card.slot])));
+        setSwitch(document.getElementById('dock-autopit'), playerCards.some(card => autoPitBySlot[card.slot]));
+    }
+
     async function setAutoStrategy(card, enabled) {
         autoStrategyBySlot[card.slot] = enabled;
         localStorage.setItem(`autoStrategy${card.slot}`, String(enabled));
@@ -6546,6 +6643,30 @@ function initializeHomePage() {
     // ---- Wire up ----
 
     autoPlayButton.addEventListener('click', () => (autoPlaying ? stopAutoPlay() : startAutoPlay()));
+    // the dock's switches turn both cars' on or off together (a car that's out stays as it was)
+    if (dockStrategy) {
+        dockStrategy.addEventListener('click', async () => {
+            const on = dockStrategy.getAttribute('aria-checked') !== 'true';
+            for (const card of playerCards) {
+                if (!(card.car && card.car.out)) await setAutoStrategy(card, on);
+            }
+            showDockSwitches();
+            await refresh();
+        });
+    }
+    if (dockPit) {
+        dockPit.addEventListener('click', async () => {
+            const on = dockPit.getAttribute('aria-checked') !== 'true';
+            playerCards.forEach(card => {
+                autoPitBySlot[card.slot] = on;
+                localStorage.setItem(`autoPit${card.slot}`, String(on));
+            });
+            showDockSwitches();
+            if (raceData) renderPlayerCards(raceData.cars);
+            await autoPitDue();
+        });
+    }
+    showDockSwitches();
     playerCards.forEach(card => {
         if (card.autoStrategySwitch) {
             card.autoStrategySwitch.addEventListener('click', async () => {

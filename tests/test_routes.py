@@ -226,11 +226,11 @@ def test_setup_page_shows_race_modes(client):
     for name in ("Sandbox", "NASCAR", "Formula 1", "Endurance"):
         assert f">{name}</button>" in page
     assert page.count('class="mode-option"') == 4 and page.count('aria-checked="true" data-mode="sandbox"') == 1
-    # and the gear after them opens the settings (Auto-pit and Auto-strategy are switches on each player's card in the race)
+    # and the gear after them opens the settings (Auto-pit and Auto-strategy are two switches in the race's dock, for both cars)
     assert 'id="settings-button"' in page and 'data-setting="sandboxLaps"' in page and 'data-setting="autoPit"' not in page
     start(client)
     race_page = client.get('/home').get_data(as_text=True)
-    assert race_page.count('role="switch"') == 4 and 'id="autopit-button"' not in race_page
+    assert race_page.count('role="switch"') == 2 and 'id="dock-autostrategy"' in race_page and 'id="dock-autopit"' in race_page
 
 def test_about_shows_version(client):
     """The About panel and the setup title show the build from the VERSION file, matching the release tag."""
