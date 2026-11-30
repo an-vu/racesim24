@@ -264,7 +264,8 @@ def standings(path=None):
     for rank, driver in enumerate(drivers, start=1):
         # places moved up (or, below zero, down) the board in the last race; None for a driver new to it
         driver["moved"] = before[driver["name"]] - rank if driver["name"] in before else None
-    return {"races": board["races"], "points": list(POINTS), "drivers": drivers, "awards": awards(board, drivers)}
+    return {"races": board["races"], "points": list(POINTS), "drivers": drivers, "awards": awards(board, drivers),
+            "players": players_on_board(board, drivers)}
 
 
 MIN_RACES = 3        # an average, a rate or a run of form counts from this many races
@@ -340,6 +341,30 @@ def awards(board, drivers):
     if climber and climber["moved"] > 0:
         give("Climber", climber, f"up {plural(climber['moved'], 'place')} on the board after the last race")
     return found
+
+
+def players_on_board(board, drivers):
+    """
+    The two saved players, measured as the drivers are: their own record (every race they've
+    finished as that player) and the place on the board it would earn, by the board's rules.
+    They aren't on the board itself, so no driver moves for them.
+
+    Returns:
+        list of dict: {id, slot (1 or 2), name, races, wins, podiums, average, per_race,
+        provisional, rank, picture}, for each player with a finished race.
+    """
+    key = lambda line: (line["provisional"], -line["per_race"], line["average"], -line["wins"])
+    out = []
+    for player_id, line in sorted((board.get("players") or {}).items()):
+        if not line.get("races"):
+            continue
+        mine = {"id": player_id, "slot": int(player_id[1:]) if player_id[1:].isdigit() else None, "name": line.get("name") or player_id,
+                "races": line["races"], "wins": line["wins"], "podiums": line["podiums"],
+                "average": round(line["places"] / line["races"], 1), "per_race": round(line["points"] / line["races"], 1),
+                "provisional": line["races"] < MIN_RACES, "picture": line.get("picture")}
+        mine["rank"] = 1 + sum(1 for driver in drivers if key(driver) < key(mine))
+        out.append(mine)
+    return out
 
 
 def ranked(board):

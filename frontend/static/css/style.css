@@ -4012,7 +4012,7 @@ img.flag {
 }
 
 .lb-spot {
-    --medal: #ffd60a;
+    --medal: var(--tier);
     display: grid;
     justify-items: center;
     gap: 2px;
@@ -4021,8 +4021,98 @@ img.flag {
     cursor: pointer;
 }
 
-.lb-spot.is-2 { --medal: #d1d1d6; }
-.lb-spot.is-3 { --medal: #e0a46e; }
+/* The tiers' colours: the Legend iridescent, Diamond ice, then Platinum, Gold, Silver, Bronze */
+.tier-legend   { --tier: #f5d0ff; --tier-ring: conic-gradient(from 200deg, #ff9f0a, #ff375f, #bf5af2, #5e5ce6, #64d2ff, #30d158, #ffd60a, #ff9f0a); }
+.tier-diamond  { --tier: #7fe0ff; }
+.tier-platinum { --tier: #b8e6df; }
+.tier-gold     { --tier: #ffd60a; }
+.tier-silver   { --tier: #c7c7cc; }
+.tier-bronze   { --tier: #d9935b; }
+.tier-unranked { --tier: rgba(255, 255, 255, 0.35); }
+
+/* the Legend's ring: every colour, turning slowly */
+.lb-spot.tier-legend .lb-photo {
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+.lb-spot.tier-legend .lb-photo::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--tier-ring);
+    animation: legend-turn 8s linear infinite;
+}
+
+@keyframes legend-turn {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lb-spot.tier-legend .lb-photo::before { animation: none; }
+}
+
+.lb-spot.tier-legend .lb-place {
+    background: var(--tier-ring);
+}
+
+/* the tier's name under the driver, in its colour */
+.lb-tier {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--tier);
+    font: 600 var(--size-caption) var(--font);
+}
+
+.lb-tier .icon {
+    width: 12px;
+    height: 12px;
+}
+
+.lb-spot.tier-legend .lb-tier {
+    background: var(--tier-ring);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.lb-spot.tier-legend .lb-tier .icon {
+    background: #ffd60a;
+}
+
+/* a tier's badge on a row's photo: its symbol on a disc of its colour, at the corner */
+.board-photo {
+    position: relative;
+}
+
+.tier-badge {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    display: grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: var(--tier);
+    box-shadow: 0 0 0 2px #1c1e2c;
+    color: #111114;
+}
+
+.tier-badge .icon {
+    width: 10px;
+    height: 10px;
+}
+
+.tier-badge.tier-legend {
+    background: var(--tier-ring);
+}
+
+.tier-badge.tier-unranked {
+    display: none;
+}
 
 .lb-photo {
     position: relative;
@@ -4185,19 +4275,15 @@ img.flag {
     font-size: var(--size-caption);
 }
 
-/* After a race, the players' scores pinned under the list, each with their colour at its start */
-.board-pinned {
-    margin-top: 10px;
-    border-radius: 14px;
-    background: var(--recessed);
+/* After a race, a player's score in among the drivers where it would rank, lit in their colour
+   the whole way across, with their colour as a bar at its start */
+.board-row.is-you {
+    border-radius: 12px;
 }
 
-.board-pinned .board-row:first-child {
-    border-top: 0;
-}
-
-.board-pinned .board-row.player-1 { box-shadow: inset 3px 0 0 var(--player-1); }
-.board-pinned .board-row.player-2 { box-shadow: inset 3px 0 0 var(--player-2); }
+.board-row.player-1 { background: color-mix(in srgb, var(--player-1) 18%, transparent); box-shadow: inset 3px 0 0 var(--player-1); }
+.board-row.player-2 { background: color-mix(in srgb, var(--player-2) 20%, transparent); box-shadow: inset 3px 0 0 var(--player-2); }
+.board-row.is-you .board-rank { color: var(--text); }
 
 /* The awards: nine, three across, each like a widget: the award's name in its color over a wash
    of it, then the winner's photo, name and what for */
@@ -4647,6 +4733,25 @@ img.flag {
 .highlights-by {
     color: var(--timing-red);
     font: 600 var(--size-footnote) var(--font);
+}
+
+/* a star's reaction: their name, the verified tick, the handle; the words bigger */
+.highlights.is-reaction .highlights-by {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text);
+}
+
+.highlights-handle {
+    margin-left: 2px;
+    color: var(--text-3);
+    font-weight: 400;
+}
+
+.highlights.is-reaction .highlights-text {
+    color: var(--text);
+    font: 600 var(--size-headline)/1.35 var(--font);
 }
 
 .highlights-dots {

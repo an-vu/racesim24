@@ -682,6 +682,7 @@ def test_what_is_said_has_a_time(client):
     assert race["feed"] and all(-25 * 60 <= item["at"] < 0 for item in race["feed"])
     assert all(event["at"] <= 0 for event in race["events"])
     client.post('/api/race/lap', json={"laps": 60})
+    first = [item for item in client.get('/api/race').get_json()["aftermath"] if item["kind"] != "stat"]
     client.post('/api/race/reaction')
     race = client.get('/api/race').get_json()
     times = [item["at"] for item in race["feed"]]
@@ -692,8 +693,10 @@ def test_what_is_said_has_a_time(client):
     assert events == sorted(events)
     lap_30 = [item["at"] for item in race["feed"] if item["lap"] == 30]
     assert all(29 * 83 * 0.9 < at < 30 * 83 * 1.2 for at in lap_30), "said during lap 30, about 41 minutes in"
+    # the first reactions within 40 minutes of the flag; one asked for later comes after them (a few minutes on)
+    assert first and all(finish <= item["at"] <= finish + 41 * 60 for item in first)
     after = [item for item in race["aftermath"] if item["kind"] != "stat"]
-    assert after and all(finish <= item["at"] <= finish + 41 * 60 for item in after)
+    assert all(item["at"] >= first[-1]["at"] for item in after[len(first):])
     assert all(item["sky"] and item["temp"] is not None for item in race["feed"])
 
 
@@ -1145,12 +1148,32 @@ def test_a_formula_one_card_radar_is_car_driver_and_qualifying():
 
 def test_a_finished_race_has_its_highlights(client):
     """After the flag the race is told as a few stories (backend/highlights.py), each from an outlet: the
-    winner's first, and one about each player's race."""
+    winner's first, and one about each player's race; up to three stars react between them."""
     assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1"}).status_code == 200
     client.post('/api/race/lap', json={"laps": 1000})
     state = client.get('/api/race').get_json()
-    stories = state["highlights"]
+    reel = state["highlights"]
+    stories = [item for item in reel if item.get("kind") != "reaction"]
+    reactions = [item for item in reel if item.get("kind") == "reaction"]
     winner = state["cars"][0]["name"].split()[-1]
     assert 3 <= len(stories) <= 8 and all(story["by"] and story["title"] and story["text"] for story in stories)
+    assert 1 <= len(reactions) <= 3 and all(item["handle"].startswith("@") and item["text"] for item in reactions)
+    assert len({item["by"] for item in reactions}) == len(reactions) and reel[0] in stories
     assert winner in stories[0]["title"] or winner in stories[0]["text"]
     assert all(any(name in story["title"] or name in story["text"] for story in stories) for name in ("Ann", "Bo"))
+
+
+def test_the_players_are_ranked_on_the_board_by_their_own_record():
+    """The two players sit on the all-time board where their own points a race (over every race they've finished)
+    would place them, by the board's rules: not by one race's points, and below everyone with three races or more
+    while they have fewer."""
+    from backend.leaderboard import players_on_board, ranked
+    line = lambda races, points, places, wins=0: {"series": "Formula 1", "races": races, "wins": wins, "podiums": 0, "best": 1,
+                                                  "points": points, "places": places}
+    board = {"drivers": {"Fast": line(10, 150, 30), "Middle": line(10, 80, 80), "Slow": line(10, 20, 140), "New": line(1, 25, 1, 1)},
+             "players": {"p1": {**line(10, 100, 60), "name": "Ann"}, "p2": {**line(2, 50, 2, 2), "name": "Bo"}}}
+    drivers = ranked(board)
+    assert [driver["name"] for driver in drivers] == ["Fast", "Middle", "Slow", "New"]
+    ann, bo = players_on_board(board, drivers)
+    assert (ann["name"], ann["slot"], ann["per_race"], ann["rank"]) == ("Ann", 1, 10.0, 2), "10 a race: between Fast and Middle"
+    assert (bo["per_race"], bo["provisional"], bo["rank"]) == (25.0, True, 4), "two races: below the regulars, above New"

@@ -17,9 +17,59 @@ OUTLETS = {
 }
 MOST = 8
 
+# Famous people reacting to the race, between the stories: made-up lines, harmless jokes about
+# what happened. Each is (who, handle, line); the line is filled with the race's facts. The ones
+# under a situation only come up when it happened; "any" fits every race.
+STARS = {
+    "tiesto": ("Tiësto", "tiesto"), "gaga": ("Lady Gaga", "ladygaga"), "rockstar": ("Rockstar Games", "RockstarGames"),
+    "guetta": ("David Guetta", "davidguetta"), "snoop": ("Snoop Dogg", "SnoopDogg"),
+    "drake": ("Drake", "Drake"), "rock": ("Dwayne Johnson", "TheRock"), "ramsay": ("Gordon Ramsay", "GordonRamsay"),
+    "beast": ("MrBeast", "MrBeast"),
+}
+REACTIONS = {
+    "dominant": [
+        ("tiesto", "{winner} led {led} of {laps} laps. That's a longer set than my Ibiza closing night. Respect."),
+        ("gaga", "{winner} led {led} laps at {track} and never looked back. Some of us are just born for the front."),
+        ("guetta", "{winner} led {led} of {laps} at {track}. Playing this one on the main stage tonight."),
+    ],
+    "close": [
+        ("gaga", "{margin} seconds?! I've held a note longer than that. What a finish at {track}."),
+        ("drake", "{second} lost by {margin}s. I know that feeling. Wrote a whole album about it."),
+    ],
+    "comeback": [
+        ("rockstar", "{winner} from P{start} to the win at {track}. Our missions aren't scripted that well. GTA VI, see you soon."),
+        ("rock", "P{start} to P1. That's not luck. That's work. {winner}, respect."),
+        ("tiesto", "From P{start} to P1. {winner} just built the perfect drop."),
+    ],
+    "chaos": [
+        ("ramsay", "{crashes} crashes at {track}. That's not a race, that's my kitchen on a Friday night."),
+        ("rockstar", "{crashes} crashes and a safety car. Looks like a normal afternoon in Vice City. GTA VI, coming soon."),
+    ],
+    "player_bad": [
+        ("snoop", "{player} finished P{place}. Ain't nothin' but a G thing, come back stronger next time."),
+        ("drake", "{player} P{place}. Started from the bottom, still there. We go again."),
+    ],
+    "player_good": [
+        ("rock", "{player} P{place}! Can you smell what {player} is cooking?"),
+        ("beast", "{player} finished P{place} at {track}. Giving {player} $10,000 for that drive. Check your DMs."),
+    ],
+    "any": [
+        ("rockstar", "Somebody clip {winner}'s last lap at {track}. That's getting a GTA VI mission named after it."),
+        ("tiesto", "Remixing {winner}'s winning lap at {track}. Drops next week."),
+        ("beast", "First to the flag at {track} gets $10,000. {winner}, check your DMs."),
+        ("gaga", "{winner} at {track}. Applause, applause, applause."),
+        ("guetta", "{winner} won at {track} and I've already got the remix in my head."),
+    ],
+}
+
 
 def plural(count, word):
     return f"{count} {word}{'' if count == 1 else 's'}"
+
+
+def seconds(value):
+    """A margin as a timing screen writes it: 0.004 (a photo finish), 0.32, 7.3."""
+    return f"{value:.3f}" if value < 0.1 else f"{value:.2f}" if value < 10 else f"{value:.1f}"
 
 
 def place_text(place):
@@ -82,13 +132,13 @@ def stories(race, order, started, finished, rng):
         sentence += f", and made an extra stop pay ({plural(winner.pit_stops, 'stop')})"
     sentence += "."
     if margin is not None:
-        sentence += f" {surname(second.name)} was {margin:.2f}s back at the flag." if margin < 10 else f" {surname(second.name)} finished {margin:.1f}s behind."
+        sentence += f" {surname(second.name)} was {seconds(margin)}s back at the flag." if margin < 10 else f" {surname(second.name)} finished {seconds(margin)}s behind."
     tell(title, sentence)
 
     # 2. A finish decided by a second or less
     if margin is not None and margin < 1:
-        tell(rng.choice([f"Decided by {margin:.2f}s", "Down to the line"]),
-             f"{surname(second.name)} ran {w} all the way to the flag and lost by {margin:.3f}s"
+        tell(rng.choice([f"Decided by {seconds(margin)}s", "Down to the line"]),
+             f"{surname(second.name)} ran {w} all the way to the flag and lost by {seconds(margin)}s"
              + (f", after {plural(race.lead_changes, 'lead change')}." if race.lead_changes else "."))
     elif race.lead_changes >= 4:
         tell(f"{plural(race.lead_changes, 'lead change')}", f"The lead changed hands {race.lead_changes} times before {w} made it stick.")
@@ -172,4 +222,41 @@ def stories(race, order, started, finished, rng):
     told = told[:MOST]
     for index, item in enumerate(told):
         item["by"] = outlets[index % len(outlets)]
-    return told
+
+    # the stars' reactions, one after every two stories: the situations this race had first
+    fields = {"winner": w, "second": surname(second.name), "track": track, "laps": laps, "led": led(winner), "start": start,
+              "margin": seconds(margin) if margin is not None else "", "crashes": sum(1 for event in race.events if event["kind"] == "crash")}
+    situations = []
+    if led(winner) >= 0.8 * laps:
+        situations.append("dominant")
+    if margin is not None and margin < 1:
+        situations.append("close")
+    if start >= 6:
+        situations.append("comeback")
+    if fields["crashes"] >= 2 and caution:
+        situations.append("chaos")
+    players = [car for car in order if not isinstance(car, AI)]
+    if players:
+        best_player = min(players, key=lambda car: finished[car.number])
+        fields.update(player=surname(best_player.name), place=finished[best_player.number])
+        situations.append("player_good" if finished[best_player.number] <= 5 else "player_bad" if finished[best_player.number] >= 10 else "any")
+    # one reaction for each thing that happened, then the ones that fit any race
+    lines = [rng.choice(REACTIONS[situation]) for situation in dict.fromkeys(situations) if situation != "any"]
+    lines += rng.sample(REACTIONS["any"], len(REACTIONS["any"]))
+    reactions, who_said = [], set()
+    for key, line in lines:
+        if key in who_said or len(reactions) >= 3:
+            continue
+        try:
+            text = line.format(**fields)
+        except (KeyError, ValueError):
+            continue
+        who_said.add(key)
+        name, handle = STARS[key]
+        reactions.append({"kind": "reaction", "by": name, "handle": f"@{handle}", "title": "", "text": text})
+    mixed = []
+    for index, item in enumerate(told):
+        mixed.append(item)
+        if index % 2 == 0 and reactions:
+            mixed.append(reactions.pop(0))
+    return mixed + reactions

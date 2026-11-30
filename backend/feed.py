@@ -395,6 +395,10 @@ POSTERS = {
     "taylor": ("Taylor Swift", "taylorswift13", "star"),
     "rihanna": ("Rihanna", "rihanna", "star"),
     "weeknd": ("The Weeknd", "theweeknd", "star"),
+    "tiesto": ("Tiësto", "tiesto", "star"),
+    "gaga": ("Lady Gaga", "ladygaga", "star"),
+    "rockstar": ("Rockstar Games", "RockstarGames", "brand"),
+    "guetta": ("David Guetta", "davidguetta", "star"),
     "badbunny": ("Bad Bunny", "sanbenito", "star"),
     "ronaldo": ("Cristiano Ronaldo", "Cristiano", "star"),
     "lebron": ("LeBron James", "KingJames", "star"),
@@ -1818,6 +1822,82 @@ BOOTH_LINES["fog"] += [
 BOOTH_LINES["night"] += [
     ("stats", "{time} in {city}. {Sky}, {temp} degrees, and a low tonight of {low}."),
 ]
+
+# The DJs, Lady Gaga and Rockstar Games: harmless jokes about the race, at every kind of moment
+STAR_POSTS = {
+    "pre": [
+        ("tiesto", "Soundcheck at {track}. {temp} degrees. The engines are the opening act tonight."),
+        ("gaga", "Race day at {track}. Heels off, earplugs in. Good luck to every driver on that grid."),
+        ("rockstar", "{track} looks great today. Not as great as GTA VI. But close."),
+        ("guetta", "{track} today. I brought my headphones. Not for the music. For the engines."),
+    ],
+    "start": [
+        ("tiesto", "Lights out at {track}. That's the drop."),
+        ("gaga", "And they're off at {track}. Just dance."),
+        ("rockstar", "Green flag at {track}. Wanted level: none. For now."),
+    ],
+    "lead_change": [
+        ("tiesto", "{leader} takes the lead from {rival}. Love a key change."),
+        ("gaga", "{leader} to the front. {rival}, honey, it happens to the best of us."),
+        ("guetta", "{leader} past {rival}. Titanium."),
+        ("rockstar", "{leader} just stole the lead from {rival}. Five stars."),
+    ],
+    "crash": [
+        ("rockstar", "{driver} is out. Respawning at the hospital, presumably."),
+        ("gaga", "{driver}, are you okay? Bad romance with that wall."),
+        ("tiesto", "{driver} into the barrier. That's a scratch on the record."),
+    ],
+    "safety_car": [
+        ("tiesto", "Safety car on lap {lap}. The breakdown before the drop."),
+        ("rockstar", "Safety car on lap {lap}. Everybody slow down, the cops are watching."),
+        ("guetta", "Safety car. Perfect moment to grab a drink. Back for the drop."),
+    ],
+    "pit": [
+        ("gaga", "{driver} in the pits. Quick change. I know a thing or two about those."),
+        ("tiesto", "{driver} pitting. Fresh tires, fresh set."),
+        ("rockstar", "{driver} through the pit stop. Pay 'n' Spray, but faster."),
+    ],
+    "fastest_lap": [
+        ("tiesto", "{best} from {bestby}. Tempo just went up."),
+        ("gaga", "A {best} for {bestby}. Applause, applause."),
+        ("rockstar", "{bestby}, {best}. Record set. Achievement unlocked."),
+    ],
+    "battle": [
+        ("guetta", "{driver} and {rival}, wheel to wheel. Turn it up."),
+        ("gaga", "{driver} and {rival}. Neither one is letting go."),
+        ("tiesto", "{driver} and {rival} going back to back. Like a B2B set."),
+    ],
+    "big_gain": [
+        ("rockstar", "{driver} up to P{place}. Speedrun."),
+    ],
+    "rain": [
+        ("gaga", "Rain at {track}. Rain on me."),
+        ("tiesto", "Rain at {track}. The light show just got better."),
+        ("rockstar", "Wet roads at {track}. Every GTA player knows exactly how this goes."),
+    ],
+    "night": [
+        ("tiesto", "{track} under the lights. My kind of hours."),
+        ("guetta", "Night race at {track}. The club opens."),
+    ],
+    "final": [
+        ("tiesto", "{togo} laps to go. Here comes the drop."),
+        ("gaga", "{togo} laps left and {leader} in front. I can't watch. I'm watching."),
+    ],
+    "finish": [
+        ("tiesto", "{leader} wins at {track}! Remix out next week."),
+        ("gaga", "{leader} wins at {track}. Born this way."),
+        ("rockstar", "{leader} wins at {track}. Mission passed. Respect +."),
+        ("guetta", "{leader} takes {track}. Playing this on the main stage tonight."),
+    ],
+}
+for moment, lines in STAR_POSTS.items():
+    POSTS[moment].extend(lines)
+AFTER_POSTS.extend([
+    ("tiesto", "{winner} by {margin} seconds at {track}. Tightest mix I've heard all year."),
+    ("gaga", "{winner} wins at {track}. {second}, you were amazing too. Little monsters, we race again soon."),
+    ("rockstar", "{winner} at {track}: mission passed. {mover}, up {gained} places, gets an honorable mention. GTA VI soon."),
+    ("guetta", "{winner} won at {track}. I'm already making the remix."),
+])
 
 POSTS.update({
     "forecast_wet": [

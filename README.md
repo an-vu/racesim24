@@ -157,7 +157,7 @@ tests/               Pytest suite
 
 ## More
 
-- [changelog.md](changelog.md): what changed and when
+- Releases are git tags named `rs24x26.MMDD.HHMM.SS` (the build in `VERSION`); each tag's commit says what changed.
 
 ## Driver photos
 

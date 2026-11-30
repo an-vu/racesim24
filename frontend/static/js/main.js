@@ -3070,6 +3070,30 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 // A row on the board, like Game Center's: the place (and how it moved), the photo, the name over a
 // grey line, and one score; the rest is on their card, a click away
+// The all-time board's tiers, as ranked games have them (the race's podium keeps gold, silver and
+// bronze): the number 1 is the Legend, then Diamond, Platinum, Gold, Silver and Bronze by standing
+// among the drivers with three races or more; anyone with fewer is Unranked until they have them
+const TIERS = {
+    legend: { name: 'Legend', symbol: 'crown.fill' }, diamond: { name: 'Diamond', symbol: 'diamond.fill' },
+    platinum: { name: 'Platinum', symbol: 'shield.fill' }, gold: { name: 'Gold', symbol: 'shield.fill' },
+    silver: { name: 'Silver', symbol: 'shield.fill' }, bronze: { name: 'Bronze', symbol: 'shield.fill' },
+    unranked: { name: 'Unranked', symbol: null }
+};
+function tierOf(rank, ranked, provisional) {
+    if (provisional || !ranked) return 'unranked';
+    if (rank === 1) return 'legend';
+    const share = rank / ranked;
+    return rank <= Math.max(3, Math.ceil(ranked * 0.1)) ? 'diamond' : share <= 0.25 ? 'platinum' : share <= 0.5 ? 'gold'
+        : share <= 0.75 ? 'silver' : 'bronze';
+}
+// a tier's badge on a photo's corner (none for Unranked)
+function tierBadge(tier) {
+    const badge = el('span', `tier-badge tier-${tier}`);
+    if (TIERS[tier].symbol) badge.append(icon(TIERS[tier].symbol));
+    badge.title = TIERS[tier].name;
+    return badge;
+}
+
 function boardRow(place, name, photo, line, score, move) {
     const row = el('li', 'board-row');
     row.tabIndex = 0;
@@ -3089,7 +3113,7 @@ function boardRow(place, name, photo, line, score, move) {
     return row;
 }
 
-function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-podium', body: 'board-body', more: 'board-more', pinned: 'board-pinned', awards: 'board-awards', drivers: 'board-drivers' }) {
+function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-podium', body: 'board-body', more: 'board-more', awards: 'board-awards', drivers: 'board-drivers' }) {
     const drivers = board.drivers;
     const note = document.getElementById(ids.note);
     if (note) note.textContent = board.races ? `${plural(board.races, 'race')} so far` : 'No finished races yet. Every race you finish is added here.';
@@ -3112,19 +3136,26 @@ function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-pod
         });
     }
 
-    // the podium: the top three's photos, the first in the middle and biggest, like Game Center's
+    // the podium: the top three's photos, the first in the middle and biggest, like Game Center's,
+    // ringed in their tier's colour (the Legend iridescent, the Diamonds ice), the tier named under
+    const rankedCount = drivers.filter(driver => !driver.provisional).length;
+    const tierFor = (rank, provisional) => tierOf(rank, rankedCount, provisional);
     const podium = document.getElementById(ids.podium);
     podium.hidden = !board.races || !drivers.length;
     podium.replaceChildren(...[1, 0, 2].filter(index => drivers[index]).map(index => {
         const driver = drivers[index];
-        const spot = el('div', `lb-spot is-${index + 1}`);
+        const tier = tierFor(index + 1, driver.provisional);
+        const spot = el('div', `lb-spot is-${index + 1} tier-${tier}`);
         spot.dataset.driver = driver.name;
-        spot.title = `${driver.name}: ${driver.per_race.toFixed(1)} points a race over ${plural(driver.races, 'race')}`;
+        spot.title = `${driver.name}: ${TIERS[tier].name}, ${driver.per_race.toFixed(1)} points a race over ${plural(driver.races, 'race')}`;
         const photo = boardPhoto('lb-photo', driver.name, driver.photo);
         photo.append(el('span', 'lb-place', index + 1));
+        const label = el('p', 'lb-tier');
+        if (TIERS[tier].symbol) label.append(icon(TIERS[tier].symbol));
+        label.append(TIERS[tier].name);
         const score = el('p', 'lb-score', driver.per_race.toFixed(1));
         score.append(el('span', 'board-row-unit', 'pts a race'));
-        spot.append(photo, scrollingName('lb-name', driver.name), score);
+        spot.append(photo, scrollingName('lb-name', driver.name), label, score);
         return spot;
     }));
 
@@ -3141,18 +3172,40 @@ function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-pod
         const row = boardRow(index + 1, driver.name, driver.photo,
             [driver.series, plural(driver.races, 'race'), plural(driver.wins, 'win')].join(' · '), driver.per_race.toFixed(1), move);
         row.dataset.driver = driver.name;
+        row.dataset.rank = index + 1;
+        row.querySelector('.board-photo').append(tierBadge(tierFor(index + 1, driver.provisional)));
         if (driver.provisional) {
             row.classList.add('is-provisional');
             row.title = 'Fewer than 3 races, so ranked below everyone with 3 or more';
         }
         return row;
     });
+    // the two players, measured as the drivers are: their all-time points a race over every race
+    // they've finished, at the place on the board it earns, lit in their colour with their own
+    // picture; after a race, how they finished this one too. They stay in view when it's folded.
+    (board.players || []).forEach(player => {
+        const car = data ? data.cars.find(other => isPlayer(other) && other.name === player.name) : null;
+        const slot = car ? car.ai_or_player : player.slot;
+        const picture = player.picture ? `/static/images/profiles/${player.picture}` : null;
+        const line = [car ? `This race P${data.cars.indexOf(car) + 1}` : 'You', plural(player.races, 'race'), plural(player.wins, 'win')].join(' · ');
+        const row = boardRow(player.rank, player.name, picture, line, player.per_race.toFixed(1));
+        row.classList.add('is-you');
+        if (slot) row.classList.add(`player-${slot}`);
+        if (player.provisional) row.classList.add('is-provisional');
+        row.querySelector('.board-photo').append(tierBadge(tierFor(player.rank, player.provisional)));
+        row.dataset.driver = player.name;
+        if (car) linkDriver(row, car);
+        row.title = `${player.name}: ${player.per_race.toFixed(1)} points a race over ${plural(player.races, 'race')}, all time`;
+        // rows from 4th: before the first driver at or below their place (a top-three place goes first)
+        const before = rows.findIndex(other => !other.classList.contains('is-you') && Number(other.dataset.rank) >= player.rank);
+        rows.splice(before === -1 ? rows.length : before, 0, row);
+    });
     const body = document.getElementById(ids.body);
     body.replaceChildren(...rows);
     const more = document.getElementById(ids.more);
     const fold = () => {
         const all = body.classList.contains('shows-all');
-        rows.forEach((row, offset) => { row.hidden = !all && offset + 3 >= BOARD_TOP; });
+        rows.forEach(row => { row.hidden = !all && !row.classList.contains('is-you') && Number(row.dataset.rank) > BOARD_TOP; });
         if (more) more.replaceChildren(all ? 'Show top 10' : `Show all ${drivers.length}`, icon(all ? 'chevron.up' : 'chevron.down'));
         fitNames(body);
     };
@@ -3164,21 +3217,6 @@ function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-pod
         };
     }
     fold();
-
-    // after a race: what each player scored, pinned under the list where it would have ranked
-    const pinned = ids.pinned && document.getElementById(ids.pinned);
-    if (pinned) {
-        const scored = !data ? [] : data.cars.map((car, index) => ({ car, points: (board.points || [])[index] || 0, place: index + 1 }))
-            .filter(({ car }) => isPlayer(car)).sort((a, b) => a.car.ai_or_player - b.car.ai_or_player);
-        pinned.hidden = !scored.length;
-        pinned.replaceChildren(...scored.map(({ car, points, place }) => {
-            const at = drivers.findIndex(driver => driver.per_race < points);
-            const row = boardRow(at === -1 ? drivers.length + 1 : at + 1, car.name, null, `This race · P${place}`, points.toFixed(1));
-            row.classList.add('is-you', `player-${car.ai_or_player}`);
-            return linkDriver(row, car);
-        }));
-        fitNames(pinned);
-    }
 
     // the awards: nine, three across, each like a widget: the award in its color over a wash of
     // it, then who has it (their photo) and what for
@@ -6851,9 +6889,15 @@ function initializeEndPage() {
             box.classList.remove('is-turning');
             void box.offsetWidth;                       // start the fade again
             box.classList.add('is-turning');
-            by.textContent = story.by || '';
+            // a story: the outlet in red, the headline, the sentence; a star's reaction: their name with
+            // the verified tick and their handle, then what they said
+            const reaction = story.kind === 'reaction';
+            box.classList.toggle('is-reaction', reaction);
+            by.replaceChildren(story.by || '');
+            if (reaction) by.append(icon('checkmark.seal.fill', 'feed-tick'), el('span', 'highlights-handle', story.handle || ''));
             title.textContent = story.title || '';
-            text.textContent = story.text || '';
+            title.hidden = !story.title;
+            text.textContent = reaction ? `“${story.text}”` : story.text || '';
             [...dots.children].forEach((dot, i) => dot.classList.toggle('is-on', i === index));
         };
         box.hidden = false;
