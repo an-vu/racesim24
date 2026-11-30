@@ -9,20 +9,30 @@
     <canvas id="celebration" class="celebration" aria-hidden="true"></canvas>
 
     <section class="card end-card">
-        <!-- Finished! and who won ("You win" when it was a player) -->
+        <!-- Finished! and who won ("You win" when it was a player), and on the same line, over the
+             right side, the tabs for what it shows (the podium side stays whatever the tab) -->
         <header class="end-head">
-            <h2 class="card-title">Finished!</h2>
-            <p id="end-winner" class="end-winner"></p>
+            <div class="end-headline">
+                <h2 class="card-title">Finished!</h2>
+                <p id="end-winner" class="end-winner"></p>
+            </div>
+            <div class="mini-switch log-filter end-switch" role="tablist" aria-label="Show">
+                <button type="button" class="mini-option" role="tab" data-show="results" aria-pressed="true">Results</button>
+                <button type="button" class="mini-option" role="tab" data-show="story" aria-pressed="false">Feed<span id="feed-new" class="tab-new" hidden></span></button>
+                <button type="button" class="mini-option" role="tab" data-show="numbers" aria-pressed="false">Stats</button>
+                <button type="button" class="mini-option" role="tab" data-show="board" aria-pressed="false">Leaderboard</button>
+            </div>
         </header>
 
         <div class="end-grid">
             <!-- Left, always: the podium, the race's highlights, and where each player finished -->
             <div class="end-left">
-                <div id="podium" class="podium" aria-label="Podium"></div>
-
-                <!-- The race, like a ticket stub under the podium: the circuit and where it is, then, past
+                <!-- The race, like a ticket stub over the podium: the circuit and where it is, then, past
                      the perforation, the laps, the weather and the winner's race time -->
                 <div id="race-ticket" class="race-ticket" aria-label="The race" hidden></div>
+
+                <div id="podium" class="podium" aria-label="Podium"></div>
+
 
                 <!-- Highlights: the best of the Feed, the posts that say what the race was about and why it
                      ended as it did (an outlet's report, a driver in the press conference, a player's team
@@ -46,15 +56,9 @@
                 <div id="player-finishes" class="player-finishes"></div>
             </div>
 
-            <!-- Right: four views of the race, one at a time. Results is as tall as it needs to be
-                 and the others lie over its place, so the board never changes size. -->
+            <!-- Right: four views of the race, one at a time (the tabs are in the card's head). They all
+                 lie in the same place, as tall as the podium side, and scroll when they hold more. -->
             <div class="end-right">
-                <div class="mini-switch log-filter end-switch" role="tablist" aria-label="Show">
-                    <button type="button" class="mini-option" role="tab" data-show="results" aria-pressed="true">Results</button>
-                    <button type="button" class="mini-option" role="tab" data-show="story" aria-pressed="false">Feed<span id="feed-new" class="tab-new" hidden></span></button>
-                    <button type="button" class="mini-option" role="tab" data-show="numbers" aria-pressed="false">Stats</button>
-                    <button type="button" class="mini-option" role="tab" data-show="board" aria-pressed="false">Leaderboard</button>
-                </div>
                 <div class="end-views">
                     <!-- The table sits in a block of its own: as a grid item itself, Safari spreads
                          its columns evenly and leaves the names no room. -->
@@ -104,7 +108,8 @@
             </div>
         </div>
 
-        <!-- Back to the pit wall as the race ended, the race exported, or the next one -->
+        <!-- Back to the pit wall as the race ended (on the leading side), then on the trailing side the
+             race exported, and the next one -->
         <div class="end-actions">
             <button type="button" id="pitwall-button" class="btn" title="The pit wall as the race ended">
                 <span class="icon" style="--icon: url('{{ url_for('static', filename='icons/chevron.backward.svg') }}')" aria-hidden="true"></span>Pit Wall
@@ -128,6 +133,9 @@
                 <span class="icon" style="--icon: url('{{ url_for('static', filename='icons/flag.checkered.svg') }}')" aria-hidden="true"></span>New Race
             </button>
         </div>
+        <!-- A driver's card opens here, in the finished card's own glass and at its size (as it does in
+             the lap panel on the pit wall and on the home screen); back returns to the board -->
+        <div id="end-driver-detail" class="dc-detail end-driver-detail" hidden></div>
     </section>
 </main>
 {% endblock %}

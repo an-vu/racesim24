@@ -3974,11 +3974,21 @@ img.flag {
 }
 
 /* Finished! and, beside it, who won */
+/* the head: the title and who won over the podium side, the tabs over the other, on one line
+   (the same two columns as the board under it) */
 .end-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: 32px;
+    margin-bottom: 16px;
+}
+
+.end-headline {
     display: flex;
     align-items: baseline;
     gap: 14px;
-    margin-bottom: 14px;
+    min-width: 0;
 }
 
 .end-head .card-title {
@@ -4004,7 +4014,7 @@ img.flag {
 .mini-switch.end-switch {
     display: grid;
     grid-template-columns: repeat(4, 1fr);       /* four views (the log's own filter has three) */
-    margin-bottom: 10px;
+    margin: 0;
 }
 
 /* A red dot that beats on the Feed and Radio tabs when something has come in unseen: live */
@@ -4031,8 +4041,23 @@ img.flag {
 }
 
 /* The four views share one place. Results sets its size; the others lie over it and scroll. */
-.end-views {
+/* the right side is as tall as the podium side, and the views fill it */
+.end-right {
     position: relative;
+    align-self: stretch;
+}
+
+.end-views {
+    position: absolute;
+    inset: 0;
+}
+
+#end-results {
+    position: absolute;
+    inset: 0;
+    padding: 0 2px 2px;
+    overflow-y: auto;
+    scrollbar-width: thin;
 }
 
 .end-view[hidden] {
@@ -5112,12 +5137,18 @@ img.flag {
     font-weight: 600;
 }
 
+/* the card's actions along its foot: back to the pit wall on the leading side (where back
+   belongs), Export and New Race on the trailing side, the main one last */
 .end-actions {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     gap: var(--btn-gap);
     margin-top: 16px;
+}
+
+.end-actions #pitwall-button {
+    margin-right: auto;
 }
 
 /* the buttons' symbols, drawn like SF Symbols */
@@ -5504,7 +5535,7 @@ img.flag {
     .highlights.is-turning .highlights-progress i { animation: none; }
 }
 
-/* The race's ticket stub, under the podium: the circuit on the left, then past the perforation
+/* The race's ticket stub, over the podium: the circuit on the left, then past the perforation
    (a notch cut out of the top and bottom edges, a dotted line between them) the laps, the weather
    and the race time */
 .race-ticket {
@@ -5514,7 +5545,6 @@ img.flag {
     width: 100%;
     max-width: 460px;
     min-height: 52px;
-    margin-top: -6px;                           /* close under the podium, as its plate */
     border-radius: 14px;
     background: rgba(255, 255, 255, 0.08);
     -webkit-mask:
@@ -5523,7 +5553,7 @@ img.flag {
     mask:
         radial-gradient(circle 6px at calc(100% - var(--stub)) 0, transparent 97%, #000) top / 100% 51% no-repeat,
         radial-gradient(circle 6px at calc(100% - var(--stub)) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
-    animation: podium-rise 0.7s var(--ease) 0.7s both;
+    animation: podium-rise 0.7s var(--ease) 0.1s both;
 }
 
 .race-ticket[hidden] {
@@ -6849,8 +6879,19 @@ body.shows-driver-card > :not(.driver-card-layer) {
     display: none;
 }
 
-.race-driver-detail.is-turning {
+.race-driver-detail.is-turning,
+.end-driver-detail.is-turning {
     animation: detail-turn 0.4s var(--ease);
+}
+
+/* the finished card showing a driver's card: the board gives its place to it, the card its size */
+.end-card.shows-detail {
+    display: flex;
+    flex-direction: column;
+}
+
+.end-card.shows-detail > :not(.dc-detail) {
+    display: none;
 }
 
 @keyframes detail-turn {
@@ -6858,7 +6899,8 @@ body.shows-driver-card > :not(.driver-card-layer) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .race-driver-detail.is-turning { animation: none; }
+    .race-driver-detail.is-turning,
+    .end-driver-detail.is-turning { animation: none; }
 }
 
 .dc-detail {

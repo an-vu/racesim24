@@ -50,7 +50,7 @@ STANDINGS = os.path.join(ROOT, "data", "raw", "f1", str(SEASON), "driver_standin
 # the app's Grand Prix tracks (backend/modes.py) as Jolpica's circuits; None: not raced since 2021
 CIRCUITS = {"monaco": "monaco", "silverstone": "silverstone", "spa": "spa", "monza": "monza", "suzuka": "suzuka",
             "interlagos": "interlagos", "nurburgring": None, "cota": "americas", "singapore": "marina_bay",
-            "lasvegas": "vegas", "baku": "baku", "zandvoort": "zandvoort"}
+            "lasvegas": "vegas", "baku": "baku", "zandvoort": "zandvoort", "yasmarina": "yas_marina", "bahrain": "bahrain"}
 COUNTRIES = {"British": "United Kingdom", "Dutch": "Netherlands", "Monegasque": "Monaco", "Australian": "Australia",
              "Spanish": "Spain", "Mexican": "Mexico", "French": "France", "German": "Germany", "Japanese": "Japan",
              "Canadian": "Canada", "Brazilian": "Brazil", "Argentine": "Argentina", "Finnish": "Finland",

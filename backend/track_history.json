@@ -4483,5 +4483,344 @@
     }
    ]
   }
+ ],
+ "yasmarina": [
+  {
+   "series": "Formula 1",
+   "source": "Jolpica F1 API",
+   "races": 17,
+   "first": 2009,
+   "last": 2025,
+   "most_wins": [
+    {
+     "name": "Max Verstappen",
+     "wins": 5
+    },
+    {
+     "name": "Lewis Hamilton",
+     "wins": 5
+    },
+    {
+     "name": "Sebastian Vettel",
+     "wins": 3
+    },
+    {
+     "name": "Lando Norris",
+     "wins": 1
+    },
+    {
+     "name": "Valtteri Bottas",
+     "wins": 1
+    }
+   ],
+   "winners": [
+    {
+     "year": 2025,
+     "date": "2025-12-07",
+     "race": "Abu Dhabi Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2024,
+     "date": "2024-12-08",
+     "race": "Abu Dhabi Grand Prix",
+     "winner": "Lando Norris",
+     "team": "McLaren"
+    },
+    {
+     "year": 2023,
+     "date": "2023-11-26",
+     "race": "Abu Dhabi Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2022,
+     "date": "2022-11-20",
+     "race": "Abu Dhabi Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2021,
+     "date": "2021-12-12",
+     "race": "Abu Dhabi Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2020,
+     "date": "2020-12-13",
+     "race": "Abu Dhabi Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2019,
+     "date": "2019-12-01",
+     "race": "Abu Dhabi Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2018,
+     "date": "2018-11-25",
+     "race": "Abu Dhabi Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2017,
+     "date": "2017-11-26",
+     "race": "Abu Dhabi Grand Prix",
+     "winner": "Valtteri Bottas",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2016,
+     "date": "2016-11-27",
+     "race": "Abu Dhabi Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2015,
+     "date": "2015-11-29",
+     "race": "Abu Dhabi Grand Prix",
+     "winner": "Nico Rosberg",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2014,
+     "date": "2014-11-23",
+     "race": "Abu Dhabi Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2013,
+     "date": "2013-11-03",
+     "race": "Abu Dhabi Grand Prix",
+     "winner": "Sebastian Vettel",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2012,
+     "date": "2012-11-04",
+     "race": "Abu Dhabi Grand Prix",
+     "winner": "Kimi Räikkönen",
+     "team": "Lotus F1"
+    },
+    {
+     "year": 2011,
+     "date": "2011-11-13",
+     "race": "Abu Dhabi Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "McLaren"
+    },
+    {
+     "year": 2010,
+     "date": "2010-11-14",
+     "race": "Abu Dhabi Grand Prix",
+     "winner": "Sebastian Vettel",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2009,
+     "date": "2009-11-01",
+     "race": "Abu Dhabi Grand Prix",
+     "winner": "Sebastian Vettel",
+     "team": "Red Bull"
+    }
+   ]
+  }
+ ],
+ "bahrain": [
+  {
+   "series": "Formula 1",
+   "source": "Jolpica F1 API",
+   "races": 22,
+   "first": 2004,
+   "last": 2025,
+   "most_wins": [
+    {
+     "name": "Lewis Hamilton",
+     "wins": 5
+    },
+    {
+     "name": "Sebastian Vettel",
+     "wins": 4
+    },
+    {
+     "name": "Fernando Alonso",
+     "wins": 3
+    },
+    {
+     "name": "Max Verstappen",
+     "wins": 2
+    },
+    {
+     "name": "Felipe Massa",
+     "wins": 2
+    }
+   ],
+   "winners": [
+    {
+     "year": 2025,
+     "date": "2025-04-13",
+     "race": "Bahrain Grand Prix",
+     "winner": "Oscar Piastri",
+     "team": "McLaren"
+    },
+    {
+     "year": 2024,
+     "date": "2024-03-02",
+     "race": "Bahrain Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2023,
+     "date": "2023-03-05",
+     "race": "Bahrain Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2022,
+     "date": "2022-03-20",
+     "race": "Bahrain Grand Prix",
+     "winner": "Charles Leclerc",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2021,
+     "date": "2021-03-28",
+     "race": "Bahrain Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2020,
+     "date": "2020-12-06",
+     "race": "Sakhir Grand Prix",
+     "winner": "Sergio Pérez",
+     "team": "Racing Point"
+    },
+    {
+     "year": 2020,
+     "date": "2020-11-29",
+     "race": "Bahrain Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2019,
+     "date": "2019-03-31",
+     "race": "Bahrain Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2018,
+     "date": "2018-04-08",
+     "race": "Bahrain Grand Prix",
+     "winner": "Sebastian Vettel",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2017,
+     "date": "2017-04-16",
+     "race": "Bahrain Grand Prix",
+     "winner": "Sebastian Vettel",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2016,
+     "date": "2016-04-03",
+     "race": "Bahrain Grand Prix",
+     "winner": "Nico Rosberg",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2015,
+     "date": "2015-04-19",
+     "race": "Bahrain Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2014,
+     "date": "2014-04-06",
+     "race": "Bahrain Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2013,
+     "date": "2013-04-21",
+     "race": "Bahrain Grand Prix",
+     "winner": "Sebastian Vettel",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2012,
+     "date": "2012-04-22",
+     "race": "Bahrain Grand Prix",
+     "winner": "Sebastian Vettel",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2010,
+     "date": "2010-03-14",
+     "race": "Bahrain Grand Prix",
+     "winner": "Fernando Alonso",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2009,
+     "date": "2009-04-26",
+     "race": "Bahrain Grand Prix",
+     "winner": "Jenson Button",
+     "team": "Brawn"
+    },
+    {
+     "year": 2008,
+     "date": "2008-04-06",
+     "race": "Bahrain Grand Prix",
+     "winner": "Felipe Massa",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2007,
+     "date": "2007-04-15",
+     "race": "Bahrain Grand Prix",
+     "winner": "Felipe Massa",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2006,
+     "date": "2006-03-12",
+     "race": "Bahrain Grand Prix",
+     "winner": "Fernando Alonso",
+     "team": "Renault"
+    },
+    {
+     "year": 2005,
+     "date": "2005-04-03",
+     "race": "Bahrain Grand Prix",
+     "winner": "Fernando Alonso",
+     "team": "Renault"
+    },
+    {
+     "year": 2004,
+     "date": "2004-04-04",
+     "race": "Bahrain Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    }
+   ]
+  }
  ]
 }

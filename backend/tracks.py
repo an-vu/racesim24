@@ -283,6 +283,43 @@ TRACKS = [
         "temperature": (55, 72),
         "extremes": {"Downpour": 6, "Fog": 5, "Sandstorm": 3, "Hail": 3},
     },
+    {
+        "id": "yasmarina",
+        "km": 5.281,
+        "lap": 90.0,
+        "coords": [24.469, 54.606],
+        "photo": "images/tracks/yasmarina.jpg",
+        "short": "Yas Marina",
+        "series": "Formula 1",
+        "direction": "with",
+        "name": "Yas Marina Circuit",
+        # the season's last race starts in daylight and ends under the lights: the sun sets during it
+        "start_times": [(17 * 60, 1)],
+        "location": "Abu Dhabi, United Arab Emirates",
+        "outline": "M 182.0 78.3 L 187.7 119.7 L 188.4 121.9 L 190.1 123.6 L 192.5 124.7 L 194.8 124.9 L 197.3 124.3 L 225.5 117.7 L 228.6 116.5 L 230.9 115.0 L 233.0 112.4 L 234.1 110.2 L 237.8 98.5 L 239.8 94.5 L 241.7 91.6 L 244.2 89.0 L 246.6 87.0 L 248.5 85.6 L 252.8 83.8 L 256.0 83.1 L 259.6 83.1 L 263.8 83.8 L 268.2 85.1 L 279.4 88.0 L 287.7 89.1 L 293.6 89.2 L 298.8 88.7 L 325.1 85.4 L 341.7 83.3 L 343.6 82.8 L 345.2 82.4 L 346.8 81.2 L 348.5 79.1 L 349.0 77.8 L 349.1 76.3 L 348.9 74.9 L 348.3 73.4 L 347.2 72.3 L 346.1 71.6 L 344.3 70.7 L 336.7 68.2 L 325.6 65.7 L 263.7 45.0 L 239.8 36.9 L 226.4 32.4 L 216.0 29.0 L 203.2 25.5 L 179.5 18.1 L 158.2 11.0 L 156.1 10.2 L 154.5 10.0 L 153.6 10.2 L 152.7 11.0 L 152.7 12.8 L 153.4 19.4 L 153.4 20.8 L 152.0 22.0 L 137.8 25.8 L 135.1 26.5 L 129.2 28.9 L 125.0 31.1 L 118.2 35.7 L 112.0 41.0 L 106.3 47.7 L 84.0 75.9 L 78.8 82.3 L 75.2 87.4 L 70.8 94.2 L 67.5 100.0 L 63.0 109.3 L 59.1 117.9 L 53.1 130.7 L 50.9 136.1 L 50.9 139.2 L 51.5 142.4 L 53.2 145.4 L 54.8 147.0 L 56.3 148.0 L 58.5 149.1 L 60.6 149.6 L 62.6 150.0 L 65.9 149.7 L 68.3 149.1 L 70.7 148.1 L 72.8 146.7 L 74.6 144.8 L 76.3 142.3 L 77.4 139.7 L 78.0 136.0 L 80.3 106.3 L 80.8 102.6 L 81.2 101.0 L 81.8 99.4 L 91.7 83.4 L 93.0 81.8 L 94.3 80.7 L 97.3 79.5 L 114.7 75.8 L 116.1 76.1 L 117.0 76.9 L 117.4 78.2 L 119.3 91.5 L 120.0 93.0 L 120.5 94.0 L 121.6 95.1 L 123.6 96.1 L 126.0 96.4 L 138.1 96.4 L 140.1 95.5 L 141.3 94.3 L 142.0 92.5 L 142.6 90.0 L 142.9 87.8 L 143.0 85.0 L 142.8 82.1 L 138.5 54.5 L 138.3 52.1 L 138.4 49.0 L 139.0 46.1 L 139.6 44.1 L 140.9 42.7 L 142.4 41.3 L 156.2 33.7 L 162.5 29.8 L 164.4 29.0 L 166.8 28.4 L 169.0 28.2 L 171.5 28.2 L 173.2 28.6 L 174.5 29.6 L 175.1 30.9 L 175.6 33.7 Z",
+        "start": [182.0, 78.3],
+        "temperature": (70, 88),
+        # the desert on the Gulf: sand in the air, heat, a sea fog now and then; never snow
+        "extremes": {"Sandstorm": 8, "Heatwave": 6, "Fog": 3, "Thunderstorm": 1},
+    },
+    {
+        "id": "bahrain",
+        "km": 5.412,
+        "lap": 98.0,
+        "coords": [26.032, 50.511],
+        "photo": "images/tracks/bahrain.jpg",
+        "short": "Bahrain",
+        "series": "Formula 1",
+        "direction": "with",
+        "name": "Bahrain International Circuit",
+        "night": True,
+        "location": "Sakhir, Bahrain",
+        "outline": "M 155.8 76.4 L 156.9 37.1 L 157.9 11.3 L 158.4 10.2 L 159.5 10.0 L 160.6 10.3 L 161.4 10.9 L 166.7 16.3 L 168.1 16.8 L 169.7 16.7 L 179.0 13.7 L 181.2 13.5 L 183.2 13.6 L 243.8 25.3 L 245.9 25.9 L 247.0 27.1 L 247.2 28.6 L 247.0 30.0 L 246.3 31.6 L 245.0 33.2 L 243.5 34.4 L 241.4 36.0 L 234.1 41.5 L 228.3 47.6 L 226.8 49.0 L 225.7 51.0 L 223.0 56.9 L 222.1 58.2 L 220.8 59.1 L 219.4 59.9 L 217.2 60.1 L 210.5 59.0 L 208.8 59.1 L 206.9 59.4 L 205.4 60.2 L 203.5 61.9 L 190.1 79.0 L 188.8 80.1 L 186.9 80.4 L 185.7 79.5 L 185.3 77.7 L 185.4 74.9 L 188.6 55.6 L 190.5 43.5 L 190.8 41.1 L 190.4 38.9 L 189.9 37.3 L 189.0 35.6 L 183.5 30.8 L 182.7 30.5 L 181.9 30.7 L 181.4 31.6 L 179.4 46.5 L 178.8 56.4 L 177.9 74.3 L 177.2 93.0 L 176.5 110.1 L 176.8 112.9 L 177.9 114.6 L 179.6 115.5 L 182.0 116.0 L 184.5 115.8 L 187.6 115.2 L 190.8 113.6 L 193.4 111.7 L 196.1 109.1 L 197.7 106.4 L 200.6 98.7 L 202.3 95.5 L 203.9 93.6 L 205.9 91.9 L 208.4 90.4 L 211.9 89.5 L 215.7 89.4 L 218.3 90.1 L 221.9 91.8 L 231.4 96.5 L 233.3 97.9 L 235.0 99.5 L 235.8 101.0 L 236.8 102.8 L 236.8 104.3 L 236.0 105.9 L 234.3 107.5 L 232.1 109.2 L 160.5 149.3 L 159.2 149.9 L 157.1 150.0 L 156.2 149.1 L 153.0 142.4 L 152.8 139.7 L 152.8 134.7 L 153.7 106.9 Z",
+        "start": [155.8, 76.4],
+        "temperature": (66, 90),
+        # in the Sakhir desert: the wind carries sand onto the track; never snow
+        "extremes": {"Sandstorm": 9, "Heatwave": 6, "Thunderstorm": 2, "Fog": 1},
+    },
     # Made-up tracks, at real places
     {
         "id": "shuto",
@@ -380,6 +417,7 @@ ZONES = {"daytona": "America/New_York", "indianapolis": "America/Indiana/Indiana
          "spa": "Europe/Brussels", "monza": "Europe/Rome", "suzuka": "Asia/Tokyo", "interlagos": "America/Sao_Paulo",
          "nurburgring": "Europe/Berlin", "cota": "America/Chicago", "singapore": "Asia/Singapore",
          "lasvegas": "America/Los_Angeles", "baku": "Asia/Baku", "zandvoort": "Europe/Amsterdam", "shuto": "Asia/Tokyo",
+         "yasmarina": "Asia/Dubai", "bahrain": "Asia/Bahrain",
          "lofoten": "Europe/Oslo", "dunesea": "Africa/Casablanca", "outback": "Australia/Darwin"}
 for _track in TRACKS:
     _track["zone"] = ZONES[_track["id"]]
@@ -416,7 +454,8 @@ def pick_race_day(rng=random, track_id=None, lap_count=267):
     choices = weather.odds(track)
     condition = rng.choices([name for name, _ in choices], weights=[weight for _, weight in choices])[0]
     temperature, high, low = weather.temperatures(condition, *track["temperature"], rng)
-    start_times = NIGHT_START_TIMES if track.get("night") else START_TIMES
+    # a track's own start times where it has them (Yas Marina's sunset start), else the night's or the day's
+    start_times = track.get("start_times") or (NIGHT_START_TIMES if track.get("night") else START_TIMES)
 
     return {
         "id": track["id"],

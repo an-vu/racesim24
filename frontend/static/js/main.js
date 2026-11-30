@@ -6910,6 +6910,35 @@ function initializeEndPage() {
     document.getElementById('reset-button-2').addEventListener('click', resetAndGoToSetup);
     document.getElementById('pitwall-button')?.addEventListener('click', () => { window.location.href = '/home?review'; });
 
+    // A driver's card opens in the finished card itself, in place of the board and at its size (as
+    // it does in the lap panel on the pit wall): the celebration carries on behind, and back (or
+    // Escape) returns to the tab it was opened from
+    const endCard = document.querySelector('.end-card');
+    const endDetail = document.getElementById('end-driver-detail');
+    function closeEndDetail() {
+        if (!endCard.classList.contains('shows-detail')) return;
+        endDetail.hidden = true;
+        endDetail.replaceChildren();
+        endCard.classList.remove('shows-detail');
+        endCard.style.height = '';
+    }
+    if (endCard && endDetail) {
+        openDriverInPlace = (name, extra) => {
+            const tab = document.querySelector('.end-switch .mini-option[aria-pressed="true"]');
+            if (!endCard.classList.contains('shows-detail')) endCard.style.height = `${endCard.offsetHeight}px`;     // the card keeps its size
+            fetchDriverCard(name, extra).then(card => {
+                if (!card) return;
+                endCard.classList.add('shows-detail');
+                endDetail.classList.remove('is-turning');
+                void endDetail.offsetWidth;
+                endDetail.classList.add('is-turning');
+                fillDriverDetail(endDetail, card, extra, tab ? tab.textContent.trim() : 'Results', closeEndDetail);
+            });
+            return true;
+        };
+        document.addEventListener('keydown', event => { if (event.key === 'Escape') closeEndDetail(); });
+    }
+
     // The podium's pictures: a player keeps the one they chose; a driver shows their own photo,
     // the one on their card (their initials until it comes, or if they have none)
     const pictureFor = car => localStorage.getItem(`player${car.ai_or_player}Picture`) || PROFILE_IMAGES[car.ai_or_player - 1];
@@ -6980,6 +7009,13 @@ function initializeEndPage() {
             list.id = 'highlights-points';
         };
         box.hidden = false;
+        // as tall as its tallest post, so the card never changes size as they turn over
+        let tallest = 0;
+        stories.forEach((story, at) => {
+            show(at);
+            tallest = Math.max(tallest, box.offsetHeight);
+        });
+        box.style.minHeight = `${tallest}px`;
         show(0);
         box.addEventListener('click', () => show(index + 1));
         // the line along the bottom is the clock: when it has run its length the next one shows (it

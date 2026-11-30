@@ -19,7 +19,8 @@ KM_PER_MILE = 1.609344
 # The real races' lap counts
 CUP_LAPS = {"daytona": 200, "indianapolis": 160, "bristol": 500, "martinsville": 500, "cota": 68}
 GRAND_PRIX_LAPS = {"monaco": 78, "silverstone": 52, "spa": 44, "monza": 53, "suzuka": 53, "interlagos": 71,
-                   "nurburgring": 60, "cota": 56, "singapore": 62, "lasvegas": 50, "baku": 51, "zandvoort": 72}
+                   "nurburgring": 60, "cota": 56, "singapore": 62, "lasvegas": 50, "baku": 51, "zandvoort": 72,
+                   "yasmarina": 58, "bahrain": 57}
 
 # id: name, the tracks it races at (None for every track), the distance in words (shown when
 # no track is picked yet), the rules in words, and the unit its track lengths are given in

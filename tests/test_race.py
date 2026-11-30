@@ -669,8 +669,8 @@ def test_tracks_are_complete():
     """Every track has what the picker and the map need."""
     from backend.tracks import TRACKS
 
-    assert len(TRACKS) == 20
-    assert len({track["id"] for track in TRACKS}) == 20
+    assert len(TRACKS) == 22
+    assert len({track["id"] for track in TRACKS}) == 22
     for track in TRACKS:
         assert track["short"] and track["name"] and track["location"]
         assert track["series"] in {"Oval", "Formula 1", "Street", "Road course", "Figure 8"}

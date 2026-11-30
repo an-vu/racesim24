@@ -1299,6 +1299,20 @@ TRACK_LINES = {
         ("funny", "The Sphere just showed my face. Or I'm hallucinating. Either's fine."),
         ("calm", "Cold track, long straights, tires like glass. Careful on the brakes."),
     ],
+    "yasmarina": [
+        ("calm", "Sun's going down behind the hotel. Track's cooling fast, grip's coming."),
+        ("funny", "We drive under a hotel here. Somebody's having dinner up there. Smells good."),
+        ("cocky", "Last race of the year and the lights are coming on. Let's finish it properly."),
+        ("funny", "That's a lot of yachts. Is anyone on them watching the race?"),
+        ("calm", "Two long straights, heavy braking. I'll take the tow from {rival} into the chicane."),
+    ],
+    "bahrain": [
+        ("angry", "Sand on the racing line again! It's like driving on a beach!"),
+        ("calm", "Wind's picked up, tailwind into turn one. Braking earlier."),
+        ("funny", "Lit up like midday out here, in the middle of the desert. Wild."),
+        ("cocky", "Big stops, long straights. {rival}'s getting out-braked all night."),
+        ("funny", "The rears are cooked. This track eats them for dinner."),
+    ],
     "baku": [
         ("angry", "The castle section's as wide as a bathtub! Who approved this?"),
         ("funny", "Two kilometers flat out, then a ninety-degree left. Very Baku."),
