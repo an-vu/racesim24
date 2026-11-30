@@ -788,7 +788,11 @@ class Race:
             wrecker = next((car for car in order if car.number == worst), None)
             if wrecker:
                 give("Body Shop's Favorite", wrecker, f"{crashed.count(worst)} crash{'' if crashed.count(worst) == 1 else 'es'}")
-        give("Wooden Spoon", order[-1], f"last, {self.real(order[-1].total_race_time - order[0].total_race_time):.1f}s behind")
+        # last: out of the race on its lap, or a time behind the winner (an out car's time stops early)
+        spoon = order[-1]
+        out_lap = next((out["laps"] for out in self.retired if out["car"] is spoon), None)
+        give("Wooden Spoon", spoon, f"last, out on lap {out_lap}" if out_lap
+             else f"last, {self.real(spoon.total_race_time - order[0].total_race_time):.1f}s behind")
         self.awards = awards
 
     def later_reaction(self):

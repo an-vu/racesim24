@@ -2308,6 +2308,40 @@ const COLUMNS = {
             cell.className = 'num timing';
         }
     },
+    // the stats table's: where the car started, the laps it led, and the mode's own column
+    grid: {
+        numeric: true,
+        render(cell, car) {
+            cell.textContent = car.grid || '--';
+            cell.className = 'num timing';
+        }
+    },
+    led: {
+        numeric: true,
+        render(cell, car) {
+            cell.textContent = car.laps_led || '·';
+            cell.className = `num timing${car.laps_led ? ' is-led' : ''}`;
+        }
+    },
+    stagePoints: {
+        numeric: true, head: 'Stage', title: 'Stage points',
+        render(cell, car) {
+            cell.textContent = car.stage_points || '·';
+            cell.className = 'num timing';
+        }
+    },
+    compoundsRun: {
+        numeric: true, head: 'Tires', title: 'The compounds each car ran',
+        render(cell, car) {
+            cell.replaceChildren(...(car.compounds_used || []).map(name => {
+                const letter = el('span', 'compound-letter', name);
+                letter.dataset.compound = name;
+                return letter;
+            }));
+            cell.className = `num timing${car.compound_penalty ? ' is-down' : ''}`;
+            cell.title = car.compound_penalty ? 'One compound only: penalised at the flag' : '';
+        }
+    },
     tire: {
         numeric: true,
         render(cell, car) {
@@ -6838,12 +6872,14 @@ function initializeEndPage() {
             fillStandings(data.cars, context);
             renderPodium(data.cars, context.gapOf);
 
-            // The winner's words crossing the line
+            // The winner's words crossing the line, in a bubble over them, as a message comes in
             const winner = data.cars[0];
-            if (winner && data.winner_quote) {
-                document.getElementById('winner-quote-text').textContent = `“${data.winner_quote}”`;
-                document.getElementById('winner-quote-by').textContent = `${winner.name}, race winner`;
-                document.getElementById('winner-quote').hidden = false;
+            const top = document.querySelector('#podium .place-1');
+            if (winner && data.winner_quote && top) {
+                const bubble = el('p', 'podium-bubble', `“${data.winner_quote}”`);
+                bubble.title = `${winner.name}, race winner`;
+                top.prepend(bubble);
+                document.getElementById('podium').classList.add('has-bubble');
             }
 
             // e.g. "An finished P3 · Michael finished P10", in player order
@@ -6996,7 +7032,6 @@ function initializeEndPage() {
 
     // ---- Stats: every driver's race in figures ----
     function renderStats(data) {
-        const fastest = data.fastest_lap ? data.fastest_lap.number : null;
         // the awards: who took what, and what for (a page from an older server has no place for them)
         const awards = document.getElementById('end-awards');
         if (awards) {
@@ -7008,41 +7043,22 @@ function initializeEndPage() {
                 return card;
             }));
         }
-        // one column more where the mode has something to show: the compounds run, or the stage points
-        const extra = data.stages ? { head: 'Stage', title: 'Stage points' }
-            : data.rules && data.rules.compounds ? { head: 'Tires', title: 'The compounds each car ran' } : null;
-        const headRow = document.querySelector('#stats-body')?.closest('table')?.querySelector('thead tr');
-        headRow?.querySelector('.stats-extra')?.remove();
-        if (extra && headRow) {
+        // the table, as the results draw theirs: each place with the places made up from the grid,
+        // the car on its team's color, the name, then the race in figures; one column more where the
+        // mode has something to show (the compounds run, or the stage points)
+        const extra = data.stages ? COLUMNS.stagePoints : data.rules && data.rules.compounds ? COLUMNS.compoundsRun : null;
+        const columns = [COLUMNS.position, COLUMNS.car, COLUMNS.driver, COLUMNS.grid, COLUMNS.led, COLUMNS.stops, COLUMNS.best, ...(extra ? [extra] : [])];
+        const body = document.getElementById('stats-body');
+        const headRow = body.closest('table').querySelector('thead tr');
+        headRow.querySelector('.stats-extra')?.remove();
+        if (extra) {
             const th = el('th', 'num stats-extra', extra.head);
             th.title = extra.title;
             headRow.append(th);
         }
-        document.getElementById('stats-body').replaceChildren(...data.cars.map((car, index) => {
-            const place = index + 1;
-            const moved = car.grid ? car.grid - place : 0;
-            const row = linkDriver(el('tr', isPlayer(car) ? `player-${car.ai_or_player}` : ''), car);
-            row.tabIndex = 0;
-            const change = el('td', `num ${moved > 0 ? 'is-up' : moved < 0 ? 'is-down' : ''}`, moved > 0 ? `+${moved}` : moved < 0 ? `−${-moved}` : '·');
-            const best = el('td', `num lap-time${car.number === fastest ? ' is-purple' : ''}`, car.best_lap ? lapText(car.best_lap) : '--');
-            const who = el('td');
-            who.append(...withFlag(car.flag, car.name));
-            row.append(el('td', '', place), who, el('td', 'num', car.grid || '--'), change,
-                el('td', 'num', car.laps_led || '·'), el('td', 'num', car.stops), best);
-            if (extra && data.stages) {
-                row.append(el('td', 'num', car.stage_points || '·'));
-            } else if (extra) {
-                const tires = el('td', `num${car.compound_penalty ? ' is-down' : ''}`);
-                (car.compounds_used || []).forEach(name => {
-                    const letter = el('span', 'compound-letter', name);
-                    letter.dataset.compound = name;
-                    tires.append(letter);
-                });
-                if (car.compound_penalty) tires.title = 'One compound only: penalised at the flag';
-                row.append(tires);
-            }
-            return row;
-        }));
+        body.replaceChildren();
+        const deltas = new Map(data.cars.map((car, index) => [car.number, car.grid ? car.grid - (index + 1) : 0]));
+        createStandings(body, columns, data.cars.length)(data.cars, { ...timingContext(data.cars), fastest: data.fastest_lap, deltas });
     }
 
     // The four views: Results stays in place (unseen) under the others, so the board keeps its size

@@ -16,14 +16,9 @@
         </header>
 
         <div class="end-grid">
-            <!-- Left, always: the podium, the winner's words, and where each player finished -->
+            <!-- Left, always: the podium (the winner's words in a bubble over them) and where each player finished -->
             <div class="end-left">
                 <div id="podium" class="podium" aria-label="Podium"></div>
-
-                <blockquote id="winner-quote" class="winner-quote" hidden>
-                    <p id="winner-quote-text" class="winner-quote-text"></p>
-                    <footer id="winner-quote-by" class="winner-quote-by"></footer>
-                </blockquote>
 
                 <p id="player-finishes" class="player-finishes"></p>
             </div>
@@ -64,8 +59,9 @@
                         <dl id="end-stats" class="end-stats"></dl>
                         <div class="stats-scroll">
                         <ul id="end-awards" class="end-awards" aria-label="Awards"></ul>
-                        <table class="standings-table board-table stats-table">
-                            <thead><tr><th>Pos</th><th>Driver</th><th class="num" title="Where they started">Grid</th><th class="num" title="Places gained or lost">+/−</th><th class="num" title="Laps led">Led</th><th class="num" title="Pit stops">Stops</th><th class="num" title="Best lap">Best</th></tr></thead>
+                        <!-- the same table as the results, the race in figures: places made up from the grid by each place -->
+                        <table class="standings-table stats-table">
+                            <thead><tr><th>Pos</th><th>Car</th><th>Driver</th><th class="num" title="Where they started">Grid</th><th class="num" title="Laps led">Led</th><th class="num" title="Pit stops">Stops</th><th class="num" title="Best lap: purple for the race's fastest">Best</th></tr></thead>
                             <tbody id="stats-body"></tbody>
                         </table>
                         </div>
