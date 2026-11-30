@@ -4905,6 +4905,73 @@ body.shows-driver-card > :not(.driver-card-layer) {
 .is-pace { --rating: #ff9f0a; }
 .is-passing { --rating: #30d158; }
 .is-defending { --rating: #64d2ff; }
+.is-qualifying { --rating: #bf5af2; }
+
+/* Two ratings (a Formula 1 card): a bar each, under the hero, where the radar goes */
+.dc-bars {
+    display: grid;
+    gap: 12px;
+    margin: 0 14px 18px;
+    padding: 14px 4px 0;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.dc-bar-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.dc-bar-name {
+    color: var(--rating);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.dc-bar-score {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.dc-bar-rank {
+    color: var(--text-3);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.dc-bar-track {
+    position: relative;
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.dc-bar-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 3px;
+    background: var(--rating);
+}
+
+.dc-bar-middle {
+    position: absolute;
+    top: -3px;
+    width: 2px;
+    height: 12px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.7);
+}
 
 /* on the left, under who they are: the ratings as one radar, the field's average dashed under it */
 .dc-radar {

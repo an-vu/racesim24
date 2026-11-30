@@ -15,7 +15,7 @@ It is built with Flask and plain JavaScript.
 
 The AI drivers are real Formula 1 and NASCAR Cup drivers, with profiles and careers built from real data (see `tools/`). Click any driver for their card: their record in RS24, the ratings the simulator races them with, and their real career.
 
-In **NASCAR** mode the race runs on the 2026 Cup season's data (see below). Each player's car is the middle of the 2026 field by default. For a different challenge, a player can **drive as** a real driver instead, taking that driver's ratings while he sits the race out.
+In **NASCAR** mode the race runs on the 2026 Cup season's data, and in **Formula 1** mode on 2026's Grands Prix to date (see below). Each player's car is the middle of the 2026 field by default. For a different challenge, a player can **drive as** a real driver instead, taking that driver's ratings while he sits the race out.
 
 ---
 
@@ -83,14 +83,17 @@ The server holds one race in memory, so it runs one race at a time, and a restar
 ```
 routes.py            Flask app: pages and API routes
 ai_car_info.csv      The 2024 Cup field Sandbox and Endurance race: driver, car number, pace, passing, defending
-f1_car_info.csv      The Formula 1 field, the same way
+f1_car_info.csv      The 2024 Formula 1 field Sandbox and Endurance race, the same way
 backend/
   car.py             Car: lap times, tire wear, fuel, pit stops
   car_ai.py          AI car: picks a strategy and decides when to pit
   race.py            Race: laps, dirty air, crashes, standings
   cup.py             The NASCAR Cup model: wrecks, cautions, traffic, push ladder, the 2026 field
   cup_2026.json      What NASCAR mode races with (tools/build_cup_model.py)
+  f1sim.py           The Formula 1 model: safety cars, virtual safety cars, retirements, qualifying, the 2026 field
+  f1_2026.json       What Formula 1 mode races with (tools/build_f1_model.py)
 datasets/nascar/     The cleaned 2024-2026 Cup data, the ratings and the backtests
+datasets/f1/         The cleaned 2021-2026 Formula 1 data, the ratings and the backtests
 tools/               Data collection, ratings, calibration and backtests
 frontend/
   templates/         Pages: setup, home (the dashboard), end, 404
@@ -127,6 +130,30 @@ tests/               Pytest suite
 - **Chances:** its chances of winning are a little better than that model's, and its top-five chances a little worse. Neither difference is beyond noise.
 - **By track type:** it does best on ovals. Superspeedways are close to random for every method. Road courses are only 4 races.
 - **Realism:** cautions, retirements and the spread of finishing places come out close to real. It makes about half the real position changes, mostly because it has no restarts.
+
+---
+
+## Formula 1: built from real data
+
+**Sources.**
+- **The Jolpica F1 API** (`api.jolpi.ca`, the Ergast data's successor): every Grand Prix from 2021 to 2026, with the real starting grid, results, qualifying, every lap time and every pit stop.
+- **OpenF1** (`api.openf1.org`, unofficial, from 2023): race control's safety cars, virtual safety cars and red flags, and the tire stints.
+
+[docs/F1_DATA.md](docs/F1_DATA.md) has the sources, the cleaning rules and what's missing.
+
+**Method, in short.** The details are in [docs/F1_RATINGS.md](docs/F1_RATINGS.md).
+- **Pace:** each race's clean laps are fitted for every car, with tire age, compound, fuel and traffic taken out.
+- **Team and driver:** a team's pace this season, starting from last season's (shrunk to 0.64 of it in 2026, a rules change); a driver's gap to his teammate, weighted toward recent races.
+- **Qualifying:** the one-lap gap to the teammate. It's stable from race to race and more than race pace, so it sets the grid in qualifying.
+- **What didn't pass:** tire saving, passing, defending, starts and consistency aren't stable enough to rate in Formula 1. The cards show Pace and Qualifying only.
+- **The engine:** safety cars, virtual safety cars and retirements at the real rates, each circuit's real pit loss, and the measured tire wear. Everything rolls forward: a race uses only the races before it.
+- **The test:** tuned on 2025, then 2026 run once at the end, 600 times a race.
+
+**The result, on 2026.**
+- **Rank order:** the simulator's predicted finishing order beats the season average and the pace rating alone (both by 2.4 SE), and the starting grid within noise.
+- **Against the regression:** it trails a plain statistical model of grid and ratings, by 0.016 in rank correlation (1.6 SE).
+- **Chances:** its chances for the winner and the top five are a little better than that model's, both within noise.
+- **Realism:** safety cars and the spread of finishing places come out close to real. 2026 had more virtual safety cars and retirements than the years before, which the rolling rates catch only through the season.
 
 ---
 

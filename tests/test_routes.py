@@ -64,9 +64,11 @@ def test_bots_are_the_real_drivers(client):
     cup = field("nascar")
     assert len(cup) == 14 and set(cup.values()) <= set(ROSTER) and len(ROSTER) == 38
     assert all(ROSTER[name]["number"] == number for number, name in cup.items()) and not {2, 3} & set(cup)
+    from backend import f1sim
     grand_prix = field("f1")
-    assert len(grand_prix) == 14 and set(grand_prix.values()) == set(F1_DRIVERS.values())
-    assert grand_prix[44] == "Lewis Hamilton" and grand_prix[1] == "Max Verstappen" and grand_prix[11] == "Sergio Pérez"
+    assert len(grand_prix) == 14 and set(grand_prix.values()) <= set(f1sim.ROSTER) and len(f1sim.ROSTER) == 22
+    assert all(f1sim.ROSTER[name]["number"] == number for number, name in grand_prix.items()) and not {2, 3} & set(grand_prix)
+    assert f1sim.ROSTER["Max Verstappen"]["number"] == 3 and f1sim.ROSTER["Lewis Hamilton"]["team"] == "Ferrari"
 
     # Sandbox mixes the two, and now and then a driver or two from the films joins in (never in the real modes)
     from backend.drivers import FICTIONAL, flag_and_age, headline
@@ -360,16 +362,22 @@ def test_modes_set_the_race_length(client):
 
 def test_drivers_have_real_profiles(client):
     """Every real driver has a profile from their 2024 season, or for the rest of the 2026 Cup roster their 2026
-    season from the data (no championship place: the data doesn't hold the final standings), and the race passes
+    season from the data (no championship place: the data doesn't hold the final standings); every Formula 1
+    driver who started a 2026 Grand Prix has his 2026 season, with his place in the standings. The race passes
     each one's headline to the page."""
     from backend.cup import ROSTER
     from backend.drivers import PROFILES, headline
+    from backend.f1sim import MODEL as F1
     from backend.names import F1_DRIVERS, REAL_DRIVERS
 
     older = set(REAL_DRIVERS.values()) | set(F1_DRIVERS.values())
-    assert set(PROFILES) == older | set(ROSTER) and len(set(ROSTER) - older) == 25
+    assert set(PROFILES) == older | set(ROSTER) | set(F1["profiles"]) and len(set(ROSTER) - older) == 25
+    assert set(F1_DRIVERS.values()) <= set(F1["profiles"]) and len(F1["profiles"]) == 25
     for name, profile in PROFILES.items():
-        if name in older:
+        if name in F1["profiles"]:
+            assert profile["season"] == 2026 and profile["team"] and profile["born"] and 1 <= profile["rank"] <= 25, name
+            assert profile["starts"] >= 1 and profile["podiums"] >= profile["wins"] >= 0, name
+        elif name in older:
             assert profile["season"] == 2024 and profile["team"] and profile["born"] and profile["starts"] >= 20, name
             assert 1 <= profile["avg_finish"] <= 40 and profile["wins"] >= 0 and profile["rank"] >= 1, name
         else:
@@ -377,16 +385,17 @@ def test_drivers_have_real_profiles(client):
             assert 1 <= profile["avg_finish"] <= 40 and profile["number"] == ROSTER[name]["number"], name
     # a few things that are a matter of record
     max_v, larson, logano = PROFILES["Max Verstappen"], PROFILES["Kyle Larson"], PROFILES["Joey Logano"]
-    assert (max_v["rank"], max_v["wins"], max_v["points"], max_v["number"], max_v["team"]) == (1, 9, 437.0, 1, "Red Bull")
+    assert (max_v["rank"], max_v["wins"], max_v["points"], max_v["number"], max_v["team"]) == (2, 4, 316.0, 3, "Red Bull")
+    assert (PROFILES["Andrea Kimi Antonelli"]["rank"], PROFILES["Lewis Hamilton"]["team"]) == (1, "Ferrari")
     assert (larson["wins"], larson["laps_led"], larson["team"], larson["hometown"]) == (6, 1700, "Hendrick Motorsports", "Elk Grove, California")
     assert logano["rank"] == 1 and PROFILES["Lewis Hamilton"]["number"] == 44
-    assert "9 wins" in headline("Max Verstappen") and "1,700 laps led" in headline("Kyle Larson") and headline("Ann") is None
+    assert "4 wins" in headline("Max Verstappen") and "1,700 laps led" in headline("Kyle Larson") and headline("Ann") is None
 
     assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1"}).status_code == 200
     cars = client.get('/api/race').get_json()["cars"]
     assert all((car["about"] is None) == (car["ai_or_player"] != 3) for car in cars)
     # the numbers on the cars are the ones in the profiles
-    assert {car["number"] for car in cars if car["ai_or_player"] == 3} == {PROFILES[name]["number"] for name in F1_DRIVERS.values()}
+    assert all(car["number"] == PROFILES[car["name"]]["number"] for car in cars if car["ai_or_player"] == 3)
 
 def test_players_bring_a_number_a_flag_and_an_age(client):
     """Each player races under the car number, flag and age picked on the setup page; a number that's taken falls back."""
@@ -410,10 +419,12 @@ def test_players_bring_a_number_a_flag_and_an_age(client):
     assert len(all_numbers) == len(set(all_numbers)) == 16
     assert (cars()[1]["number"], cars()[2]["number"]) == (2, 3)          # nothing said: 2 and 3, as before
 
-    # the real drivers carry their own flags and ages
-    field = {car["name"]: car for car in client.get('/api/race').get_json()["cars"]}
-    assert (field["Max Verstappen"]["flag"], field["Max Verstappen"]["age"]) == ("🇳🇱", 27)
-    assert field["Lewis Hamilton"]["flag"] == "🇬🇧" and field["Yuki Tsunoda"]["flag"] == "🇯🇵"
+    # the real drivers carry their own flags and ages (in the season their figures are from)
+    from backend.drivers import flag_and_age
+    field = [car for car in client.get('/api/race').get_json()["cars"] if car["ai_or_player"] == 3]
+    assert all((car["flag"], car["age"]) == flag_and_age(car["name"]) and car["flag"] for car in field)
+    assert flag_and_age("Max Verstappen") == ("🇳🇱", 29) and flag_and_age("Alexander Albon")[0] == "🇹🇭"
+    assert flag_and_age("Andrea Kimi Antonelli")[0] == "🇮🇹" and flag_and_age("Lewis Hamilton")[0] == "🇬🇧"
 
 
 def test_leaderboard_remembers_finished_races(client, leaderboard_file):
@@ -529,8 +540,9 @@ def test_the_api_gives_real_lap_times(client):
             assert 0.9 * lap < car["best_lap"] < 1.6 * lap
             assert sum(car["sectors"]) == pytest.approx(car["last_lap"], abs=0.01)   # sectors are kept to thousandths
         assert 0.9 * lap < race["fastest_lap"]["time"] < 1.6 * lap
-        loss = {"f1": 22, "nascar": 36, "sandbox": 30}[mode]                         # each mode's real pit loss,
-        assert race["pit_loss"] == round(loss * (0.6 if race["flag"] == "sc" else 1))   # less behind the safety car
+        # each mode's real pit loss (a Grand Prix's, measured at the circuit), less behind the safety car
+        loss = {"f1": routes.f1sim.MODEL["pit_loss_s"].get(track), "nascar": 36, "sandbox": 30}[mode]
+        assert race["pit_loss"] == round(loss * (0.6 if race["flag"] == "sc" else 1))
         trace = client.get('/api/race/trace').get_json()["laps"]
         leader = min(race["cars"], key=lambda car: car["total_race_time"])
         assert trace[-1]["leader"] == pytest.approx(leader["total_race_time"], abs=0.05)   # the trace keeps hundredths
@@ -611,7 +623,8 @@ def test_modes_set_pit_loss_tires_and_fuel(client):
     assert sandbox["tire_factor"] == 1.0 and sandbox["fuel_per_lap"] == 1.6
     monza, track = of("f1", "monza")
     assert not monza["refuel"] and monza["compounds"] and monza["fuel_per_lap"] * 53 < 100
-    for mode, loss in (("f1", 22), ("nascar", 36), ("sandbox", 30)):
+    # Formula 1 at a circuit it hasn't raced since 2021 (or never): the field's measured loss
+    for mode, loss in (("f1", round(routes.f1sim.MODEL["pit_loss_field_s"])), ("nascar", 36), ("sandbox", 30)):
         assert client.post('/initialize_race', json={**PLAYERS, "track": "daytona", "mode": mode}).status_code == 200
         assert client.get('/api/race').get_json()["pit_loss"] == loss
 
@@ -718,9 +731,9 @@ def test_driver_cards(client):
     """Anyone's card: a real driver's has a portrait with its credit and their real season, a film driver's what they
     did on screen, a saved player's only their record in RS24; the RS24 record is apart."""
     real = client.get('/api/driver', query_string={"name": "Max Verstappen"}).get_json()
-    assert real["kind"] == "real" and (real["number"], real["flag"], real["country"], real["age"], real["team"]) == (1, "🇳🇱", "Netherlands", 27, "Red Bull")
+    assert real["kind"] == "real" and (real["number"], real["flag"], real["country"], real["age"], real["team"]) == (3, "🇳🇱", "Netherlands", 29, "Red Bull")
     assert real["portrait"]["url"].startswith("/static/images/drivers/") and real["portrait"]["author"] and real["portrait"]["license"]
-    assert ["Championship", "P1"] in real["season"] and real["career"] is None and real["screen"] is None
+    assert ["Championship", "P2"] in real["season"] and real["career"] is None and real["screen"] is None
     film = client.get('/api/driver', query_string={"name": "Lightning McQueen"}).get_json()
     assert film["kind"] == "film" and film["number"] == 95 and film["team"] == "Rust-eze" and film["season"] is None
     assert film["series"] == "RS24" and film["film"] == "Cars", "a film driver races in RS24; the film is kept apart"
@@ -767,8 +780,9 @@ def test_cards_keep_an_activity(client):
     groups = {driver["group"] for driver in listed}
     assert groups == {"players", "f1", "cup", "film"}
     assert {"Ann", "Bo"} <= {driver["name"] for driver in listed if driver["group"] == "players"}
-    assert all(driver["portrait"] for driver in listed if driver["group"] in ("f1", "cup", "film"))
-    assert [driver["name"] for driver in listed if driver["group"] == "f1"][0] == "Max Verstappen", "in championship order"
+    # a portrait for everyone who has one on file (the 2026 newcomers to Formula 1 don't yet)
+    assert all(driver["portrait"] for driver in listed if driver["group"] in ("cup", "film") or driver["name"] in routes.PORTRAITS)
+    assert [driver["name"] for driver in listed if driver["group"] == "f1"][0] == "Andrea Kimi Antonelli", "in championship order"
 
 
 def test_static_files_get_a_new_address_when_they_change(client):
@@ -875,6 +889,13 @@ def test_cards_show_the_ratings_the_race_uses(client):
     assert passer["cup"]["season"] == 2026 and passer["form"] > 0
     if MODEL["settings"].get("skill"):
         assert passer["passing"]["best"] > 0 > passer["passing"]["worst"]
+    # the Formula 1 drivers: only the two ratings that passed for Formula 1, pace and qualifying, among the 2026 field
+    from backend import f1sim
+    max_v = ratings_of("Max Verstappen")
+    assert max_v["keys"] == ["pace", "qualifying"] and "passing" not in max_v and max_v["pace"]["of"] == len(f1sim.ROSTER) == 22
+    assert max_v["pace"]["value"] == f1sim.ROSTER["Max Verstappen"]["lap"] and max_v["f1"]["season"] == 2026 and max_v["form"] > 0
+    quickest = ratings_of(min(f1sim.ROSTER, key=lambda name: f1sim.ROSTER[name]["one_lap_pct"]))["qualifying"]
+    assert (quickest["rank"], quickest["score"], quickest["gap"]) == (1, 99, 0) and max_v["qualifying"]["teammate"] is not None
     truex = ratings_of("Martin Truex Jr.")                # not in 2026: his 2024 numbers, among every AI driver
     assert truex["pace"]["of"] == len(routes.RATED)
     film = client.get('/api/driver', query_string={"name": "Han Lue"}).get_json()["ratings"]
@@ -963,24 +984,65 @@ def test_nascar_races_the_2026_cup_model(client):
 
     client.post('/api/race/lap', json={"laps": 20})
     out = next(car for car in race.cars if car.ai_or_player == 3)
+    # a player still running (the model may already have retired one in the first 20 laps)
+    ann = next(car for car in race.cars if car.ai_or_player != 3)
     cup.retire(race, out, race.lap, "crash")
     cup.retire(race, ann, race.lap, "mechanical")
     state = client.get('/api/race').get_json()
     running = [car for car in state["cars"] if not car["out"]]
     assert state["cars"][len(running):] and all(car["out"] for car in state["cars"][len(running):]), "out cars at the back"
     gone = {car["name"]: car for car in state["cars"] if car["out"]}
-    assert gone[out.name]["out"] == "crash" and gone["Ann"]["out"] == "mechanical" and gone["Ann"]["out_lap"] == race.lap
+    assert gone[out.name]["out"] == "crash" and gone[ann.name]["out"] == "mechanical" and gone[ann.name]["out_lap"] == race.lap
     assert any("OUT OF THE RACE" in event["text"] for event in state["events"])
     assert client.post('/api/race/pit', json={"number": ann.number}).status_code == 409
     client.post('/api/race/lap', json={"laps": 600})
     assert client.get('/api/race').get_json()["finished"]
     assert client.get('/home').status_code == 200, "the race page still has both players"
     history = client.get('/api/driver', query_string={"name": out.name}).get_json()["career"]["history"]
-    assert history and history[0]["place"] >= 15, "classified behind the running cars"
+    # behind every car still running at the flag (and ahead of any the model retired before lap 20)
+    assert history and history[0]["place"] > len(race.cars), "classified behind the running cars"
 
     assert client.post('/initialize_race', json={**PLAYERS, "track": "bristol", "mode": "sandbox"}).status_code == 200
     assert "maybe_crash" not in race.__dict__ and race.falloff_factor == 1.0 and not race.retired
     assert next(car for car in race.cars if car.name == "Ann").fast_lap_time == ratings_player_lap()
+
+
+def test_formula_one_races_the_2026_model(client):
+    """Formula 1 runs the 2026 model: a draw from the last Grand Prix's field on their ratings after it, the players
+    the middle of the field (or a real driver they drive as, who sits out), a qualifying grid, the circuit's measured pit
+    loss and tire rate, and safety cars, virtual safety cars and retirements at the measured rates. A virtual safety car
+    keeps the gaps and has its own words; the next race in another mode takes the model off."""
+    from backend import f1sim
+    race = routes.race
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1",
+                                                 "player1_drive_as": "Lando Norris", "player2_drive_as": "Lando Norris"}).status_code == 200
+    ann, bo = (next(car for car in race.cars if car.name == name) for name in ("Ann", "Bo"))
+    assert (ann.fast_lap_time, ann.passing, ann.defending) == f1sim.numbers_of(f1sim.ROSTER["Lando Norris"])
+    assert (bo.fast_lap_time, bo.passing, bo.defending) == f1sim.middle(), "two players can't drive as the same driver"
+    assert "Lando Norris" not in {car.name for car in race.cars} and len(race.cars) == 16
+    assert sorted(round(car.total_race_time, 6) for car in race.cars) == [round(0.2 * i, 6) for i in range(16)], "a qualifying grid"
+    assert race.pit_time * race.scale == pytest.approx(f1sim.MODEL["pit_loss_s"]["monza"]) and race.falloff_factor != 1.0
+    assert {"maybe_crash", "squeeze_field", "count_down_safety_car"} <= set(race.__dict__)
+    card = client.get('/api/driver', query_string={"name": "Ann"}).get_json()
+    assert card["drive_as"] == "Lando Norris" and card["ratings"]["keys"] == ["pace", "qualifying"] and card["ratings"]["form"] is None
+
+    # a virtual safety car: the gaps stay, race control says so, and it ends in its own words
+    client.post('/api/race/lap', json={"laps": 3})
+    while race.safety_car:
+        client.post('/api/race/lap', json={"laps": 1})
+    gaps = sorted(car.total_race_time for car in race.cars)
+    race.neutral, race.safety_car = "vsc", 3
+    race.set_caution(True)
+    race.squeeze_field()
+    assert sorted(car.total_race_time for car in race.cars) == gaps, "a virtual safety car doesn't close the field up"
+    race.count_down_safety_car(race.lap)
+    race.count_down_safety_car(race.lap)
+    assert race.events[-1]["text"] == "VIRTUAL SAFETY CAR ENDING" and client.get('/api/race').get_json()["neutral"] == "vsc"
+    race.count_down_safety_car(race.lap)
+    assert race.neutral is None and race.events[-1]["text"] == "TRACK CLEAR · GREEN FLAG"
+
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "sandbox"}).status_code == 200
+    assert not {"maybe_crash", "squeeze_field", "count_down_safety_car"} & set(race.__dict__) and race.neutral is None
 
 
 def ratings_player_lap():

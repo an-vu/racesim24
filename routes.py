@@ -13,7 +13,7 @@ from backend.modes import (lap_length, ENDURANCE_START, ENGINE_LAP, MODES, SANDB
                            setup_modes)
 from backend.drivers import (FICTIONAL, FICTION_CHANCE, HISTORY, LEGEND_CHANCE, LEGENDS, PLACES, PORTRAITS, PROFILES, REAL_NUMBERS, SCREEN,
                              SCREEN_TIMELINE, flag_and_age, headline, place_of, profile_of)
-from backend import cup, leaderboard, ratings
+from backend import cup, f1sim, leaderboard, ratings
 from backend.names import F1_DRIVERS, FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, TEAM_KINDS, TEAM_WORDS, random_names, random_team, surname
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -119,13 +119,15 @@ def ai_field(mode, numbers=PLAYER_CAR_NUMBERS, kind="oval", skip=()):
     """
     The AI cars for a race: real drivers under their own names and numbers. NASCAR races a
     draw from the 2026 Cup regulars on their 2026 ratings (backend/cup.py), leaving out anyone
-    whose number a player has or who a player drives as; Formula 1 races the Formula 1
-    drivers. Sandbox and Endurance mix the 2024 Cup field and the Formula 1 drivers: a draw
+    whose number a player has or who a player drives as. Formula 1 races a draw from the field
+    of 2026's last Grand Prix on their ratings after it (backend/f1sim.py), the same way. Sandbox and Endurance mix the 2024 Cup field and the Formula 1 drivers: a draw
     from both, skipping anyone whose number is already taken (by a player, or by a driver from
     the other series).
     """
     if mode == "nascar" and cup.MODEL:
         return cup.draw_field(FIELD_SIZE, kind, numbers, skip)
+    if mode == "f1" and f1sim.MODEL:
+        return f1sim.draw_field(FIELD_SIZE, numbers, skip)
     cup_2024 = read_field(AI_CAR_INFO, REAL_DRIVERS)
     grand_prix = read_field(F1_CAR_INFO, F1_DRIVERS)
     if mode == "nascar":
@@ -241,6 +243,9 @@ RATED.update({name: tuple(legend["ratings"]) for name, legend in LEGENDS.items()
 # The Cup drivers race their 2026 numbers in NASCAR mode (backend/cup.py), and their cards show
 # those, ranked among the 2026 roster (RATED keeps what the other modes race with)
 CUP_RATED = {name: cup.numbers_of(driver, "oval") for name, driver in cup.ROSTER.items()}
+# The Formula 1 drivers' cards show the two ratings that passed for Formula 1, as Formula 1 mode
+# races them: (base lap, one-lap lap), ranked among the 2026 field
+F1_RATED = {name: (driver["lap"], round(ENGINE_LAP * (1 + driver["one_lap_pct"] / 100), 5)) for name, driver in f1sim.ROSTER.items()}
 
 
 @app.route('/initialize_race', methods=['POST'])
@@ -268,6 +273,7 @@ def initialize_race():
     # Always start from a clean race, so pressing START twice can't stack a second field on top
     restart(race)
     cup.uninstall(race)
+    f1sim.uninstall(race)
     race.mode = mode
     race.lap_count = race_laps(mode, TRACK_BY_ID[track_id], data.get("laps"))
     race.scale = lap_seconds(mode, TRACK_BY_ID[track_id]) / ENGINE_LAP      # a real lap here, against the engine's
@@ -276,6 +282,11 @@ def initialize_race():
     cup_kind = cup.kind_of(TRACK_BY_ID[track_id]) if mode == "nascar" and cup.MODEL else None
     if cup_kind:
         race_rules = cup.add_rules(race_rules, cup_kind, race.lap_count, WORN)
+    # Formula 1 runs the 2026 model: the field, form, qualifying, each circuit's pit loss, the
+    # tire rate, safety cars, virtual safety cars and retirements
+    grand_prix = mode == "f1" and bool(f1sim.MODEL)
+    if grand_prix:
+        race_rules = f1sim.add_rules(race_rules, track_id, race.scale)
     race.set_rules(race_rules)
     race.set_track(pick_race_day(track_id=track_id, lap_count=race.lap_count))
     if mode == "endurance":
@@ -306,14 +317,17 @@ def initialize_race():
     for index, name in enumerate(names):
         if not name:
             names[index] = random_names(1, taken={other for other in names if other})[0]
-    # NASCAR: a player's car is the middle of the 2026 field, unless they drive as a real driver
-    # (that driver's ratings; he sits the race out)
-    drive_as = [data.get(f"player{slot}_drive_as") if cup_kind and data.get(f"player{slot}_drive_as") in cup.ROSTER else None
-                for slot in (1, 2)]
+    # NASCAR and Formula 1: a player's car is the middle of the 2026 field, unless they drive as
+    # a real driver (that driver's ratings; he sits the race out)
+    roster = cup.ROSTER if cup_kind else f1sim.ROSTER if grand_prix else {}
+    drive_as = [data.get(f"player{slot}_drive_as") if data.get(f"player{slot}_drive_as") in roster else None for slot in (1, 2)]
+    if drive_as[0] and drive_as[0] == drive_as[1]:
+        drive_as[1] = None
 
     cars = []
     for name, number, lap_time, passing, defending in ai_field(mode, numbers, cup_kind, [d for d in drive_as if d]):
-        lap_time = cup.form_on_the_day(lap_time) if cup_kind else lap_time + random.randint(1, 30) / 1000
+        lap_time = cup.form_on_the_day(lap_time) if cup_kind else f1sim.form_on_the_day(lap_time) if grand_prix \
+            else lap_time + random.randint(1, 30) / 1000
         ai_car = AI(name, number, lap_time, passing, defending, race, 3)
         ai_car.flag, ai_car.age = flag_and_age(name)
         ai_car.home = place_of(name, ai_car.flag)          # where they're from, for the feed's clock back home
@@ -321,6 +335,7 @@ def initialize_race():
 
     # Create Car instances based on input
     player_numbers = [cup.numbers_of(cup.ROSTER[d], cup_kind) if d else cup.middle(cup_kind) for d in drive_as] if cup_kind \
+        else [f1sim.numbers_of(f1sim.ROSTER[d]) if d else f1sim.middle() for d in drive_as] if grand_prix \
         else [ratings.PLAYER, ratings.PLAYER]
     player_car_1 = Car(names[0], numbers[0], *player_numbers[0], race, 1)
     player_car_2 = Car(names[1], numbers[1], *player_numbers[1], race, 2)
@@ -340,6 +355,9 @@ def initialize_race():
     if cup_kind:
         cup.qualify(race)                 # the grid by qualifying, not by draw
         cup.install_model(race, cup_kind)
+    if grand_prix:
+        f1sim.qualify(race)               # the grid by qualifying: race pace moved by the one-lap gap
+        f1sim.install_model(race)
     race.record_trace(0)
     race.pre_race()
     race.log_event(race.lap, "Green flag", "start")
@@ -450,6 +468,7 @@ def race_state():
         "winner_quote": race.winner_quote,
         "flag": race.flag(),
         "safety_car": race.safety_car,
+        "neutral": getattr(race, "neutral", None),    # Formula 1: "vsc" while the virtual safety car is out
         "forecast": race.upcoming_weather(),
         "battles": [{**fight, **{side: fight[side] and {**fight[side], "gap": round(real(fight[side]["gap"]), 2),
                                                         "rate": fight[side]["rate"] and round(real(fight[side]["rate"]), 2)}
@@ -589,11 +608,19 @@ def driver_card():
     # the numbers the race runs them with, and what they're worth
     if name in CUP_RATED:
         card["ratings"] = ratings.cup_card(CUP_RATED[name], CUP_RATED, cup.MODEL)    # as NASCAR mode races them
+    elif name in F1_RATED:
+        card["ratings"] = ratings.f1_card(F1_RATED[name], F1_RATED, f1sim.MODEL, driver=f1sim.ROSTER[name])   # as Formula 1 mode does
     elif name in RATED:
         card["ratings"] = ratings.card(RATED[name], RATED)
     elif car is not None and race.mode == "nascar" and cup.MODEL:
         # a player's car in a NASCAR race: the middle of the field, or the real driver they drive as
         card["ratings"] = ratings.cup_card((car.fast_lap_time, car.passing, car.defending), CUP_RATED, cup.MODEL, player=True)
+        card["drive_as"] = getattr(car, "drive_as", None)
+    elif car is not None and race.mode == "f1" and f1sim.MODEL:
+        # a player's car in a Grand Prix: the middle of the field, or the real driver they drive as
+        one_lap = car.fast_lap_time * (1 + f1sim.one_lap_shift(car))
+        driver = f1sim.ROSTER.get(getattr(car, "drive_as", None))
+        card["ratings"] = ratings.f1_card((car.fast_lap_time, one_lap), F1_RATED, f1sim.MODEL, player=True, driver=driver)
         card["drive_as"] = getattr(car, "drive_as", None)
     else:
         card["ratings"] = ratings.card(ratings.PLAYER, RATED, player=True)
@@ -916,8 +943,9 @@ def setup():
                            modes=setup_modes(TRACKS), real_numbers=sorted(REAL_NUMBERS), players=players,
                            teams={"words": TEAM_WORDS, "kinds": TEAM_KINDS},
                            sandbox_laps=SANDBOX_LAPS, sandbox_choices=SANDBOX_CHOICES,
-                           # NASCAR: who a player can drive as (the 2026 roster, quickest first)
-                           cup_drivers=[{"name": d["name"], "number": d["number"]} for d in (cup.MODEL or {}).get("drivers", [])])
+                           # NASCAR and Formula 1: who a player can drive as (the 2026 rosters, quickest first)
+                           drive_as={"nascar": [{"name": d["name"], "number": d["number"]} for d in (cup.MODEL or {}).get("drivers", [])],
+                                     "f1": [{"name": d["name"], "number": d["number"]} for d in (f1sim.MODEL or {}).get("drivers", [])]})
 
 @app.route('/home')
 def home():

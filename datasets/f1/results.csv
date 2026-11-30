@@ -2739,3 +2739,25 @@ race_id,driver_id,code,driver,number,team,grid,pit_lane_start,finish,classified,
 202621,arvid_lindblad,LIN,Arvid Lindblad,41,RB F1 Team,5,False,20,False,11,Retired,unknown,19,0.0
 202621,perez,PER,Sergio Pérez,11,Cadillac F1 Team,16,False,21,False,11,Retired,unknown,17,0.0
 202621,albon,ALB,Alexander Albon,23,Williams,14,False,22,False,30,Did not start,did not start,0,0.0
+202622,antonelli,ANT,Andrea Kimi Antonelli,12,Mercedes,2,False,1,True,0,Finished,,57,25.0
+202622,russell,RUS,George Russell,63,Mercedes,1,False,2,True,0,Finished,,57,18.0
+202622,piastri,PIA,Oscar Piastri,81,McLaren,4,False,3,True,0,Finished,,57,15.0
+202622,max_verstappen,VER,Max Verstappen,3,Red Bull,6,False,4,True,0,Finished,,57,12.0
+202622,norris,NOR,Lando Norris,1,McLaren,3,False,5,True,0,Finished,,57,10.0
+202622,hamilton,HAM,Lewis Hamilton,44,Ferrari,9,False,6,True,0,Finished,,57,8.0
+202622,leclerc,LEC,Charles Leclerc,16,Ferrari,7,False,7,True,0,Finished,,57,6.0
+202622,hadjar,HAD,Isack Hadjar,6,Red Bull,5,False,8,True,0,Finished,,57,4.0
+202622,lawson,LAW,Liam Lawson,30,RB F1 Team,10,False,9,True,1,Lapped,,56,2.0
+202622,bortoleto,BOR,Gabriel Bortoleto,5,Audi,13,False,10,True,1,Lapped,,56,1.0
+202622,bearman,BEA,Oliver Bearman,87,Haas F1 Team,11,False,11,True,1,Lapped,,56,0.0
+202622,hulkenberg,HUL,Nico Hülkenberg,27,Audi,15,False,12,True,1,Lapped,,56,0.0
+202622,colapinto,COL,Franco Colapinto,43,Alpine F1 Team,14,False,13,True,1,Lapped,,56,0.0
+202622,gasly,GAS,Pierre Gasly,10,Alpine F1 Team,12,False,14,True,1,Lapped,,56,0.0
+202622,sainz,SAI,Carlos Sainz,55,Williams,16,False,15,True,1,Lapped,,56,0.0
+202622,rafael_camara,CAM,Rafael Camara,51,Haas F1 Team,18,False,16,True,1,Lapped,,56,0.0
+202622,albon,ALB,Alexander Albon,23,Williams,17,False,17,True,1,Lapped,,55,0.0
+202622,perez,PER,Sergio Pérez,11,Cadillac F1 Team,22,False,18,True,1,Lapped,,55,0.0
+202622,bottas,BOT,Valtteri Bottas,77,Cadillac F1 Team,21,False,19,True,1,Lapped,,54,0.0
+202622,alonso,ALO,Fernando Alonso,14,Aston Martin,19,False,20,False,11,Retired,unknown,34,0.0
+202622,stroll,STR,Lance Stroll,18,Aston Martin,20,False,21,False,11,Retired,unknown,25,0.0
+202622,arvid_lindblad,LIN,Arvid Lindblad,41,RB F1 Team,8,False,22,False,11,Retired,unknown,12,0.0

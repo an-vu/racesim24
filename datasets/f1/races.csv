@@ -134,3 +134,4 @@ race_id,season,round,name,circuit,locality,country,date,source,laps,cars,flags_f
 202619,2026,19,Mexico City Grand Prix,rodriguez,Mexico City,Mexico,2026-11-01,dump,71,22,race control,4,2,0,0.0,False,81.945,58,True
 202620,2026,20,Brazilian Grand Prix,interlagos,São Paulo,Brazil,2026-11-08,dump,71,22,race control,0,0,0,0.359,True,78.102,58,False
 202621,2026,21,Las Vegas Grand Prix,vegas,Las Vegas,USA,2026-11-22,api,50,22,race control,7,0,0,0.0,False,98.391,23,True
+202622,2026,22,Qatar Grand Prix,losail,Lusail,Qatar,2026-11-29,api,57,22,race control,0,2,0,0.0,False,88.865,41,True

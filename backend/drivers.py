@@ -2,7 +2,8 @@
 
 The figures are in driver_profiles.json, built by tools/build_driver_profiles.py from the
 Jolpica F1 API (Formula 1) and NASCAR's public data feeds (the Cup Series). The 2026 Cup
-regulars it doesn't have get their 2026 season instead, from the Cup model (backend/cup.py).
+regulars it doesn't have get their 2026 season instead, from the Cup model (backend/cup.py),
+and every Formula 1 driver's card is his 2026 season, from the Formula 1 model (backend/f1sim.py).
 """
 
 import json
@@ -10,6 +11,7 @@ import os
 from datetime import date
 
 from backend.cup import MODEL as CUP_MODEL
+from backend.f1sim import MODEL as F1_MODEL
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "driver_profiles.json"), encoding="utf-8") as _file:
     PROFILES = json.load(_file)
@@ -199,7 +201,7 @@ SCREEN = {
 FLAGS = {"United States": "🇺🇸", "Netherlands": "🇳🇱", "United Kingdom": "🇬🇧", "Monaco": "🇲🇨", "Australia": "🇦🇺",
          "Spain": "🇪🇸", "Mexico": "🇲🇽", "France": "🇫🇷", "Germany": "🇩🇪", "Japan": "🇯🇵", "Canada": "🇨🇦",
          "South Korea": "🇰🇷", "Brazil": "🇧🇷", "Austria": "🇦🇹", "Argentina": "🇦🇷", "Finland": "🇫🇮",
-         "New Zealand": "🇳🇿"}
+         "New Zealand": "🇳🇿", "Thailand": "🇹🇭", "Italy": "🇮🇹"}
 # Car numbers that belong to a driver in RS24, real or not, so a player can't have them (the
 # legends' aren't among them: they're guests, and sit out a race where their number is taken)
 REAL_NUMBERS = {profile["number"] for profile in PROFILES.values()} | {driver["number"] for driver in FICTIONAL.values()}
@@ -208,6 +210,11 @@ REAL_NUMBERS = {profile["number"] for profile in PROFILES.values()} | {driver["n
 # and their numbers aren't kept from the players (a NASCAR field leaves out a driver whose
 # number a player has)
 PROFILES.update({name: profile for name, profile in ((CUP_MODEL or {}).get("profiles") or {}).items() if name not in PROFILES})
+# Every Formula 1 card is the 2026 season, after the numbers above (the 2024 grid's): the 2026
+# field's numbers aren't kept from the players either (a Grand Prix leaves out a driver whose
+# number a player has). Every driver who started a 2026 Grand Prix has one.
+if F1_MODEL:
+    PROFILES.update(F1_MODEL["profiles"])
 
 
 def flag_and_age(name):

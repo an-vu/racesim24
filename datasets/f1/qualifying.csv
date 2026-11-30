@@ -2735,3 +2735,25 @@ race_id,driver_id,team,q1,q2,q3,best,position
 202621,stroll,Aston Martin,97.55,,,97.55,20
 202621,bottas,Cadillac F1 Team,97.601,,,97.601,21
 202621,bearman,Haas F1 Team,108.005,,,108.005,22
+202622,russell,Mercedes,,,,,1
+202622,antonelli,Mercedes,,,,,2
+202622,norris,McLaren,,,,,3
+202622,piastri,McLaren,,,,,4
+202622,hadjar,Red Bull,,,,,5
+202622,max_verstappen,Red Bull,,,,,6
+202622,leclerc,Ferrari,,,,,7
+202622,arvid_lindblad,RB F1 Team,,,,,8
+202622,hamilton,Ferrari,,,,,9
+202622,lawson,RB F1 Team,,,,,10
+202622,bearman,Haas F1 Team,,,,,11
+202622,gasly,Alpine F1 Team,,,,,12
+202622,bortoleto,Audi,,,,,13
+202622,colapinto,Alpine F1 Team,,,,,14
+202622,rafael_camara,Haas F1 Team,,,,,15
+202622,hulkenberg,Audi,,,,,16
+202622,sainz,Williams,,,,,17
+202622,albon,Williams,,,,,18
+202622,alonso,Aston Martin,,,,,19
+202622,stroll,Aston Martin,,,,,20
+202622,bottas,Cadillac F1 Team,,,,,21
+202622,perez,Cadillac F1 Team,,,,,22

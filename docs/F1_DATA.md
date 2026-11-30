@@ -12,7 +12,7 @@ python tools/clean_f1.py             # -> datasets/f1/
 ## Sources
 
 - **The [Jolpica F1](https://github.com/jolpica/jolpica-f1) database dump** (the Ergast data's successor), free for non-commercial use and 14 days behind. It has every race, its entries with the real starting grid and finishing status, every lap time with each car's position, every pit stop, qualifying, drivers and teams. The dump used is from 2026-11-09 (`data/raw/f1/dump/dump.json` keeps its hash).
-- **Jolpica's API** for the races the dump doesn't have yet: the 2026 Las Vegas Grand Prix.
+- **Jolpica's API** for the races the dump doesn't have yet: the 2026 Las Vegas and Qatar Grands Prix. Also the 2026 driver standings as they stand after Qatar (sprint points included), for the app's cards only.
 - **[OpenF1](https://openf1.org)**, from 2023, where it starts. It provides race control's messages (the safety car, the virtual safety car, red flags) and each car's tire stints (compound and tire age), neither of which Jolpica has.
 
 Both are unofficial community sources, not Formula 1's own. Jolpica rebuilds the Ergast data from published results, and OpenF1 relays the live timing feed. Neither is checked against the FIA's documents.
@@ -80,7 +80,7 @@ A car's lap takes the track's state from the race time it was run in, so a lappe
 | 2023 | 22 | 20 | 440 | 24,386 | 20,120 | 912 | 55 | 21 | 7 | race control | 22 (19) |
 | 2024 | 24 | 21 | 479 | 26,574 | 21,416 | 825 | 55 | 22 | 3 | race control | 24 (19) |
 | 2025 | 24 | 22 | 479 | 26,657 | 21,677 | 821 | 80 | 29 | 1 | race control | 21 (20) |
-| 2026 to date | 21 | 20 | 462 | 24,524 | 19,456 | 860 | 71 | 55 | 0 | race control | 25 (22) |
+| 2026 to date | 22 | 21 | 484 | 25,663 | 20,443 | 901 | 71 | 57 | 0 | race control | 25 (22) |
 
 - **Usable:** not wet, and at least 10 cars with 10 or more clean laps.
 - **Not usable:**
@@ -92,7 +92,7 @@ The 22 regulars of 2026 have between 19 races (Arvid Lindblad, a rookie) and 123
 
 ## What's missing
 
-- **Retirement causes from 2023.** Jolpica writes almost every retirement since 2023 as a plain "Retired" (53 of 66 in 2023, 49 of 54 in 2024, 51 of 60 in 2025, 83 of 92 in 2026). Crashes and mechanical failures can be told apart only in 2021 and 2022.
+- **Retirement causes from 2023.** Jolpica writes almost every retirement since 2023 as a plain "Retired" (53 of 66 in 2023, 49 of 54 in 2024, 51 of 60 in 2025, 86 of 95 in 2026). Crashes and mechanical failures can be told apart only in 2021 and 2022.
 - **Wet laps, tire compounds and race control before 2023** (OpenF1 starts in 2023). The flags for 2021 and 2022 come from the lap times alone.
-- **The 2026 races not yet in:** Qatar (run on the day this was collected) and Abu Dhabi (December 6). The Saudi Arabian Grand Prix of 2026 was cancelled.
+- **The 2026 race not yet in:** Abu Dhabi (December 6). The Saudi Arabian Grand Prix of 2026 was cancelled.
 - **Sprint races**, left out on purpose (above).

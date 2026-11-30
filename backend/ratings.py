@@ -122,3 +122,40 @@ def cup_card(numbers, field, model, player=False):
                   "wrecks_per_100_laps": round(100 * model["params"]["oval"]["wreck_per_green_lap"], 2),
                   "retire_in_wreck_pct": round(100 * model["params"]["oval"]["retire_in_wreck"])}
     return out
+
+
+def f1_card(numbers, field, model, player=False, driver=None):
+    """
+    A card's ratings in Formula 1 mode (backend/f1sim.py): only the two that passed for Formula 1
+    (docs/F1_RATINGS.md). "pace" is the base lap (race pace), "qualifying" the lap over one lap
+    (the team's pace plus the qualifying gap to the teammate); each out of 99 across the 2026
+    roster (the quickest 99, the slowest 40), with its rank and what it's worth on the reference
+    lap. numbers: (base lap, one-lap lap); field: name -> the same for every roster driver;
+    driver: the roster entry, for the gaps to his teammate. "keys" lists the ratings shown, in
+    order; "f1" says how the model works, for the card's words.
+    """
+    others = list(field.values()) if player else [values for values in field.values() if values != numbers]
+
+    def rated(index):
+        value = numbers[index]
+        values = [values[index] for values in field.values()] + [value]
+        quickest, slowest = min(values), max(values)
+        score = lambda lap: max(1, min(99, round(99 - 59 * (lap - quickest) / ((slowest - quickest) or 1))))
+        return {"score": score(value), "value": value, "rank": 1 + sum(v[index] < value for v in others), "of": len(others) + 1,
+                "gap": round(real(value - quickest), 2), "best": 0.0, "worst": round(real(slowest - quickest), 2)}, \
+            sorted(score(values[index]) for values in field.values())
+
+    pace, pace_field = rated(0)
+    qualifying, qualifying_field = rated(1)
+    teammate = lambda pct: round(pct / 100 * REFERENCE_LAP, 2) if driver else None
+    rates = model["rates"]
+    pace["teammate"] = teammate(driver["gap_pct"]) if driver else None
+    qualifying["teammate"] = teammate(driver["quali_gap_pct"]) if driver else None
+    return {"keys": ["pace", "qualifying"], "pace": pace, "qualifying": qualifying,
+            "form": None if player else round(model["form_sd_pct"] / 100 * REFERENCE_LAP, 2),
+            "reference_lap": REFERENCE_LAP, "race": RACE, "field": {"pace": pace_field, "qualifying": qualifying_field},
+            "f1": {"season": model["season"], "through": model["through"], "form_pct": model["form_sd_pct"],
+                   "tire_pct": model["tire_pct_per_10_laps"], "qualifying_pct": model["qualifying"]["qualifying_sd_pct"],
+                   "sc_per_100_laps": round(100 * rates["sc"], 2), "vsc_per_100_laps": round(100 * rates["vsc"], 2),
+                   "retire_per_100_laps_pct": round(100 * 100 * rates["dnf"], 1), "crash_share_pct": round(100 * rates["crash_share"]),
+                   "gap": round(real(GAP), 1)}}

@@ -1,5 +1,5 @@
 {
- "races_with_pace": 126,
+ "races_with_pace": 127,
  "tuning": {
   "team": {
    "beta": {
@@ -177,10 +177,10 @@
   "2025 tire_age": 0.43,
   "2025 traffic": 0.287,
   "2026 hard": 0.0,
-  "2026 progress": -2.745,
-  "2026 soft": -0.188,
-  "2026 tire_age": 0.317,
-  "2026 traffic": 0.244
+  "2026 progress": -2.839,
+  "2026 soft": -0.156,
+  "2026 tire_age": 0.326,
+  "2026 traffic": 0.265
  },
  "traffic": {
   "laps": 98081,

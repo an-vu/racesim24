@@ -5,9 +5,11 @@ How the Formula 1 drivers' ratings are worked out from real race data, and how w
 ```bash
 python tools/derive_f1.py                    # fits, tuning on 2025, reliability -> datasets/f1/derivation_report.json, ratings_now.csv
 python tools/backtest_f1.py --season 2025    # the rolling backtest on 2025 -> datasets/f1/backtest_2025_rolling.json
+python tools/backtest_f1.py --season 2026    # the single 2026 run -> datasets/f1/backtest_2026_rolling.json
+python tools/build_f1_model.py               # what the app's Formula 1 mode races with -> backend/f1_2026.json
 ```
 
-Everything is rolling: a race's ratings, rates and track values use only the races before it. Tuning is on 2025, and 2026 is kept for one final run.
+Everything is rolling: a race's ratings, rates and track values use only the races before it. Tuning is on 2025; 2026 was run once, after it (section 5).
 
 ## 1. The ratings
 
@@ -141,10 +143,58 @@ The rule was to keep it if rank didn't drop by more than 1 SE. It dropped 2.1 SE
 
 The rates roll forward from the races before: 2023 and 2024 had fewer safety cars than 2025, and 2021 to 2024 more retirements. The engine makes about a quarter more passes than real Formula 1 does, which is why its predicted order leans to pace over the grid.
 
+## 5. 2026: the single run (rolling, 600 runs)
+
+Run once, after everything above was settled on 2025, with nothing changed for it: all 22 Grands Prix of 2026 through Qatar (Abu Dhabi wasn't run yet). 2026 is a rules change, so each team starts the season from last season's pace times **0.64**, the carry-over measured across 2022's change, worth one race (section 1).
+
+| 2026, rank correlation | Simulator | Grid | Season average | Pace alone | Regression |
+|---|---|---|---|---|---|
+| Covered, all 22 races | **0.702** | 0.665 (+0.037 ± 0.030) | 0.656 (+0.046 ± 0.019) | 0.680 (+0.022 ± 0.009) | 0.718 (−0.016 ± 0.010) |
+| All drivers, all 22 races | **0.700** | 0.663 (+0.037 ± 0.030) | 0.655 (+0.046 ± 0.020) | 0.677 (+0.024 ± 0.010) | 0.717 (−0.016 ± 0.010) |
+| Covered, 21 dry races | **0.693** | 0.677 (+0.016 ± 0.022) | 0.649 (+0.045 ± 0.020) | 0.673 (+0.020 ± 0.009) | 0.714 (−0.021 ± 0.009) |
+| All drivers, 21 dry races | **0.692** | 0.676 (+0.016 ± 0.023) | 0.649 (+0.043 ± 0.021) | 0.670 (+0.022 ± 0.011) | 0.714 (−0.022 ± 0.009) |
+
+| 2026, chances | Winner log loss: sim / regression | Top-5 log loss, covered | Top-5 log loss, all | Top-5 hits, covered: sim / grid / regression |
+|---|---|---|---|---|
+| All 22 races | 1.57 / 1.70 (−0.14 ± 0.11) | 0.266 / 0.279 (−0.013 ± 0.008) | 0.258 / 0.273 (−0.014 ± 0.007) | 3.45 / 3.64 / 3.59 |
+| 21 dry races | 1.56 / 1.72 (−0.16 ± 0.11) | 0.266 / 0.276 (−0.010 ± 0.008) | 0.259 / 0.271 (−0.012 ± 0.008) | 3.43 / 3.67 / 3.57 |
+
+**In short:**
+- **Season average and pace alone:** the simulator beats both, by 0.046 (2.4 SE) and 0.022 (2.4 SE).
+- **Grid:** ahead by 0.037, within noise (1.2 SE). On 2025 it trailed the grid by 0.046.
+- **Regression:** behind by 0.016 (1.6 SE), about a third of 2025's gap.
+- **Chances:** better than the regression's for the winner and the top five, both within 2 SE.
+- **Wet races:** the one wet race (Brazil) moves little; without it the lead over the grid shrinks to 0.016.
+
+| 2026 calibration | Real | Engine |
+|---|---|---|
+| Safety cars per race | 0.50 (5.7 laps each) | 0.60 |
+| Virtual safety cars per race | 1.18 (2.2 laps each) | 0.54 |
+| Retirements | 18.1% of starts | 13.6% (half crashes) |
+| A regular's finish spread | 4.08 places | 4.25 |
+| *Positions gained on track per race (diagnostic)* | *103* | *113* |
+
+2026 brought more than twice the virtual safety cars and about two-thirds more retirements than the seasons before it. The rates roll forward, so the engine catches up only as the season goes on. Passing came closer to the real number than on 2025 (113 against 103, where 2025 was 151 against 123).
+
+## 6. The app's Formula 1 mode
+
+The app races what the data gives after the last Grand Prix (backend/f1_2026.json, built by tools/build_f1_model.py, run by backend/f1sim.py):
+
+- **The field:** a draw of 14 from the last Grand Prix's 22 drivers, under their own numbers and teams, each on his race pace after it (team pace plus his gap to his teammate). A driver whose number a player has, or who a player drives as, sits the race out. Passing and defending are the field's middle for everyone.
+- **The players:** the middle of the 2026 field, or a real driver they drive as (picked on the home screen).
+- **Form on the day:** each AI driver's lap drawn from the measured spread, 0.69% of a lap (2025 and 2026).
+- **Qualifying sets the grid:** each car's lap that day, moved by its one-lap gap against its race gap (the Qualifying rating), give or take 0.72% of a lap. That's how far 2026's grids strayed from that order (rank correlation 0.86).
+- **Pit loss:** each circuit's measured green-flag loss (19.4 s at Spa to 27.6 s at Singapore; the field's 23.3 s at the Nürburgring).
+- **Tires:** 2026's measured loss, 0.33% of a lap per 10 laps.
+- **Safety cars, virtual safety cars and retirements:** at the rates of every race so far: 1.0 safety car and 1.1 virtual safety cars every 100 green laps, and a car retires 0.25% of laps, half of them crashes. A virtual safety car slows everyone and keeps the gaps; stops under it cost less.
+- **The cards** show Pace and Qualifying, each out of 99 across the 2026 field, with the gaps to the teammate. Starts stays off.
+
 ## Known limits
 
-- **Grid and regression:** the simulator trails both by about 0.045 in rank correlation on 2025. The gap is reported as it is, not tuned for.
+- **Grid and regression:** on 2025 the simulator trails both by about 0.045 in rank correlation. On 2026 it's ahead of the grid within noise and 0.016 behind the regression. Both gaps are reported as they are, not tuned for.
 - **Tire saving, passing and defending** aren't stable enough to rate in Formula 1.
-- **The 2026 prior** uses the carry-over measured across 2022's rules change (0.64). That's only a little harder than a normal year (0.73), though the brief asked for a hard shrink. Worth one race, it matters only at the start of the season.
+- **The 2026 prior** uses the carry-over measured across 2022's rules change (0.64). That's only a little harder than a normal year (0.73). Worth one race, it matters only at the start of the season.
+- **2026's virtual safety cars and retirements** ran well above the years before. Rolled forward, the engine's rates catch up only through the season.
+- **The app's field** is 14 of the 22 drivers, drawn each race, like NASCAR's. A real driver whose number a player has sits out.
 - **Retirement causes** are known only for 2021–22, so the crash share comes from those two seasons.
-- **Too many passes:** the engine passes about 25% more than real Formula 1. The measured traffic costs made it worse, and were dropped.
+- **Too many passes:** the engine passed about 25% more than real Formula 1 on 2025 (10% more on 2026). The measured traffic costs made it worse, and were dropped.

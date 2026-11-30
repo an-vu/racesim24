@@ -2,7 +2,7 @@
 
 ## Nov 28 Changelog
 
-Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`, `rs24x26.1128.0201.31`, `rs24x26.1128.0230.22`, `rs24x26.1128.0318.01`, `rs24x26.1128.0420.48`, `rs24x26.1128.0447.46`, `rs24x26.1128.0457.01`, `rs24x26.1128.0510.08`, `rs24x26.1128.0517.28`, `rs24x26.1128.0556.47`, `rs24x26.1128.0609.19`, `rs24x26.1128.0624.32`, `rs24x26.1128.0703.21`, `rs24x26.1128.0734.04`, `rs24x26.1128.0829.05`, `rs24x26.1128.1921.57`, `rs24x26.1128.2135.55`, `rs24x26.1128.2155.54`, `rs24x26.1128.2251.20`, `rs24x26.1128.2324.25`, `rs24x26.1128.2344.40`, and `rs24x26.1128.2350.31`. Then, past midnight, `rs24x26.1129.0023.57`, `rs24x26.1129.0041.02`, `rs24x26.1129.0059.09`, `rs24x26.1129.0104.34`, `rs24x26.1129.0154.04`, `rs24x26.1129.0210.22`, `rs24x26.1129.0309.16`, `rs24x26.1129.0332.26`, `rs24x26.1129.0347.32`, `rs24x26.1129.0420.33`, `rs24x26.1129.0450.17`, `rs24x26.1129.0503.52`, `rs24x26.1129.0526.09`, `rs24x26.1129.0540.32`, `rs24x26.1129.0818.19`, `rs24x26.1129.0854.59`, `rs24x26.1129.1827.13`, `rs24x26.1129.1918.11`, `rs24x26.1129.1951.07`, `rs24x26.1129.2006.20`, and `rs24x26.1129.2016.02`. Releases are named with a matching git tag: `rs24x26.MMDD.HHMM.SS`.
+Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`, `rs24x26.1128.0201.31`, `rs24x26.1128.0230.22`, `rs24x26.1128.0318.01`, `rs24x26.1128.0420.48`, `rs24x26.1128.0447.46`, `rs24x26.1128.0457.01`, `rs24x26.1128.0510.08`, `rs24x26.1128.0517.28`, `rs24x26.1128.0556.47`, `rs24x26.1128.0609.19`, `rs24x26.1128.0624.32`, `rs24x26.1128.0703.21`, `rs24x26.1128.0734.04`, `rs24x26.1128.0829.05`, `rs24x26.1128.1921.57`, `rs24x26.1128.2135.55`, `rs24x26.1128.2155.54`, `rs24x26.1128.2251.20`, `rs24x26.1128.2324.25`, `rs24x26.1128.2344.40`, and `rs24x26.1128.2350.31`. Then, past midnight, `rs24x26.1129.0023.57`, `rs24x26.1129.0041.02`, `rs24x26.1129.0059.09`, `rs24x26.1129.0104.34`, `rs24x26.1129.0154.04`, `rs24x26.1129.0210.22`, `rs24x26.1129.0309.16`, `rs24x26.1129.0332.26`, `rs24x26.1129.0347.32`, `rs24x26.1129.0420.33`, `rs24x26.1129.0450.17`, `rs24x26.1129.0503.52`, `rs24x26.1129.0526.09`, `rs24x26.1129.0540.32`, `rs24x26.1129.0818.19`, `rs24x26.1129.0854.59`, `rs24x26.1129.1827.13`, `rs24x26.1129.1918.11`, `rs24x26.1129.1951.07`, `rs24x26.1129.2006.20`, `rs24x26.1129.2016.02`, and `rs24x26.1129.2232.30`. Releases are named with a matching git tag: `rs24x26.MMDD.HHMM.SS`.
 
 ### Design:
   - Restyled: neutral frosted glass windows with a rim of light, and borderless capsule buttons that brighten where the pointer is.
@@ -199,6 +199,14 @@ Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`,
   - **`rs24x26.1129.2016.02`**:
     - **Formula 1 traffic, one attempt**: the costs of running close to another car, fitted on the races through 2025, raced in place of the engine's dirty air; rank correlation fell 2.1 SE and passing went up, so it was dropped.
     - **Two more candidates for the card**: Starts (places gained on lap 1 against the grid slot) is borderline and Consistency isn't stable; the F1 cards show Pace and Qualifying.
+  - **`rs24x26.1129.2232.30`**:
+    - **Formula 1 mode races 2026**: 14 of the 22 drivers from the last Grand Prix (Qatar) on their ratings after it, form on the day as measured, a grid set by qualifying (race pace moved by the one-lap gap to the teammate), each circuit's measured pit loss, 2026's tire rate, and safety cars, virtual safety cars and retirements at the measured rates (`backend/f1sim.py`, `backend/f1_2026.json`, built by `tools/build_f1_model.py`).
+    - **Drive as in Formula 1**: the setup card's Drive as lists the mode's own roster, NASCAR's or Formula 1's, each remembered.
+    - **Formula 1 cards are 2026's**: every driver who started a 2026 Grand Prix has his 2026 season, with his place in the standings (Jolpica's, sprint points in). The Ratings tab shows only Pace and Qualifying, with the gaps to the teammate; on the card's front they're two bars, since a radar needs three.
+    - **Virtual safety car**: race control and the timing say VIRTUAL SAFETY CAR, there's no safety car on the map, and it ends with VIRTUAL SAFETY CAR ENDING.
+    - **The single 2026 run**: every 2026 Grand Prix through Qatar, 600 times a race. Ahead of the season average and pace alone, ahead of the grid within noise, and 0.016 behind the regression. Results, calibration and the app's model are in `docs/F1_RATINGS.md`, sections 5 and 6, and in the README.
+    - **Qatar 2026** is in the data; the collector counts a race run today once its results are out.
+    - Fixed a flaky test that assumed no car retires in a NASCAR race's first 20 laps.
 
 ## Nov 27 Changelog
 

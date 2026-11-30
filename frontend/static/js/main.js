@@ -1408,8 +1408,11 @@ function activityParts(moments, empty) {
     return [el('h3', 'dc-heading', 'Activity'), moments.length ? activityList(moments) : el('p', 'dc-empty', empty)];
 }
 
-// The three ratings, each with its own color
+// The three ratings, each with its own color; a card shows only the ones that passed for its
+// series ("keys": Formula 1's are pace and qualifying)
 const RATINGS = [['pace', 'Pace'], ['passing', 'Passing'], ['defending', 'Defending']];
+const RATING_NAMES = { pace: 'Pace', passing: 'Passing', defending: 'Defending', qualifying: 'Qualifying' };
+const ratingKeys = numbers => numbers.keys || RATINGS.map(([key]) => key);
 const ordinal = n => `${n}${[, 'st', 'nd', 'rd'][(n % 100 >> 3 ^ 1) && n % 10] || 'th'}`;
 const seconds = value => `${value.toFixed(2)} s`;
 const SCALE = [40, 100];                                  // the scores' scale on the gauges and the strips
@@ -1474,6 +1477,35 @@ function ratingRadar(numbers) {
     return box;
 }
 
+// Two ratings, too few for a radar: a bar each on the 40–100 scale, the field's middle marked,
+// with the score and its place in the field. A click opens the Ratings tab, as the radar's does
+function ratingBars(numbers) {
+    const box = el('button', 'dc-bars');
+    box.type = 'button';
+    box.title = 'The ratings the race runs this driver with; the mark is the field\'s middle';
+    ratingKeys(numbers).forEach(key => {
+        const rating = numbers[key];
+        const row = el('div', `dc-bar is-${key}`);
+        const head = el('div', 'dc-bar-head');
+        const score = el('span', 'dc-bar-score', String(rating.score));
+        score.append(el('span', 'dc-bar-rank', ` ${ordinal(rating.rank)}`));
+        head.append(el('span', 'dc-bar-name', RATING_NAMES[key]), score);
+        const track = el('span', 'dc-bar-track');
+        const fill = el('span', 'dc-bar-fill');
+        fill.style.width = `${along(rating.score) * 100}%`;
+        track.append(fill);
+        const middle = median((numbers.field || {})[key] || []);
+        if (middle !== null) {
+            const mark = el('i', 'dc-bar-middle');
+            mark.style.left = `${along(middle) * 100}%`;
+            track.append(mark);
+        }
+        row.append(head, track);
+        box.append(row);
+    });
+    return box;
+}
+
 // Where a score sits in the field: a hairline for every AI driver, the field's range shaded,
 // and this driver's marker, on the gauges' scale
 function ratingStrip(key, rating, field) {
@@ -1515,11 +1547,24 @@ function ratingParts(numbers, player) {
             ['Off the quickest', numbers.pace.gap ? `+${seconds(numbers.pace.gap)}/lap` : '0.00 s/lap', LOWER],
             ['Field, best–worst', `${numbers.pace.best.toFixed(2)}–${seconds(numbers.pace.worst)}/lap`, LOWER],
             ['Form on the day', player || numbers.form === null ? 'none' : `costs up to ${seconds(numbers.form)}/lap`]],
-        passing: [['Rating', signed(numbers.passing.value)], ['Lost, stuck behind', `≤ ${seconds(numbers.passing.lost)}/lap`, LOWER],
+        // (a Formula 1 card has no passing or defending: they didn't pass for Formula 1)
+        passing: numbers.passing && [['Rating', signed(numbers.passing.value)], ['Lost, stuck behind', `≤ ${seconds(numbers.passing.lost)}/lap`, LOWER],
             ['Field, best–worst', `${numbers.passing.best.toFixed(2)}–${seconds(numbers.passing.worst)}/lap`, LOWER]],
-        defending: [['Rating', signed(numbers.defending.value)], ['Costs a passer', `≤ ${seconds(numbers.defending.costs)}/lap`, HIGHER],
+        defending: numbers.defending && [['Rating', signed(numbers.defending.value)], ['Costs a passer', `≤ ${seconds(numbers.defending.costs)}/lap`, HIGHER],
             ['Field, best–worst', `${numbers.defending.best.toFixed(2)}–${seconds(numbers.defending.worst)}/lap`, HIGHER]]
     };
+    // Formula 1 mode's model: pace and qualifying, each against the 2026 field and the teammate
+    const f1 = numbers.f1;
+    const teammate = value => (value === null || value === undefined ? null : `${plus(value)}/lap`);
+    if (f1) {
+        specs.pace = [specs.pace[0], specs.pace[1], specs.pace[2],
+            ['Form on the day', player || numbers.form === null ? 'none' : `± ${seconds(numbers.form)}/lap, one SD`]];
+        if (teammate(numbers.pace.teammate)) specs.pace.splice(1, 0, ['Against the teammate', teammate(numbers.pace.teammate), LOWER]);
+        specs.qualifying = [['One lap', `${numbers.qualifying.value.toFixed(3)} s`],
+            ['Off the quickest', numbers.qualifying.gap ? `+${seconds(numbers.qualifying.gap)}/lap` : '0.00 s/lap', LOWER],
+            ['Field, best–worst', `${numbers.qualifying.best.toFixed(2)}–${seconds(numbers.qualifying.worst)}/lap`, LOWER]];
+        if (teammate(numbers.qualifying.teammate)) specs.qualifying.splice(1, 0, ['Against the teammate', teammate(numbers.qualifying.teammate), LOWER]);
+    }
     if (cup) {
         specs.pace[3] = ['Form on the day', player || numbers.form === null ? 'none' : `± ${seconds(numbers.form)}/lap, one SD`];
         specs.passing = [['Rating', signed(numbers.passing.value)], [`Gained within ${cup.gap} s`, `${plus(numbers.passing.gain)}/lap`, HIGHER],
@@ -1543,7 +1588,13 @@ function ratingParts(numbers, player) {
             ? `Within ${cup.gap} s, what an average passer loses each lap behind this driver. Higher is better.`
             : 'Places lost per green lap, against what pace and running position give. Descriptive: it doesn\'t change how a race runs.';
     }
-    RATINGS.forEach(([key, label]) => {
+    if (f1) {
+        words.pace = player ? `In Formula 1 a player's car is the middle of the ${f1.season} field, or the real driver it drives as.`
+            : `From the ${f1.season} laps through the ${f1.through}: the team's race pace, plus the driver's gap to his teammate. Every lap starts from the base lap; tires, push level and weather move it from there.`;
+        words.qualifying = `The team's pace plus the driver's one-lap gap to his teammate in qualifying. It sets the grid, give or take ${f1.qualifying_pct.toFixed(2)}% of a lap, as ${f1.season}'s grids strayed.`;
+    }
+    ratingKeys(numbers).forEach(key => {
+        const label = RATING_NAMES[key];
         const rating = numbers[key];
         const row = el('div', `dc-rating is-${key}`);
         const head = el('div', 'dc-rating-head');
@@ -1569,7 +1620,14 @@ function ratingParts(numbers, player) {
 
     const race = numbers.race;
     const how = el('ol', 'dc-activity dc-how');
-    (cup ? [
+    (f1 ? [
+        ['pace', 'Pace', `Each lap starts from the base lap and slows as the tires wear: ${f1.tire_pct.toFixed(2)}% of a lap every 10 laps on a set, as the ${f1.season} cars lost. New tires at a stop bring it back.`],
+        ['push', 'Push', `Flat out is ${seconds(race.push)} a lap quicker than the middle level, and wears the tires ${race.push_wear}% faster.`],
+        ['traffic', 'Traffic', `Within ${f1.gap} s of the car ahead, a car loses a random bit of time each lap. In Formula 1 passing and defending aren't stable enough to rate, so every car races with the field's middle.`],
+        ['pit', 'Pit stops', 'A stop costs what it did at this circuit in real races, less behind the safety car or the virtual one.'],
+        ['weather', 'Weather', 'Rain slows everyone, some cars a little more than others, and changes how fast the tires go.'],
+        ['luck', 'Luck', `Qualifying sets the grid. Each AI driver's form on the day is drawn. The safety car comes out about ${f1.sc_per_100_laps} times every 100 green laps and the virtual one ${f1.vsc_per_100_laps}, and a car retires about ${f1.retire_per_100_laps_pct}% of the time every 100 laps, ${f1.crash_share_pct}% of them crashes, as in the races so far.`]
+    ] : cup ? [
         ['pace', 'Pace', `Each lap starts from the base lap and slows as the tires wear: ${cup.tire_pct.toFixed(2)}% of a lap every 10 laps on a set, as the ${cup.season} cars lost on ovals. New tires at a stop bring it back.`],
         ['push', 'Push', cup.ladder ? 'The five push levels are set at each track so they all take the same time over a race: harder is quicker a lap, but wears the tires faster and stops more.'
             : `Flat out is ${seconds(race.push)} a lap quicker than the middle level, and wears the tires ${race.push_wear}% faster.`],
@@ -1699,9 +1757,9 @@ function driverCardBody(card, extra = {}) {
     const left = el('div', 'dc-split-left');
     left.append(hero);
     if (card.home && card.home.place) left.append(el('p', 'dc-home', card.home.place));
-    // the ratings as one radar; a click opens the Ratings tab
+    // the ratings as one radar (bars when there are fewer than three); a click opens the Ratings tab
     if (card.ratings) {
-        const radar = ratingRadar(card.ratings);
+        const radar = ratingKeys(card.ratings).length >= 3 ? ratingRadar(card.ratings) : ratingBars(card.ratings);
         radar.addEventListener('click', () => showSide(sides.findIndex(side => side.key === 'ratings')));
         left.append(radar);
     }
@@ -2876,19 +2934,35 @@ function initializeSetupPage() {
         imageIndex: savedPicture(n, n === 1 ? firstPicture : secondPicture)
     }));
 
-    // NASCAR: each car is the middle of the 2026 field, or a real driver's (kept in the browser);
-    // two players can't drive as the same driver
+    // NASCAR and Formula 1: each car is the middle of the 2026 field, or a real driver's, from
+    // the mode's roster (kept in the browser for each mode); two players can't drive as the same driver
+    const driveRosters = JSON.parse((document.getElementById('drive-as-drivers') || {}).textContent || '{}');
+    const driveKey = (i, mode) => (mode === 'nascar' ? `player${i + 1}DriveAs` : `player${i + 1}DriveAs-${mode}`);
+    let driveMode = null;
+    function fillDriveAs(mode) {
+        driveMode = mode;
+        players.forEach((player, i) => {
+            if (!player.drive) return;
+            const first = player.drive.options[0];
+            player.drive.replaceChildren(first);
+            (driveRosters[mode] || []).forEach(driver => {
+                const option = el('option', '', `#${driver.number} ${driver.name}`);
+                option.value = driver.name;
+                player.drive.append(option);
+            });
+            const kept = localStorage.getItem(driveKey(i, mode)) || '';
+            player.drive.value = [...player.drive.options].some(option => option.value === kept) ? kept : '';
+        });
+    }
     players.forEach((player, i) => {
         if (!player.drive) return;
-        const kept = localStorage.getItem(`player${i + 1}DriveAs`) || '';
-        if ([...player.drive.options].some(option => option.value === kept)) player.drive.value = kept;
         player.drive.addEventListener('change', () => {
             const other = players[1 - i].drive;
             if (other && player.drive.value && other.value === player.drive.value) {
                 other.value = '';
-                localStorage.setItem(`player${2 - i}DriveAs`, '');
+                localStorage.setItem(driveKey(1 - i, driveMode), '');
             }
-            localStorage.setItem(`player${i + 1}DriveAs`, player.drive.value);
+            localStorage.setItem(driveKey(i, driveMode), player.drive.value);
         });
     });
 
@@ -3226,7 +3300,8 @@ function initializeSetupPage() {
         });
         chooseTrack(chosenTrack);        // falls back to Random if the mode doesn't race there
         showModeLine();
-        document.querySelectorAll('.setup-drive-row').forEach(row => { row.hidden = chosenMode !== 'nascar'; });
+        document.querySelectorAll('.setup-drive-row').forEach(row => { row.hidden = !driveRosters[chosenMode] || !driveRosters[chosenMode].length; });
+        if (driveRosters[chosenMode] && driveMode !== chosenMode) fillDriveAs(chosenMode);
     }
     modeOptions.forEach(option => option.addEventListener('click', () => {
         showSettings(false);
@@ -3613,7 +3688,7 @@ function initializeSetupPage() {
                     // a saved player's race goes on their record; a shuffled one's doesn't
                     [`player${i + 1}_id`, player.saved ? player.id : null],
                     // NASCAR: drive as a real driver (empty: the mid-field car)
-                    [`player${i + 1}_drive_as`, chosenMode === 'nascar' && player.drive ? player.drive.value || null : null]])),
+                    [`player${i + 1}_drive_as`, driveRosters[chosenMode] && player.drive ? player.drive.value || null : null]])),
                 track: chosenTrack,
                 mode: chosenMode,
                 laps: sandboxLaps()            // only Sandbox goes by it
@@ -5037,8 +5112,8 @@ function initializeHomePage() {
                 cars.push({ car, number, laps, x, y, px, py, z, shrink });
             }
         });
-        // The safety car, just ahead of the leader, while it's out
-        if (map.flag === 'sc') {
+        // The safety car, just ahead of the leader, while it's out (a virtual one has no car)
+        if (map.flag === 'sc' && map.neutral !== 'vsc') {
             const leader = [...map.cars.values()].reduce((best, car) => (!best || car.behind < best.behind ? car : best), null);
             if (leader) {
                 const laps = map.phase - leader.behind + 0.012;
@@ -5213,6 +5288,7 @@ function initializeHomePage() {
         // How many laps each car is behind the leader. Cars are in race order, so each one
         // sits at least a little behind the car ahead; the map glides them there.
         map.flag = data.flag;
+        map.neutral = data.neutral;
         backdrop.setPace(data.flag === 'sc' ? 0.5 : data.flag === 'checkered' ? 0.35 : 1);
 
         // A lap run sets the field driving for a moment; before the first one it waits on the grid
@@ -5504,7 +5580,8 @@ function initializeHomePage() {
             nodes.push(el('span', 'control-flag'), document.createTextNode(recent.text.toUpperCase()));
         } else {
             feed.dataset.code = raceData && raceData.flag === 'sc' ? 'sc_out' : 'clear';
-            nodes.push(el('span', 'control-flag'), document.createTextNode(raceData && raceData.flag === 'sc' ? 'SAFETY CAR' : 'TRACK CLEAR'));
+            nodes.push(el('span', 'control-flag'), document.createTextNode(raceData && raceData.flag === 'sc'
+                ? (raceData.neutral === 'vsc' ? 'VIRTUAL SAFETY CAR' : 'SAFETY CAR') : 'TRACK CLEAR'));
         }
         setMarquee(feed, nodes);
 

@@ -137,18 +137,18 @@
    }
   },
   "2026": {
-   "races": 21,
-   "usable": 20,
+   "races": 22,
+   "usable": 21,
    "from_dump": 20,
-   "from_api": 1,
-   "starts": 462,
-   "laps": 24524,
-   "clean_laps": 19456,
-   "pit_stops": 860,
+   "from_api": 2,
+   "starts": 484,
+   "laps": 25663,
+   "clean_laps": 20443,
+   "pit_stops": 901,
    "races_without_pit_stops": [],
-   "flags_from_race_control": 21,
+   "flags_from_race_control": 22,
    "sc_laps": 71,
-   "vsc_laps": 55,
+   "vsc_laps": 57,
    "red_flag_laps": 0,
    "wet_races": [
     "Brazilian Grand Prix"
@@ -157,13 +157,13 @@
    "drivers": 25,
    "regulars": 22,
    "retirements": {
-    "unknown": 83,
+    "unknown": 86,
     "did not start": 9
    }
   }
  },
  "flags_check_2023_on": {
-  "green / green": 4972,
+  "green / green": 5027,
   "green / red": 28,
   "green / sc": 63,
   "green / vsc": 55,
@@ -172,7 +172,7 @@
   "sc / green": 14,
   "sc / red": 19,
   "sc / sc": 197,
-  "vsc / green": 12,
+  "vsc / green": 14,
   "vsc / red": 1,
   "vsc / sc": 34,
   "vsc / vsc": 79

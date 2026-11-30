@@ -7,8 +7,9 @@ Three steps, from two public sources:
            position, every pit stop, qualifying, drivers and teams, as CSV. The free dump is 14
            days behind; its SHA256 is checked against the one Jolpica publishes.
   jolpica  The races the dump doesn't have yet, from Jolpica's API: results, qualifying, every
-           lap time (100 a page) and every pit stop. About 500 requests an hour are allowed, so
-           requests are paced (JOLPICA_PAUSE).
+           lap time (100 a page) and every pit stop; and the season's driver standings as they
+           are now (sprint points in them), for the app's cards. About 500 requests an hour are
+           allowed, so requests are paced (JOLPICA_PAUSE).
   openf1   OpenF1 (api.openf1.org), from 2023 (where it starts): each race's race control
            messages (safety car and virtual safety car deployed and ended, with laps; red flags)
            and tire stints (compound, laps, tire age), which Jolpica doesn't have.
@@ -123,17 +124,25 @@ def jolpica(path, endpoint):
 
 
 def collect_jolpica(seasons):
-    """The Grands Prix run before today that the dump has no laps for."""
+    """The Grands Prix run so far (today's once its results are out) that the dump has no laps for."""
     have = dump_races_with_laps()
     today = datetime.date.today().isoformat()
     for season in seasons:
         schedule = jolpica(f"{season}/schedule", f"{season}")[0]["MRData"]["RaceTable"]["Races"]
         for race in schedule:
-            if race["date"] >= today or (season, int(race["round"])) in have:
+            if race["date"] > today or (season, int(race["round"])) in have:
+                continue
+            # a race run today counts once its results are out
+            if race["date"] == today and not get(f"{JOLPICA}/{season}/{race['round']}/results.json", JOLPICA_PAUSE)["MRData"]["RaceTable"]["Races"]:
                 continue
             for kind in ("results", "qualifying", "pitstops", "laps"):
                 pages = jolpica(f"{season}/{int(race['round']):02d}/{kind}", f"{season}/{race['round']}/{kind}")
             print(season, race["round"], race["raceName"], int(pages[0]["MRData"]["total"]), "lap times", flush=True)
+        # the standings change with every race, so they're asked for again each time
+        standings = get(f"{JOLPICA}/{season}/driverstandings.json", JOLPICA_PAUSE)
+        with open(os.path.join(RAW, str(season), "driver_standings.json"), "w", encoding="utf-8") as file:
+            json.dump(standings, file)
+        print(season, "standings after round", standings["MRData"]["StandingsTable"]["StandingsLists"][0]["round"], flush=True)
 
 
 def collect_openf1(seasons):
