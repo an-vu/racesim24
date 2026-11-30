@@ -1548,6 +1548,54 @@ body.is-spinning-globe {
     align-self: center;
     margin-top: -48px;
     z-index: 2;
+    gap: 0;
+}
+
+/* three groups, a hairline between them, as Apple spaces a toolbar's sections */
+.dock-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 8px;
+}
+
+.dock-group + .dock-group {
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.dock-group:first-child {
+    padding-left: 2px;
+}
+
+.dock-group:last-child {
+    padding-right: 0;
+}
+
+/* after the flag: the transport's arrows and the way on; the automations step aside */
+.lap-controls.is-after .dock-auto {
+    display: none;
+}
+
+/* Play, the transport's middle, a little bigger, like a player's */
+.lap-controls .dock-play {
+    width: 42px;
+    height: 42px;
+}
+
+.lap-controls .dock-play .icon {
+    width: 22px;
+    height: 22px;
+}
+
+/* playing or paused, it stays a plain symbol, as a player's does: the symbol says which */
+.lap-controls .dock-play[aria-pressed="true"] {
+    background: transparent;
+    color: var(--text);
+    box-shadow: none;
+}
+
+.lap-controls .dock-play:hover {
+    background: var(--fill);
 }
 
 /* a button the page has hidden (looking back after the flag, the race's own controls; in a race, Results) */
@@ -2187,33 +2235,31 @@ img.flag {
 }
 
 /* The dock's Auto-strategy and Auto-pit: lit when on, like a toolbar's toggle */
-.dock-toggle {
+/* The automations, named like the buttons they are, plain like Play: off in the ordinary colour,
+   on with the words and the symbol in theirs (purple for the planner, green for the pit crew) */
+.lap-controls .dock-toggle {
+    width: auto;                 /* named: as wide as its words (the arrows are round) */
+    height: 35px;
     gap: 6px;
+    padding: 0 12px;
+    white-space: nowrap;
+    background: transparent;
+    color: var(--text-2);
+    box-shadow: none;
 }
 
 .dock-toggle .icon {
-    width: 16px;
-    height: 16px;
-    color: var(--text-3);
+    width: 18px;
+    height: 18px;
 }
 
-.dock-toggle[aria-checked="true"] {
-    background: var(--fill-selected);
+.lap-controls .dock-toggle:hover {
+    background: var(--fill);
     color: var(--text);
 }
 
-.dock-toggle[aria-checked="true"] .icon {
-    color: var(--timing-green);
-}
-
-/* Auto-strategy in the planner's purple, as the levels it picks */
-#dock-autostrategy[aria-checked="true"] {
-    background: color-mix(in srgb, var(--timing-purple) 45%, transparent);
-}
-
-#dock-autostrategy[aria-checked="true"] .icon {
-    color: #fff;
-}
+.lap-controls #dock-autostrategy[aria-checked="true"] { color: var(--timing-purple); }
+.lap-controls #dock-autopit[aria-checked="true"]      { color: var(--timing-green); }
 
 .pit-cost {
     color: var(--text-2);
@@ -2698,10 +2744,56 @@ img.flag {
    ========================================================================== */
 
 .pager-card {
+    position: relative;
     display: grid;
     padding: 16px;
     border-radius: 24px;
+}
+
+/* ⓘ in the top right corner turns the card to the RS24 panel; there it's ✕, to turn back */
+.pager-flip {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-2);
     cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.pager-flip:hover {
+    background: var(--fill);
+    color: var(--text);
+}
+
+.pager-flip .icon {
+    grid-area: 1 / 1;
+    width: 20px;
+    height: 20px;
+    transition: opacity 0.25s, transform 0.35s var(--ease);
+}
+
+.pager-flip .is-close {
+    width: 14px;
+    height: 14px;
+}
+
+.pager-card[data-page="battle"] .pager-flip .is-close,
+.pager-card[data-page="menu"] .pager-flip .is-info {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+}
+
+.pager-card[data-page="menu"] .pager-flip {
+    background: var(--fill);
 }
 
 .pager-page {
@@ -4021,28 +4113,50 @@ img.flag {
     cursor: pointer;
 }
 
-/* The tiers' colours: the Legend iridescent, Diamond ice, then Platinum, Gold, Silver, Bronze */
-.tier-legend   { --tier: #f5d0ff; --tier-ring: conic-gradient(from 200deg, #ff9f0a, #ff375f, #bf5af2, #5e5ce6, #64d2ff, #30d158, #ffd60a, #ff9f0a); }
-.tier-diamond  { --tier: #7fe0ff; }
-.tier-platinum { --tier: #b8e6df; }
-.tier-gold     { --tier: #ffd60a; }
-.tier-silver   { --tier: #c7c7cc; }
-.tier-bronze   { --tier: #d9935b; }
-.tier-unranked { --tier: rgba(255, 255, 255, 0.35); }
+/* The board's podium in materials, not medals (the race's podium has gold, silver and bronze): the
+   number 1 black titanium, 2 diamond, 3 platinum. --tier is the colour for its words, --tier-fill
+   the material, --tier-ink the lettering on it, --tier-ring the ring round the photo. */
+.lb-spot.is-1 {
+    --tier: #e5e5ea;
+    --tier-fill: linear-gradient(135deg, #48484a 0%, #0c0c0e 38%, #2c2c2e 58%, #050506 100%);
+    --tier-ink: #f2f2f7;
+    --tier-ring: conic-gradient(from 210deg, #f2f2f7, #3a3a3c, #0c0c0e, #8e8e93, #f2f2f7, #2c2c2e, #0c0c0e, #c7c7cc, #f2f2f7);
+}
+.lb-spot.is-2 {
+    --tier: #e8f6ff;
+    --tier-fill: linear-gradient(135deg, #ffffff 0%, #d4f1ff 28%, #f3dcff 52%, #fff4d6 74%, #ffffff 100%);
+    --tier-ink: #1c1c1e;
+    --tier-ring: conic-gradient(from 0deg, #ffffff, #bfeaff, #ecd2ff, #fff1c4, #ffffff, #c9f5e6, #ffffff);
+}
+.lb-spot.is-3 {
+    --tier: #d8dde3;
+    --tier-fill: linear-gradient(135deg, #f5f6f8 0%, #b4b9c1 42%, #e6e8ec 60%, #959ba4 100%);
+    --tier-ink: #1c1c1e;
+    --tier-ring: conic-gradient(from 30deg, #f5f6f8, #959ba4, #e6e8ec, #b4b9c1, #f5f6f8);
+}
 
-/* the Legend's ring: every colour, turning slowly */
-.lb-spot.tier-legend .lb-photo {
+/* a player on the board's podium: their name in their colour */
+.lb-spot.player-1 .lb-name { color: var(--player-1); }
+.lb-spot.player-2 .lb-name { color: var(--player-2); }
+
+/* each photo in a ring of its material; the number 1's turns slowly */
+.lb-spot .lb-photo {
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
 }
 
-.lb-spot.tier-legend .lb-photo::before {
+.lb-spot .lb-photo::before {
     content: "";
     position: absolute;
     inset: -4px;
     z-index: -1;
     border-radius: 50%;
     background: var(--tier-ring);
-    animation: legend-turn 8s linear infinite;
+}
+
+.lb-spot.is-1 .lb-photo::before {
+    inset: -5px;
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.18);
+    animation: legend-turn 10s linear infinite;
 }
 
 @keyframes legend-turn {
@@ -4050,69 +4164,16 @@ img.flag {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .lb-spot.tier-legend .lb-photo::before { animation: none; }
+    .lb-spot.is-1 .lb-photo::before { animation: none; }
 }
 
-.lb-spot.tier-legend .lb-place {
-    background: var(--tier-ring);
+.lb-spot .lb-place {
+    background: var(--tier-fill, var(--tier));
+    color: var(--tier-ink, #111114);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.25);
 }
 
-/* the tier's name under the driver, in its colour */
-.lb-tier {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    color: var(--tier);
-    font: 600 var(--size-caption) var(--font);
-}
 
-.lb-tier .icon {
-    width: 12px;
-    height: 12px;
-}
-
-.lb-spot.tier-legend .lb-tier {
-    background: var(--tier-ring);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-}
-
-.lb-spot.tier-legend .lb-tier .icon {
-    background: #ffd60a;
-}
-
-/* a tier's badge on a row's photo: its symbol on a disc of its colour, at the corner */
-.board-photo {
-    position: relative;
-}
-
-.tier-badge {
-    position: absolute;
-    right: -4px;
-    bottom: -4px;
-    display: grid;
-    place-items: center;
-    width: 17px;
-    height: 17px;
-    border-radius: 50%;
-    background: var(--tier);
-    box-shadow: 0 0 0 2px #1c1e2c;
-    color: #111114;
-}
-
-.tier-badge .icon {
-    width: 10px;
-    height: 10px;
-}
-
-.tier-badge.tier-legend {
-    background: var(--tier-ring);
-}
-
-.tier-badge.tier-unranked {
-    display: none;
-}
 
 .lb-photo {
     position: relative;
@@ -4130,19 +4191,22 @@ img.flag {
     margin-bottom: 14px;
 }
 
+/* the place, I to III, in a serif on a capsule of the place's material, under the photo */
 .lb-place {
     position: absolute;
     bottom: -11px;
     left: 50%;
     display: grid;
     place-items: center;
-    width: 22px;
+    min-width: 24px;
     height: 22px;
-    margin-left: -11px;
-    border-radius: 50%;
+    padding: 0 7px;
+    border-radius: var(--pill);
     background: var(--medal);
     color: #111114;
-    font: 600 var(--size-footnote) var(--font);
+    font: 600 13px/1 ui-serif, "New York", Georgia, serif;
+    letter-spacing: 0.04em;
+    transform: translateX(-50%);
 }
 
 .lb-name {
@@ -4161,7 +4225,7 @@ img.flag {
 }
 
 .lb-spot:hover .lb-photo {
-    box-shadow: 0 0 0 3px var(--medal), 0 0 0 7px rgba(255, 255, 255, 0.12), 0 10px 24px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 0 0 9px rgba(255, 255, 255, 0.1), 0 10px 24px rgba(0, 0, 0, 0.4);
 }
 
 /* A row each, from fourth: place, photo, the name over a grey line, one score */
@@ -5981,6 +6045,29 @@ body.shows-driver-card > :not(.driver-card-layer) {
    switch, the figures and the activity on the right */
 .home-board-card.shows-detail > :not(.dc-detail) {
     display: none;
+}
+
+/* the race page's lap panel with a driver's card in it, in place of the timing; it turns over
+   like the weather widget to its radar */
+.standings-card.shows-detail {
+    display: flex;
+    flex-direction: column;
+}
+
+.standings-card.shows-detail > :not(.dc-detail) {
+    display: none;
+}
+
+.race-driver-detail.is-turning {
+    animation: detail-turn 0.4s var(--ease);
+}
+
+@keyframes detail-turn {
+    from { opacity: 0; transform: perspective(900px) rotateY(-8deg) scale(0.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .race-driver-detail.is-turning { animation: none; }
 }
 
 .dc-detail {

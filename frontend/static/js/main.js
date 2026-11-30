@@ -3070,30 +3070,6 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 // A row on the board, like Game Center's: the place (and how it moved), the photo, the name over a
 // grey line, and one score; the rest is on their card, a click away
-// The all-time board's tiers, as ranked games have them (the race's podium keeps gold, silver and
-// bronze): the number 1 is the Legend, then Diamond, Platinum, Gold, Silver and Bronze by standing
-// among the drivers with three races or more; anyone with fewer is Unranked until they have them
-const TIERS = {
-    legend: { name: 'Legend', symbol: 'crown.fill' }, diamond: { name: 'Diamond', symbol: 'diamond.fill' },
-    platinum: { name: 'Platinum', symbol: 'shield.fill' }, gold: { name: 'Gold', symbol: 'shield.fill' },
-    silver: { name: 'Silver', symbol: 'shield.fill' }, bronze: { name: 'Bronze', symbol: 'shield.fill' },
-    unranked: { name: 'Unranked', symbol: null }
-};
-function tierOf(rank, ranked, provisional) {
-    if (provisional || !ranked) return 'unranked';
-    if (rank === 1) return 'legend';
-    const share = rank / ranked;
-    return rank <= Math.max(3, Math.ceil(ranked * 0.1)) ? 'diamond' : share <= 0.25 ? 'platinum' : share <= 0.5 ? 'gold'
-        : share <= 0.75 ? 'silver' : 'bronze';
-}
-// a tier's badge on a photo's corner (none for Unranked)
-function tierBadge(tier) {
-    const badge = el('span', `tier-badge tier-${tier}`);
-    if (TIERS[tier].symbol) badge.append(icon(TIERS[tier].symbol));
-    badge.title = TIERS[tier].name;
-    return badge;
-}
-
 function boardRow(place, name, photo, line, score, move) {
     const row = el('li', 'board-row');
     row.tabIndex = 0;
@@ -3136,69 +3112,75 @@ function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-pod
         });
     }
 
-    // the podium: the top three's photos, the first in the middle and biggest, like Game Center's,
-    // ringed in their tier's colour (the Legend iridescent, the Diamonds ice), the tier named under
-    const rankedCount = drivers.filter(driver => !driver.provisional).length;
-    const tierFor = (rank, provisional) => tierOf(rank, rankedCount, provisional);
+    // One ranking for everyone: the drivers and the two players, each by their all-time points a
+    // race (below the regulars while under three races), so a player good enough is on the podium
+    // and everyone after them moves down a place
+    const entries = [
+        ...drivers.map(driver => ({ ...driver, player: false })),
+        ...(board.players || []).map(player => ({ ...player, player: true }))
+    ].sort((a, b) => (a.provisional - b.provisional) || (b.per_race - a.per_race) || (a.average - b.average) || (b.wins - a.wins));
+    // a player's car in the race just run, their slot, picture and the line under their name
+    const playerOf = entry => {
+        const car = data ? data.cars.find(other => isPlayer(other) && other.name === entry.name) : null;
+        return {
+            car, slot: car ? car.ai_or_player : entry.slot,
+            // with the pictures' version, as everywhere else (without it Safari can show one it kept from before)
+            picture: entry.picture ? `/static/images/profiles/${entry.picture}?v=${PROFILE_VERSION}` : null,
+            line: [car ? `This race P${data.cars.indexOf(car) + 1}` : 'You', plural(entry.races, 'race'), plural(entry.wins, 'win')].join(' · ')
+        };
+    };
+
+    // the podium: the top three's photos, the first in the middle and biggest, like Game Center's;
+    // not gold, silver and bronze (the race's podium has those) but black titanium, diamond and platinum
     const podium = document.getElementById(ids.podium);
-    podium.hidden = !board.races || !drivers.length;
-    podium.replaceChildren(...[1, 0, 2].filter(index => drivers[index]).map(index => {
-        const driver = drivers[index];
-        const tier = tierFor(index + 1, driver.provisional);
-        const spot = el('div', `lb-spot is-${index + 1} tier-${tier}`);
-        spot.dataset.driver = driver.name;
-        spot.title = `${driver.name}: ${TIERS[tier].name}, ${driver.per_race.toFixed(1)} points a race over ${plural(driver.races, 'race')}`;
-        const photo = boardPhoto('lb-photo', driver.name, driver.photo);
-        photo.append(el('span', 'lb-place', index + 1));
-        const label = el('p', 'lb-tier');
-        if (TIERS[tier].symbol) label.append(icon(TIERS[tier].symbol));
-        label.append(TIERS[tier].name);
-        const score = el('p', 'lb-score', driver.per_race.toFixed(1));
+    podium.hidden = !board.races || !entries.length;
+    podium.replaceChildren(...[1, 0, 2].filter(index => entries[index]).map(index => {
+        const entry = entries[index];
+        const you = entry.player ? playerOf(entry) : null;
+        const spot = el('div', `lb-spot is-${index + 1}${you && you.slot ? ` is-you player-${you.slot}` : ''}`);
+        spot.dataset.driver = entry.name;
+        if (you && you.car) linkDriver(spot, you.car);
+        spot.title = `${entry.name}: ${entry.per_race.toFixed(1)} points a race over ${plural(entry.races, 'race')}`;
+        const photo = boardPhoto('lb-photo', entry.name, you ? you.picture : entry.photo);
+        photo.append(el('span', 'lb-place', ['I', 'II', 'III'][index]));      // the all-time board's places in Roman numerals
+        const score = el('p', 'lb-score', entry.per_race.toFixed(1));
         score.append(el('span', 'board-row-unit', 'pts a race'));
-        spot.append(photo, scrollingName('lb-name', driver.name), label, score);
+        spot.append(photo, scrollingName('lb-name', entry.name), score);
         return spot;
     }));
 
-    // the rest, a row each from 4th: the top ten, then Show all
-    const rows = drivers.slice(3).map((driver, offset) => {
-        const index = offset + 3;
+    // the rest, a row each from 4th: the top ten, then Show all; the players lit in their colour
+    // with their own picture (and, after a race, how they finished it), and always in view
+    const rows = entries.slice(3).map((entry, offset) => {
+        const place = offset + 4;
+        if (entry.player) {
+            const you = playerOf(entry);
+            const row = boardRow(place, entry.name, you.picture, you.line, entry.per_race.toFixed(1));
+            row.classList.add('is-you');
+            if (you.slot) row.classList.add(`player-${you.slot}`);
+            if (entry.provisional) row.classList.add('is-provisional');
+            row.dataset.driver = entry.name;
+            row.dataset.rank = place;
+            if (you.car) linkDriver(row, you.car);
+            row.title = `${entry.name}: ${entry.per_race.toFixed(1)} points a race over ${plural(entry.races, 'race')}, all time`;
+            return row;
+        }
         let move = null;
-        if (board.races > 1 && driver.moved !== undefined && driver.moved !== 0) {
-            const moved = driver.moved;
+        if (board.races > 1 && entry.moved !== undefined && entry.moved !== 0) {
+            const moved = entry.moved;
             move = el('span', `board-move ${moved === null ? 'is-new' : moved > 0 ? 'is-up' : 'is-down'}`);
             if (moved) move.append(icon(moved > 0 ? 'arrowtriangle.up.fill' : 'arrowtriangle.down.fill'), String(Math.abs(moved)));
             else move.textContent = 'new';
         }
-        const row = boardRow(index + 1, driver.name, driver.photo,
-            [driver.series, plural(driver.races, 'race'), plural(driver.wins, 'win')].join(' · '), driver.per_race.toFixed(1), move);
-        row.dataset.driver = driver.name;
-        row.dataset.rank = index + 1;
-        row.querySelector('.board-photo').append(tierBadge(tierFor(index + 1, driver.provisional)));
-        if (driver.provisional) {
+        const row = boardRow(place, entry.name, entry.photo,
+            [entry.series, plural(entry.races, 'race'), plural(entry.wins, 'win')].join(' · '), entry.per_race.toFixed(1), move);
+        row.dataset.driver = entry.name;
+        row.dataset.rank = place;
+        if (entry.provisional) {
             row.classList.add('is-provisional');
             row.title = 'Fewer than 3 races, so ranked below everyone with 3 or more';
         }
         return row;
-    });
-    // the two players, measured as the drivers are: their all-time points a race over every race
-    // they've finished, at the place on the board it earns, lit in their colour with their own
-    // picture; after a race, how they finished this one too. They stay in view when it's folded.
-    (board.players || []).forEach(player => {
-        const car = data ? data.cars.find(other => isPlayer(other) && other.name === player.name) : null;
-        const slot = car ? car.ai_or_player : player.slot;
-        const picture = player.picture ? `/static/images/profiles/${player.picture}` : null;
-        const line = [car ? `This race P${data.cars.indexOf(car) + 1}` : 'You', plural(player.races, 'race'), plural(player.wins, 'win')].join(' · ');
-        const row = boardRow(player.rank, player.name, picture, line, player.per_race.toFixed(1));
-        row.classList.add('is-you');
-        if (slot) row.classList.add(`player-${slot}`);
-        if (player.provisional) row.classList.add('is-provisional');
-        row.querySelector('.board-photo').append(tierBadge(tierFor(player.rank, player.provisional)));
-        row.dataset.driver = player.name;
-        if (car) linkDriver(row, car);
-        row.title = `${player.name}: ${player.per_race.toFixed(1)} points a race over ${plural(player.races, 'race')}, all time`;
-        // rows from 4th: before the first driver at or below their place (a top-three place goes first)
-        const before = rows.findIndex(other => !other.classList.contains('is-you') && Number(other.dataset.rank) >= player.rank);
-        rows.splice(before === -1 ? rows.length : before, 0, row);
     });
     const body = document.getElementById(ids.body);
     body.replaceChildren(...rows);
@@ -3206,11 +3188,11 @@ function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-pod
     const fold = () => {
         const all = body.classList.contains('shows-all');
         rows.forEach(row => { row.hidden = !all && !row.classList.contains('is-you') && Number(row.dataset.rank) > BOARD_TOP; });
-        if (more) more.replaceChildren(all ? 'Show top 10' : `Show all ${drivers.length}`, icon(all ? 'chevron.up' : 'chevron.down'));
+        if (more) more.replaceChildren(all ? 'Show top 10' : `Show all ${entries.length}`, icon(all ? 'chevron.up' : 'chevron.down'));
         fitNames(body);
     };
     if (more) {
-        more.hidden = drivers.length <= BOARD_TOP;
+        more.hidden = entries.length <= BOARD_TOP;
         more.onclick = () => {
             body.classList.toggle('shows-all');
             fold();
@@ -4020,6 +4002,35 @@ function initializeSetupPage() {
 // ---------------------------------------------------------------------------
 
 function initializeHomePage() {
+    // A driver opened from a name on the race page opens in the lap panel, in place of the timing,
+    // like the weather widget turning to its radar: the race goes on around it, nothing is covered.
+    // The back button (or Escape) turns it back to the timing.
+    const lapPanel = document.querySelector('.standings-card');
+    const raceDetail = document.getElementById('race-driver-detail');
+    function closeRaceDetail() {
+        if (!raceDetail || raceDetail.hidden) return;
+        raceDetail.hidden = true;
+        raceDetail.replaceChildren();
+        lapPanel.classList.remove('shows-detail');
+        lapPanel.style.height = '';
+    }
+    if (lapPanel && raceDetail) {
+        openDriverInPlace = (name, extra) => {
+            const back = lapPanel.querySelector('.center-views .mini-option[aria-pressed="true"]');
+            if (!lapPanel.classList.contains('shows-detail')) lapPanel.style.height = `${lapPanel.offsetHeight}px`;   // the panel keeps its size
+            fetchDriverCard(name, extra).then(card => {
+                if (!card) return;
+                lapPanel.classList.add('shows-detail');
+                raceDetail.classList.remove('is-turning');
+                void raceDetail.offsetWidth;
+                raceDetail.classList.add('is-turning');
+                fillDriverDetail(raceDetail, card, extra, back ? back.textContent.trim() : 'Timing', closeRaceDetail);
+            });
+            return true;
+        };
+        document.addEventListener('keydown', event => { if (event.key === 'Escape') closeRaceDetail(); });
+    }
+
     raceMotion.synced = true;            // the cars drive only while laps are being run
     const lookingBack = new URLSearchParams(window.location.search).has('review');     // from the finished screen
     let viewing = null;              // the lap being looked back at with the arrows (its data.lap), or null for now
@@ -4338,13 +4349,17 @@ function initializeHomePage() {
         fitNames(battleList);
     }
 
-    // The card flips between the battle and the menu when it's clicked, but not when the click
-    // was on one of the menu's buttons
-    battleCard.addEventListener('click', event => {
-        if (!event.target.closest('button, a')) {
-            battleCard.dataset.page = battleCard.dataset.page === 'battle' ? 'menu' : 'battle';
-        }
-    });
+    // The card turns from the battle to the RS24 panel with the ⓘ in its corner, and back with
+    // the ✕ there (a click on a name in the battle opens that driver, so the card itself doesn't flip)
+    const battleFlip = document.getElementById('battle-flip');
+    if (battleFlip) {
+        battleFlip.addEventListener('click', () => {
+            const menu = battleCard.dataset.page === 'battle';
+            battleCard.dataset.page = menu ? 'menu' : 'battle';
+            battleFlip.setAttribute('aria-label', menu ? 'Back to Battle' : 'RS24');
+            battleFlip.title = menu ? 'Back to Battle' : 'RS24';
+        });
+    }
 
     function renderStatus(data) {
         const track = data.track;
@@ -4884,7 +4899,6 @@ function initializeHomePage() {
     // the view keeps moving; after each lap the gaps glide to their new size.
 
     const MAP_SAMPLES = 480;          // points measured along the outline
-    const MAP_LAP_SECONDS = 16;       // how long the field takes to cruise one lap on the map
     const MAP_VIEWS = {               // tilt in degrees; sizes in pixels where the camera looks
         track:  { tilt: 40, road: 3, glow: 14, dash: 2, car: 3.4, player: 6.5, line: 18, lineDepth: 3 },
         follow: { tilt: 56, road: 8, glow: 30, dash: 3, car: 5, player: 8.5, line: 28, lineDepth: 7 }
@@ -4912,7 +4926,9 @@ function initializeHomePage() {
         start: 0,               // the start/finish line, as a share of the outline
         travel: 1,              // +1: cars run against the outline's drawing order, -1: with it
         cars: new Map(),        // car number -> { behind, target, slot, leader }
-        phase: 0,               // laps the field has cruised
+        phase: 0,               // laps the field has driven: the leader is at the line on a whole number
+        trip: null,             // the lap being driven now: { from, to, start, ms }, the field going once round per lap run
+        lapAt: 0,               // when the last lap came in, to drive the next one in about the same time
         go: 0,                  // 0 stopped to 1 driving, easing with raceMotion
         grid: 1,                // how far the field is lined up two by two on the grid, 0 to 1
         onGrid: true,           // whether it should be: no lap run yet
@@ -5333,7 +5349,14 @@ function initializeHomePage() {
             : map.flag === 'sc' ? 0.5
             : document.body.classList.contains('racing') ? 1.6 : 1;
         map.go += ((raceMotion.driving(time * 1000) ? 1 : 0) - map.go) * (1 - Math.exp(-dt / 0.5));
-        map.phase += dt * pace * map.go / MAP_LAP_SECONDS;
+        // in step with the laps: each lap run drives the field once round, the leader reaching the
+        // line as the lap counter turns over (run one by one, it eases in and out; on auto play it flows)
+        if (map.trip && pace) {
+            const t = Math.min(1, (time * 1000 - map.trip.start) / map.trip.ms);
+            const eased = map.trip.flow ? t : 0.5 - Math.cos(Math.PI * t) / 2;
+            map.phase = map.trip.from + (map.trip.to - map.trip.from) * eased;
+            if (t >= 1) map.trip = null;
+        }
         map.grid += ((map.onGrid ? 1 : 0) - map.grid) * (1 - Math.exp(-dt / 0.9));
         const glide = 1 - Math.exp(-dt / 0.45);
         map.cars.forEach(car => { car.behind += (car.target - car.behind) * glide; });
@@ -5600,9 +5623,23 @@ function initializeHomePage() {
         if (map.onGrid) {
             raceMotion.halt();
             map.phase = -0.006;          // pole just behind the line
+            map.trip = null;
             backdrop.toGrid();
         } else if (map.lap !== null && data.lap > map.lap) {
             raceMotion.drive(DRIVE_AFTER_LAP_MS);
+            // the field drives round to the line once for each lap just run; a jump of several laps
+            // (ten at once, or to the last lap) shows only the last of them
+            const now = performance.now();
+            const flow = document.body.classList.contains('racing');
+            const since = map.lapAt ? now - map.lapAt : Infinity;
+            map.lapAt = now;
+            const to = data.lap - 1;
+            const from = to - map.phase > 1.5 ? to - 1 : map.phase;
+            map.trip = { from, to, start: now, flow,
+                ms: flow ? Math.max(300, Math.min(1400, since * 0.95)) : 1200 };
+        } else if (map.lap === null || data.lap !== map.lap) {
+            map.phase = data.lap - 1;    // opened mid-race, or looking back through the laps: the field at the line
+            map.trip = null;
         }
         map.lap = data.lap;
 
@@ -6573,7 +6610,9 @@ function initializeHomePage() {
         hidePause();
         autoPlaying = true;
         autoPlayButton.setAttribute('aria-pressed', 'true');
-        autoPlayButton.replaceChildren(icon('pause.fill'), 'Pause');
+        autoPlayButton.replaceChildren(icon('pause.fill'));
+        autoPlayButton.setAttribute('aria-label', 'Pause');
+        autoPlayButton.title = 'Pause';
         document.body.classList.add('racing');
         autoPlayStep();
     }
@@ -6582,7 +6621,9 @@ function initializeHomePage() {
         autoPlaying = false;
         clearTimeout(autoPlayTimer);
         autoPlayButton.setAttribute('aria-pressed', 'false');
-        autoPlayButton.replaceChildren(icon('play.fill'), 'Auto Play');
+        autoPlayButton.replaceChildren(icon('play.fill'));
+        autoPlayButton.setAttribute('aria-label', 'Auto Play');
+        autoPlayButton.title = 'Auto Play';
         document.body.classList.remove('racing');
         raceMotion.halt();
     }
@@ -6678,7 +6719,9 @@ function initializeHomePage() {
         if (document.body.classList.contains('is-looking-back')) return;
         document.body.classList.add('is-looking-back');
         stopAutoPlay();
-        document.querySelectorAll('.lap-controls > .btn:not(#results-button):not(.btn-ghost)').forEach(button => { button.hidden = true; });
+        // the race's own controls step aside (the lap arrows stay): Results and New Race take the primary place
+        document.querySelectorAll('#autoplay-button, .dock-auto .btn, #lap-button').forEach(button => { button.hidden = true; });
+        document.querySelector('.lap-controls')?.classList.add('is-after');
         const back = document.getElementById('results-button');
         if (back) back.hidden = false;
         const next = document.getElementById('dock-new-race');

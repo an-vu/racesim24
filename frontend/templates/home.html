@@ -76,6 +76,11 @@
         <!-- Two screens, like the weather card: the battle around each player's car, then the
              race menu. Click the card to flip. -->
         <section id="battle-card" class="card pager-card" data-page="battle" data-back="Race">
+            <!-- in the top right corner, as Apple's widgets have it: ⓘ turns the card to the RS24 panel, ✕ turns it back -->
+            <button type="button" id="battle-flip" class="pager-flip" aria-controls="menu-panel" aria-label="RS24" title="RS24">
+                <span class="icon is-info" style="--icon: url('{{ url_for('static', filename='icons/info.circle.svg') }}')" aria-hidden="true"></span>
+                <span class="icon is-close" style="--icon: url('{{ url_for('static', filename='icons/xmark.svg') }}')" aria-hidden="true"></span>
+            </button>
             <div class="pager-page battle-page">
                 <h2 class="card-title">Battle</h2>
                 <div id="battle" class="battle" aria-live="off"></div>
@@ -201,6 +206,8 @@
                 <p id="trace-readout" class="trace-readout"></p>
             </div>
             </div>
+            <!-- a driver opened from a name: their card in this panel, in place of the timing, while the race goes on around it -->
+            <div id="race-driver-detail" class="dc-detail race-driver-detail" hidden></div>
         </section>
 
         <!-- Shown when auto-play pauses for a car running low -->
@@ -211,19 +218,26 @@
             <button id="toast-continue-button" class="btn">Continue</button>
         </div>
 
+        <!-- The dock, three groups as Apple groups a toolbar: the laps like a player's transport
+             (‹ a lap back, ▶ auto play, › a lap on), the two automations as toggle buttons for both
+             cars (named, their words and symbol in colour when on), and the one primary action on the
+             trailing side. After the flag the same dock holds Results and New Race. -->
         <div class="lap-controls ornament">
-            <button id="nav-prev-button" class="btn btn-ghost icon-btn" aria-label="Previous lap" title="Previous lap"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/chevron.backward.svg') }}')" aria-hidden="true"></span></button>
-            <button id="autoplay-button" class="btn" aria-pressed="false"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/play.fill.svg') }}')" aria-hidden="true"></span>Auto Play</button>
-            <!-- for both cars: the planner picks the push level every lap; each car pits by itself
-                 on the planned lap, or when it runs low -->
-            <button type="button" id="dock-autostrategy" class="btn dock-toggle" role="switch" aria-checked="false" title="The planner picks both cars' push level every lap"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/gauge.with.dots.needle.67percent.svg') }}')" aria-hidden="true"></span>Auto-strategy</button>
-            <button type="button" id="dock-autopit" class="btn dock-toggle" role="switch" aria-checked="false" title="Both cars stop by themselves on the planned lap, or when they run low"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/wrench.and.screwdriver.svg') }}')" aria-hidden="true"></span>Auto-pit</button>
-            <button id="lap-button" class="btn btn-primary">Advance Lap</button>
-            <!-- After the flag, looking back from the finished screen: the way back to it, between the lap arrows -->
-            <button id="results-button" class="btn btn-primary" hidden>Results</button>
-            <!-- and straight to the next race, from there too -->
-            <button type="button" id="dock-new-race" class="btn" hidden><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/flag.checkered.svg') }}')" aria-hidden="true"></span>New Race</button>
-            <button id="nav-next-button" class="btn btn-ghost icon-btn" aria-label="Next lap" title="Next lap"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/chevron.forward.svg') }}')" aria-hidden="true"></span></button>
+            <div class="dock-group dock-transport">
+                <button id="nav-prev-button" class="btn btn-ghost icon-btn" aria-label="Previous lap" title="Previous lap"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/chevron.backward.svg') }}')" aria-hidden="true"></span></button>
+                <button id="autoplay-button" class="btn btn-ghost icon-btn dock-play" aria-pressed="false" aria-label="Auto Play" title="Auto Play"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/play.fill.svg') }}')" aria-hidden="true"></span></button>
+                <button id="nav-next-button" class="btn btn-ghost icon-btn" aria-label="Next lap" title="Next lap"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/chevron.forward.svg') }}')" aria-hidden="true"></span></button>
+            </div>
+            <div class="dock-group dock-auto">
+                <button type="button" id="dock-autostrategy" class="btn btn-ghost dock-toggle" role="switch" aria-checked="false" aria-label="Auto-strategy" title="Auto-strategy: the planner picks both cars' push level every lap"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/gauge.with.dots.needle.67percent.svg') }}')" aria-hidden="true"></span>Auto Strategy</button>
+                <button type="button" id="dock-autopit" class="btn btn-ghost dock-toggle" role="switch" aria-checked="false" aria-label="Auto-pit" title="Auto-pit: both cars stop by themselves on the planned lap, or when they run low"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/wrench.and.screwdriver.svg') }}')" aria-hidden="true"></span>Auto Pit</button>
+            </div>
+            <div class="dock-group dock-primary">
+                <button id="lap-button" class="btn btn-primary">Next Lap</button>
+                <!-- after the flag, looking back from the finished screen: the way back to it, and on to the next race -->
+                <button id="results-button" class="btn btn-primary" hidden>Results</button>
+                <button type="button" id="dock-new-race" class="btn" hidden><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/flag.checkered.svg') }}')" aria-hidden="true"></span>New Race</button>
+            </div>
         </div>
     </section>
 
