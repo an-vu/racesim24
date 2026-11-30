@@ -495,7 +495,8 @@ def test_feed_follows_the_race():
 
 def test_the_finished_screen_has_the_race_story():
     """After the flag there are 8 to 15 things to read about the race that was run: its numbers, the booth, the boss
-    to each player, the driver who came second, and the internet. They don't change if the page is loaded again."""
+    to each player, the driver who came second, and the internet (and the highlights' own posts among them). They
+    don't change if the page is loaded again."""
     import random
     import routes
     from backend.feed import AFTER_BOOTH, AFTER_POSTS, AFTERMATH, BOOTH, POSTERS
@@ -515,9 +516,11 @@ def test_the_finished_screen_has_the_race_story():
     client.post('/api/race/lap', json={"laps": 60})
     state = client.get('/api/race').get_json()
     story = state["aftermath"]
-    assert state["finished"] and AFTERMATH[0] <= len(story) <= AFTERMATH[1]
-    kinds = [item["kind"] for item in story]
+    own = [item for item in story if not item.get("highlight")]       # (the highlights' posts are in the Feed too)
+    assert state["finished"] and AFTERMATH[0] <= len(own) <= AFTERMATH[1]
+    kinds = [item["kind"] for item in own]
     assert {"stat", "booth", "radio", "social"} == set(kinds) and kinds.count("radio") == 3
+    assert {item["kind"] for item in story if item.get("highlight")} == {"social", "press", "team"}
     winner, second = state["cars"][0], state["cars"][1]
     stats = {item["label"]: item["text"] for item in story if item["kind"] == "stat"}
     margin = second["total_race_time"] - winner["total_race_time"]

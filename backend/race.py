@@ -10,7 +10,7 @@ from backend.modes import STAGE_CAUTION_LAPS, STAGE_POINTS
 from backend.car_ai import AI
 from backend.names import surname
 from backend.drivers import profile_of
-from backend.highlights import stories as highlight_stories
+from backend.highlights import stories as highlight_stories, feed_posts as highlight_posts
 from backend.radio_team import ODD_CHANCE, ODD_EVENTS, ROLE_NAMES, TEAM_ROLES
 from backend.feed import (BOOTH, BOOTH_LINES, BOOTH_PER_LAP, FEED_CHANCE, POSTERS, POSTS, POSTS_PER_LAP, PRE_RACE,
                           AFTER_BOOTH, AFTER_POSTS, AFTERMATH, DRIVER_REPLIES, DRIVER_REPLY_SHARE, LATE_BOOTH, LATE_POSTS,
@@ -158,7 +158,7 @@ class Race:
         self.odd_seen = set() # the odd events (radio_team.ODD_EVENTS) that have happened this race
         self.winner_quote = None # what the winner said crossing the line, for the podium
         self.trace = [] # every car's gap to the leader after each lap, for the race trace chart
-        self.stints = {} # each car's stints, by car number: [first lap, last lap, compound], for the tire chart
+        self.stints = {} # each car's stints, by car number: [first lap, last lap, compound, stops before it, tire left], for the tire chart
         self.snapshots = {} # the race as it stood at each lap, for going back through them (kept by routes)
         self.best_sectors = [None, None, None] # the race's best time in each sector: time and car
         self.safety_car = 0 # laps the safety car is still out for
@@ -519,9 +519,9 @@ class Race:
         for car in self.cars if lap > 0 else []:
             stints = self.stints.setdefault(car.number, [])
             if not stints or car.pit_stops != stints[-1][3]:
-                stints.append([lap, lap, car.compound, car.pit_stops])
+                stints.append([lap, lap, car.compound, car.pit_stops, car.tire_life])
             else:
-                stints[-1][1] = lap
+                stints[-1][1], stints[-1][4] = lap, car.tire_life
 
     def real(self, seconds):
         """Engine seconds as real ones at this track: what goes on screen and into anything said."""
@@ -737,6 +737,11 @@ class Race:
                 said("booth", others, booth)
             if len(items) == before:
                 break
+        # the highlights are the Feed's own: the reports, the press conference and the debriefs go in
+        # among the rest, a couple of posts apart
+        said_from = next((index for index, item in enumerate(items) if item["kind"] != "stat"), len(items))
+        for index, post in enumerate(highlight_posts(self.highlights)):
+            items.insert(min(len(items), said_from + 1 + index * 3), post)
         finish = self.leader_clock()
         self.talk_window = (finish, finish + AFTER_TALK)
         for item in items:

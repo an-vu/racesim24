@@ -1147,20 +1147,30 @@ def test_a_formula_one_card_radar_is_car_driver_and_qualifying():
 
 
 def test_a_finished_race_has_its_highlights(client):
-    """After the flag the race is told as a few stories (backend/highlights.py), each from an outlet: the
-    winner's first, and one about each player's race; up to three stars react between them."""
+    """After the flag the highlights are the best of the Feed (backend/highlights.py): an outlet's report of how
+    it was won first, the winner in the press conference, each player's team debrief (grid, finish, what worked
+    and what cost time), and one star's reaction to close; the Feed carries them too."""
     assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1"}).status_code == 200
     client.post('/api/race/lap', json={"laps": 1000})
     state = client.get('/api/race').get_json()
     reel = state["highlights"]
-    stories = [item for item in reel if item.get("kind") != "reaction"]
-    reactions = [item for item in reel if item.get("kind") == "reaction"]
-    winner = state["cars"][0]["name"].split()[-1]
-    assert 3 <= len(stories) <= 8 and all(story["by"] and story["title"] and story["text"] for story in stories)
-    assert 1 <= len(reactions) <= 3 and all(item["handle"].startswith("@") and item["text"] for item in reactions)
-    assert len({item["by"] for item in reactions}) == len(reactions) and reel[0] in stories
-    assert winner in stories[0]["title"] or winner in stories[0]["text"]
-    assert all(any(name in story["title"] or name in story["text"] for story in stories) for name in ("Ann", "Bo"))
+    of = lambda kind: [item for item in reel if item["kind"] == kind]
+    winner = state["cars"][0]
+    assert {item["kind"] for item in reel} == {"report", "press", "team", "reaction"} and 5 <= len(reel) <= 10
+    assert all(item["by"] and item["role"] and item["text"] and "{" not in item["text"] for item in reel)
+    assert reel[0]["kind"] == "report" and all(item["title"] for item in of("report") + of("team"))
+    assert winner["name"].split()[-1] in reel[0]["title"] + reel[0]["text"]
+    assert reel[1]["kind"] == "press" and (reel[1]["by"], reel[1]["number"]) == (winner["name"], winner["number"])
+    debriefs = of("team")
+    assert [item["by"] for item in debriefs] == ["Ann's team", "Bo's team"] and [item["slot"] for item in debriefs] == [1, 2]
+    for item in debriefs:
+        car = next(car for car in state["cars"] if car["number"] == item["number"])
+        assert car["out"] or f"P{car['grid']} on the grid, P{state['cars'].index(car) + 1} at the flag" in item["text"]
+    assert len(of("reaction")) == 1 and reel[-1]["kind"] == "reaction" and reel[-1]["handle"].startswith("@")
+    # the Feed has the press conference and the debriefs too, each with its time
+    said = [item for item in state["aftermath"] if item["kind"] in ("press", "team")]
+    assert {item["text"] for item in of("press")} <= {item["text"] for item in said} and all("at" in item for item in said)
+    assert len([item for item in said if item["kind"] == "team"]) == 2
 
 
 def test_each_car_has_its_stints_for_the_tire_chart(client):
@@ -1181,7 +1191,7 @@ def test_each_car_has_its_stints_for_the_tire_chart(client):
         assert stints[0]["from"] == 1 and len(stints) in ((car["stops"] + 1, car["stops"]) if car["out"] else (car["stops"] + 1,)), car["name"]
         assert all(later["from"] == earlier["to"] + 1 for earlier, later in zip(stints, stints[1:])), car["name"]
         assert stints[-1]["to"] == (car["out_lap"] - 1 if car["out"] else state["lap_count"]), car["name"]
-        assert all(stint["compound"] in ("S", "M", "H") for stint in stints)
+        assert all(stint["compound"] in ("S", "M", "H") and 0 <= stint["life"] <= 100 for stint in stints)
     if number is not None:
         mine = next(car for car in state["cars"] if car["number"] == number)
         assert mine["stints"][0]["to"] == 10 and mine["stints"][1]["from"] == 11 and mine["stints"][1]["compound"] == "H"

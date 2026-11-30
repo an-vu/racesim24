@@ -500,9 +500,10 @@ def race_state():
             "stint_time": real(car.total_race_time - car.stint_start),   # time in the car since the last stop
             "pit_window": race.pit_window(car) if not isinstance(car, AI) else None,
             "sectors": car.last_sectors and [real(time) for time in car.last_sectors],
-            # the stints run so far: first lap, last lap and compound (None where there are none)
-            "stints": [{"from": first, "to": last, "compound": compound}
-                       for first, last, compound, _ in race.stints.get(car.number, [])],
+            # the stints run so far: first lap, last lap, compound (None where there are none) and the
+            # tire left at the end of it, in percent
+            "stints": [{"from": first, "to": last, "compound": compound, "life": round(max(0, life))}
+                       for first, last, compound, _, life in race.stints.get(car.number, [])],
             "best_sectors": [timed(time) for time in car.best_sectors]
         })
 

@@ -3050,6 +3050,14 @@ const AWARD_BADGES = {
     'Hard Charger': ['bolt.fill', '#30d158'], 'Climber': ['chart.line.uptrend.xyaxis', '#30d158'],
     'Still Waiting': ['hourglass', '#8e8e93'], 'Series War': ['flag.2.crossed.fill', '#ff453a']
 };
+// a race's own awards, on the finished screen's Stats tab
+const RACE_AWARDS = {
+    'Driver of the Day': ['star.fill', '#ffd60a'], 'Hard Charger': ['bolt.fill', '#30d158'],
+    'Lap Leader': ['flag.checkered', '#f2f2f7'], 'Fastest Lap': ['stopwatch.fill', '#bf5af2'],
+    'The Closer': ['flame.fill', '#ff9f0a'], 'Easy on the Car': ['leaf.fill', '#63e6e2'],
+    'Rookie of the Race': ['sparkles', '#64d2ff'], 'Wrong Way': ['arrow.uturn.backward', '#ff453a'],
+    "Body Shop's Favorite": ['bandage.fill', '#ff375f'], 'Wooden Spoon': ['tortoise.fill', '#ac8e68']
+};
 const BOARD_TOP = 10;          // the list shows the top ten until Show all
 // the nine awards the board shows, three by three: the ones a driver earns (the record keeps the rest)
 const BOARD_AWARDS = ['All-time MVP', 'Winningest', 'Podium Machine', 'Mr. Consistent', 'Iron Man', 'In Form',
@@ -6923,40 +6931,60 @@ function initializeEndPage() {
 
     // ---- Highlights: one story at a time under the podium, turning over every few seconds; a click
     // shows the next, the pointer on it holds it, and the dots say where in the reel it is ----
-    function showHighlights(stories) {
+    function showHighlights(stories, cars) {
         const box = document.getElementById('highlights');
         if (!box || !stories.length) return;
         const by = document.getElementById('highlights-by');
+        const role = document.getElementById('highlights-role');
         const title = document.getElementById('highlights-title');
         const text = document.getElementById('highlights-text');
-        const dots = document.getElementById('highlights-dots');
-        dots.replaceChildren(...stories.map(() => el('span')));
-        let index = 0, held = false;
+        const bar = document.getElementById('highlights-bar');
+        const SYMBOLS = { report: 'doc.text', reaction: 'bubble.left', radio: 'antenna.radiowaves.left.and.right', press: 'mic', team: 'wrench.and.screwdriver' };
+        let index = 0;
         const show = next => {
             index = (next + stories.length) % stories.length;
             const story = stories[index];
-            box.classList.remove('is-turning');
-            void box.offsetWidth;                       // start the fade again
+            const kind = story.kind || 'report';
+            const car = story.number !== undefined ? cars.find(other => other.number === story.number) : null;
+            box.dataset.kind = kind;
+            box.className = `highlights${story.slot ? ` player-${story.slot}` : ''}`;
+            void box.offsetWidth;                       // start the fade, and the line, again
             box.classList.add('is-turning');
-            // a story: the outlet in red, the headline, the sentence; a star's reaction: their name with
-            // the verified tick and their handle, then what they said
-            const reaction = story.kind === 'reaction';
-            box.classList.toggle('is-reaction', reaction);
+            // who is speaking: a driver's own picture (a player's team has the player's), or the
+            // symbol of what it is (a report, a reaction). A fresh one each time, so a picture that
+            // comes late never lands on the next story.
+            const avatar = el('span', 'highlights-avatar');
+            if (car) podiumPhoto(avatar, car);
+            else avatar.append(icon(SYMBOLS[kind] || 'doc.text'));
+            document.getElementById('highlights-avatar').replaceWith(avatar);
+            avatar.id = 'highlights-avatar';
             by.replaceChildren(story.by || '');
-            if (reaction) by.append(icon('checkmark.seal.fill', 'feed-tick'), el('span', 'highlights-handle', story.handle || ''));
+            if (kind === 'reaction') by.append(icon('checkmark.seal.fill', 'feed-tick'));
+            role.textContent = kind === 'reaction' ? story.handle || '' : story.role || '';
             title.textContent = story.title || '';
             title.hidden = !story.title;
-            text.textContent = reaction ? `“${story.text}”` : story.text || '';
-            [...dots.children].forEach((dot, i) => dot.classList.toggle('is-on', i === index));
+            const quoted = kind === 'press' || kind === 'reaction' || kind === 'radio';
+            text.textContent = quoted ? `“${story.text}”` : story.summary || story.text || '';
+            text.classList.toggle('is-quote', quoted);
+            // a debrief: under its summary, what worked (green, up) and what cost time (red, down)
+            const points = [...(story.worked || []).map(point => ['is-up', 'arrowtriangle.up.fill', point]),
+                            ...(story.cost || []).map(point => ['is-down', 'arrowtriangle.down.fill', point])];
+            const list = el('ul', 'highlights-points');
+            points.forEach(([way, symbol, point]) => {
+                const row = el('li', way);
+                row.append(icon(symbol), el('span', '', point.charAt(0).toUpperCase() + point.slice(1)));
+                list.append(row);
+            });
+            list.hidden = !points.length;
+            document.getElementById('highlights-points').replaceWith(list);
+            list.id = 'highlights-points';
         };
         box.hidden = false;
         show(0);
         box.addEventListener('click', () => show(index + 1));
-        box.addEventListener('pointerenter', () => { held = true; });
-        box.addEventListener('pointerleave', () => { held = false; });
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            setInterval(() => { if (!held && !document.hidden) show(index + 1); }, 7000);
-        }
+        // the line along the bottom is the clock: when it has run its length the next one shows (it
+        // stops while the pointer is on the card, and doesn't run for anyone who asked for less motion)
+        bar.addEventListener('animationend', () => show(index + 1));
     }
 
     // Podium: second, first, third from left to right, like the real thing
@@ -6997,21 +7025,72 @@ function initializeEndPage() {
             fillStandings(data.cars, context);
             renderPodium(data.cars, context.gapOf);
 
-            // The race's highlights, then the winner's words crossing the line
+            // The race's ticket stub, under the podium: the circuit (its outline, name and place), then the
+            // laps, the weather at the flag and the winner's race time
+            const ticket = document.getElementById('race-ticket');
+            if (ticket && data.track && data.cars.length) {
+                const track = data.track;
+                const main = el('div', 'ticket-main');
+                const place = el('div', 'ticket-place');
+                place.append(el('p', 'ticket-name', track.short || track.name), el('p', 'ticket-where', [track.location, track.series].filter(Boolean).join(' · ')));
+                const map = document.createElementNS(SVG, 'svg');
+                map.setAttribute('class', 'ticket-map');
+                map.setAttribute('aria-hidden', 'true');
+                const line = document.createElementNS(SVG, 'path');
+                line.setAttribute('d', track.outline || '');
+                map.append(line);
+                main.append(map, place);
+                const cell = (label, ...value) => {
+                    const box = el('div', 'ticket-cell');
+                    const figure = el('p', 'ticket-value');
+                    figure.append(...value);
+                    box.append(el('p', 'ticket-label', label), figure);
+                    return box;
+                };
+                const stub = el('div', 'ticket-stub');
+                const hour = ((track.start_time + data.cars[0].total_race_time / 60) / 60) % 24;
+                const weather = track.weather || {};
+                const sky = cell(weather.condition || 'Weather', icon(weatherSymbol(weather.condition, hour < 6 || hour >= 20)), airText(weather.temperature));
+                sky.title = `${weather.condition}, track ${String(weather.surface || 'dry').toLowerCase()}`;
+                stub.append(cell('Laps', String(data.lap_count)), sky, cell('Race time', raceText(data.cars[0].total_race_time)));
+                ticket.replaceChildren(main, stub);
+                ticket.title = `${track.name}, ${track.location}`;
+                ticket.hidden = false;
+                // the outline fills its box, whatever the circuit's shape (measured once it's on the page)
+                if (track.outline) {
+                    const size = line.getBBox();
+                    map.setAttribute('viewBox', `${size.x - 6} ${size.y - 6} ${size.width + 12} ${size.height + 12}`);
+                }
+            }
+
+            // The race's highlights; the winner's words crossing the line go in before the last (a star's reaction)
             const winner = data.cars[0];
             const stories = [...(data.highlights || [])];
             if (winner && data.winner_quote) {
-                stories.push({ by: `${winner.name}, race winner`, title: 'In their words', text: `“${data.winner_quote}”` });
+                const last = stories.length && stories[stories.length - 1].kind === 'reaction' ? stories.length - 1 : stories.length;
+                stories.splice(last, 0, { kind: 'radio', by: winner.name, role: 'Team radio, crossing the line', number: winner.number, text: data.winner_quote });
             }
-            showHighlights(stories);
+            showHighlights(stories, data.cars);
 
-            // e.g. "An finished P3 · Michael finished P10", in player order
-            document.getElementById('player-finishes').textContent = data.cars
+            // Each player's result, in player order: their picture, name, place, and the places made
+            // up (green) or lost (red) from the grid; a click opens their card
+            document.getElementById('player-finishes').replaceChildren(...data.cars
                 .map((car, index) => ({ car, position: index + 1 }))
                 .filter(({ car }) => isPlayer(car))
                 .sort((a, b) => a.car.ai_or_player - b.car.ai_or_player)
-                .map(({ car, position }) => `${car.name} finished P${position}`)
-                .join(' · ');
+                .map(({ car, position }) => {
+                    const chip = linkDriver(el('div', `finish-chip player-${car.ai_or_player}`), car);
+                    const photo = el('span', 'finish-photo');
+                    podiumPhoto(photo, car);
+                    const change = car.grid ? car.grid - position : 0;
+                    const delta = el('span', `finish-delta ${change > 0 ? 'is-up' : change < 0 ? 'is-down' : 'is-flat'}`);
+                    if (change) delta.append(icon(change > 0 ? 'arrowtriangle.up.fill' : 'arrowtriangle.down.fill'), String(Math.abs(change)));
+                    else delta.textContent = '–';
+                    const place = el('span', 'finish-place', car.out ? 'Out' : `P${position}`);
+                    chip.title = `${car.name}: ${car.out ? `out on lap ${car.out_lap}` : `P${position}`}${car.grid ? `, from P${car.grid} on the grid` : ''}`;
+                    chip.append(photo, el('span', 'finish-name', car.name), place, delta);
+                    return chip;
+                }));
 
             // Who won, beside "Finished!": "You win" when it was one of the players
             const headline = document.getElementById('end-winner');
@@ -7078,6 +7157,10 @@ function initializeEndPage() {
                 head.append(el('span', 'feed-tag', 'Booth'));
             } else if (item.kind === 'radio') {
                 head.append(el('span', 'feed-tag', item.role ? 'Team boss' : 'Radio'));
+            } else if (item.kind === 'press') {
+                head.append(el('span', 'feed-tag', 'Press conference'));
+            } else if (item.kind === 'team') {
+                head.append(el('span', 'feed-tag', 'Debrief'));
             }
             head.append(scrollingName('feed-who', item.who));
             if (item.kind === 'social' && item.group !== 'fan') {
@@ -7089,7 +7172,7 @@ function initializeEndPage() {
                 when.append(agoLabel(item, storyTrack));
                 head.append(when);
             }
-            row.append(head, el('p', 'feed-text', item.kind === 'radio' ? `“${item.text}”` : item.text));
+            row.append(head, el('p', 'feed-text', item.kind === 'radio' || item.kind === 'press' ? `“${item.text}”` : item.text));
             if (item.handle) {
                 row.dataset.handle = item.handle;          // for answers to find the post they answer
                 const meta = el('p', 'feed-meta');
@@ -7156,11 +7239,30 @@ function initializeEndPage() {
         const awardsHead = document.getElementById('awards-head');
         if (awardsHead) awardsHead.hidden = !(data.awards || []).length;
         if (awards) {
-            awards.replaceChildren(...(data.awards || []).map(award => {
-                const card = el('li', award.slot ? `player-${award.slot}` : '');
-                linkDriver(card, data.cars.find(car => car.name === award.who));
+            // a bento of their own, like the board's awards: each in its colour over a wash of it, its
+            // symbol by its name, then who took it (their picture) and what for. Driver of the Day is
+            // across the top; the rest go two and three to a row.
+            const list = data.awards || [];
+            const rest = Math.max(0, list.length - 1);
+            const halves = rest === 1 ? 0 : [1, 2, 0, 3].find(count => rest - 2 * count >= 0 && (rest - 2 * count) % 3 === 0) || 0;
+            awards.replaceChildren(...list.map((award, index) => {
+                const [symbol, color] = RACE_AWARDS[award.title] || ['star.fill', '#8e8e93'];
+                const size = index === 0 || rest === 1 ? 'hero' : index <= halves * 2 ? 'half' : 'third';
+                const car = data.cars.find(other => other.name === award.who);
+                const card = el('li', `race-award is-${size}${award.slot ? ` player-${award.slot}` : ''}`);
+                card.style.setProperty('--award', color);
+                linkDriver(card, car);
                 card.title = `${award.title}: ${award.who}, ${award.detail}`;
-                card.append(el('p', 'award-title', award.title), scrollingName('award-who', award.who), el('p', 'award-detail', award.detail));
+                const head = el('p', 'race-award-title');
+                head.append(icon(symbol), award.title);
+                const who = el('div', 'race-award-who');
+                const photo = el('span', 'race-award-photo');
+                if (car) podiumPhoto(photo, car);
+                const text = el('div', 'race-award-text');
+                text.append(scrollingName('race-award-name', award.who), el('p', 'race-award-detail', award.detail));
+                who.append(photo, text);
+                card.append(head, who);
+                if (size === 'hero') card.append(icon(symbol, 'race-award-mark'));
                 return card;
             }));
         }
@@ -7190,7 +7292,7 @@ function initializeEndPage() {
     // to the leader after each lap), and it's drawn when the tab opens, at the size it has then.
 
     const bentoBox = document.getElementById('stat-bento');
-    const bento = { data: null, laps: null, width: 0, view: 'positions' };
+    const bento = { data: null, laps: null, width: 0, view: 'positions', pages: {} };
     const svgNode = (tag, attrs, parent) => {
         const node = document.createElementNS(SVG, tag);
         Object.entries(attrs || {}).forEach(([name, value]) => node.setAttribute(name, value));
@@ -7215,10 +7317,20 @@ function initializeEndPage() {
     const tip = el('div', 'bento-tip');
     tip.hidden = true;
     document.body.append(tip);
+    // A mark's colour: a tone's name (a class), or a car's own team colour ({ color })
+    const paint = (node, key) => {
+        if (key && typeof key === 'object') {
+            node.classList.add('tone-team');
+            node.style.setProperty('--key', key.color);
+        } else if (key) {
+            node.classList.add(...String(key).split(' '));
+        }
+        return node;
+    };
     function showTip(event, title, rows) {
-        tip.replaceChildren(el('p', 'bento-tip-title', title), ...rows.map(([tone, value, label]) => {
+        tip.replaceChildren(el('p', 'bento-tip-title', title), ...rows.map(([key, value, label]) => {
             const row = el('p', 'bento-tip-row');
-            row.append(el('span', `bento-key ${tone || ''}`), el('b', '', value), el('span', '', label || ''));
+            row.append(paint(el('span', 'bento-key'), key), el('b', '', value), el('span', '', label || ''));
             return row;
         }));
         tip.hidden = false;
@@ -7300,8 +7412,8 @@ function initializeEndPage() {
     const toneOf = (car, model) => (isPlayer(car) ? `tone-p${car.ai_or_player}` : car === model.winner ? 'tone-winner' : 'tone-field');
 
     // A card: its symbol and title, the figure it leads with and a line under it, then its chart
-    function bentoCard(size, symbol, title, { figure, unit, sub, tools } = {}) {
-        const card = el('section', `bento-card is-${size}`);
+    function bentoCard(size, symbol, title, { figure, unit, sub, tools, tint } = {}) {
+        const card = el('section', `bento-card is-${size}${tint ? ` tint-${tint}` : ''}`);
         const head = el('header', 'bento-head');
         head.append(icon(symbol), el('h3', '', title));
         if (tools) head.append(tools);
@@ -7317,6 +7429,59 @@ function initializeEndPage() {
         bentoBox.append(card);
         return plot;
     }
+    // A card with pages, like the pit wall's widgets: one page showing, dots under it for the rest,
+    // and a click (or Return) turns to the next. Each page has its own symbol, title, colour, figure
+    // and chart; the card is as tall as its tallest page, so turning never moves its neighbours.
+    function pagedCard(size, id, pages) {
+        const card = el('section', `bento-card is-${size} is-paged`);
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        bentoBox.append(card);
+        const show = index => {
+            const page = pages[index];
+            card.className = `bento-card is-${size} is-paged${page.tint ? ` tint-${page.tint}` : ''}`;
+            const head = el('header', 'bento-head');
+            head.append(icon(page.symbol), el('h3', '', page.title));
+            card.replaceChildren(head);
+            if (page.figure !== undefined && page.figure !== null) {
+                const big = el('p', 'bento-figure', String(page.figure));
+                if (page.unit) big.append(el('small', '', page.unit));
+                card.append(big);
+            }
+            if (page.sub) card.append(el('p', 'bento-sub', page.sub));
+            const plot = el('div', 'bento-plot');
+            const dots = el('div', 'bento-dots');
+            pages.forEach((other, at) => dots.append(el('span', at === index ? 'is-on' : '')));
+            card.append(plot, dots);
+            page.draw(plot);
+            const next = pages[(index + 1) % pages.length].title;
+            card.title = `${page.title} · click for ${next}`;
+            card.setAttribute('aria-label', `${page.title}, page ${index + 1} of ${pages.length}. Next: ${next}`);
+        };
+        let tallest = 0;
+        pages.forEach((page, index) => {
+            show(index);
+            tallest = Math.max(tallest, card.offsetHeight);
+        });
+        card.style.minHeight = `${tallest}px`;
+        const start = Math.min(pages.length - 1, bento.pages[id] || 0);
+        show(start);
+        const turn = () => {
+            bento.pages[id] = ((bento.pages[id] || 0) + 1) % pages.length;
+            hideTip();
+            show(bento.pages[id]);
+            card.classList.remove('is-turning');
+            void card.offsetWidth;                  // so the turn plays again
+            card.classList.add('is-turning');
+        };
+        card.addEventListener('click', turn);
+        card.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                turn();
+            }
+        });
+    }
     function chartIn(plot, height, label) {
         const width = Math.max(120, Math.floor(plot.clientWidth));
         const chart = svgNode('svg', { class: 'bento-chart', viewBox: `0 0 ${width} ${height}`, width, height, role: 'img', 'aria-label': label });
@@ -7325,9 +7490,9 @@ function initializeEndPage() {
     }
     function legend(plot, items) {
         const list = el('ul', 'bento-legend');
-        items.forEach(([tone, text, shape]) => {
+        items.forEach(([key, text, shape]) => {
             const item = el('li');
-            item.append(el('span', `bento-key ${tone} is-${shape || 'line'}`), document.createTextNode(text));
+            item.append(paint(el('span', `bento-key is-${shape || 'line'}`), key), document.createTextNode(text));
             list.append(item);
         });
         plot.append(list);
@@ -7370,7 +7535,7 @@ function initializeEndPage() {
             line.setAttribute('x2', x(lap));
             line.setAttribute('visibility', 'visible');
             dots.replaceChildren(...list.filter(row => row[3] !== undefined && row[3] !== null)
-                .map(row => svgNode('circle', { cx: x(lap), cy: row[3], r: 4, class: `bento-dot ${row[0]}` })));
+                .map(row => paint(svgNode('circle', { cx: x(lap), cy: row[3], r: 4, class: 'bento-dot' }), row[0])));
             showTip(event, title(lap), list);
         });
         hit.addEventListener('pointerleave', () => {
@@ -7406,7 +7571,7 @@ function initializeEndPage() {
     function drawPositions(plot, model, view) {
         const gaps = view === 'gaps';
         const { chart, width, height } = chartIn(plot, 200, gaps ? 'Every car\'s gap to the leader, lap by lap' : 'Every car\'s place, lap by lap');
-        const pad = { left: 30, right: 80, top: 8, bottom: 20 };
+        const pad = { left: 32, right: 92, top: 8, bottom: 22 };
         const right = width - pad.right;
         const bottom = height - pad.bottom;
         const lapMax = Math.max(1, model.lapMax);
@@ -7450,7 +7615,7 @@ function initializeEndPage() {
         ends.sort((a, b) => a.y - b.y);
         let floor = -Infinity;
         ends.forEach(end => {
-            end.at = Math.max(end.y, floor + 13);
+            end.at = Math.max(end.y, floor + 14);
             floor = end.at;
         });
         const over = floor - bottom;
@@ -7462,7 +7627,7 @@ function initializeEndPage() {
             }
             svgNode('circle', { cx: x(end.lap), cy: end.y, r: 4, class: `bento-dot ${tone}` }, chart);
             const figure = gaps ? (end.value ? `+${end.value.toFixed(1)}s` : 'Lead') : `P${end.value}`;
-            svgText(`${figure} ${surname(end.car.name)}${end.car.out ? ' (out)' : ''}`, { x: right + 9, y: end.at + 3.5, class: 'bento-label' }, chart);
+            svgText(`${end.car.out ? 'Out' : figure} ${surname(end.car.name)}`, { x: right + 9, y: end.at + 4, class: 'bento-label' }, chart);
         });
         crosshair(chart, {
             x, top: pad.top, bottom, left: pad.left, right,
@@ -7499,12 +7664,12 @@ function initializeEndPage() {
         if (!known.length) return;
         const hi = Math.max(1, ...known);
         const lo = Math.min(0, ...known);
-        const pad = { left: 2, right: 6, top: 6, bottom: 14 };
+        const pad = { left: 2, right: 6, top: 6, bottom: 16 };
         const right = width - pad.right;
         const bottom = height - pad.bottom;
         const x = lap => pad.left + ((lap - 1) / Math.max(1, model.lapMax - 1)) * (right - pad.left);
         const y = value => pad.top + ((hi - value) / (hi - lo)) * (bottom - pad.top);
-        const tone = toneOf(first, model);
+        const tone = 'tone-tint';
         const firstLap = line.findIndex(value => value !== undefined);
         const lastLap = line.length - 1;
         svgNode('line', { x1: pad.left, x2: right, y1: y(0), y2: y(0), class: 'bento-grid is-zero' }, chart);
@@ -7527,11 +7692,11 @@ function initializeEndPage() {
     function drawLeaders(plot, model, ranked) {
         const { chart, width } = chartIn(plot, 30, 'Who led, lap by lap');
         const carOf = number => model.cars.find(car => car.number === number);
-        const others = ranked.map(([number]) => carOf(number)).filter(car => car && !model.featured.includes(car));
-        const tone = number => {
+        // the winner white and the players theirs, as everywhere; anyone else who led, in their team's colour
+        const keyOf = number => {
             const car = carOf(number);
-            if (car && model.featured.includes(car)) return toneOf(car, model);
-            return others.indexOf(car) % 2 ? 'tone-grey-2' : 'tone-grey-1';
+            if (!car) return 'tone-grey-1';
+            return model.featured.includes(car) ? toneOf(car, model) : { color: teamColor(car) };
         };
         const spells = [];
         model.leaders.forEach((number, lap) => {
@@ -7541,63 +7706,82 @@ function initializeEndPage() {
         });
         const x = lap => 1 + ((lap - 1) / Math.max(1, model.lapMax)) * (width - 2);
         spells.forEach(spell => {
-            const block = svgNode('rect', {
-                x: x(spell.from) + 1, y: 4, width: Math.max(2, x(spell.to + 1) - x(spell.from) - 2), height: 12, rx: 3,
-                class: `bento-fill ${tone(spell.number)}`
-            }, chart);
+            const block = paint(svgNode('rect', {
+                x: x(spell.from) + 1, y: 4, width: Math.max(2, x(spell.to + 1) - x(spell.from) - 2), height: 12, rx: 3, class: 'bento-fill'
+            }, chart), keyOf(spell.number));
             const laps = spell.to - spell.from + 1;
             hover(block, event => showTip(event, spell.from === spell.to ? `Lap ${spell.from}` : `Laps ${spell.from}–${spell.to}`,
-                [[tone(spell.number), plural(laps, 'lap'), `led by ${carOf(spell.number) ? carOf(spell.number).name : `#${spell.number}`}`]]));
+                [[keyOf(spell.number), plural(laps, 'lap'), `led by ${carOf(spell.number) ? carOf(spell.number).name : `#${spell.number}`}`]]));
         });
-        svgText('L1', { x: 1, y: 28, class: 'bento-tick' }, chart);
-        svgText(`L${model.lapMax}`, { x: width - 1, y: 28, class: 'bento-tick', 'text-anchor': 'end' }, chart);
-        legend(plot, ranked.slice(0, 3).map(([number, laps]) => [tone(number), `${surname(carOf(number) ? carOf(number).name : `#${number}`)} ${laps}`, 'dot']));
+        svgText('L1', { x: 1, y: 29, class: 'bento-tick' }, chart);
+        svgText(`L${model.lapMax}`, { x: width - 1, y: 29, class: 'bento-tick', 'text-anchor': 'end' }, chart);
+        legend(plot, ranked.slice(0, 3).map(([number, laps]) => [keyOf(number), `${surname(carOf(number) ? carOf(number).name : `#${number}`)} ${laps}`, 'dot']));
     }
 
     // The tire strategies: a row a car in finishing order, a bar a stint in the compound's colour
     // (Formula 1), or a set of tires (NASCAR), broken where the car stopped
     function drawTires(plot, model) {
         const n = model.cars.length;
-        const row = n > 24 ? 8 : 10;
-        const gapY = n > 24 ? 3 : 4;
-        const labels = 92;
-        const height = n * (row + gapY) + 14;
+        const row = 9;
+        const pitch = n > 24 ? 13 : 15;
+        const labels = 104;
+        const height = n * pitch + 14;
         const { chart, width } = chartIn(plot, height, 'Each driver\'s stints, in finishing order');
         const right = width - 2;
         const lapMax = Math.max(1, model.lapMax);
         const x = lap => labels + (lap / lapMax) * (right - labels);
         const names = { S: 'Soft', M: 'Medium', H: 'Hard' };
+        const compounds = Boolean(model.data.rules && model.data.rules.compounds);
+        const defs = svgNode('defs', {}, chart);
+        const wearTone = life => (life > 60 ? 'tone-up' : life > 30 ? 'tone-sc-solid' : 'tone-down');
         model.cars.forEach((car, index) => {
-            const top = index * (row + gapY);
-            const tone = toneOf(car, model);
-            const middle = top + row / 2 + 3.5;
+            const top = index * pitch;
+            const featured = model.featured.includes(car);
+            const middle = top + row / 2 + 4;
             svgText(String(index + 1), { x: 14, y: middle, class: 'bento-tick', 'text-anchor': 'end' }, chart);
-            if (tone !== 'tone-field') svgNode('circle', { cx: 22, cy: top + row / 2, r: 2.5, class: `bento-fill ${tone}` }, chart);
-            svgText(surname(car.name), { x: 29, y: middle, class: `bento-name${tone === 'tone-field' ? '' : ' is-featured'}` }, chart);
+            // the car's colour by its name, as in the tables: its team's, or the player's
+            svgNode('rect', { x: 21, y: top - 1, width: 3, height: row + 2, rx: 1.5, fill: teamColor(car) }, chart);
+            svgText(surname(car.name), { x: 30, y: middle, class: `bento-name${featured ? ' is-featured' : ''}` }, chart);
             (car.stints || []).forEach((stint, stintIndex) => {
                 const left = x(stint.from - 1) + 1;
-                const bar = svgNode('rect', {
-                    x: left, y: top, width: Math.max(2, x(stint.to) - 1 - left), height: row, rx: Math.min(3, row / 2),
-                    class: `bento-fill ${stint.compound ? `tone-${stint.compound}` : 'tone-set'}`
-                }, chart);
+                const barWidth = Math.max(2, x(stint.to) - 1 - left);
+                const life = typeof stint.life === 'number' ? stint.life : null;
+                const bar = svgNode('rect', { x: left, y: top, width: barWidth, height: row, rx: 3, class: 'bento-fill' }, chart);
+                let key = stint.compound ? `tone-${stint.compound}` : 'tone-set';
+                if (stint.compound) {
+                    paint(bar, key);
+                } else if (life !== null) {
+                    // no compounds (NASCAR): the set wearing from fresh (green) through yellow and orange
+                    // toward gone (red), as far along as it got before the stop
+                    const id = `wear-${car.number}-${stintIndex}`;
+                    const worn = Math.max(0.02, (100 - life) / 100);
+                    const fade = svgNode('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: left, x2: left + barWidth / worn, y1: 0, y2: 0 }, defs);
+                    [[0, '#30d158'], [0.4, '#ffd60a'], [0.7, '#ff9f0a'], [1, '#ff453a']]
+                        .forEach(([offset, color]) => svgNode('stop', { offset, 'stop-color': color }, fade));
+                    bar.setAttribute('fill', `url(#${id})`);
+                    bar.setAttribute('fill-opacity', '0.9');
+                    bar.classList.remove('bento-fill');
+                    key = wearTone(life);
+                } else {
+                    paint(bar, key);
+                }
                 const laps = stint.to - stint.from + 1;
-                hover(bar, event => showTip(event, car.name, [[stint.compound ? `tone-${stint.compound}` : 'tone-set',
+                hover(bar, event => showTip(event, car.name, [[key,
                     stint.compound ? names[stint.compound] : `Set ${stintIndex + 1}`,
-                    `laps ${stint.from}–${stint.to} · ${plural(laps, 'lap')}${stintIndex ? ', after a stop' : ''}`]]));
+                    `laps ${stint.from}–${stint.to} · ${plural(laps, 'lap')}${life !== null ? ` · ${life}% tire left` : ''}`]]));
             });
             if (car.out) {
                 svgText('Out', { x: x(car.out_lap) + 4, y: middle, class: 'bento-tick' }, chart);
             }
         });
-        lapLabels(chart, x, height - 2, 0, model.lapMax);
-        if (model.data.rules && model.data.rules.compounds) {
-            legend(plot, [['tone-S', 'Soft', 'dot'], ['tone-M', 'Medium', 'dot'], ['tone-H', 'Hard', 'dot']]);
-        }
+        lapLabels(chart, x, height - 1, 0, model.lapMax);
+        legend(plot, compounds ? [['tone-S', 'Soft', 'dot'], ['tone-M', 'Medium', 'dot'], ['tone-H', 'Hard', 'dot']]
+            : [['tone-wear', 'Tire wear over a stint: fresh to worn', 'wear']]);
     }
 
     // A short ranking: the best first with its figure, the rest with a bar for how far off it they
     // were; a player outside the top five gets a row of their own under a hairline
-    function drawRanks(plot, model, rows, { best, behind, bar = 'gap', barTone = 'tone-field', bestTone }) {
+    function drawRanks(plot, model, rows, { best, behind, bar = 'gap' }) {
         const list = el('ol', 'bento-ranks');
         const top = rows.slice(0, 5);
         const extra = rows.filter((row, index) => index >= 5 && isPlayer(row.car));
@@ -7605,15 +7789,18 @@ function initializeEndPage() {
         [...top, ...extra].forEach(row => {
             const index = rows.indexOf(row);
             const item = el('li', index >= 5 ? 'is-extra' : '');
-            const name = el('span', 'bento-rank-name', surname(row.car.name));
-            if (isPlayer(row.car)) name.append(el('i', `bento-key ${toneOf(row.car, model)} is-dot`));
+            // the car's colour by its name, as in the tables: its team's, or the player's
+            const name = el('span', 'bento-rank-name');
+            const team = el('i', 'team-bar');
+            team.style.setProperty('--team', teamColor(row.car));
+            name.append(team, document.createTextNode(surname(row.car.name)));
             const track = el('span', 'bento-track');
             const length = bar === 'gap' ? row.value - rows[0].value : row.value;
             if (index === 0 && bar === 'gap') {
-                track.append(el('i', `bento-key ${bestTone || barTone} is-dot`));
+                track.append(el('i', 'bento-key tone-tint is-dot'));
             } else {
-                const fill = el('i', `bento-bar ${barTone}`);
-                fill.style.width = `${Math.max(4, (length / span) * 100)}%`;
+                const fill = el('i', 'bento-bar tone-tint');
+                fill.style.width = `${Math.max(6, (length / span) * 100)}%`;
                 track.append(fill);
             }
             item.title = `${row.car.name}: ${best(row)}`;
@@ -7627,8 +7814,8 @@ function initializeEndPage() {
     // Every lap's time, for the winner and the players: a stop's lap runs off the top (marked),
     // and laps behind the safety car are shaded
     function drawLapTimes(plot, model) {
-        const { chart, width, height } = chartIn(plot, 160, 'Lap times, lap by lap');
-        const pad = { left: 40, right: 8, top: 8, bottom: 20 };
+        const { chart, width, height } = chartIn(plot, 200, 'Lap times, lap by lap');
+        const pad = { left: 44, right: 8, top: 8, bottom: 22 };
         const right = width - pad.right;
         const bottom = height - pad.bottom;
         const cleanOf = car => model.time.get(car.number)
@@ -7646,7 +7833,7 @@ function initializeEndPage() {
         const step = roundStep(hi - lo, 4);
         for (let value = Math.ceil(lo / step) * step; value <= hi; value += step) {
             svgNode('line', { x1: pad.left, x2: right, y1: y(value), y2: y(value), class: 'bento-grid' }, chart);
-            svgText(tickTime(value, step), { x: pad.left - 6, y: y(value) + 3.5, class: 'bento-tick', 'text-anchor': 'end' }, chart);
+            svgText(tickTime(value, step), { x: pad.left - 6, y: y(value) + 4, class: 'bento-tick', 'text-anchor': 'end' }, chart);
         }
         raceMarks(chart, model, lap => x(lap + 0.5), pad.top, bottom);
         lapLabels(chart, x, height - 4, 1, model.lapMax);
@@ -7680,6 +7867,7 @@ function initializeEndPage() {
         const x = lap => 2 + (lap / Math.max(1, model.lapMax)) * (width - 4);
         svgNode('rect', { x: 2, y: 10, width: width - 4, height: 4, rx: 2, class: 'bento-rail' }, chart);
         const marks = [];
+        const log = [];
         model.bands.forEach(band => {
             const block = svgNode('rect', {
                 x: x(band.from - 1), y: 5, width: Math.max(3, x(band.to) - x(band.from - 1)), height: 14, rx: 3,
@@ -7687,36 +7875,54 @@ function initializeEndPage() {
             }, chart);
             hover(block, event => showTip(event, `Laps ${band.from}–${band.to}`, [['tone-sc-solid', band.virtual ? 'Virtual safety car' : 'Safety car', plural(band.to - band.from + 1, 'lap')]]));
             marks.push('sc');
+            log.push({ lap: band.from, laps: band.from === band.to ? `L${band.from}` : `L${band.from}–${band.to}`, tone: 'tone-sc-solid',
+                       text: band.virtual ? 'Virtual safety car' : 'Safety car' });
         });
-        const tick = (lap, tone, title, text) => {
-            const mark = svgNode('rect', { x: x(lap - 0.5) - 1.5, y: 3, width: 3, height: 18, rx: 1.5, class: `bento-fill ${tone}` }, chart);
-            hover(mark, event => showTip(event, `Lap ${lap}`, [[tone, title, text]]));
+        const tick = (lap, key, title, text) => {
+            const mark = svgNode('rect', { x: x(lap - 0.5) - 1.5, y: 3, width: 3, height: 18, rx: 1.5, class: `bento-fill ${key}` }, chart);
+            hover(mark, event => showTip(event, `Lap ${Math.floor(lap)}`, [[key, title, text]]));
         };
-        model.events.filter(event => event.kind === 'crash').forEach(event => { tick(event.lap, 'tone-crash', 'Crash', event.text); marks.push('crash'); });
+        const sentence = text => text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+        model.events.filter(event => event.kind === 'crash').forEach(event => {
+            tick(event.lap, 'tone-crash', 'Crash', event.text);
+            marks.push('crash');
+            const car = model.cars.find(other => other.number === event.car);
+            log.push({ lap: event.lap, laps: `L${event.lap}`, tone: 'tone-crash', text: car ? `${surname(car.name)} crashed` : 'Crash' });
+        });
         model.events.filter(event => event.kind === 'weather' && event.code === 'change').forEach(event => {
             tick(event.lap, 'tone-weather', 'Weather', event.text.toLowerCase());
             marks.push('weather');
+            log.push({ lap: event.lap, laps: `L${event.lap}`, tone: 'tone-weather', text: sentence(event.text.split(' · ')[0]) });
         });
         ((model.data.stages && model.data.stages.ends) || []).forEach((lap, index) => {
             tick(lap + 0.5, 'tone-stage', `End of stage ${index + 1}`, '');
             marks.push('stage');
+            log.push({ lap: lap + 0.5, laps: `L${lap}`, tone: 'tone-stage', text: `End of stage ${index + 1}` });
         });
-        svgText('L1', { x: 2, y: 32, class: 'bento-tick' }, chart);
-        svgText(`L${model.lapMax}`, { x: width - 2, y: 32, class: 'bento-tick', 'text-anchor': 'end' }, chart);
-        const kinds = [['sc', 'tone-sc-solid', 'Safety car'], ['crash', 'tone-crash', 'Crash'], ['weather', 'tone-weather', 'Weather'], ['stage', 'tone-stage', 'Stage end']];
-        legend(plot, kinds.filter(([kind]) => marks.includes(kind)).map(([, tone, text]) => [tone, text, 'dot']));
-        if (!marks.length) plot.append(el('p', 'bento-sub', 'Green all the way'));
+        svgText('L1', { x: 2, y: 33, class: 'bento-tick' }, chart);
+        svgText(`L${model.lapMax}`, { x: width - 2, y: 33, class: 'bento-tick', 'text-anchor': 'end' }, chart);
+        // what happened, in order: the lap, then what, keyed by the mark's colour (the first few; the rest are on the line)
+        log.sort((a, b) => a.lap - b.lap);
+        const list = el('ol', 'bento-log');
+        const shown = log.length > 6 ? 5 : log.length;
+        log.slice(0, shown).forEach(entry => {
+            const item = el('li');
+            item.append(el('span', 'bento-rank', entry.laps), el('i', `bento-key ${entry.tone} is-dot`), el('span', '', entry.text));
+            list.append(item);
+        });
+        if (log.length > shown) list.append(el('li', 'is-more', `and ${log.length - shown} more, on the line above`));
+        if (!log.length) list.append(el('li', 'is-more', 'Green all the way'));
+        plot.append(list);
     }
 
     // Places made up (up, green) and lost (down, red) from the grid, a column a car in finishing order
     function drawGains(plot, model) {
         const n = model.cars.length;
-        const { chart, width, height } = chartIn(plot, 132, 'Places made up or lost from the grid, in finishing order');
-        const pad = { left: 30, right: 4, top: 14, bottom: 26 };
+        const { chart, width, height } = chartIn(plot, 142, 'Places made up or lost from the grid, in finishing order');
+        const pad = { left: 32, right: 4, top: 14, bottom: 34 };
         const changes = model.cars.map((car, index) => (car.grid ? car.grid - (index + 1) : 0));
-        const most = Math.max(3, ...changes.map(Math.abs));
-        const step = roundStep(most, 2);
-        const max = Math.ceil(most / step) * step;
+        // the scale: the most places anyone moved, rounded up to the next five
+        const max = Math.max(5, Math.ceil(Math.max(...changes.map(Math.abs)) / 5) * 5);
         const middle = pad.top + (height - pad.top - pad.bottom) / 2;
         const half = (height - pad.top - pad.bottom) / 2;
         const slot = (width - pad.left - pad.right) / n;
@@ -7724,7 +7930,7 @@ function initializeEndPage() {
         [max, 0, -max].forEach(value => {
             const y = middle - (value / max) * half;
             svgNode('line', { x1: pad.left, x2: width - pad.right, y1: y, y2: y, class: `bento-grid${value ? '' : ' is-zero'}` }, chart);
-            svgText(value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '0', { x: pad.left - 6, y: y + 3.5, class: 'bento-tick', 'text-anchor': 'end' }, chart);
+            svgText(value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '0', { x: pad.left - 6, y: y + 4, class: 'bento-tick', 'text-anchor': 'end' }, chart);
         });
         const up = Math.max(...changes);
         const down = Math.min(...changes);
@@ -7737,7 +7943,7 @@ function initializeEndPage() {
             if (isPlayer(car)) {
                 svgNode('rect', { x: center - slot / 2 + 1, y: pad.top - 8, width: slot - 2, height: height - pad.top - pad.bottom + 16, rx: 5,
                                   class: `bento-lit ${toneOf(car, model)}` }, chart);
-                svgText(surname(car.name), { x: center, y: height - 12, class: 'bento-label is-small', 'text-anchor': 'middle' }, chart);
+                svgText(surname(car.name), { x: center, y: height - 17, class: 'bento-label', 'text-anchor': 'middle' }, chart);
             }
             if (change) {
                 svgNode('path', { d: barPath(center - barWidth / 2, barWidth, middle, end), class: `bento-fill ${tone}` }, chart);
@@ -7771,10 +7977,11 @@ function initializeEndPage() {
         if (!model.lapMax || model.cars.length < 2) return;
         const [first, second] = model.cars;
 
-        // Positions | Gaps
+        // Lap by lap, three ways: Positions | Gaps | Lap times
         const views = el('div', 'mini-switch bento-switch');
-        const positions = bentoCard('wide', 'list.number', 'Lap by lap', { tools: views });
-        [['positions', 'Positions'], ['gaps', 'Gaps']].forEach(([view, text]) => {
+        const lapPlot = bentoCard('wide', 'list.number', 'Lap by lap', { tools: views });
+        const drawLaps = view => (view === 'times' ? drawLapTimes(lapPlot, model) : drawPositions(lapPlot, model, view));
+        [['positions', 'Positions'], ['gaps', 'Gaps'], ['times', 'Lap times']].forEach(([view, text]) => {
             const button = el('button', 'mini-option', text);
             button.type = 'button';
             button.setAttribute('aria-pressed', String(bento.view === view));
@@ -7782,16 +7989,16 @@ function initializeEndPage() {
                 bento.view = view;
                 views.querySelectorAll('.mini-option').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
                 hideTip();
-                drawPositions(positions, model, view);
+                drawLaps(view);
             });
             views.append(button);
         });
-        drawPositions(positions, model, bento.view);
+        drawLaps(bento.view);
 
         const margin = second.out ? null : second.total_race_time - first.total_race_time;
         drawMargin(bentoCard('small', 'stopwatch', 'Winning margin', {
             figure: margin === null ? 'A lap+' : margin < 10 ? margin.toFixed(2) : margin.toFixed(1), unit: margin === null ? '' : 's',
-            sub: `${surname(first.name)} over ${surname(second.name)}`
+            sub: `${surname(first.name)} over ${surname(second.name)}`, tint: 'green'
         }), model);
 
         const led = new Map();
@@ -7808,45 +8015,47 @@ function initializeEndPage() {
             sub: `${plural(stops, 'stop')} in all · one row a car, in finishing order`
         }), model);
 
+        // Pace, a card of three pages: the fastest laps, the race pace, how steady
+        const pages = [];
         const timed = model.cars.filter(car => car.best_lap).map(car => ({ car, value: car.best_lap })).sort((a, b) => a.value - b.value);
         if (timed.length) {
             const fastest = data.fastest_lap;
-            drawRanks(bentoCard('small', 'stopwatch.fill', 'Fastest laps', {
-                figure: lapText(timed[0].value),
-                sub: `${surname(timed[0].car.name)}${fastest && fastest.lap ? `, lap ${fastest.lap}` : ''}`
-            }), model, timed, { best: row => lapText(row.value), behind: row => `+${(row.value - timed[0].value).toFixed(3)}`, bestTone: 'tone-purple' });
+            pages.push({
+                symbol: 'stopwatch.fill', title: 'Fastest laps', tint: 'purple', figure: lapText(timed[0].value),
+                sub: `${surname(timed[0].car.name)}${fastest && fastest.lap ? `, lap ${fastest.lap}` : ''}`,
+                draw: plot => drawRanks(plot, model, timed, { best: row => lapText(row.value), behind: row => `+${(row.value - timed[0].value).toFixed(3)}` })
+            });
         }
         const paced = model.pace.filter(row => row.median).map(row => ({ car: row.car, value: row.median })).sort((a, b) => a.value - b.value);
         if (paced.length) {
-            drawRanks(bentoCard('small', 'speedometer', 'Race pace', {
-                figure: lapText(paced[0].value),
-                sub: `${surname(paced[0].car.name)}'s median green-flag lap`
-            }), model, paced, { best: row => lapText(row.value), behind: row => `+${(row.value - paced[0].value).toFixed(3)}`, bestTone: 'tone-winner' });
+            pages.push({
+                symbol: 'speedometer', title: 'Race pace', tint: 'orange', figure: lapText(paced[0].value),
+                sub: `${surname(paced[0].car.name)}'s median green-flag lap`,
+                draw: plot => drawRanks(plot, model, paced, { best: row => lapText(row.value), behind: row => `+${(row.value - paced[0].value).toFixed(3)}` })
+            });
         }
-
-        drawLapTimes(bentoCard('wide', 'chart.xyaxis.line', 'Lap times', {
-            sub: model.featured.length > 1 ? 'The winner and the players, every lap' : 'Every lap'
-        }), model);
-
         const steady = model.pace.filter(row => row.spread !== null).map(row => ({ car: row.car, value: row.spread })).sort((a, b) => a.value - b.value);
         if (steady.length) {
-            drawRanks(bentoCard('small', 'metronome.fill', 'Consistency', {
-                figure: `±${steady[0].value.toFixed(3)}`, unit: 's',
-                sub: `${surname(steady[0].car.name)}, the steadiest laps`
-            }), model, steady, { best: row => `±${row.value.toFixed(3)}`, behind: row => `±${row.value.toFixed(3)}`, bar: 'size' });
+            pages.push({
+                symbol: 'metronome.fill', title: 'Consistency', tint: 'mint', figure: `±${steady[0].value.toFixed(3)}`, unit: 's',
+                sub: `${surname(steady[0].car.name)}, the steadiest laps`,
+                draw: plot => drawRanks(plot, model, steady, { best: row => `±${row.value.toFixed(3)}`, behind: row => `±${row.value.toFixed(3)}`, bar: 'size' })
+            });
         }
+        if (pages.length) pagedCard('small', 'pace', pages);
+
         const cautions = model.events.filter(event => event.kind === 'control' && event.code === 'sc_out').length;
         const crashes = model.events.filter(event => event.kind === 'crash').length;
         drawControl(bentoCard('small', 'flag.2.crossed.fill', 'Race control', {
             figure: cautions, unit: cautions === 1 ? 'safety car' : 'safety cars',
-            sub: crashes ? plural(crashes, 'crash') : 'No crashes'
+            sub: crashes ? plural(crashes, 'crash') : 'No crashes', tint: 'yellow'
         }), model);
 
         const changes = model.cars.map((car, index) => ({ car, change: car.grid ? car.grid - (index + 1) : 0 }));
         const mover = changes.reduce((best, row) => (row.change > best.change ? row : best), changes[0]);
         drawGains(bentoCard('wide', 'arrow.up.arrow.down', 'Places gained', {
             figure: mover.change > 0 ? `+${mover.change}` : '0',
-            sub: mover.change > 0 ? `${surname(mover.car.name)} made up the most` : 'Nobody made up a place'
+            sub: mover.change > 0 ? `${surname(mover.car.name)} made up the most` : 'Nobody made up a place', tint: 'green'
         }), model);
     }
     if (bentoBox) new ResizeObserver(() => drawBento()).observe(bentoBox);

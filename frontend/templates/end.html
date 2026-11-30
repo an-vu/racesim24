@@ -20,15 +20,30 @@
             <div class="end-left">
                 <div id="podium" class="podium" aria-label="Podium"></div>
 
-                <!-- The race as the outlets tell it, one story at a time, turning over by itself (a click
-                     shows the next, the pointer on it holds it); the winner's own words come last -->
+                <!-- The race, like a ticket stub under the podium: the circuit and where it is, then, past
+                     the perforation, the laps, the weather and the winner's race time -->
+                <div id="race-ticket" class="race-ticket" aria-label="The race" hidden></div>
+
+                <!-- Highlights: the best of the Feed, the posts that say what the race was about and why it
+                     ended as it did (an outlet's report, a driver in the press conference, a player's team
+                     debrief), one at a time: the line along the bottom runs until the next, a click shows it
+                     now, the pointer on it holds it -->
                 <section id="highlights" class="highlights" aria-label="Highlights" aria-live="polite" hidden>
-                    <p class="highlights-head"><span id="highlights-by" class="highlights-by"></span><span id="highlights-dots" class="highlights-dots" aria-hidden="true"></span></p>
+                    <header class="highlights-head">
+                        <span id="highlights-avatar" class="highlights-avatar"></span>
+                        <div class="highlights-source">
+                            <p id="highlights-by" class="highlights-by"></p>
+                            <p id="highlights-role" class="highlights-role"></p>
+                        </div>
+                    </header>
                     <h3 id="highlights-title" class="highlights-title"></h3>
                     <p id="highlights-text" class="highlights-text"></p>
+                    <ul id="highlights-points" class="highlights-points" hidden></ul>
+                    <span class="highlights-progress" aria-hidden="true"><i id="highlights-bar"></i></span>
                 </section>
 
-                <p id="player-finishes" class="player-finishes"></p>
+                <!-- Each player's result: their picture, where they finished, and the places made up or lost -->
+                <div id="player-finishes" class="player-finishes"></div>
             </div>
 
             <!-- Right: four views of the race, one at a time. Results is as tall as it needs to be
