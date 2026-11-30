@@ -1,5 +1,6 @@
 """ Module to run tests for the Flask routes """
 
+import json
 import pytest
 import routes
 from backend.weather import EFFECTS
@@ -642,14 +643,20 @@ def test_nascar_runs_in_stages(client):
     client.post('/api/race/lap', json={"laps": 65})
     race = client.get('/api/race').get_json()
     assert race["stages"]["now"] == 2 and race["stages"]["winners"][0]["stage"] == 1
-    assert sorted((car["stage_points"] for car in race["cars"]), reverse=True) == [10, 9, 8, 7, 6, 5, 4, 3, 2, 1] + [0] * 6
+    scorers = min(10, sum(1 for car in race["cars"] if not car["out"]))     # (fewer than ten, if that few are still running)
+    assert sorted((car["stage_points"] for car in race["cars"]), reverse=True) == list(range(10, 10 - scorers, -1)) + [0] * (16 - scorers)
     winner = race["stages"]["winners"][0]["number"]
     assert next(car for car in race["cars"] if car["number"] == winner)["stage_points"] == 10
     notices = [event["text"] for event in race["events"] if event["kind"] == "control" and event["lap"] == 65]
     assert any(text.startswith("END OF STAGE 1") for text in notices) and race["flag"] == "sc"
     client.post('/api/race/lap', json={"laps": 200})
     race = client.get('/api/race').get_json()
-    assert [stage["stage"] for stage in race["stages"]["winners"]] == [1, 2] and sum(car["stage_points"] for car in race["cars"]) == 110
+    # two stages of 10 points down to 1: 110 in all, or less when fewer than ten cars were still running at a stage's end
+    scored = sum(car["stage_points"] for car in race["cars"])
+    running = sum(1 for car in race["cars"] if not car["out"])
+    stage = lambda scorers: sum(range(11 - scorers, 11))
+    assert [stage["stage"] for stage in race["stages"]["winners"]] == [1, 2]
+    assert scored == 110 if running >= 10 else scored in {stage(first) + stage(second) for first in range(1, 11) for second in range(1, first + 1)}
     for mode in ("f1", "sandbox", "endurance"):
         assert client.post('/initialize_race', json={**PLAYERS, "track": "daytona", "mode": mode}).status_code == 200
         assert client.get('/api/race').get_json()["stages"] is None
@@ -835,7 +842,8 @@ def test_two_saved_players(client, leaderboard_file):
     kept; the record follows the player through a change of name. A shuffled player (no id) isn't recorded."""
     page = client.get('/').get_data(as_text=True)
     first = client.get('/api/players').get_json()["players"]
-    assert [player["id"] for player in first] == ["p1", "p2"] and first[0]["name"] in page
+    # (the page carries the players as JSON, where an accented letter is written as its escape: "H\\u00e9lio")
+    assert [player["id"] for player in first] == ["p1", "p2"] and json.dumps(first[0]["name"])[1:-1] in page
     assert client.get('/api/players').get_json()["players"] == first, "the same two every time"
     assert first[0]["number"] != first[1]["number"] and first[0]["name"] != first[1]["name"]
     assert first[0]["number"] not in routes.REAL_NUMBERS and 18 <= first[0]["age"] <= 45 and first[0]["team"]
@@ -1211,3 +1219,49 @@ def test_the_players_are_ranked_on_the_board_by_their_own_record():
     ann, bo = players_on_board(board, drivers)
     assert (ann["name"], ann["slot"], ann["per_race"], ann["rank"]) == ("Ann", 1, 10.0, 2), "10 a race: between Fast and Middle"
     assert (bo["per_race"], bo["provisional"], bo["rank"]) == (25.0, True, 4), "two races: below the regulars, above New"
+
+
+def test_formula_one_teams_plan_their_races_differently(client):
+    """In a race with compounds every AI car has a plan made before the start: stints that add up to the race, on
+    two compounds or more, each at a push level its tires last at. Across the field the plans differ (the cars use
+    their tires at different rates, and the teams don't all pick the same stops)."""
+    from backend.car import WORN
+    from backend.car_ai import AI, TIRE_CARE
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1"}).status_code == 200
+    race = routes.race
+    cars = [car for car in race.cars if isinstance(car, AI)]
+    for car in cars:
+        assert sum(stint[0] for stint in car.stints) == race.lap_count and len({stint[1] for stint in car.stints}) >= 2
+        assert car.stints[0][1] == car.compound == car.compounds_used[0] and car.push_tire == car.strategy[4]
+        assert all(car.wear(push, compound) * laps <= 100 - WORN for laps, compound, push in car.stints), car.name
+        assert min(stint[0] for stint in car.stints) >= 3 and TIRE_CARE[0] <= car.tire_care <= TIRE_CARE[1]
+    assert len({car.tire_care for car in cars}) > len(cars) // 2, "no two cars quite alike on their tires"
+    plans = {tuple((laps, compound) for laps, compound, _ in car.stints) for car in cars}
+    assert len(plans) >= 4 and len({car.stints[0][0] for car in cars}) >= 3, "not one plan for everybody, nor one lap for the first stop"
+
+
+def test_an_ai_car_stops_on_plan_and_not_for_nothing(client):
+    """An AI car in a race with compounds stops on the lap its plan has, for the compound its plan has. Tires worn
+    sooner than planned stay on near the end if they reach the flag and new ones wouldn't win the stop back; tires
+    that won't reach it are changed."""
+    from backend.car_ai import AI
+    from backend.weather import CALM
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1"}).status_code == 200
+    race = routes.race
+    car = next(car for car in race.cars if isinstance(car, AI) and len(car.stints) >= 2)
+    laps, nxt = car.stints[0][0], car.stints[1][1]
+    car.tire_age, car.tire_life = laps - 1, 60
+    assert not car.check_pit_stop(race.lap_count - laps + 1, True), "a lap before the plan's stop"
+    car.tire_age = laps
+    assert car.check_pit_stop(race.lap_count - laps, True) and car.compound == nxt and car.pit_stops == 1
+    assert sum(stint[0] for stint in car.stints) == race.lap_count - laps, "the rest of the plan, as it was"
+
+    # the last stint, two laps to go, the tires under the worn mark (in calm weather, on a car average on its tires)
+    last = next(car for car in race.cars if isinstance(car, AI) and car.pit_stops == 0)
+    last.weather, last.tire_care = CALM, 1.0
+    last.stints, last.stops_seen = [[20, last.compound, 3]], 0
+    last.tire_age, last.tire_life, last.current_laptime_standing = 18, 9.5, last.fast_lap_time + 0.5
+    assert last.wear(1) * 2 < 9, "they reach the flag, if the driver backs off"
+    assert not last.check_pit_stop(2, False) and last.pit_stops == 0, "two laps on worn tires beat a stop"
+    last.tire_life = 1.0
+    assert last.check_pit_stop(2, False) and last.pit_stops == 1, "tires that won't see the flag are changed"

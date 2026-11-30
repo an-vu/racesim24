@@ -79,6 +79,7 @@ class Car:
         self.last_lap_time = 0
         self.weather = CALM         # what the race-day weather does to this car (set by the race)
         self.caution = False        # running behind the safety car (set by the race)
+        self.tire_care = 1.0        # how this car uses its tires up against the field's rate (an AI car's is drawn on the day)
         self.tire_age = 0           # laps run on the current set of tires
         self.last_sectors = None    # the last lap's three sector times
         self.best_sectors = [None, None, None]  # this car's best time in each sector
@@ -119,7 +120,7 @@ class Car:
 
     def wear(self, level=None, compound=None):
         """Tire life lost a lap, in percent, at a push level (the current one) on a compound (the current one)."""
-        wear = self.levels[level or self.push_tire].wear * self.weather.wear * self.tire_factor
+        wear = self.levels[level or self.push_tire].wear * self.weather.wear * self.tire_factor * self.tire_care
         compound = compound or self.compound
         return wear * COMPOUNDS[compound].wear if compound else wear
 

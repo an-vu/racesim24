@@ -829,7 +829,8 @@ class Race:
         def use(key):
             self.feed_said[("late", key)] += 1
 
-        last = next((item for item in reversed(self.aftermath) if item["kind"] == "social"), None)
+        # (a post with an account to answer: the highlights' reports have none)
+        last = next((item for item in reversed(self.aftermath) if item["kind"] == "social" and item.get("handle")), None)
 
         def answer():
             """Somebody answering the last post: a driver it named, or another account. None if nobody has anything left."""

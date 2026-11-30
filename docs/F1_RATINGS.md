@@ -187,6 +187,7 @@ The app races what the data gives after the last Grand Prix (backend/f1_2026.jso
 - **Pit loss:** each circuit's measured green-flag loss (19.4 s at Spa to 27.6 s at Singapore; the field's 23.3 s at the Nürburgring).
 - **Tires:** 2026's measured loss, 0.33% of a lap per 10 laps.
 - **Safety cars, virtual safety cars and retirements:** at the rates of every race so far: 1.0 safety car and 1.1 virtual safety cars every 100 green laps, and a car retires 0.25% of laps, half of them crashes. A virtual safety car slows everyone and keeps the gaps; stops under it cost less.
+- **Strategy (from 30 Nov 2026):** each AI car has a plan before the start. Every way to split the race into one to four stints on the three compounds is costed with the numbers the cars drive with, each stint at the push level that runs it quickest while the tires last, and a stop counted at 1.4 times its time (the place lost in traffic, the risk). The team takes one of the quick ones, the quicker the likelier, and moves each stop up to three laps early or late. A car uses its tires 6% faster or slower than the field (one standard deviation, drawn each race: tire saving isn't stable enough to rate, section 2), backs off to reach its planned lap, takes a planned stop early behind the safety car (once the tires have done 40% of their stint), and near the end stays out on worn tires that reach the flag when a stop wouldn't pay. About 40% of the field stops once and 60% twice, 1.6 stops a car, as before.
 - **The cards** show Pace and Qualifying, each out of 99 across the 2026 field, with the gaps to the teammate. Starts stays off.
 
 ## Known limits
@@ -197,4 +198,5 @@ The app races what the data gives after the last Grand Prix (backend/f1_2026.jso
 - **2026's virtual safety cars and retirements** ran well above the years before. Rolled forward, the engine's rates catch up only through the season.
 - **The app's field** is 14 of the 22 drivers, drawn each race, like NASCAR's. A real driver whose number a player has sits out.
 - **Retirement causes** are known only for 2021–22, so the crash share comes from those two seasons.
+- **The backtests above were run before the strategies of 30 Nov 2026.** A 150-run check on 2025 after them: rank correlation 0.60 (0.62 before, the same check), 3.67 of the top five (3.75), the winner's log loss 1.72 (1.63), and 211 position changes a race (152; real 123), because the stops no longer fall on the same lap. 2026 was not run again.
 - **Too many passes:** the engine passed about 25% more than real Formula 1 on 2025 (10% more on 2026). The measured traffic costs made it worse, and were dropped.
