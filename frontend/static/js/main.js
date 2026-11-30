@@ -2282,6 +2282,32 @@ const COLUMNS = {
             cell.className = 'num timing';
         }
     },
+    // the finished table's: the gap to the car ahead (cyan inside a second), the best lap (purple
+    // for the race's fastest), the stops
+    interval: {
+        numeric: true,
+        render(cell, car, place, context) {
+            const gap = place === 1 || car.out ? null : context.intervalOf(car);
+            cell.textContent = gap === null ? '' : `+${gapText(gap)}`;
+            cell.className = `num timing${gap !== null && gap < 1 ? ' is-battle' : ''}`;
+        }
+    },
+    best: {
+        numeric: true,
+        render(cell, car, place, context) {
+            const fastest = context.fastest && context.fastest.number === car.number;
+            cell.textContent = car.best_lap ? lapText(car.best_lap) : '--';
+            cell.className = `num timing lap-time${fastest ? ' is-purple' : ''}`;
+            cell.title = fastest ? 'The fastest lap of the race' : '';
+        }
+    },
+    stops: {
+        numeric: true,
+        render(cell, car) {
+            cell.textContent = car.stops ?? '--';
+            cell.className = 'num timing';
+        }
+    },
     tire: {
         numeric: true,
         render(cell, car) {
@@ -6583,11 +6609,14 @@ function initializeHomePage() {
         document.querySelectorAll('.lap-controls > .btn:not(#results-button):not(.btn-ghost)').forEach(button => { button.hidden = true; });
         const back = document.getElementById('results-button');
         if (back) back.hidden = false;
+        const next = document.getElementById('dock-new-race');
+        if (next) next.hidden = false;
         document.querySelectorAll('#panel-play button, #panel-play input, #lapx10-button, #skip-button')
             .forEach(control => { control.disabled = true; });
 
     }
     document.getElementById('results-button')?.addEventListener('click', () => { window.location.href = '/end'; });
+    document.getElementById('dock-new-race')?.addEventListener('click', resetAndGoToSetup);
 
     // ---- Going back through the laps: ‹ and › step a lap at a time, from the grid to now. While
     // an earlier lap is on screen the badge says Replay; › past the last one is the race now. ----
@@ -6746,33 +6775,30 @@ function initializeHomePage() {
 
 function initializeEndPage() {
     const fillStandings = createStandings(document.getElementById('end-standings-table-body'), [
-        COLUMNS.position, COLUMNS.car, COLUMNS.driver, COLUMNS.gap, COLUMNS.total
-    ]);
+        COLUMNS.position, COLUMNS.car, COLUMNS.driver, COLUMNS.gap, COLUMNS.interval, COLUMNS.best, COLUMNS.stops
+    ]);     // (the race time: the winner's is on the podium, everyone else's is it plus their gap)
 
     document.getElementById('reset-button-2').addEventListener('click', resetAndGoToSetup);
     document.getElementById('pitwall-button')?.addEventListener('click', () => { window.location.href = '/home?review'; });
 
-    // Players keep the picture they chose. AI drivers get pictures nobody else has, in
-    // finishing order, so no two drivers on the podium share one by chance. (16 drivers and
-    // 12 pictures: further down the order, where no pictures show, some repeat.)
-    let pictures = new Map();
-    function assignPictures(cars) {
-        pictures = new Map();
-        const taken = new Set();
-        cars.filter(isPlayer).forEach(car => {
-            const picture = localStorage.getItem(`player${car.ai_or_player}Picture`) || PROFILE_IMAGES[car.ai_or_player - 1];
-            pictures.set(car.number, picture);
-            taken.add(picture);
-        });
-        cars.filter(car => !isPlayer(car)).forEach(car => {
-            const free = PROFILE_IMAGES.filter(picture => !taken.has(picture));
-            const pool = free.length ? free : PROFILE_IMAGES;
-            const picture = pool[(car.number * 7) % pool.length];
-            pictures.set(car.number, picture);
-            taken.add(picture);
+    // The podium's pictures: a player keeps the one they chose; a driver shows their own photo,
+    // the one on their card (their initials until it comes, or if they have none)
+    const pictureFor = car => localStorage.getItem(`player${car.ai_or_player}Picture`) || PROFILE_IMAGES[car.ai_or_player - 1];
+    function podiumPhoto(avatar, car) {
+        if (isPlayer(car)) {
+            avatar.style.backgroundImage = profileUrl(pictureFor(car));
+            return;
+        }
+        avatar.classList.add('is-initials');
+        avatar.textContent = initialsOf(car.name);
+        fetchDriverCard(car.name).then(card => {
+            if (!card || !card.portrait) return;
+            avatar.classList.remove('is-initials');
+            avatar.textContent = '';
+            avatar.style.backgroundImage = `url("${card.portrait.url}")`;
+            avatar.style.backgroundPosition = card.portrait.focus || '50% 25%';
         });
     }
-    const pictureFor = car => pictures.get(car.number) || PROFILE_IMAGES[0];
 
     // Podium: second, first, third from left to right, like the real thing
     function renderPodium(cars, gapOf) {
@@ -6784,7 +6810,7 @@ function initializeEndPage() {
             spot.style.animationDelay = `${[0.35, 0.15, 0.55][index]}s`;
 
             const avatar = el('div', 'podium-avatar');
-            avatar.style.backgroundImage = profileUrl(pictureFor(car));
+            podiumPhoto(avatar, car);
             const name = el('p', 'podium-name');
             const number = el('p', 'podium-car', `#${car.number}${isPlayer(car) ? ' · You' : ''}`);
             const time = el('p', 'podium-time', place === 1 ? raceText(car.total_race_time) : `+${gapText(gapOf(car))}`);
@@ -6806,9 +6832,10 @@ function initializeEndPage() {
                 const leaderTime = data.cars.length ? data.cars[0].total_race_time : 0;
                 backdrop.setScene(((data.track.start_time + leaderTime / 60) / 60) % 24, data.track.weather.condition);
             }
-            const context = { ...timingContext(data.cars), fastest: data.fastest_lap, finished: data.finished };
+            // the places each car made up or lost from the grid, as arrows by its place
+            const deltas = new Map(data.cars.map((car, index) => [car.number, car.grid ? car.grid - (index + 1) : 0]));
+            const context = { ...timingContext(data.cars), fastest: data.fastest_lap, finished: data.finished, deltas };
             fillStandings(data.cars, context);
-            assignPictures(data.cars);
             renderPodium(data.cars, context.gapOf);
 
             // The winner's words crossing the line
@@ -7127,67 +7154,143 @@ function initializeEndPage() {
         }
     });
 
-    // ---- Confetti over the podium: about two seconds of paper falling over the top three when
-    // the results open, then nothing. None at all for anyone who has asked for less motion. ----
+    // ---- Fireworks and confetti, whatever the weather was, for as long as the page is open.
+    // They come in waves: quiet spells with a rocket now and then, build-ups, and every so
+    // often a big volley with a fresh shower of paper. Rockets come in all sizes. Nothing at
+    // all for anyone who has asked for less motion, and nothing while the tab is out of sight. ----
     function celebrate() {
         const canvas = document.getElementById('celebration');
-        const podium = document.getElementById('podium');
-        if (!canvas || !podium || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             return;
         }
         const ctx = canvas.getContext('2d');
-        const COLORS = ['#ffffff', '#d1d1d6', 'rgba(255, 255, 255, 0.6)', 'var(--player-1)', 'var(--player-2)'];
-        const colors = COLORS.map(color => (color.startsWith('var(') ? getComputedStyle(document.body).getPropertyValue(color.slice(4, -1)).trim() || '#fff' : color));
-        const SPAWN_MS = 2000;
-        const scale = Math.min(window.devicePixelRatio || 1, 2);
-        const width = window.innerWidth, height = window.innerHeight;
-        canvas.width = width * scale;
-        canvas.height = height * scale;
-        ctx.setTransform(scale, 0, 0, scale, 0, 0);
-        const box = podium.getBoundingClientRect();
-        const pieces = [];
-        let start = 0, last = 0;
+        const COLORS = ['#ff453a', '#ff9f0a', '#ffd60a', '#30d158', '#64d2ff', '#0a84ff', '#bf5af2', '#ff375f', '#ffffff'];
+        const pick = list => list[Math.floor(Math.random() * list.length)];
+        const between = (low, high) => low + Math.random() * (high - low);
+        let width = 0, height = 0;
+        function size() {
+            const scale = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width * scale;
+            canvas.height = height * scale;
+            ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        }
+        size();
+        window.addEventListener('resize', size);
+
+        const sparks = [];       // firework sparks: fly out, fall, fade
+        const confetti = [];     // paper: flutters down
+        const MOST_SPARKS = 1400;
+        function burst(big = between(0.55, 1.7)) {
+            if (sparks.length > MOST_SPARKS) {
+                return;
+            }
+            const x = width * between(0.08, 0.92), y = height * between(0.08, 0.55);
+            const color = pick(COLORS), second = pick(COLORS);
+            const count = Math.round(34 * big + Math.random() * 20);
+            for (let i = 0; i < count; i += 1) {
+                const angle = Math.PI * 2 * i / count + Math.random() * 0.2;
+                const speed = (80 + Math.random() * 170) * big;
+                sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, fade: between(0.45, 1) / Math.sqrt(big),
+                              size: 0.9 + big * 0.5, color: i % 3 ? color : second });
+            }
+        }
+        function paper(count) {
+            for (let i = 0; i < count && confetti.length < 420; i += 1) {
+                confetti.push({ x: Math.random() * width, y: -20 - Math.random() * height * 0.6, vx: (Math.random() - 0.5) * 60,
+                                vy: 70 + Math.random() * 110, w: 6 + Math.random() * 6, h: 3 + Math.random() * 5, turn: Math.random() * 6.3,
+                                spin: (Math.random() - 0.5) * 9, sway: Math.random() * 6.3, color: pick(COLORS) });
+            }
+        }
+
+        // The waves. Each has a gap between rockets and lasts a while; then another is drawn.
+        const WAVES = [
+            { name: 'quiet', gap: [1600, 4200], lasts: [6000, 14000], weight: 5 },
+            { name: 'steady', gap: [700, 1500], lasts: [5000, 10000], weight: 4 },
+            { name: 'building', gap: [220, 520], lasts: [2500, 5000], weight: 3 },
+            { name: 'volley', gap: [70, 160], lasts: [900, 1500], weight: 2 }
+        ];
+        const draw = () => {
+            let roll = Math.random() * WAVES.reduce((sum, wave) => sum + wave.weight, 0);
+            return WAVES.find(wave => (roll -= wave.weight) < 0) || WAVES[0];
+        };
+        let wave = WAVES[3], waveEnds = 0, nextBurst = 0, last = 0;
+        function begin(now, next) {
+            wave = next;
+            waveEnds = now + between(...wave.lasts);
+            if (wave.name === 'volley') {
+                paper(Math.round(between(90, 160)));        // a big one brings the paper down again
+            }
+        }
+
         function frame(now) {
-            if (!start) start = last = now;
-            const dt = Math.min(0.05, (now - last) / 1000);
-            last = now;
-            if (now - start < SPAWN_MS) {
-                for (let i = 0; i < 4; i += 1) {
-                    pieces.push({ x: box.left + Math.random() * box.width, y: box.top - 10, vx: (Math.random() - 0.5) * 40, vy: 80 + Math.random() * 90,
-                                  w: 5 + Math.random() * 5, h: 3 + Math.random() * 4, turn: Math.random() * 6.3, spin: (Math.random() - 0.5) * 9,
-                                  sway: Math.random() * 6.3, color: colors[Math.floor(Math.random() * colors.length)] });
+            if (document.hidden) {
+                last = 0;
+                return;                                    // picked up again by visibilitychange
+            }
+            if (!last) {
+                last = now;
+                if (!waveEnds) {
+                    begin(now, WAVES[3]);                   // it opens with a volley
                 }
             }
+            const dt = Math.min(0.05, (now - last) / 1000);
+            last = now;
+            if (now >= waveEnds) {
+                begin(now, draw());
+            }
+            if (now >= nextBurst) {
+                burst(wave.name === 'volley' ? between(0.9, 1.9) : undefined);
+                nextBurst = now + between(...wave.gap);
+            }
             ctx.clearRect(0, 0, width, height);
-            ctx.save();
-            ctx.beginPath();
-            ctx.rect(box.left, box.top - 12, box.width, box.height + 12);   // over the podium only
-            ctx.clip();
-            for (let i = pieces.length - 1; i >= 0; i -= 1) {
-                const piece = pieces[i];
-                piece.sway += 2.4 * dt;
-                piece.turn += piece.spin * dt;
-                piece.x += (piece.vx + Math.sin(piece.sway) * 30) * dt;
-                piece.y += piece.vy * dt;
-                if (piece.y > box.bottom + 10) {
-                    pieces.splice(i, 1);
+            ctx.globalCompositeOperation = 'lighter';
+            for (let i = sparks.length - 1; i >= 0; i -= 1) {
+                const spark = sparks[i];
+                spark.life -= spark.fade * dt;
+                if (spark.life <= 0) {
+                    sparks.splice(i, 1);
                     continue;
                 }
+                spark.vx *= 1 - 1.6 * dt;
+                spark.vy = spark.vy * (1 - 1.6 * dt) + 120 * dt;
+                spark.x += spark.vx * dt;
+                spark.y += spark.vy * dt;
+                ctx.globalAlpha = Math.min(1, spark.life * 1.4);
+                ctx.fillStyle = spark.color;
+                ctx.beginPath();
+                ctx.arc(spark.x, spark.y, spark.size * (0.5 + spark.life), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalCompositeOperation = 'source-over';
+            for (let i = confetti.length - 1; i >= 0; i -= 1) {
+                const piece = confetti[i];
+                piece.sway += 2.4 * dt;
+                piece.turn += piece.spin * dt;
+                piece.x += (piece.vx + Math.sin(piece.sway) * 40) * dt;
+                piece.y += piece.vy * dt;
+                if (piece.y > height + 20) {
+                    confetti.splice(i, 1);
+                    continue;
+                }
+                ctx.globalAlpha = 0.9;
                 ctx.fillStyle = piece.color;
                 ctx.save();
                 ctx.translate(piece.x, piece.y);
                 ctx.rotate(piece.turn);
-                ctx.scale(1, Math.cos(piece.sway * 1.7));        // the paper turns edge-on as it falls
+                ctx.scale(1, Math.cos(piece.sway * 1.7));       // the paper turns edge-on as it falls
                 ctx.fillRect(-piece.w / 2, -piece.h / 2, piece.w, piece.h);
                 ctx.restore();
             }
-            ctx.restore();
-            if (pieces.length || now - start < SPAWN_MS) {
-                requestAnimationFrame(frame);
-            } else {
-                ctx.clearRect(0, 0, width, height);
-            }
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(frame);
         }
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                requestAnimationFrame(frame);
+            }
+        });
         requestAnimationFrame(frame);
     }
 }

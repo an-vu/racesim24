@@ -224,6 +224,8 @@
             <button id="lap-button" class="btn btn-primary">Advance Lap</button>
             <!-- After the flag, looking back from the finished screen: the way back to it, between the lap arrows -->
             <button id="results-button" class="btn btn-primary" hidden>Results</button>
+            <!-- and straight to the next race, from there too -->
+            <button type="button" id="dock-new-race" class="btn" hidden><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/flag.checkered.svg') }}')" aria-hidden="true"></span>New Race</button>
             <button id="nav-next-button" class="btn btn-ghost icon-btn" aria-label="Next lap" title="Next lap"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/chevron.forward.svg') }}')" aria-hidden="true"></span></button>
         </div>
     </section>
