@@ -2693,6 +2693,24 @@ img.flag {
     font: 600 var(--size-caption) var(--font);
 }
 
+/* a post that is one of the race's highlights: a capsule with the symbol and the word */
+.feed-highlight {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 7px 1px 5px;
+    border-radius: var(--pill);
+    background: color-mix(in srgb, var(--timing-yellow) 18%, transparent);
+    color: var(--timing-yellow);
+    font: 600 var(--size-caption)/var(--lh-caption) var(--font);
+}
+
+.feed-highlight .icon {
+    width: 11px;
+    height: 11px;
+}
+
 .feed-lap {
     flex: none;
     margin-left: auto;
@@ -5384,6 +5402,7 @@ img.flag {
 
 /* whose words they are, by colour: the press conference purple, a player's team in the player's
    own, a star's reaction in the verified blue, the radio green */
+.highlights[data-kind="stats"]    { --tone: var(--timing-cyan); }
 .highlights[data-kind="press"]    { --tone: var(--timing-purple); }
 .highlights[data-kind="reaction"] { --tone: #0a84ff; }
 .highlights[data-kind="radio"]    { --tone: var(--timing-green); }

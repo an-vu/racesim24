@@ -6968,7 +6968,8 @@ function initializeEndPage() {
         const title = document.getElementById('highlights-title');
         const text = document.getElementById('highlights-text');
         const bar = document.getElementById('highlights-bar');
-        const SYMBOLS = { report: 'doc.text', reaction: 'bubble.left', radio: 'antenna.radiowaves.left.and.right', press: 'mic', team: 'wrench.and.screwdriver' };
+        const SYMBOLS = { report: 'doc.text', stats: 'chart.xyaxis.line', reaction: 'bubble.left', radio: 'antenna.radiowaves.left.and.right',
+                          press: 'mic', team: 'wrench.and.screwdriver' };
         let index = 0;
         const show = next => {
             index = (next + stories.length) % stories.length;
@@ -7099,14 +7100,9 @@ function initializeEndPage() {
                 }
             }
 
-            // The race's highlights; the winner's words crossing the line go in before the last (a star's reaction)
+            // The race's highlights: its story in order, every one of them a post in the Feed too
             const winner = data.cars[0];
-            const stories = [...(data.highlights || [])];
-            if (winner && data.winner_quote) {
-                const last = stories.length && stories[stories.length - 1].kind === 'reaction' ? stories.length - 1 : stories.length;
-                stories.splice(last, 0, { kind: 'radio', by: winner.name, role: 'Team radio, crossing the line', number: winner.number, text: data.winner_quote });
-            }
-            showHighlights(stories, data.cars);
+            showHighlights([...(data.highlights || [])], data.cars);
 
             // Each player's result, in player order: their picture, name, place, and the places made
             // up (green) or lost (red) from the grid; a click opens their card
@@ -7202,6 +7198,14 @@ function initializeEndPage() {
             if (item.kind === 'social' && item.group !== 'fan') {
                 row.dataset.group = item.group;
                 head.append(icon('checkmark.seal.fill', 'feed-tick'));
+            }
+            // one of the race's highlights (the reel under the podium is made of these posts)
+            if (item.highlight) {
+                row.classList.add('is-highlight');
+                const mark = el('span', 'feed-highlight');
+                mark.append(icon('sparkles'), 'Highlight');
+                mark.title = 'Featured in the Highlights under the podium';
+                head.append(mark);
             }
             if (typeof item.at === 'number') {
                 const when = el('span', 'feed-lap');

@@ -1155,30 +1155,34 @@ def test_a_formula_one_card_radar_is_car_driver_and_qualifying():
 
 
 def test_a_finished_race_has_its_highlights(client):
-    """After the flag the highlights are the best of the Feed (backend/highlights.py): an outlet's report of how
-    it was won first, the winner in the press conference, each player's team debrief (grid, finish, what worked
-    and what cost time), and one star's reaction to close; the Feed carries them too."""
+    """After the flag the highlights tell the race's story (backend/highlights.py) in sixteen posts or more: the
+    headline first, the race as it went, each player's team debrief (grid, finish, what worked and what cost time),
+    the analysis of the figures, the finish, the first three in the press conference, and one star's reaction to
+    close. Every one of them is a post in the Feed too, marked with the highlight it is."""
     assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1"}).status_code == 200
     client.post('/api/race/lap', json={"laps": 1000})
     state = client.get('/api/race').get_json()
     reel = state["highlights"]
     of = lambda kind: [item for item in reel if item["kind"] == kind]
     winner = state["cars"][0]
-    assert {item["kind"] for item in reel} == {"report", "press", "team", "reaction"} and 5 <= len(reel) <= 10
+    assert {"report", "stats", "press", "team", "reaction"} <= {item["kind"] for item in reel} <= {"report", "stats", "press", "team", "radio", "reaction"}
+    assert 16 <= len(reel) <= 26 and [item["id"] for item in reel] == [f"h{index}" for index in range(1, len(reel) + 1)]
     assert all(item["by"] and item["role"] and item["text"] and "{" not in item["text"] for item in reel)
-    assert reel[0]["kind"] == "report" and all(item["title"] for item in of("report") + of("team"))
+    assert reel[0]["kind"] == "report" and all(item["title"] for item in of("report") + of("stats") + of("team"))
     assert winner["name"].split()[-1] in reel[0]["title"] + reel[0]["text"]
-    assert reel[1]["kind"] == "press" and (reel[1]["by"], reel[1]["number"]) == (winner["name"], winner["number"])
+    assert len(of("stats")) >= 3 and any("pace" in item["text"] for item in of("stats")), "the figures, in words"
+    press = of("press")
+    assert 2 <= len(press) <= 3 and (press[0]["by"], press[0]["number"]) == (winner["name"], winner["number"])
     debriefs = of("team")
     assert [item["by"] for item in debriefs] == ["Ann's team", "Bo's team"] and [item["slot"] for item in debriefs] == [1, 2]
     for item in debriefs:
         car = next(car for car in state["cars"] if car["number"] == item["number"])
         assert car["out"] or f"P{car['grid']} on the grid, P{state['cars'].index(car) + 1} at the flag" in item["text"]
     assert len(of("reaction")) == 1 and reel[-1]["kind"] == "reaction" and reel[-1]["handle"].startswith("@")
-    # the Feed has the press conference and the debriefs too, each with its time
-    said = [item for item in state["aftermath"] if item["kind"] in ("press", "team")]
-    assert {item["text"] for item in of("press")} <= {item["text"] for item in said} and all("at" in item for item in said)
-    assert len([item for item in said if item["kind"] == "team"]) == 2
+    # the Feed has every one of them, each marked with its highlight and with its time
+    marked = {item["highlight"]: item for item in state["aftermath"] if item.get("highlight")}
+    assert set(marked) == {item["id"] for item in reel} and all("at" in post for post in marked.values())
+    assert all(item["text"] in marked[item["id"]]["text"] for item in reel), "the same words in both places"
 
 
 def test_each_car_has_its_stints_for_the_tire_chart(client):

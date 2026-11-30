@@ -520,7 +520,7 @@ def test_the_finished_screen_has_the_race_story():
     assert state["finished"] and AFTERMATH[0] <= len(own) <= AFTERMATH[1]
     kinds = [item["kind"] for item in own]
     assert {"stat", "booth", "radio", "social"} == set(kinds) and kinds.count("radio") == 3
-    assert {item["kind"] for item in story if item.get("highlight")} == {"social", "press", "team"}
+    assert {"social", "press", "team"} <= {item["kind"] for item in story if item.get("highlight")} <= {"social", "press", "team", "radio"}
     winner, second = state["cars"][0], state["cars"][1]
     stats = {item["label"]: item["text"] for item in story if item["kind"] == "stat"}
     margin = second["total_race_time"] - winner["total_race_time"]
