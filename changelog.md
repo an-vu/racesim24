@@ -2,7 +2,7 @@
 
 ## Nov 28 Changelog
 
-Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`, `rs24x26.1128.0201.31`, `rs24x26.1128.0230.22`, `rs24x26.1128.0318.01`, `rs24x26.1128.0420.48`, `rs24x26.1128.0447.46`, `rs24x26.1128.0457.01`, `rs24x26.1128.0510.08`, `rs24x26.1128.0517.28`, `rs24x26.1128.0556.47`, `rs24x26.1128.0609.19`, `rs24x26.1128.0624.32`, `rs24x26.1128.0703.21`, `rs24x26.1128.0734.04`, `rs24x26.1128.0829.05`, `rs24x26.1128.1921.57`, `rs24x26.1128.2135.55`, `rs24x26.1128.2155.54`, `rs24x26.1128.2251.20`, `rs24x26.1128.2324.25`, `rs24x26.1128.2344.40`, and `rs24x26.1128.2350.31`. Then, past midnight, `rs24x26.1129.0023.57`, `rs24x26.1129.0041.02`, `rs24x26.1129.0059.09`, `rs24x26.1129.0104.34`, `rs24x26.1129.0154.04`, `rs24x26.1129.0210.22`, `rs24x26.1129.0309.16`, `rs24x26.1129.0332.26`, `rs24x26.1129.0347.32`, `rs24x26.1129.0420.33`, `rs24x26.1129.0450.17`, `rs24x26.1129.0503.52`, `rs24x26.1129.0526.09`, `rs24x26.1129.0540.32`, `rs24x26.1129.0818.19`, `rs24x26.1129.0854.59`, `rs24x26.1129.1827.13`, `rs24x26.1129.1918.11`, `rs24x26.1129.1951.07`, `rs24x26.1129.2006.20`, `rs24x26.1129.2016.02`, and `rs24x26.1129.2232.30`. Releases are named with a matching git tag: `rs24x26.MMDD.HHMM.SS`.
+Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`, `rs24x26.1128.0201.31`, `rs24x26.1128.0230.22`, `rs24x26.1128.0318.01`, `rs24x26.1128.0420.48`, `rs24x26.1128.0447.46`, `rs24x26.1128.0457.01`, `rs24x26.1128.0510.08`, `rs24x26.1128.0517.28`, `rs24x26.1128.0556.47`, `rs24x26.1128.0609.19`, `rs24x26.1128.0624.32`, `rs24x26.1128.0703.21`, `rs24x26.1128.0734.04`, `rs24x26.1128.0829.05`, `rs24x26.1128.1921.57`, `rs24x26.1128.2135.55`, `rs24x26.1128.2155.54`, `rs24x26.1128.2251.20`, `rs24x26.1128.2324.25`, `rs24x26.1128.2344.40`, and `rs24x26.1128.2350.31`. Then, past midnight, `rs24x26.1129.0023.57`, `rs24x26.1129.0041.02`, `rs24x26.1129.0059.09`, `rs24x26.1129.0104.34`, `rs24x26.1129.0154.04`, `rs24x26.1129.0210.22`, `rs24x26.1129.0309.16`, `rs24x26.1129.0332.26`, `rs24x26.1129.0347.32`, `rs24x26.1129.0420.33`, `rs24x26.1129.0450.17`, `rs24x26.1129.0503.52`, `rs24x26.1129.0526.09`, `rs24x26.1129.0540.32`, `rs24x26.1129.0818.19`, `rs24x26.1129.0854.59`, `rs24x26.1129.1827.13`, `rs24x26.1129.1918.11`, `rs24x26.1129.1951.07`, `rs24x26.1129.2006.20`, `rs24x26.1129.2016.02`, `rs24x26.1129.2232.30`, `rs24x26.1129.2301.53`, and `rs24x26.1129.2304.54`. Releases are named with a matching git tag: `rs24x26.MMDD.HHMM.SS`.
 
 ### Design:
   - Restyled: neutral frosted glass windows with a rim of light, and borderless capsule buttons that brighten where the pointer is.
@@ -207,6 +207,29 @@ Versions `rs24x26.1128.0043.08`, `rs24x26.1128.0113.30`, `rs24x26.1128.0133.28`,
     - **The single 2026 run**: every 2026 Grand Prix through Qatar, 600 times a race. Ahead of the season average and pace alone, ahead of the grid within noise, and 0.016 behind the regression. Results, calibration and the app's model are in `docs/F1_RATINGS.md`, sections 5 and 6, and in the README.
     - **Qatar 2026** is in the data; the collector counts a race run today once its results are out.
     - Fixed a flaky test that assumed no car retires in a NASCAR race's first 20 laps.
+  - **`rs24x26.1129.2301.53`** (the design pass, first part):
+    - **Type**: one family, five sizes (11, 12, 13, 15, 28) and one display size for big numbers, two weights, tabular digits everywhere; no code font, no capitals, no letter-spacing. The clock is plain digits.
+    - **Glass**: the text panels (timing, feed, radio, brief, results, leaderboard, drivers, settings, tracks, a driver's card) are regular glass with a dark layer, so the scene never runs through words; the widgets stay clear.
+    - **Colour, one meaning each**: one accent, white, for the one prominent button and for selection; red and blue are the players' only. Timing colours only in lap and sector cells; orange and red only for low tires or fuel and for flags. Car numbers are plain, the team bar is the one team cue.
+    - **One table style** everywhere: hairline rows, a tint on hover (no growing), the driver last opened stays selected, a focus ring, the arrow keys move between rows and Return opens the driver.
+    - **Race page**: each fact once (the lap in the timing title, the leader in the header, weather, wind and grip in the weather widget, the track status once); the pit-loss tile holds just the pit loss; the Brief shows only what nothing else does.
+    - **Auto-strategy and Auto-pit per car**: a switch for each on each player's card. With Auto-strategy on, the planner's level is lit and tagged Auto; picking a level by hand turns it off for that car. Auto-pit stops on the planned lap (shown beside Pit) or when the car runs low, on any lap.
+    - **Toolbar**: the lap arrows as symbols, Auto Play, and Advance Lap as the one white button. Pit says Pit, with the cost beside it.
+    - **Race trace**: the field in grey, the players in colour; safety-car laps shaded and kept out of the scale; pointing at the chart lights the nearest line and gives its values in seconds; the arrow keys walk the laps.
+    - **Units follow the series**: NASCAR in °F and mph, Formula 1 in °C and km/h, Sandbox and Endurance by the track; tires and air never mixed. The speed readout hides while the car is stopped.
+    - **Driver cards**: a Record tab (it was RS24); the radar takes any number of ratings, with labelled rings, and two ratings show as bars; four season tiles under it, the rest as tiles; values with units (pts, P3.6); the age from the date of birth; the hometown once; no number chip; rating rows open on a click, with "less is better" said once.
+    - **Photos**: the Wikimedia and film-still photos are gone; a driver without a photo shows their initials. Drivers' own photos go in `frontend/static/images/drivers/` (committed).
+    - **Icons and flags**: SF Symbols as SVG (`frontend/static/icons/`, drawn by `tools/sf_symbols.swift`); flags as small images (`frontend/static/images/flags/`, flag-icons, MIT).
+    - **Setup**: the modes as text and the Drivers, Leaderboard and Settings symbols as a group of their own; only the mode's tracks are shown; Settings keeps the Sandbox length (Auto-pit and Auto-strategy are on the cards); dragging the globe no longer selects the page in Safari.
+    - **Leaderboard and results**: the table first, four award tiles and More awards for the rest; two seconds of confetti over the podium only (none with Reduce Motion); Winner after the flag.
+    - **Feed and radio** show the lap, not rounded minutes (the track's local time on hover). Race control reads in sentence case.
+    - **404**: Page not found, one button, and no script.
+    - **Docs**: credits and terms for every source in `docs/DATA.md`.
+  - **`rs24x26.1129.2304.54`** (the design pass, second part):
+    - **Radio**: each call's name and role on one caption line, the words under it; the finished screen's feed uses the same tags.
+    - **Accessibility**: a visible focus ring wherever the keyboard is; stronger text, lines and glass with Increase Contrast; the faintest text is 4.5:1 on the panels.
+    - **Driver card radar**: the labels sit inside the card, and the rings' numbers clear of the corners.
+    - **Cleanup**: the unused `/api/map` route and fifteen unused style classes are gone (the stylesheet is about 210 lines shorter).
 
 ## Nov 27 Changelog
 

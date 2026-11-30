@@ -1,15 +1,17 @@
 {% extends "base.html" %}
 
-{% block title %}🐒{% endblock %}
+{% block title %}Page not found · RS24{% endblock %}
 {% block page_id %}not-found-page{% endblock %}
 
 {% block content %}
 <main class="stack">
     <section class="card not-found-card">
-        <h2 class="card-title">Oops!</h2>
-        <p class="not-found-code">404 👉👈</p>
-        <p>The race track is not here...</p>
-        <p>Country roads, take me <a href="{{ url_for('setup') }}" class="btn btn-primary">Home</a></p>
+        <h2 class="card-title">Page not found</h2>
+        <p>There's no page at this address.</p>
+        <p><a href="{{ url_for('setup') }}" class="btn btn-primary">Back to RS24</a></p>
     </section>
 </main>
 {% endblock %}
+
+{# a page with nothing to run: no script #}
+{% block scripts %}{% endblock %}

@@ -1092,46 +1092,6 @@ if (document.fonts) {
 }
 
 // ---------------------------------------------------------------------------
-// Seven-segment LED digits, drawn as shapes so they look like a real race clock.
-// Unlit segments stay faintly visible behind the lit ones.
-// ---------------------------------------------------------------------------
-
-const SEGMENT_DIGITS = {
-    '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc',
-    '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', ' ': ''
-};
-
-const SEGMENT_SHAPES = (() => {
-    const t = 4.4, half = t / 2, gap = 1;
-    const left = 2.7, right = 21.3, top = 2.7, mid = 22, bottom = 41.3;
-    const across = (y, x1, x2) => `${x1},${y} ${x1 + half},${y - half} ${x2 - half},${y - half} ${x2},${y} ${x2 - half},${y + half} ${x1 + half},${y + half}`;
-    const down = (x, y1, y2) => `${x},${y1} ${x + half},${y1 + half} ${x + half},${y2 - half} ${x},${y2} ${x - half},${y2 - half} ${x - half},${y1 + half}`;
-    return {
-        a: across(top, left + gap, right - gap),
-        b: down(right, top + gap, mid - gap),
-        c: down(right, mid + gap, bottom - gap),
-        d: across(bottom, left + gap, right - gap),
-        e: down(left, mid + gap, bottom - gap),
-        f: down(left, top + gap, mid - gap),
-        g: across(mid, left + gap, right - gap)
-    };
-})();
-
-// Builds the LED markup for a string of digits, colons and dashes
-function segmentDisplay(text) {
-    return [...text].map(char => {
-        if (char === ':') {
-            return '<svg class="seg-colon" viewBox="0 0 8 44"><rect x="2" y="12" width="4.4" height="4.4"/><rect x="2" y="27" width="4.4" height="4.4"/></svg>';
-        }
-        const lit = SEGMENT_DIGITS[char] || '';
-        const shapes = Object.entries(SEGMENT_SHAPES)
-            .map(([name, points]) => `<polygon class="${lit.includes(name) ? 'on' : 'off'}" points="${points}"/>`)
-            .join('');
-        return `<svg class="seg-digit" viewBox="0 0 24 44">${shapes}</svg>`;
-    }).join('');
-}
-
-// ---------------------------------------------------------------------------
 // Shared helpers
 // ---------------------------------------------------------------------------
 
@@ -1174,6 +1134,7 @@ async function resetAndGoToSetup() {
 function createStandings(tbody, columns, rowCount = 16) {
     const rows = Array.from({ length: rowCount }, () => {
         const tr = document.createElement('tr');
+        tr.tabIndex = 0;                     // arrow keys move between rows, Return opens the driver
         const cells = columns.map(column => {
             const td = document.createElement('td');
             td.textContent = '--';
@@ -1196,7 +1157,8 @@ function createStandings(tbody, columns, rowCount = 16) {
             row.tr.classList.toggle('player-row', isPlayer(car));
             row.tr.classList.toggle('player-1', car.ai_or_player === 1);
             row.tr.classList.toggle('player-2', car.ai_or_player === 2);
-            row.tr.classList.toggle('is-out', Boolean(car.out));       // NASCAR: out of the race
+            row.tr.classList.toggle('is-out', Boolean(car.out));       // out of the race
+            row.tr.classList.toggle('is-selected', car.name === selectedDriver);
             columns.forEach((column, i) => column.render(row.cells[i], car, index + 1, context));
         });
     };
@@ -1240,7 +1202,7 @@ function agoLabel(item, track, className = 'said-ago') {
     const label = el('span', className);
     if (typeof item.at !== 'number') return label;
     label.dataset.at = item.at;
-    const sky = item.sky ? `${item.sky}${typeof item.temp === 'number' ? `, ${item.temp}°` : ''}` : '';
+    const sky = item.sky ? `${item.sky}${typeof item.temp === 'number' ? `, ${airText(item.temp)}` : ''}` : '';
     label.title = [trackClock(track, item.at), track && track.short ? `at ${track.short}` : '', sky].filter(Boolean).join(' · ');
     return label;
 }
@@ -1255,6 +1217,50 @@ function tickAgo(root, now) {
         const ago = text.endsWith(' ago');
         label.replaceChildren(ago ? text.slice(0, -4) : text, ...(ago ? [el('span', 'ago-word', ' ago')] : []));
     });
+}
+
+// Units follow the series and never mix on one screen: NASCAR in °F and mph, Formula 1 in °C
+// and km/h, Sandbox and Endurance as the track's own series would (an oval in °F and mph, a road
+// circuit in °C and km/h). The server gives the weather in °F and mph and the tires in °C.
+let units = 'metric';
+function unitsFor(mode, track) {
+    if (mode === 'nascar') return 'us';
+    if (mode === 'f1') return 'metric';
+    return track && (track.series === 'Oval' || track.series === 'Figure 8') ? 'us' : 'metric';
+}
+function setUnits(mode, track) {
+    units = unitsFor(mode, track);
+}
+const airText = fahrenheit => `${Math.round(units === 'us' ? fahrenheit : (fahrenheit - 32) * 5 / 9)}°`;
+const tireTempText = celsius => (units === 'us' ? `${Math.round(celsius * 9 / 5 + 32)}°F` : `${Math.round(celsius)}°C`);
+const speedValue = mph => Math.round(units === 'us' ? mph : mph * 1.609344);
+const speedUnit = () => (units === 'us' ? 'mph' : 'km/h');
+const speedText = mph => `${speedValue(mph)} ${speedUnit()}`;
+
+// Race control writes in capitals, as the real one does; RS24 shows it in sentence case, the
+// drivers' names (in brackets) kept as names: "Car 22 (Moss) out of the race: mechanical"
+function controlText(text) {
+    return String(text).toLowerCase()
+        .replace(/\(([^)]+)\)/g, (_, name) => `(${name.replace(/(^|[\s'-])(\p{L})/gu, (__, lead, letter) => lead + letter.toUpperCase())})`)
+        .replace(/(^|· )(\p{L})/gu, (_, lead, letter) => lead + letter.toUpperCase())
+        .replace(/(\d)s penalty/, '$1 s penalty');
+}
+
+// An SF Symbol (frontend/static/icons, extracted by tools/sf_symbols.swift), drawn in the
+// text's colour at the text's size
+function icon(name, className = '') {
+    const span = document.createElement('span');
+    span.className = `icon${className ? ` ${className}` : ''}`;
+    span.style.setProperty('--icon', `url("/static/icons/${name}.svg")`);
+    span.setAttribute('aria-hidden', 'true');
+    return span;
+}
+
+// A driver's last name: "Martin Truex Jr." is Truex (as backend/names.py has it)
+const SUFFIXES = new Set(['jr', 'jr.', 'sr', 'sr.', 'ii', 'iii']);
+function surname(name) {
+    const words = String(name).split(/\s+/).filter(word => !SUFFIXES.has(word.toLowerCase()));
+    return words.length ? words[words.length - 1] : name;
 }
 
 function el(tag, className, text) {
@@ -1383,6 +1389,40 @@ function activityList(moments) {
 }
 
 // Four figures big, like a scoreboard, and the rest as a list
+// Figures as a grid of tiles: the value big, its label under it
+function tileGrid(rows, className = '') {
+    const tiles = el('div', `dc-tiles${className ? ` ${className}` : ''}`);
+    rows.forEach(([label, value]) => {
+        const tile = el('div', 'dc-tile');
+        tile.append(el('span', 'dc-tile-value', value), el('span', 'dc-tile-label', label));
+        tiles.append(tile);
+    });
+    return tiles;
+}
+
+// A name's initials, for a driver with no photo yet: "Kimi Antonelli" is KA
+function initialsOf(name) {
+    const words = String(name).split(/\s+/).filter(word => word && !SUFFIXES.has(word.toLowerCase()));
+    return (words.length > 1 ? words[0][0] + surname(name)[0] : (words[0] || '?')[0]).toUpperCase();
+}
+
+// A country's flag, as a small image (frontend/static/images/flags, from its two letters)
+function flagImage(flag, country = '') {
+    const code = [...String(flag || '')].map(ch => String.fromCharCode(ch.codePointAt(0) - 0x1F1E6 + 65)).join('');
+    const image = document.createElement('img');
+    image.className = 'flag';
+    image.alt = country || code;
+    image.title = country || code;
+    image.src = `/static/images/flags/${code.toLowerCase()}.svg`;
+    image.decoding = 'async';
+    return image;
+}
+
+// A name with its flag in front, as nodes (just the text when there's no flag)
+function withFlag(flag, text) {
+    return flag ? [flagImage(flag, countryOfFlag(flag)), document.createTextNode(text)] : [document.createTextNode(text)];
+}
+
 function statBlock(rows, tileLabels) {
     const block = el('div', 'dc-stats');
     const tiles = el('div', 'dc-tiles');
@@ -1419,57 +1459,61 @@ const SCALE = [40, 100];                                  // the scores' scale o
 const along = score => Math.max(0, Math.min(1, (score - SCALE[0]) / (SCALE[1] - SCALE[0])));
 const median = list => list.length ? list[Math.floor(list.length / 2)] : null;
 
-// The ratings as one shape, like a footballer's card radar: Pace at the top,
-// Passing (attack) and Defending (defence) at the bottom corners, on the 40–100 scale. Rings
-// every 15 points, the field's average as a dashed outline, and the driver's own shape over it.
+// The ratings as one shape, like a footballer's card radar, for three or more of them: the
+// first at the top and the rest round the circle, on the 40–100 scale. Rings at 60, 70, 80 and
+// 90, labelled; the field's average faint; the driver's own shape lightly filled, with each
+// score at its point. A click opens the Ratings tab.
 function ratingRadar(numbers) {
+    const keys = ratingKeys(numbers);
     const box = el('button', 'dc-radar');
     box.type = 'button';
-    box.title = 'The ratings the race runs this driver with; the dashed outline is the field\'s average';
-    const cx = 150, cy = 116, R = 74;
-    const corners = { pace: -90, passing: 30, defending: 150 };
-    const at = (key, share) => {
-        const angle = corners[key] * Math.PI / 180;
-        return [cx + R * share * Math.cos(angle), cy + R * share * Math.sin(angle)];
-    };
-    const shape = shares => RATINGS.map(([key]) => at(key, shares[key]).map(value => value.toFixed(1)).join(',')).join(' ');
+    box.title = 'The ratings the race runs this driver with; the faint outline is the field\'s average';
+    const cx = 130, cy = 104, R = 74;
+    const angleOf = index => -Math.PI / 2 + (index / keys.length) * Math.PI * 2;
+    const at = (index, share) => [cx + R * share * Math.cos(angleOf(index)), cy + R * share * Math.sin(angleOf(index))];
+    const shape = shares => keys.map((key, i) => at(i, shares[key]).map(value => value.toFixed(1)).join(',')).join(' ');
     const average = key => {
         const field = (numbers.field || {})[key] || [];
         return field.length ? field.reduce((sum, value) => sum + value, 0) / field.length : null;
     };
     let grid = '';
-    [55, 70, 85, 100].forEach(level => {
+    [60, 70, 80, 90, 100].forEach(level => {
         const share = along(level);
-        grid += `<polygon class="dc-radar-ring${level === 100 ? ' is-outer' : ''}" points="${shape({ pace: share, passing: share, defending: share })}"/>`;
+        grid += `<polygon class="dc-radar-ring${level === 100 ? ' is-outer' : ''}" points="${shape(Object.fromEntries(keys.map(key => [key, share])))}"/>`;
+        if (level < 100) {
+            // the ring's number, halfway between the first two axes, clear of the corners
+            const angle = -Math.PI / 2 + Math.PI / keys.length;
+            const x = cx + R * share * Math.cos(angle), y = cy + R * share * Math.sin(angle);
+            grid += `<text class="dc-radar-level" x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle">${level}</text>`;
+        }
     });
-    RATINGS.forEach(([key]) => {
-        const [x, y] = at(key, 1);
+    keys.forEach((key, i) => {
+        const [x, y] = at(i, 1);
         grid += `<line class="dc-radar-axis" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
     });
-    const averages = Object.fromEntries(RATINGS.map(([key]) => [key, average(key)]));
-    const field = RATINGS.every(([key]) => averages[key] !== null)
-        ? `<polygon class="dc-radar-field" points="${shape(Object.fromEntries(RATINGS.map(([key]) => [key, along(averages[key])])))}"/>` : '';
-    const own = Object.fromEntries(RATINGS.map(([key]) => [key, along(numbers[key].score)]));
-    const dots = RATINGS.map(([key]) => {
-        const [x, y] = at(key, own[key]);
-        return `<circle class="dc-radar-dot is-${key}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6"/>`;
+    const averages = Object.fromEntries(keys.map(key => [key, average(key)]));
+    const field = keys.every(key => averages[key] !== null)
+        ? `<polygon class="dc-radar-field" points="${shape(Object.fromEntries(keys.map(key => [key, along(averages[key])])))}"/>` : '';
+    const own = Object.fromEntries(keys.map(key => [key, along(numbers[key].score)]));
+    const dots = keys.map((key, i) => {
+        const [x, y] = at(i, own[key]);
+        return `<circle class="dc-radar-dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3"/>`;
     }).join('');
-    // each corner's score (with its place in the field) and name: above the top corner, beside the bottom two
-    const labels = RATINGS.map(([key, label]) => {
-        const [x, y] = at(key, 1);
-        const anchor = key === 'passing' ? 'start' : key === 'defending' ? 'end' : 'middle';
-        const lx = key === 'passing' ? x + 10 : key === 'defending' ? x - 10 : x;
-        const scoreY = key === 'pace' ? y - 22 : y + 2, nameY = key === 'pace' ? y - 9 : y + 15;
-        return `<text class="dc-radar-score is-${key}" x="${lx.toFixed(1)}" y="${scoreY.toFixed(1)}" text-anchor="${anchor}">${numbers[key].score}`
-            + `<tspan class="dc-radar-rank"> ${ordinal(numbers[key].rank)}</tspan></text>`
-            + `<text class="dc-radar-name is-${key}" x="${lx.toFixed(1)}" y="${nameY.toFixed(1)}" text-anchor="${anchor}">${label.toUpperCase()}</text>`;
+    // each corner's name and score (with its place in the field), centred above the top corner
+    // and under the others, so the labels stay inside a narrow card
+    const labels = keys.map((key, i) => {
+        const [x, y] = at(i, 1);
+        const top = Math.sin(angleOf(i)) < -0.5;
+        const nameY = top ? y - 22 : y + 16, scoreY = top ? y - 8 : y + 31;
+        return `<text class="dc-radar-name" x="${x.toFixed(1)}" y="${nameY.toFixed(1)}" text-anchor="middle">${RATING_NAMES[key]}</text>`
+            + `<text class="dc-radar-score" x="${x.toFixed(1)}" y="${scoreY.toFixed(1)}" text-anchor="middle">${numbers[key].score}`
+            + `<tspan class="dc-radar-rank"> ${ordinal(numbers[key].rank)}</tspan></text>`;
     }).join('');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 300 176');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.innerHTML = `<defs><linearGradient id="dc-radar-fill" x1="0" y1="0" x2="1" y2="1">`
-        + `<stop offset="0" stop-color="#ff9f0a"/><stop offset="0.5" stop-color="#30d158"/><stop offset="1" stop-color="#64d2ff"/></linearGradient></defs>`
-        + grid + field + `<polygon class="dc-radar-shape" points="${shape(own)}"/>` + dots + labels;
+    svg.setAttribute('viewBox', '0 0 260 226');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', keys.map(key => `${RATING_NAMES[key]} ${numbers[key].score}`).join(', '));
+    svg.innerHTML = grid + field + `<polygon class="dc-radar-shape" points="${shape(own)}"/>` + dots + labels;
     box.append(svg);
     const legend = el('p', 'dc-radar-legend');
     legend.append(el('span', 'dc-radar-key is-own', 'This driver'), el('span', 'dc-radar-key is-field', 'Field average'));
@@ -1542,35 +1586,33 @@ function ratingParts(numbers, player) {
     // NASCAR mode's Cup model: passing and defending as time within a second of the car ahead
     const cup = numbers.cup;
     const plus = value => (value > 0 ? `+${seconds(value)}` : value < 0 ? `−${seconds(-value)}` : seconds(0));
+    // every figure is seconds on the reference lap (none of the engine's own numbers)
     const specs = {
-        pace: [['Base lap', `${numbers.pace.value.toFixed(3)} s`],
-            ['Off the quickest', numbers.pace.gap ? `+${seconds(numbers.pace.gap)}/lap` : '0.00 s/lap', LOWER],
-            ['Field, best–worst', `${numbers.pace.best.toFixed(2)}–${seconds(numbers.pace.worst)}/lap`, LOWER],
+        pace: [['Off the quickest', numbers.pace.gap ? `+${seconds(numbers.pace.gap)}/lap` : '0.00 s/lap'],
+            ['Field, best–worst', `${numbers.pace.best.toFixed(2)}–${seconds(numbers.pace.worst)}/lap`],
             ['Form on the day', player || numbers.form === null ? 'none' : `costs up to ${seconds(numbers.form)}/lap`]],
         // (a Formula 1 card has no passing or defending: they didn't pass for Formula 1)
-        passing: numbers.passing && [['Rating', signed(numbers.passing.value)], ['Lost, stuck behind', `≤ ${seconds(numbers.passing.lost)}/lap`, LOWER],
-            ['Field, best–worst', `${numbers.passing.best.toFixed(2)}–${seconds(numbers.passing.worst)}/lap`, LOWER]],
-        defending: numbers.defending && [['Rating', signed(numbers.defending.value)], ['Costs a passer', `≤ ${seconds(numbers.defending.costs)}/lap`, HIGHER],
-            ['Field, best–worst', `${numbers.defending.best.toFixed(2)}–${seconds(numbers.defending.worst)}/lap`, HIGHER]]
+        passing: numbers.passing && [['Lost, stuck behind', `≤ ${seconds(numbers.passing.lost)}/lap`],
+            ['Field, best–worst', `${numbers.passing.best.toFixed(2)}–${seconds(numbers.passing.worst)}/lap`]],
+        defending: numbers.defending && [['Costs a passer', `≤ ${seconds(numbers.defending.costs)}/lap`],
+            ['Field, best–worst', `${numbers.defending.best.toFixed(2)}–${seconds(numbers.defending.worst)}/lap`]]
     };
     // Formula 1 mode's model: pace and qualifying, each against the 2026 field and the teammate
     const f1 = numbers.f1;
     const teammate = value => (value === null || value === undefined ? null : `${plus(value)}/lap`);
     if (f1) {
-        specs.pace = [specs.pace[0], specs.pace[1], specs.pace[2],
-            ['Form on the day', player || numbers.form === null ? 'none' : `± ${seconds(numbers.form)}/lap, one SD`]];
-        if (teammate(numbers.pace.teammate)) specs.pace.splice(1, 0, ['Against the teammate', teammate(numbers.pace.teammate), LOWER]);
-        specs.qualifying = [['One lap', `${numbers.qualifying.value.toFixed(3)} s`],
-            ['Off the quickest', numbers.qualifying.gap ? `+${seconds(numbers.qualifying.gap)}/lap` : '0.00 s/lap', LOWER],
-            ['Field, best–worst', `${numbers.qualifying.best.toFixed(2)}–${seconds(numbers.qualifying.worst)}/lap`, LOWER]];
-        if (teammate(numbers.qualifying.teammate)) specs.qualifying.splice(1, 0, ['Against the teammate', teammate(numbers.qualifying.teammate), LOWER]);
+        specs.pace[2] = ['Form on the day', player || numbers.form === null ? 'none' : `± ${seconds(numbers.form)}/lap, one SD`];
+        if (teammate(numbers.pace.teammate)) specs.pace.splice(1, 0, ['Against the teammate', teammate(numbers.pace.teammate)]);
+        specs.qualifying = [['Off the quickest', numbers.qualifying.gap ? `+${seconds(numbers.qualifying.gap)}/lap` : '0.00 s/lap'],
+            ['Field, best–worst', `${numbers.qualifying.best.toFixed(2)}–${seconds(numbers.qualifying.worst)}/lap`]];
+        if (teammate(numbers.qualifying.teammate)) specs.qualifying.splice(1, 0, ['Against the teammate', teammate(numbers.qualifying.teammate)]);
     }
     if (cup) {
-        specs.pace[3] = ['Form on the day', player || numbers.form === null ? 'none' : `± ${seconds(numbers.form)}/lap, one SD`];
-        specs.passing = [['Rating', signed(numbers.passing.value)], [`Gained within ${cup.gap} s`, `${plus(numbers.passing.gain)}/lap`, HIGHER],
-            ['Field, best–worst', `${plus(numbers.passing.best)} to ${plus(numbers.passing.worst)}/lap`, HIGHER]];
-        specs.defending = [['Rating', signed(numbers.defending.value)], ['Costs a passer', `${plus(numbers.defending.holds)}/lap`, HIGHER],
-            ['Field, best–worst', `${plus(numbers.defending.best)} to ${plus(numbers.defending.worst)}/lap`, HIGHER]];
+        specs.pace[2] = ['Form on the day', player || numbers.form === null ? 'none' : `± ${seconds(numbers.form)}/lap, one SD`];
+        specs.passing = [[`Gained within ${cup.gap} s`, `${plus(numbers.passing.gain)}/lap`],
+            ['Field, best–worst', `${plus(numbers.passing.best)} to ${plus(numbers.passing.worst)}/lap`]];
+        specs.defending = [['Costs a passer', `${plus(numbers.defending.holds)}/lap`],
+            ['Field, best–worst', `${plus(numbers.defending.best)} to ${plus(numbers.defending.worst)}/lap`]];
     }
     const words = {
         pace: player ? 'A player\'s car always starts from the quickest base lap: the race is won on strategy.'
@@ -1593,30 +1635,36 @@ function ratingParts(numbers, player) {
             : `From the ${f1.season} laps through the ${f1.through}: the team's race pace, plus the driver's gap to his teammate. Every lap starts from the base lap; tires, push level and weather move it from there.`;
         words.qualifying = `The team's pace plus the driver's one-lap gap to his teammate in qualifying. It sets the grid, give or take ${f1.qualifying_pct.toFixed(2)}% of a lap, as ${f1.season}'s grids strayed.`;
     }
+    // each rating a compact row (name, place, score, where it sits in the field) that opens on a
+    // click to its figures and what it means
     ratingKeys(numbers).forEach(key => {
         const label = RATING_NAMES[key];
         const rating = numbers[key];
         const row = el('div', `dc-rating is-${key}`);
-        const head = el('div', 'dc-rating-head');
+        const head = el('button', 'dc-rating-head');
+        head.type = 'button';
+        head.setAttribute('aria-expanded', 'false');
         const title = el('div', 'dc-rating-title');
         title.append(el('span', 'dc-rating-name', label), el('span', 'dc-rating-rank', `${ordinal(rating.rank)} of ${rating.of}`));
         head.append(title, el('span', 'dc-rating-score', rating.score));
         const spec = el('dl', 'dc-spec');
-        specs[key].forEach(([name, value, better]) => {
+        specs[key].forEach(([name, value]) => {
             const item = el('div');
-            const label = el('dt', '', name);
-            if (better) {
-                const cue = el('span', `dc-better is-${better}`, better === LOWER ? '↓ better' : '↑ better');
-                cue.title = better === LOWER ? 'Lower is better' : 'Higher is better';
-                label.append(cue);
-            }
-            item.append(label, el('dd', '', value));
+            item.append(el('dt', '', name), el('dd', '', value));
             spec.append(item);
         });
-        row.append(head, ...ratingStrip(key, rating, (numbers.field || {})[key]), spec, el('p', 'dc-rating-text', words[key]));
+        const more = el('div', 'dc-rating-more');
+        more.hidden = true;
+        more.append(spec, el('p', 'dc-rating-text', words[key]));
+        head.addEventListener('click', () => {
+            more.hidden = !more.hidden;
+            head.setAttribute('aria-expanded', String(!more.hidden));
+        });
+        row.append(head, ...ratingStrip(key, rating, (numbers.field || {})[key]), more);
         group.append(row);
     });
-    const note = el('p', 'dc-note', `Scores out of 99. Seconds on a ${numbers.reference_lap}-second lap; the engine's own numbers in the base lap and ratings.`);
+    const note = el('p', 'dc-note', `Scores out of 99, in seconds on a ${numbers.reference_lap}-second lap. Time off the quickest or lost behind someone: less is better. `
+        + 'Time gained, or what a defender costs a passer: more is better.');
 
     const race = numbers.race;
     const how = el('ol', 'dc-activity dc-how');
@@ -1677,24 +1725,28 @@ function driverCardBody(card, extra = {}) {
     } else if (picture) {
         photo.style.backgroundImage = profileUrl(picture);
     } else {
+        // no photo yet: a plain circle with the initials (the big number beside it is the car's)
         photo.classList.add('is-initials');
-        photo.textContent = card.name.split(/\s+/).map(word => word[0]).join('').slice(0, 2).toUpperCase();
+        photo.textContent = initialsOf(card.name);
     }
-    const words = card.name.trim().split(/\s+/);
-    const last = words.length > 1 ? words.pop() : words[0];
+    const parts = card.name.trim().split(/\s+/);
+    const last = parts.length > 1 ? parts.pop() : parts[0];
     const name = el('h2', 'dc-name');
-    name.append(el('span', 'dc-first', words.length && words[0] !== last ? words.join(' ') : ''), el('span', 'dc-last', last));
+    name.append(el('span', 'dc-first', parts.length && parts[0] !== last ? parts.join(' ') : ''), el('span', 'dc-last', last));
     const country = card.country || countryOfFlag(card.flag);
-    // a legend who has died: their years, not an age
+    // where they're from, once: the hometown where it's known, else the country; then the age
+    // (a legend who has died: their years instead)
     const lived = card.died && card.born ? `${card.born.slice(0, 4)}–${card.died.slice(0, 4)}` : '';
-    const meta = [card.flag && country ? `${card.flag} ${country}` : card.flag || country, lived || (card.age ? `Age ${card.age}` : '')]
-        .filter(Boolean).join('  ·  ');
+    const from = (card.home && card.home.place) || country;
+    const meta = el('p', 'dc-meta');
+    if (card.flag) meta.append(flagImage(card.flag, country));
+    const words = [from, lived || (card.age ? `Age ${card.age}` : '')].filter(Boolean).join('  ·  ');
+    if (words) meta.append(words);
     const chips = el('div', 'dc-chips');
-    if (card.number !== null && card.number !== undefined) chips.append(el('span', 'dc-chip is-number', `#${card.number}`));
     if (card.team) chips.append(el('span', 'dc-chip', card.team));
     if (card.series) chips.append(el('span', 'dc-chip is-quiet', card.series));
     hero.append(photo, name);
-    if (meta) hero.append(el('p', 'dc-meta', meta));
+    if (meta.childNodes.length) hero.append(meta);
     if (chips.childElementCount) hero.append(chips);
 
     // Three tabs: the record in RS24 (first, and open), the ratings the race runs them with,
@@ -1706,24 +1758,28 @@ function driverCardBody(card, extra = {}) {
         ['Best finish', `P${career.best}`], ['Points a race', career.per_race], ...(career.rank ? [['Leaderboard', `#${career.rank} of ${career.of}`]] : []),
         ['Laps led', career.led.toLocaleString('en-US')], ['Fastest laps', career.fastest], ['Places gained', career.gained]]
         .map(([label, value]) => [label, String(value)]) : [];
-    sides.push({ key: 'rs24', label: 'RS24', parts: () => [
-        career ? statBlock(recordRows, ['Races', 'Wins', 'Podiums', 'Avg finish'])
-            : el('p', 'dc-empty', 'No finished races yet. Every race finished adds to this.'),
+    // Four tiles under the ratings: the real season's (or a film driver's screen career's), or
+    // for a player their record in RS24; the tabs then hold the rest, as tiles too
+    const legend = card.kind === 'legend';
+    const seasonTiles = legend ? ['World titles', 'Wins', 'Poles', 'Podiums']
+        : card.series === 'Formula 1' ? ['Championship', 'Wins', 'Podiums', 'Poles'] : ['Championship', 'Wins', 'Top fives', 'Laps led'];
+    const recordTiles = ['Races', 'Wins', 'Podiums', 'Avg finish'];
+    const screenTiles = ['Films', 'Wins on screen', 'First film', 'Latest film'];
+    const front = card.season ? [card.season, seasonTiles] : card.screen ? [card.screen, screenTiles] : career ? [recordRows, recordTiles] : null;
+    const rest = (rows, used) => rows.filter(([label]) => !(front && front[0] === rows && used.includes(label)));
+    sides.push({ key: 'rs24', label: 'Record', parts: () => [
+        career ? tileGrid(rest(recordRows, recordTiles)) : el('p', 'dc-empty', 'No finished races yet. Every race finished adds to this.'),
         ...activityParts(career ? (career.history || []).map(raceMoment) : [], 'Races run from now on show up here, newest first.')] });
     if (card.ratings) sides.push({ key: 'ratings', label: 'Ratings', parts: () => ratingParts(card.ratings, card.kind === 'player') });
     if (card.season) {
-        // a legend's whole career, or a driver's 2024 season
-        const legend = card.kind === 'legend';
-        const tiles = legend ? ['World titles', 'Wins', 'Poles', 'Podiums']
-            : card.series === 'Formula 1' ? ['Championship', 'Wins', 'Podiums', 'Poles'] : ['Championship', 'Wins', 'Top fives', 'Laps led'];
-        const heading = legend && card.seasons ? `Formula 1, ${card.seasons[0]}–${card.seasons[1]}` : `${card.season_year} Season`;
+        // a legend's whole career, or a driver's season
+        const heading = legend && card.seasons ? `Formula 1, ${card.seasons[0]}–${card.seasons[1]}` : `${card.season_year} season`;
         sides.push({ key: 'real', label: 'Career', parts: () => [el('h3', 'dc-heading is-first', heading),
-            statBlock(card.season, tiles), ...activityParts(card.activity || [], 'Nothing to show yet.')] });
+            tileGrid(rest(card.season, seasonTiles)), ...activityParts(card.activity || [], 'Nothing to show yet.')] });
     } else if (card.screen) {
         // a film driver's career is the one on screen, laid out the same way: their films, then the moments
-        sides.push({ key: 'real', label: 'Career', parts: () => [el('h3', 'dc-heading is-first', card.film || 'On Screen'),
-            statBlock(card.screen, ['Films', 'Wins on screen', 'First film', 'Latest film']),
-            ...activityParts(card.activity || [], 'Nothing to show yet.')] });
+        sides.push({ key: 'real', label: 'Career', parts: () => [el('h3', 'dc-heading is-first', card.film || 'On screen'),
+            tileGrid(rest(card.screen, screenTiles)), ...activityParts(card.activity || [], 'Nothing to show yet.')] });
     }
 
     const views = sides.map(side => {
@@ -1756,12 +1812,15 @@ function driverCardBody(card, extra = {}) {
     const split = el('div', 'dc-split');
     const left = el('div', 'dc-split-left');
     left.append(hero);
-    if (card.home && card.home.place) left.append(el('p', 'dc-home', card.home.place));
     // the ratings as one radar (bars when there are fewer than three); a click opens the Ratings tab
     if (card.ratings) {
         const radar = ratingKeys(card.ratings).length >= 3 ? ratingRadar(card.ratings) : ratingBars(card.ratings);
         radar.addEventListener('click', () => showSide(sides.findIndex(side => side.key === 'ratings')));
         left.append(radar);
+    }
+    if (front) {
+        const tiles = front[0].filter(([label]) => front[1].includes(label));
+        if (tiles.length) left.append(tileGrid(tiles, 'dc-front-tiles'));
     }
     const right = el('div', 'dc-split-right');
     if (bar) right.append(bar);
@@ -1963,13 +2022,46 @@ function linkDriver(element, car) {
     return element;
 }
 
+// The driver last opened from a table: their row stays selected, whatever place it moves to
+let selectedDriver = null;
+
+function markSelected(target) {
+    const row = target.closest('tr');
+    if (!row) return;
+    selectedDriver = target.dataset.driver;
+    row.closest('table').querySelectorAll('tr.is-selected').forEach(other => other.classList.remove('is-selected'));
+    row.classList.add('is-selected');
+}
+
 // Any name with data-driver opens that driver's card (data-picture: a player's own picture)
 document.addEventListener('click', event => {
     const target = event.target.closest('[data-driver]');
     if (!target || event.target.closest('a, input')) return;
+    markSelected(target);
     const extra = { picture: target.dataset.picture };
     if (openDriverInPlace && openDriverInPlace(target.dataset.driver, extra, target)) return;
     openDriverCard(target.dataset.driver, extra, target);
+});
+
+// Tables: the arrow keys move between rows (each row can take focus), Return or Space opens
+// the row's driver
+document.addEventListener('keydown', event => {
+    const row = event.target instanceof Element && event.target.matches('tr') ? event.target : null;
+    if (!row) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        const next = event.key === 'ArrowDown' ? row.nextElementSibling : row.previousElementSibling;
+        if (next) {
+            next.tabIndex = 0;
+            next.focus();
+        }
+        event.preventDefault();
+    } else if (event.key === 'Enter' || event.key === ' ') {
+        const link = row.matches('[data-driver]') ? row : row.querySelector('[data-driver]');
+        if (link) {
+            link.click();
+            event.preventDefault();
+        }
+    }
 });
 
 // Each AI car keeps one team color; the players use their own colors
@@ -2035,7 +2127,7 @@ function createTireCar(svg) {
             const tire = tires[i];
             tire.group.setAttribute('class', `tire ${color}`);
             tire.fill.setAttribute('width', Math.max(0, tire.width * life / 100).toFixed(1));
-            tire.title.textContent = `${tire.name} · ${Math.round(life)}% · ${Math.round(temp)}°C`;
+            tire.title.textContent = `${tire.name} · ${Math.round(life)}% · ${tireTempText(temp)}`;
         }
     };
 }
@@ -2100,10 +2192,10 @@ const COLUMNS = {
             const name = scrollingName('driver-name', car.name);
             const parts = [bar, name];
             if (car.flag) {
-                parts.splice(1, 0, el('span', 'driver-flag', car.flag));
+                parts.splice(1, 0, flagImage(car.flag));
             }
             badgeKinds.forEach(kind => {
-                parts.push(el('span', `row-badge badge-${kind}`, { pit: 'PIT', crash: 'CRASH', penalty: 'PEN' }[kind]));
+                parts.push(el('span', `row-badge badge-${kind}`, { pit: 'Pit', crash: 'Crash', penalty: 'Penalty' }[kind]));
             });
             cell.className = 'driver-cell';
             linkDriver(cell, car);
@@ -2119,14 +2211,14 @@ const COLUMNS = {
         numeric: true,
         render(cell, car, place, context) {
             if (car.out) {
-                cell.textContent = 'OUT';
+                cell.textContent = 'Out';
                 cell.className = 'num timing is-out';
                 cell.title = `Out of the race on lap ${car.out_lap}: ${outWhy(car)}`;
                 return;
             }
             cell.title = '';
             if (place === 1) {
-                cell.textContent = 'LEADER';
+                cell.textContent = context && context.finished ? 'Winner' : 'Leader';
                 cell.className = 'num timing is-green';
                 return;
             }
@@ -2148,13 +2240,13 @@ const COLUMNS = {
         numeric: true,
         render(cell, car, place, context) {
             cell.textContent = car.out ? `L${car.out_lap}` : car.last_lap ? lapText(car.last_lap) : '--.---';
-            cell.className = `num timing ${lapColor(car, context.fastest)}`;
+            cell.className = `num timing lap-time ${lapColor(car, context.fastest)}`;
         }
     },
     total: {
         numeric: true,
         render(cell, car) {
-            cell.textContent = car.out ? `OUT · L${car.out_lap}` : raceText(car.total_race_time);
+            cell.textContent = car.out ? `Out · L${car.out_lap}` : raceText(car.total_race_time);
             cell.className = 'num timing';
         }
     },
@@ -2479,7 +2571,7 @@ function createGlobe(canvas, earthCanvas, hit, initialMarkers, initialPick) {
     // A glass label above a point: the name, and under it in small grey text a second line
     // when there is one (a driver's hometown)
     function label(x, y, text, sub) {
-        ctx.font = `500 10.5px ${font}`;
+        ctx.font = `400 11px ${font}`;
         const subWidth = sub ? ctx.measureText(sub).width : 0;
         ctx.font = `600 12px ${font}`;
         const width = Math.max(ctx.measureText(text).width, subWidth) + 20;
@@ -2501,7 +2593,7 @@ function createGlobe(canvas, earthCanvas, hit, initialMarkers, initialPick) {
         ctx.textBaseline = 'middle';
         ctx.fillText(text, lx + width / 2, ly + 12.5);
         if (sub) {
-            ctx.font = `500 10.5px ${font}`;
+            ctx.font = `400 11px ${font}`;
             ctx.fillStyle = 'rgba(235, 235, 245, 0.6)';
             ctx.fillText(sub, lx + width / 2, ly + 25.5);
         }
@@ -2645,8 +2737,9 @@ function createGlobe(canvas, earthCanvas, hit, initialMarkers, initialPick) {
         if (!spot) {
             return place;
         }
-        // Miles where people use them (the US, the UK, Liberia, Myanmar), kilometers elsewhere
-        const metric = !/^en-(US|GB|LR|MM)/.test(navigator.language || '');
+        // In the chosen mode's unit, as the track lengths beside it: miles for NASCAR (and an
+        // oval), kilometres for Formula 1 (and a road circuit)
+        const metric = unitsFor(localStorage.getItem('mode'), spot) === 'metric';
         const km = distanceKm(you, spot);
         const amount = metric ? km : km * 0.621371;
         return `${place} · ${Math.round(amount).toLocaleString()} ${metric ? 'km' : 'mi'} to ${spot.short}`;
@@ -2672,6 +2765,11 @@ function createGlobe(canvas, earthCanvas, hit, initialMarkers, initialPick) {
 
     // Drag to spin, with a flick carrying on; a click without moving picks a pin
     hit.addEventListener('pointerdown', event => {
+        // a drag spins the globe, never selects the page around it (Safari would start a
+        // selection as the pointer left the planet)
+        event.preventDefault();
+        window.getSelection()?.removeAllRanges();
+        document.body.classList.add('is-spinning-globe');
         hit.setPointerCapture(event.pointerId);
         drag = { x: event.clientX, y: event.clientY, moved: 0, time: performance.now() };
         target = null;
@@ -2696,6 +2794,7 @@ function createGlobe(canvas, earthCanvas, hit, initialMarkers, initialPick) {
         restUntil = now + 4000;
     });
     const release = event => {
+        document.body.classList.remove('is-spinning-globe');
         if (!drag) {
             return;
         }
@@ -2843,14 +2942,31 @@ function renderBoard(board, data, ids = { note: 'board-note', body: 'board-body'
     const awards = document.getElementById(ids.awards);
     if (awards) {
         awards.hidden = !(board.awards || []).length;
-        awards.replaceChildren(...(board.awards || []).map(award => {
+        // four tiles; the rest behind More awards
+        const SHOWN = 4;
+        const tiles = (board.awards || []).map((award, index) => {
             const card = el('li');
             if (award.flag) card.dataset.driver = award.who;          // a driver, not "Cup Series drivers"
-            const who = `${award.flag ? `${award.flag} ` : ''}${award.who}`;
             card.title = `${award.title}: ${award.who}, ${award.detail}`;
-            card.append(el('p', 'award-title', award.title), scrollingName('award-who', who), el('p', 'award-detail', award.detail));
+            card.append(el('p', 'award-title', award.title), scrollingName('award-who', withFlag(award.flag, award.who)), el('p', 'award-detail', award.detail));
+            card.hidden = index >= SHOWN && !awards.classList.contains('shows-all');
             return card;
-        }));
+        });
+        const extra = tiles.length - SHOWN;
+        if (extra > 0) {
+            const more = el('li', 'awards-more');
+            const button = el('button', 'btn btn-ghost', awards.classList.contains('shows-all') ? 'Fewer awards' : `More awards (${extra})`);
+            button.type = 'button';
+            button.addEventListener('click', () => {
+                const all = awards.classList.toggle('shows-all');
+                tiles.forEach((tile, index) => { tile.hidden = index >= SHOWN && !all; });
+                button.textContent = all ? 'Fewer awards' : `More awards (${extra})`;
+                fitNames(awards);
+            });
+            more.append(button);
+            tiles.push(more);
+        }
+        awards.replaceChildren(...tiles);
         fitNames(awards);
     }
     const here = new Set(data ? data.cars.map(car => car.name) : []);
@@ -2883,7 +2999,7 @@ function renderBoard(board, data, ids = { note: 'board-note', body: 'board-body'
         }
         const name = el('td');
         name.dataset.driver = driver.name;
-        name.append(scrollingName('board-name', `${driver.flag ? `${driver.flag} ` : ''}${driver.name}`));
+        name.append(scrollingName('board-name', withFlag(driver.flag, driver.name)));
         row.append(rank, name,
             el('td', 'num', driver.races), el('td', 'num', driver.wins), el('td', 'num', driver.podiums),
             el('td', 'num', driver.average.toFixed(1)), el('td', 'num', driver.points), el('td', 'num board-score', driver.per_race.toFixed(1)));
@@ -2893,12 +3009,15 @@ function renderBoard(board, data, ids = { note: 'board-note', body: 'board-body'
         const place = data.cars.indexOf(car) + 1;
         const row = linkDriver(el('tr', `is-you player-${car.ai_or_player}`), car);
         row.title = `${car.name}: this race only`;
-        row.append(el('td', '', '·'), el('td', '', `${car.flag ? `${car.flag} ` : ''}${car.name} · this race`), el('td', 'num', 1),
+        const who = el('td');
+        who.append(...withFlag(car.flag, `${car.name} · this race`));
+        row.append(el('td', '', '·'), who, el('td', 'num', 1),
             el('td', 'num', place === 1 ? 1 : 0), el('td', 'num', place <= 3 ? 1 : 0), el('td', 'num', place.toFixed(1)),
             el('td', 'num', points), el('td', 'num board-score', points.toFixed(1)));
         const at = rows.findIndex(other => other.score < points);
         rows.splice(at === -1 ? rows.length : at, 0, { row, score: points });
     });
+    rows.forEach(({ row }) => { row.tabIndex = 0; });
     document.getElementById(ids.body).replaceChildren(...rows.map(({ row }) => row));
     fitNames(document.getElementById(ids.body));
 }
@@ -3037,7 +3156,7 @@ function initializeSetupPage() {
     // the flag and the country's name: "🇧🇩 Bangladesh"
     const showCountry = player => {
         const name = countryOfFlag(player.flag);
-        setMarquee(player.flagText, name ? `${player.flag} ${name}` : player.flag);   // a long name scrolls
+        setMarquee(player.flagText, player.flag ? withFlag(player.flag, name || '') : '');   // a long name scrolls
     };
     // a team, made up from racing talk (the server's words, the ones the saved players got theirs from)
     const teamWords = JSON.parse(document.getElementById('team-words')?.textContent || '{"words": ["Flat Out"], "kinds": ["Racing"]}');
@@ -3295,8 +3414,11 @@ function initializeSetupPage() {
         const { tracks } = MODES[chosenMode];
         localStorage.setItem('mode', chosenMode);
         modeOptions.forEach(option => option.setAttribute('aria-checked', String(option.dataset.mode === chosenMode)));
+        // only the mode's own tracks are shown (Random always)
         trackOptions.forEach(option => {
-            option.disabled = Boolean(tracks) && option.dataset.track !== 'random' && !tracks.includes(option.dataset.track);
+            const other = Boolean(tracks) && option.dataset.track !== 'random' && !tracks.includes(option.dataset.track);
+            option.disabled = other;
+            option.hidden = other;
         });
         chooseTrack(chosenTrack);        // falls back to Random if the mode doesn't race there
         showModeLine();
@@ -3319,7 +3441,7 @@ function initializeSetupPage() {
     const driversButton = document.getElementById('drivers-button');
     const covering = () => [settingsButton, boardButton, driversButton].some(button => button && button.getAttribute('aria-pressed') === 'true');
     function cover() {
-        settingsButton.closest('.mode-switch').classList.toggle('shows-settings', covering());   // the mode isn't lit meanwhile
+        document.querySelector('.mode-picker').classList.toggle('shows-settings', covering());   // the mode isn't lit meanwhile
         const stack = document.getElementById('picker-stack');
         stack.classList.toggle('shows-settings', covering());
         // they don't need the players: the open card grows up over the players' place, and nothing else moves
@@ -3390,19 +3512,18 @@ function initializeSetupPage() {
         } else if (picture) {
             photo.style.backgroundImage = profileUrl(picture);
         } else {
-            photo.textContent = driver.name.split(/\s+/).map(word => word[0]).join('').slice(0, 2).toUpperCase();
+            photo.textContent = initialsOf(driver.name);
         }
         return photo;
     }
-    // A tile: the name, then the number and team, then the flag and country
+    // A tile: the name, then the number and team
     function miniCard(driver, picture) {
         const card = el('button', 'dc-mini');
         card.type = 'button';
         const sub = [driver.number !== null && driver.number !== undefined ? `#${driver.number}` : '', driver.team].filter(Boolean).join(' · ');
-        const country = driver.country || countryOfFlag(driver.flag);
+        // two lines; where they're from is on their card
         card.append(miniPhoto(driver, picture), scrollingName('dc-mini-name', driver.name),
-            scrollingName('dc-mini-sub', sub || 'No team yet'),
-            scrollingName('dc-mini-races', [driver.flag, country].filter(Boolean).join(' ') || ' '));
+            scrollingName('dc-mini-sub', sub || 'No team yet'));
         return card;
     }
     // Cards: each driver as the card the players edit on this screen, in view mode: the picture
@@ -3429,7 +3550,7 @@ function initializeSetupPage() {
             return line;
         };
         const country = driver.country || countryOfFlag(driver.flag);
-        form.append(row('Country', [driver.flag, country].filter(Boolean).join(' ') || '–'), row('Team', driver.team || 'No team yet'));
+        form.append(row('Country', driver.flag ? withFlag(driver.flag, country || '') : country || '–'), row('Team', driver.team || 'No team yet'));
         details.append(nameLine, form);
         card.append(side, details);
         return card;
@@ -3730,6 +3851,11 @@ function initializeHomePage() {
     let deltasForLap = null;
 
     // One entry per player car card on the right
+    // A switch's state (role="switch")
+    const setSwitch = (button, on) => { if (button) button.setAttribute('aria-checked', String(on)); };
+    // Whether a player car has Auto-pit on (set up further down, with auto-play)
+    const autoPitOn = card => Boolean(autoPitBySlot && autoPitBySlot[card.slot]);
+
     const playerCards = [...document.querySelectorAll('.player-card')].map((section, i) => {
         const slot = i + 1;
         return {
@@ -3750,6 +3876,10 @@ function initializeHomePage() {
             radios: document.querySelectorAll(`input[name="strategy${slot}"]`),
             strategy: document.getElementById(`player-car-${slot}-strategy`),
             pitButton: document.getElementById(`player-car-${slot}-pit`),
+            pitCost: document.getElementById(`player-car-${slot}-pit-cost`),
+            autoStrategySwitch: document.getElementById(`player-car-${slot}-autostrategy`),
+            autoPitSwitch: document.getElementById(`player-car-${slot}-autopit`),
+            slot,
             compound: document.getElementById(`player-car-${slot}-compound`),
             compoundSwitch: document.getElementById(`player-car-${slot}-compounds`),
             window: (root => ({
@@ -3774,6 +3904,7 @@ function initializeHomePage() {
     // ---- Rendering ----
 
     function render(data) {
+        setUnits(data.mode, data.track);
         shownData = data;
         title.replaceChildren(`Lap ${Math.min(data.lap, data.lap_count)}`, el('span', 'status-of', `/${data.lap_count}`));
         renderStatus(data);
@@ -3782,7 +3913,7 @@ function initializeHomePage() {
         if (data.past) {
             const moved = new Map(Object.entries(data.moved || {}).map(([number, places]) => [Number(number), places]));
             fillStandings(data.cars, { ...timingContext(data.cars), fastest: data.fastest_lap, bestSectors: data.best_sectors, deltas: moved,
-                badges: lapBadges(data) });
+                badges: lapBadges(data), finished: data.finished });
         } else if (data.lap !== deltasForLap) {
             deltas = new Map();
             data.cars.forEach((car, index) => {
@@ -3796,7 +3927,7 @@ function initializeHomePage() {
 
         if (!data.past) {
             fillStandings(data.cars, { ...timingContext(data.cars), fastest: data.fastest_lap, bestSectors: data.best_sectors, deltas,
-                badges: lapBadges(data) });
+                badges: lapBadges(data), finished: data.finished });
         }
         renderPlayerCards(data.cars);
         renderBattle(data.battles || []);
@@ -3867,10 +3998,9 @@ function initializeHomePage() {
             tick.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')).setAttribute('d', TICK);
             head.append(tick);
         }
+        // when: the lap it came on (the local time at the track on hover)
         const when = el('span', 'feed-lap', lapLabel(item.lap));
-        if (typeof item.at === 'number') {
-            when.append(' · ', agoLabel(item, raceData && raceData.track));
-        }
+        when.title = agoLabel(item, raceData && raceData.track).title;
         head.append(when);
         row.append(head, el('p', 'feed-text', item.text));
         if (item.kind === 'social') {
@@ -3954,18 +4084,15 @@ function initializeHomePage() {
         pit.dataset.tone = cheap ? 'good' : '';
         pit.title = cheap ? 'A stop costs less while the safety car is out' : 'The time a pit stop costs';
 
-        document.getElementById('wind-speed').textContent = weather.wind ?? '--';
+        // wind and grip are the weather's: on the weather widget, under the conditions
         const from = weather.wind_from ?? 0;
-        // the arrow is drawn pointing north; the wind blows toward the opposite of where it comes from
-        document.getElementById('wind-arrow').style.transform = `rotate(${from + 180}deg)`;
-        document.getElementById('readout-wind').title = weather.wind === undefined ? ''
-            : `${weather.wind} mph from the ${COMPASS[Math.round(from / 45) % 8]}`;
-
-        const grip = weather.grip;
-        document.getElementById('grip').textContent = grip ?? '--';
-        const gripTile = document.getElementById('readout-grip');
-        gripTile.dataset.tone = grip === undefined || grip >= 90 ? '' : grip >= 60 ? 'warn' : 'bad';
-        gripTile.title = weather.surface ? `Track ${weather.surface.toLowerCase()}` : '';
+        const wind = document.getElementById('wind-text');
+        wind.textContent = weather.wind === undefined ? '--' : `Wind ${speedText(weather.wind)}`;
+        wind.title = weather.wind === undefined ? '' : `From the ${COMPASS[Math.round(from / 45) % 8]}`;
+        const grip = document.getElementById('grip-text');
+        grip.textContent = weather.grip === undefined ? '--' : `Grip ${weather.grip}%`;
+        grip.className = weather.grip === undefined || weather.grip >= 90 ? '' : weather.grip >= 60 ? 'is-warn' : 'is-bad';
+        grip.title = weather.surface ? `Track ${weather.surface.toLowerCase()}` : '';
     }
 
     // ---- Battle: the car ahead of and behind each player's car, and where each gap is going ----
@@ -4046,10 +4173,6 @@ function initializeHomePage() {
         const sun = daylight(hour) * (1 - (lookOf(weather.condition).clouds || 0) * 0.7);
         document.getElementById('status-togo').textContent = lapsToGo;
         document.getElementById('status-finish').textContent = `~${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-        document.getElementById('status-air').textContent = `${weather.temperature}°`;
-        document.getElementById('status-track').textContent = `${Math.round(weather.temperature + 6 + 30 * sun)}°`;
-        document.getElementById('status-wind').textContent = weather.wind ?? '--';
-        document.getElementById('status-humidity').textContent = weather.humidity ?? '--';
         fitStatus();
     }
 
@@ -4457,8 +4580,8 @@ function initializeHomePage() {
         // The track's pin: its temperature in a bubble, like Apple Weather (the wind on the wind map)
         const px = w * pin.x;
         const py = h * pin.y;
-        const label = radar.layer === 'wind' ? `${track.weather.wind ?? '--'} mph` : `${track.weather.temperature}°`;
-        ctx.font = `700 12px ${mapFont}`;
+        const label = radar.layer === 'wind' ? (track.weather.wind === undefined ? '--' : speedText(track.weather.wind)) : airText(track.weather.temperature);
+        ctx.font = `600 12px ${mapFont}`;
         const bw = ctx.measureText(label).width + 16;
         const bh = 22;
         ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
@@ -4534,8 +4657,8 @@ function initializeHomePage() {
         if (sceneKey !== shownPhase) {
             shownPhase = sceneKey;
             sceneCard.dataset.weather = weather.condition;
-            document.getElementById('weather-temp').textContent = `${weather.temperature}°`;
-            document.getElementById('weather-range').textContent = `H:${weather.high}° L:${weather.low}°`;
+            document.getElementById('weather-temp').textContent = airText(weather.temperature);
+            document.getElementById('weather-range').title = `High ${airText(weather.high)}, low ${airText(weather.low)}`;
             const night = light < 0.3;
             const look = WEATHER[weather.condition] || WEATHER['Sunny'];
             const icon = !night ? look.icon
@@ -4564,7 +4687,7 @@ function initializeHomePage() {
         const mm = String(local % 60).padStart(2, '0');
         if (clockTime.dataset.time !== `${hh}:${mm}`) {
             clockTime.dataset.time = `${hh}:${mm}`;
-            clockTime.innerHTML = segmentDisplay(`${hh}:${mm}`);
+            clockTime.textContent = `${hh}:${mm}`;
             clockTime.setAttribute('aria-label', `Track time ${hh}:${mm}`);
         }
         const race = Math.max(0, Math.floor(leaderTime));
@@ -4734,8 +4857,7 @@ function initializeHomePage() {
         const top = map.height - height - 4;
         const left = 96;
         const right = map.width - 14;
-        const metric = !/^en-(US|GB|LR|MM)/.test(navigator.language || '');
-        // The readout runs down to 0 when the cars stop: on the grid, paused, after the flag
+        // The readout shows only while the car is moving: on the grid, paused or after the flag it's hidden
         const now = speedAt(laps) * (map.flag === 'checkered' ? 0 : map.go);
         context.save();
         context.globalAlpha = opacity;
@@ -4746,17 +4868,18 @@ function initializeHomePage() {
         context.fillStyle = 'rgba(10, 12, 22, 0.55)';
         context.fill();
 
-        // The big readout
-        context.fillStyle = '#fff';
-        context.font = `800 ${Math.round(height * 0.62)}px ${mapFont}`;
-        context.textAlign = 'right';
-        context.textBaseline = 'alphabetic';
-        const shown = metric ? now * 1.609 : now;
-        context.fillText(Math.round(shown), left - 30, top + height * 0.78);
-        context.font = `700 9.5px ${mapFont}`;
-        context.fillStyle = 'rgba(235, 235, 245, 0.6)';
-        context.textAlign = 'left';
-        context.fillText(metric ? 'km/h' : 'mph', left - 26, top + height * 0.78);
+        // The big readout, in the series' unit
+        if (now >= 1) {
+            context.fillStyle = '#fff';
+            context.font = `600 ${Math.round(height * 0.62)}px ${mapFont}`;
+            context.textAlign = 'right';
+            context.textBaseline = 'alphabetic';
+            context.fillText(speedValue(now), left - 30, top + height * 0.78);
+            context.font = `400 11px ${mapFont}`;
+            context.fillStyle = 'rgba(235, 235, 245, 0.7)';
+            context.textAlign = 'left';
+            context.fillText(speedUnit(), left - 26, top + height * 0.78);
+        }
 
         // Speed through the lap: white where it's flat out or speeding up, red under braking
         const xOf = k => left + (k / PROFILE_POINTS) * (right - left);
@@ -5142,7 +5265,7 @@ function initializeHomePage() {
                 context.strokeStyle = flash ? '#fff' : '#ff9f0a';
                 context.stroke();
                 const tag = Math.min(1.2, Math.max(0.8, shrink));
-                context.font = `800 ${10 * tag}px ${mapFont}`;
+                context.font = `600 ${11 * tag}px ${mapFont}`;
                 const w = context.measureText('SC').width + 12 * tag;
                 const h = 16 * tag;
                 const tagY = py - look('car') * 1.25 * shrink - 6 * tag - h;
@@ -5205,7 +5328,7 @@ function initializeHomePage() {
 
             // Its number on a tag standing above it
             const tag = Math.min(1.2, Math.max(0.8, shrink));
-            context.font = `800 ${10.5 * tag}px ${mapFont}`;
+            context.font = `600 ${11 * tag}px ${mapFont}`;
             const label = `#${number}`;
             const w = context.measureText(label).width + 12 * tag;
             const h = 17 * tag;
@@ -5320,12 +5443,7 @@ function initializeHomePage() {
         });
         backdrop.setField(running.map(car => ({ number: car.number, behind: map.cars.get(car.number).target, slot: map.cars.get(car.number).slot })));
 
-        // Left: flag, lap, leader, fastest lap
-        const flag = document.getElementById('pit-flag');
-        flag.dataset.flag = data.flag;
-        flag.textContent = { green: 'Green', sc: 'SC', checkered: 'Finish' }[data.flag] || data.flag;
-        document.getElementById('pit-lap').textContent = Math.min(data.lap, data.lap_count);
-        document.getElementById('pit-lap-total').textContent = data.lap_count;
+        // Left: the leader and the fastest lap (the lap is the timing's, the flag race control's)
         setMarquee(document.getElementById('map-leader'), data.cars[0].name);
         const fastest = data.fastest_lap;
         document.getElementById('pit-fastest-time').textContent = fastest ? lapText(fastest.time) : '--.---';
@@ -5377,14 +5495,20 @@ function initializeHomePage() {
             renderCompounds(card, car, data);
             card.radios.forEach(radio => {
                 radio.checked = Number(radio.value) === car.push_tire;
-                radio.disabled = Boolean(car.auto_strategy || car.out);
+                radio.disabled = Boolean(car.out);
             });
+            // Auto-strategy: the planner's level is lit in the accent and tagged Auto
             card.strategy.classList.toggle('is-auto', Boolean(car.auto_strategy));
+            setSwitch(card.autoStrategySwitch, Boolean(car.auto_strategy));
+            setSwitch(card.autoPitSwitch, autoPitOn(card));
+            if (card.autoStrategySwitch) card.autoStrategySwitch.disabled = Boolean(car.out);
+            if (card.autoPitSwitch) card.autoPitSwitch.disabled = Boolean(car.out);
             // NASCAR: a car out of the race has nothing left to do
             if (card.section) card.section.classList.toggle('is-out', Boolean(car.out));
             card.pitButton.disabled = Boolean(car.out);
             if (car.out) {
-                card.pitButton.textContent = `Out · lap ${car.out_lap}`;
+                card.pitButton.firstElementChild.textContent = `Out · lap ${car.out_lap}`;
+                if (card.pitCost) card.pitCost.textContent = '';
                 card.pitButton.title = `Out of the race: ${outWhy(car)}`;
             }
         });
@@ -5435,9 +5559,14 @@ function initializeHomePage() {
                 + ` · ${plan.stops} stop${plan.stops > 1 ? 's' : ''} to go`;
         }
 
-        // What a stop right now would cost
+        // The button says Pit; beside it, what a stop right now would cost, or with Auto-pit on,
+        // the lap the car plans to stop on
         const lost = plan.place_if_stop - plan.place;
-        card.pitButton.textContent = lost > 0 ? `Pit · −${lost} place${lost > 1 ? 's' : ''}` : 'Pit · no places lost';
+        card.pitButton.firstElementChild.textContent = 'Pit';
+        if (card.pitCost) {
+            card.pitCost.textContent = autoPitOn(card) && plan.stops ? (plan.ideal <= run ? 'Stops this lap' : `Stops on lap ${plan.ideal}`)
+                : lost > 0 ? `−${lost} place${lost > 1 ? 's' : ''}` : 'No places lost';
+        }
         card.pitButton.title = `Stopping now: P${plan.place} → about P${plan.place_if_stop}`;
     }
 
@@ -5529,7 +5658,7 @@ function initializeHomePage() {
         card.tireText.textContent = `${car.tire_life.toFixed(0)}%`;
         card.tireText.className = `tire-value ${car.tire_life <= LOW_TIRE ? 'is-bad' : ''}`;
         card.tireLaps.textContent = `~${car.tire_laps} laps`;
-        card.tempText.textContent = `${Math.round(average)}°C`;
+        card.tempText.textContent = tireTempText(average);
         card.tempText.className = `tire-value tire-temp ${color}`;
         card.tempState.textContent = label;
     }
@@ -5577,16 +5706,16 @@ function initializeHomePage() {
             nodes.push(document.createTextNode(feedAlert));
         } else if (recent) {
             feed.dataset.code = recent.kind === 'weather' ? 'weather' : recent.code || '';
-            nodes.push(el('span', 'control-flag'), document.createTextNode(recent.text.toUpperCase()));
+            nodes.push(el('span', 'control-flag'), document.createTextNode(recent.kind === 'control' ? controlText(recent.text) : recent.text));
         } else {
             feed.dataset.code = raceData && raceData.flag === 'sc' ? 'sc_out' : 'clear';
             nodes.push(el('span', 'control-flag'), document.createTextNode(raceData && raceData.flag === 'sc'
-                ? (raceData.neutral === 'vsc' ? 'VIRTUAL SAFETY CAR' : 'SAFETY CAR') : 'TRACK CLEAR'));
+                ? (raceData.neutral === 'vsc' ? 'Virtual safety car' : 'Safety car') : 'Track clear'));
         }
         setMarquee(feed, nodes);
 
         // Hovering shows race control's recent notices
-        feed.title = events.slice(-10).reverse().map(event => `Lap ${event.lap} · ${event.text.toUpperCase()}`).join('\n');
+        feed.title = events.slice(-10).reverse().map(event => `Lap ${event.lap} · ${event.kind === 'control' ? controlText(event.text) : event.text}`).join('\n');
 
         if (feed.dataset.marqueeText !== lastFeedText) {
             lastFeedText = feed.dataset.marqueeText;
@@ -5664,7 +5793,7 @@ function initializeHomePage() {
 
     // ---- Race log ----
     // Who on a player's team is talking: the engineer, or (event.role) one of these
-    const TEAM_TAGS = { chief: 'Crew', spotter: 'Spot', strategist: 'Strat', boss: 'Boss' };
+    const TEAM_TAGS = { chief: 'crew chief', spotter: 'spotter', strategist: 'strategist', boss: 'team boss' };
 
     const raceLog = document.getElementById('race-log');
     const logOptions = [...document.querySelectorAll('#panel-log .mini-option')];
@@ -5690,10 +5819,10 @@ function initializeHomePage() {
         }
         loggedCount = events.length;
         const now = data.cars.length ? data.cars[0].total_race_time : 0;
-        // the lap, and under it how long ago on the race clock
+        // the lap (the local time at the track on hover)
         const lapCell = event => {
             const cell = el('span', 'log-lap', lapLabel(event.lap));
-            cell.append(agoLabel(event, data.track, 'log-ago'));
+            cell.title = agoLabel(event, data.track).title;
             return cell;
         };
         const slots = new Map(data.cars.map(car => [car.number, car.ai_or_player]));
@@ -5712,18 +5841,16 @@ function initializeHomePage() {
             }
             if (event.kind === 'radio') {
                 item.classList.add(`mood-${event.mood}`);
+                // who on one caption line (the name, then their role, plain), the words under it
                 const text = el('span', 'log-text');
-                const speaker = el('span', 'radio-speaker', event.speaker);
-                const car = carsByNumber.get(event.car);
-                if (car) {
-                    speaker.style.setProperty('--team', teamColor(car));
-                }
-                const tag = event.engineer ? TEAM_TAGS[event.role] || 'Eng' : 'Radio';
-                text.append(el('span', event.engineer ? `radio-tag is-engineer role-${event.role || 'engineer'}` : 'radio-tag', tag), speaker, el('span', 'radio-quote', `“${event.text}”`));
+                const who = el('span', 'radio-who');
+                const role = event.engineer ? TEAM_TAGS[event.role] || 'engineer' : 'driver';
+                who.append(el('span', 'radio-speaker', event.speaker), ` · ${role}`);
+                text.append(who, el('span', 'radio-quote', `“${event.text}”`));
                 item.append(lapCell(event), el('span', 'log-dot'), text);
                 return item;
             }
-            item.append(lapCell(event), el('span', 'log-dot'), el('span', 'log-text', event.text));
+            item.append(lapCell(event), el('span', 'log-dot'), el('span', 'log-text', event.kind === 'control' ? controlText(event.text) : event.text));
             return item;
         }));
         tickAgo(raceLog, now);
@@ -5759,27 +5886,19 @@ function initializeHomePage() {
             return;
         }
         const lapsToGo = Math.max(0, data.lap_count - data.lap + 1);
-        const fastest = data.fastest_lap;
         const events = data.events || [];
         const weather = data.track.weather;
-        const flag = el('span', 'flag-chip', { green: 'Green', sc: 'Safety car', checkered: 'Finish' }[data.flag] || data.flag);
-        flag.dataset.flag = data.flag;
 
+        // Only what the rest of the screen doesn't show: the lap, the leader, the fastest lap,
+        // the weather, the clock and the flag are each shown once, elsewhere
         const race = el('section', 'brief-section');
         race.append(
             el('h3', 'brief-heading', 'Race'),
-            briefRow('Track', `${data.track.short} · ${data.track.series}`),
-            briefRow('Weather', `${weather.condition}, ${weather.temperature}° · ${weather.surface}`, weather.extreme ? 'is-red' : weather.pace ? 'is-cyan' : ''),
-            ...(weather.pace ? [briefRow('Conditions', `+${(weather.pace * (data.scale || 1)).toFixed(1)}s a lap · tires ×${weather.wear.toFixed(2)} · crashes ×${weather.crash.toFixed(1)}`, weather.extreme ? 'is-red' : 'is-yellow')] : []),
-            briefRow('Lap', `${Math.min(data.lap, data.lap_count)} / ${data.lap_count} · ${lapsToGo} to go`),
-            ...(data.stages ? [briefRow('Stage', stageText(data), 'is-yellow')] : []),
-            briefRow('Track time', `${document.getElementById('clock-time').dataset.time || '--:--'} · ${document.getElementById('clock-phase').textContent}`, 'is-yellow'),
-            briefRow('Flag', flag),
-            briefRow('Leader', data.cars[0].name),
-            briefRow('Fastest lap', fastest ? `${lapText(fastest.time)} · ${fastest.name}` : '--', fastest ? 'is-purple' : ''),
-            briefRow('Crashes', String(events.filter(event => event.kind === 'crash').length), 'is-red'),
-            briefRow('Safety cars', String(events.filter(event => event.code === 'sc_out').length) + (data.safety_car ? ` · out, ${data.safety_car} lap${data.safety_car > 1 ? 's' : ''} left` : ''), 'is-yellow'),
-            briefRow('Pit stops', String(events.filter(event => event.kind === 'pit' || (event.kind === 'penalty' && !event.compound)).length), 'is-blue')
+            ...(weather.pace ? [briefRow('Conditions', `+${(weather.pace * (data.scale || 1)).toFixed(1)} s a lap · tires ×${weather.wear.toFixed(2)} · crashes ×${weather.crash.toFixed(1)}`, weather.extreme ? 'is-red' : '')] : []),
+            ...(data.stages ? [briefRow('Stage', stageText(data))] : []),
+            briefRow('Crashes', String(events.filter(event => event.kind === 'crash').length)),
+            briefRow('Safety cars', String(events.filter(event => event.code === 'sc_out').length) + (data.safety_car ? ` · out, ${data.safety_car} lap${data.safety_car > 1 ? 's' : ''} left` : '')),
+            briefRow('Pit stops', String(events.filter(event => event.kind === 'pit' || (event.kind === 'penalty' && !event.compound)).length))
         );
 
         const sections = [race];
@@ -5794,38 +5913,25 @@ function initializeHomePage() {
                 // Two lines, each kept whole: when to stop next, then how many stops are left
                 const lines = (...texts) => texts.map(text => el('span', 'brief-line', text));
                 const plan = stopsNeeded === 0
-                    ? [lines('No more stops', 'Makes it to the flag'), 'is-green']
-                    : [lines(`Stop in ~${onBoard} laps`, `${stopsNeeded} more stop${stopsNeeded > 1 ? 's' : ''}`), onBoard <= 3 ? 'is-red' : 'is-yellow'];
+                    ? [lines('No more stops', 'Makes it to the flag'), '']
+                    : [lines(`Stop in ~${onBoard} laps`, `${stopsNeeded} more stop${stopsNeeded > 1 ? 's' : ''}`), onBoard <= 3 ? 'is-red' : ''];
 
                 const section = el('section', `brief-section player-${car.ai_or_player}`);
                 const heading = el('h3', 'brief-heading brief-player');
                 heading.append(el('span', 'brief-place', `P${place}`), linkDriver(scrollingName('brief-name', car.name), car));
+                // what the player cards and the timing don't already show
                 section.append(
                     heading,
-                    briefRow('Gap', place === 1 ? 'Leader' : `+${gapText(gapOf(car))}`, place === 1 ? 'is-green' : ''),
-                    briefRow('Stops made', String(car.stops), 'is-blue'),
-                    ...(data.stages ? [briefRow('Stage points', String(car.stage_points || 0), car.stage_points ? 'is-green' : '')] : []),
+                    briefRow('Stops made', String(car.stops)),
+                    ...(data.stages ? [briefRow('Stage points', String(car.stage_points || 0))] : []),
                     ...(data.mode === 'endurance' && car.stint_time !== undefined
-                        ? [briefRow('Stint', `${raceText(car.stint_time).replace(/\.\d$/, '')} in the car`, car.stint_time > 2 * 3600 ? 'is-yellow' : '')] : []),
-                    briefRow('Best lap', car.best_lap ? lapText(car.best_lap) : '--', 'is-green'),
-                    briefRow('Last lap', car.last_lap ? lapText(car.last_lap) : '--', lapColor(car, fastest)),
-                    briefRow('Push', `Level ${car.push_tire}`),
-                    briefRow('Tires', `${car.tire_life.toFixed(0)}% · ~${car.tire_laps} laps`, healthClass(car.tire_life, 50, 25)),
-                    ...(car.compound ? [briefRow('Compounds', compoundText(car), car.needs_compound ? 'is-yellow' : 'is-green')] : []),
-                    data.rules && data.rules.refuel === false
-                        ? briefRow('Fuel', `${car.fuel_level.toFixed(0)}% · no refuelling`)
-                        : briefRow('Fuel', `${car.fuel_level.toFixed(0)}% · ~${car.fuel_laps} laps`, healthClass(car.fuel_level, 40, 15)),
+                        ? [briefRow('Stint', `${raceText(car.stint_time).replace(/\.\d$/, '')} in the car`, car.stint_time > 2 * 3600 ? 'is-warn' : '')] : []),
+                    briefRow('Best lap', car.best_lap ? lapText(car.best_lap) : '--'),
+                    ...(car.compound ? [briefRow('Compounds', compoundText(car), car.needs_compound ? 'is-warn' : '')] : []),
                     briefRow('Plan', plan[0], plan[1])
                 );
                 sections.push(section);
             });
-
-        const auto = el('section', 'brief-section');
-        auto.append(
-            briefRow('Auto-pit', autoPit ? 'On' : 'Off', autoPit ? 'is-green' : ''),
-            briefRow('Auto-strategy', autoStrategy ? 'On' : 'Off', autoStrategy ? 'is-green' : '')
-        );
-        sections.push(auto);
 
         brief.replaceChildren(...sections);
         fitNames(brief);
@@ -5844,7 +5950,7 @@ function initializeHomePage() {
     const traceContext = traceCanvas.getContext('2d');
     const traceReadout = document.getElementById('trace-readout');
     const centerButtons = [...document.querySelectorAll('.center-views .mini-option')];
-    const trace = { laps: [], lastLap: -1, loading: false, hoverLap: null, width: 0, height: 0 };
+    const trace = { laps: [], lastLap: -1, loading: false, hoverLap: null, hoverY: null, width: 0, height: 0 };
     let centerView = localStorage.getItem('centerView') === 'trace' ? 'trace' : 'timing';
 
     function showCenterView(view) {
@@ -5928,21 +6034,35 @@ function initializeHomePage() {
         const xOf = lap => plot.left + (lap / lapMax) * (plot.right - plot.left);
         const lapMax = Math.max(20, trace.lastLap);
 
-        // The scale fits the players and most of the field, so a car that crashed or fell a
-        // lap behind doesn't squash everyone else
+        // Safety car periods, from race control: shaded, and left out of the scale
+        const events = raceData.events || [];
+        let outSince = null;
+        const bands = [];
+        events.filter(event => event.kind === 'control').forEach(event => {
+            if (event.code === 'sc_out') outSince = event.lap;
+            if (event.code === 'green' && outSince !== null) { bands.push([outSince, event.lap]); outSince = null; }
+        });
+        if (outSince !== null) bands.push([outSince, trace.lastLap]);
+        const neutral = lap => bands.some(([from, to]) => lap >= from && lap <= to);
+
+        // The scale fits the players and most of the field on green laps, so a car that crashed
+        // or fell a lap behind, a pit stop's dip or the field bunched behind the safety car
+        // doesn't squash everyone else (a line past the edge runs along it)
+        const green = trace.laps.filter(entry => !neutral(entry.lap));
         const deltas = [];
-        trace.laps.forEach(entry => Object.keys(entry.gaps).forEach(number => deltas.push(deltaOf(entry, number))));
+        green.forEach(entry => Object.keys(entry.gaps).forEach(number => deltas.push(deltaOf(entry, number))));
         deltas.sort((a, b) => a - b);
-        const playerDeltas = trace.laps.flatMap(entry => cars.filter(isPlayer).map(car => deltaOf(entry, car.number)));
-        let top = Math.max(2, deltas[Math.floor(deltas.length * 0.98)] || 0, ...playerDeltas);
-        let bottom = Math.min(-2, deltas[Math.floor(deltas.length * 0.04)] || 0, ...playerDeltas);
+        const playerDeltas = green.flatMap(entry => cars.filter(isPlayer).map(car => deltaOf(entry, car.number))).sort((a, b) => a - b);
+        const at = (list, share) => (list.length ? list[Math.min(list.length - 1, Math.floor(list.length * share))] : 0);
+        let top = Math.max(2, at(deltas, 0.98), at(playerDeltas, 1));
+        let bottom = Math.min(-2, at(deltas, 0.04), at(playerDeltas, 0.08));
         const pad = (top - bottom) * 0.06;
         top += pad;
         bottom -= pad;
         const yOf = delta => plot.top + ((top - Math.max(bottom, Math.min(top, delta))) / (top - bottom)) * (plot.bottom - plot.top);
 
         // Grid: seconds up and down the side, laps along the bottom
-        ctx.font = `600 10.5px ${mapFont}`;
+        ctx.font = `400 11px ${mapFont}`;
         ctx.lineWidth = 1;
         const secondStep = niceStep(top - bottom, 6);
         ctx.textAlign = 'right';
@@ -5954,8 +6074,8 @@ function initializeHomePage() {
             ctx.moveTo(plot.left, y);
             ctx.lineTo(plot.right, y);
             ctx.stroke();
-            ctx.fillStyle = 'rgba(235, 235, 245, 0.45)';
-            ctx.fillText(delta === 0 ? 'Pace' : `${delta > 0 ? '+' : '−'}${Math.abs(delta)}s`, plot.left - 8, y);
+            ctx.fillStyle = 'rgba(235, 235, 245, 0.7)';
+            ctx.fillText(delta === 0 ? 'Pace' : `${delta > 0 ? '+' : '−'}${Math.abs(delta)} s`, plot.left - 8, y);
         }
         const lapStep = niceStep(lapMax, 8);
         ctx.textAlign = 'center';
@@ -5967,19 +6087,11 @@ function initializeHomePage() {
             ctx.moveTo(x, plot.top);
             ctx.lineTo(x, plot.bottom);
             ctx.stroke();
-            ctx.fillStyle = 'rgba(235, 235, 245, 0.45)';
+            ctx.fillStyle = 'rgba(235, 235, 245, 0.7)';
             ctx.fillText(`L${lap}`, x, plot.bottom + 7);
         }
 
-        // Safety car periods: an amber band; crashes: an amber line where it came out
-        const events = raceData.events || [];
-        let outSince = null;
-        const bands = [];
-        events.filter(event => event.kind === 'control').forEach(event => {
-            if (event.code === 'sc_out') outSince = event.lap;
-            if (event.code === 'green' && outSince !== null) { bands.push([outSince, event.lap]); outSince = null; }
-        });
-        if (outSince !== null) bands.push([outSince, trace.lastLap]);
+        // Safety car periods: an amber band (a flag's colour); crashes: an amber line where it came out
         ctx.fillStyle = 'rgba(255, 214, 10, 0.08)';
         bands.forEach(([from, to]) => ctx.fillRect(xOf(from), plot.top, Math.max(2, xOf(to) - xOf(from)), plot.bottom - plot.top));
         ctx.save();
@@ -5994,8 +6106,22 @@ function initializeHomePage() {
         });
         ctx.restore();
 
-        // One line per car: the field thin in team colors, the players thick and glowing
-        const colorOf = car => isPlayer(car) ? mapColors[car.ai_or_player] : TEAM_COLORS[car.number % TEAM_COLORS.length];
+        // The line under the pointer (or the arrow keys): the car nearest it on that lap
+        const entryAt = new Map(trace.laps.map(entry => [entry.lap, entry]));
+        const hoverEntry = trace.hoverLap !== null ? entryAt.get(trace.hoverLap) : null;
+        let picked = null;
+        if (hoverEntry) {
+            const aim = trace.hoverY ?? yOf(0);
+            picked = cars.filter(car => hoverEntry.gaps[car.number] !== undefined)
+                .reduce((best, car) => {
+                    const distance = Math.abs(yOf(deltaOf(hoverEntry, car.number)) - aim);
+                    return !best || distance < best.distance ? { car, distance } : best;
+                }, null)?.car || null;
+        }
+
+        // One line per car: the field thin and grey, the players in their colours, the picked
+        // one brighter and thicker
+        const colorOf = car => isPlayer(car) ? mapColors[car.ai_or_player] : '#fff';
         ctx.save();
         ctx.beginPath();
         ctx.rect(plot.left, plot.top - 4, plot.right - plot.left + 2, plot.bottom - plot.top + 8);
@@ -6011,18 +6137,27 @@ function initializeHomePage() {
                 const [x, y] = [xOf(entry.lap), yOf(deltaOf(entry, car.number))];
                 if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             });
+            const lit = picked && picked.number === car.number;
             ctx.strokeStyle = colorOf(car);
-            ctx.globalAlpha = player ? 1 : 0.4;
-            ctx.lineWidth = player ? 2.6 : 1.2;
-            ctx.shadowColor = player ? colorOf(car) : 'transparent';
-            ctx.shadowBlur = player ? 10 : 0;
+            ctx.globalAlpha = player || lit ? 1 : 0.25;
+            ctx.lineWidth = lit ? 2.5 : player ? 2 : 1.5;
             ctx.stroke();
         });
+        if (picked && !isPlayer(picked)) {         // drawn again on top, so it isn't under the others
+            ctx.beginPath();
+            trace.laps.forEach((entry, i) => {
+                if (entry.gaps[picked.number] === undefined) return;
+                const [x, y] = [xOf(entry.lap), yOf(deltaOf(entry, picked.number))];
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.strokeStyle = '#fff';
+            ctx.globalAlpha = 1;
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+        }
         ctx.globalAlpha = 1;
-        ctx.shadowBlur = 0;
 
         // The players' pit stops, as dots on their lines
-        const entryAt = new Map(trace.laps.map(entry => [entry.lap, entry]));
         events.filter(event => (event.kind === 'pit' || (event.kind === 'penalty' && !event.compound)) && event.player).forEach(event => {
             const car = cars.find(c => c.number === event.car);
             const entry = entryAt.get(event.lap);
@@ -6045,7 +6180,7 @@ function initializeHomePage() {
             tags[0].y = middle - 11;
             tags[1].y = middle + 11;
         }
-        ctx.font = `700 11px ${mapFont}`;
+        ctx.font = `600 11px ${mapFont}`;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         tags.forEach(({ car, y }) => {
@@ -6060,20 +6195,24 @@ function initializeHomePage() {
             ctx.fillText(text, plot.right + 17, y + 0.5);
         });
 
-        // The lap under the pointer, with where each player was
-        if (trace.hoverLap !== null && entryAt.has(trace.hoverLap)) {
+        // The lap under the pointer: a rule across the plot, the picked car's value, then the players'
+        if (hoverEntry) {
             const x = Math.round(xOf(trace.hoverLap)) + 0.5;
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
             ctx.beginPath();
             ctx.moveTo(x, plot.top);
             ctx.lineTo(x, plot.bottom);
             ctx.stroke();
-            const gapsThen = entryAt.get(trace.hoverLap).gaps;
+            const gapsThen = hoverEntry.gaps;
             const order = Object.entries(gapsThen).sort((a, b) => a[1] - b[1]).map(([number]) => Number(number));
-            traceReadout.textContent = `Lap ${trace.hoverLap} · ` + cars.filter(isPlayer)
-                .sort((a, b) => a.ai_or_player - b.ai_or_player)
-                .map(car => `#${car.number} P${order.indexOf(car.number) + 1} ${gapsThen[car.number] === 0 ? 'leading' : `+${gapText(gapsThen[car.number])}`}`)
-                .join(' · ');
+            const said = car => {
+                const delta = deltaOf(hoverEntry, car.number);
+                return `${surname(car.name)} P${order.indexOf(car.number) + 1}, ${gapsThen[car.number] === 0 ? 'leading' : `+${gapText(gapsThen[car.number])} s to the leader`}`
+                    + ` (${delta >= 0 ? '+' : '−'}${Math.abs(delta).toFixed(1)} s on pace)`;
+            };
+            const shown = [picked, ...cars.filter(isPlayer).sort((a, b) => a.ai_or_player - b.ai_or_player)]
+                .filter((car, i, list) => car && list.findIndex(other => other && other.number === car.number) === i);
+            traceReadout.textContent = `Lap ${trace.hoverLap}${neutral(trace.hoverLap) ? ' · safety car' : ''} · ` + shown.map(said).join(' · ');
         } else {
             traceReadout.textContent = '';
         }
@@ -6085,9 +6224,24 @@ function initializeHomePage() {
         const lapMax = Math.max(20, trace.lastLap);
         const lap = Math.round(((event.clientX - box.left - left) / (right - left)) * lapMax);
         trace.hoverLap = lap >= 0 && lap <= trace.lastLap ? lap : null;
+        trace.hoverY = event.clientY - box.top;
         drawTrace();
     });
     traceCanvas.addEventListener('pointerleave', () => {
+        trace.hoverLap = null;
+        trace.hoverY = null;
+        drawTrace();
+    });
+    // The arrow keys walk along the laps (the picked line is the nearest the middle, or the last one picked)
+    traceCanvas.tabIndex = 0;
+    traceCanvas.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        const step = event.key === 'ArrowRight' ? 1 : -1;
+        trace.hoverLap = Math.max(0, Math.min(trace.lastLap, (trace.hoverLap ?? trace.lastLap) + step));
+        drawTrace();
+        event.preventDefault();
+    });
+    traceCanvas.addEventListener('blur', () => {
         trace.hoverLap = null;
         drawTrace();
     });
@@ -6126,6 +6280,7 @@ function initializeHomePage() {
             pittedThisLap.clear();
             feedAlert = '';
             await refresh();
+            await autoPitDue();
         } catch (error) {
             console.error('Error advancing lap:', error);
         } finally {
@@ -6152,6 +6307,7 @@ function initializeHomePage() {
 
     async function setStrategy(card, level) {
         try {
+            if (card.car && card.car.auto_strategy) await setAutoStrategy(card, false);   // a level picked by hand turns Auto off
             await postJSON('/api/race/strategy', { number: card.number, push_level: Number(level) });
             await refresh();
         } catch (error) {
@@ -6165,38 +6321,39 @@ function initializeHomePage() {
 
     let autoPlaying = false;
     let autoPlayTimer = null;
-    let autoPit = localStorage.getItem('autoPit') === 'true';
     let pendingLow = [];
-    const autoPitButton = document.getElementById('autopit-button');
     const pauseToast = document.getElementById('pause-toast');
 
-    let autoStrategy = localStorage.getItem('autoStrategy') === 'true';
-    const autoStrategyButton = document.getElementById('autostrategy-button');
+    // Each car has its own Auto-pit and Auto-strategy switch, kept in the browser by player slot
+    // (the old one-for-both setting is where a slot starts)
+    const kept = (key, slot) => (localStorage.getItem(`${key}${slot}`) ?? localStorage.getItem(key)) === 'true';
+    const autoPitBySlot = { 1: kept('autoPit', 1), 2: kept('autoPit', 2) };
+    const autoStrategyBySlot = { 1: kept('autoStrategy', 1), 2: kept('autoStrategy', 2) };
 
-    function showAutoStrategy() {
-        autoStrategyButton.setAttribute('aria-pressed', String(autoStrategy));
-        autoStrategyButton.textContent = autoStrategy ? 'Auto-strategy on' : 'Auto-strategy';
-    }
-
-    // The server holds the setting per car; bring it in line with the switch
+    // The server holds auto-strategy per car; bring each car in line with its switch
     async function syncAutoStrategy() {
-        const cars = raceData ? raceData.cars.filter(isPlayer) : [];
-        if (cars.some(car => Boolean(car.auto_strategy) !== autoStrategy)) {
-            await postJSON('/api/race/auto_strategy', { enabled: autoStrategy });
-            await refresh();
+        let changed = false;
+        for (const card of playerCards) {
+            if (card.car && Boolean(card.car.auto_strategy) !== autoStrategyBySlot[card.slot]) {
+                await postJSON('/api/race/auto_strategy', { enabled: autoStrategyBySlot[card.slot], number: card.number });
+                changed = true;
+            }
         }
+        if (changed) await refresh();
     }
 
-    function showAutoPit() {
-        autoPitButton.setAttribute('aria-pressed', String(autoPit));
-        autoPitButton.textContent = autoPit ? 'Auto-pit on' : 'Auto-pit';
+    async function setAutoStrategy(card, enabled) {
+        autoStrategyBySlot[card.slot] = enabled;
+        localStorage.setItem(`autoStrategy${card.slot}`, String(enabled));
+        setSwitch(card.autoStrategySwitch, enabled);
+        await postJSON('/api/race/auto_strategy', { enabled, number: card.number });
     }
 
     function startAutoPlay() {
         hidePause();
         autoPlaying = true;
         autoPlayButton.setAttribute('aria-pressed', 'true');
-        autoPlayButton.textContent = '\u275A\u275A Pause';
+        autoPlayButton.replaceChildren(icon('pause.fill'), 'Pause');
         document.body.classList.add('racing');
         autoPlayStep();
     }
@@ -6205,7 +6362,7 @@ function initializeHomePage() {
         autoPlaying = false;
         clearTimeout(autoPlayTimer);
         autoPlayButton.setAttribute('aria-pressed', 'false');
-        autoPlayButton.textContent = '\u25B6 Auto Play';
+        autoPlayButton.replaceChildren(icon('play.fill'), 'Auto Play');
         document.body.classList.remove('racing');
         raceMotion.halt();
     }
@@ -6219,11 +6376,10 @@ function initializeHomePage() {
             return;
         }
         const low = lowCars();
-        if (low.length && autoPit) {
-            await pitCars(low);
-        } else if (low.length) {
+        const waiting = low.filter(item => !autoPitOn(item.card));
+        if (waiting.length) {
             stopAutoPlay();
-            showPause(low);
+            showPause(waiting);
             return;
         }
         autoPlayTimer = setTimeout(autoPlayStep, AUTO_PLAY_DELAY_MS);
@@ -6253,6 +6409,17 @@ function initializeHomePage() {
                 });
         });
         return low;
+    }
+
+    // Auto-pit: a car with it on stops on its planned lap (its window's ideal lap), or as soon as
+    // it runs low, whichever comes first, after any lap however it was run
+    async function autoPitDue() {
+        if (!raceData || raceData.finished) return;
+        const run = raceData.lap - 1;
+        const low = new Set(lowCars().map(item => item.card));
+        const due = playerCards.filter(card => autoPitOn(card) && card.car && !card.car.out
+            && (low.has(card) || (card.car.pit_window && card.car.pit_window.stops && card.car.pit_window.ideal <= run)));
+        if (due.length) await pitCars(due.map(card => ({ card })));
     }
 
     async function pitCars(low) {
@@ -6354,18 +6521,21 @@ function initializeHomePage() {
     // ---- Wire up ----
 
     autoPlayButton.addEventListener('click', () => (autoPlaying ? stopAutoPlay() : startAutoPlay()));
-    autoStrategyButton.addEventListener('click', async () => {
-        autoStrategy = !autoStrategy;
-        localStorage.setItem('autoStrategy', String(autoStrategy));
-        showAutoStrategy();
-        await syncAutoStrategy();
-    });
-    autoPitButton.addEventListener('click', () => {
-        autoPit = !autoPit;
-        localStorage.setItem('autoPit', String(autoPit));
-        showAutoPit();
-        if (raceData) {
-            renderBrief(raceData);
+    playerCards.forEach(card => {
+        if (card.autoStrategySwitch) {
+            card.autoStrategySwitch.addEventListener('click', async () => {
+                await setAutoStrategy(card, !autoStrategyBySlot[card.slot]);
+                await refresh();
+            });
+        }
+        if (card.autoPitSwitch) {
+            card.autoPitSwitch.addEventListener('click', async () => {
+                autoPitBySlot[card.slot] = !autoPitBySlot[card.slot];
+                localStorage.setItem(`autoPit${card.slot}`, String(autoPitBySlot[card.slot]));
+                setSwitch(card.autoPitSwitch, autoPitBySlot[card.slot]);
+                if (raceData) renderPlayerCards(raceData.cars);
+                await autoPitDue();
+            });
         }
     });
     document.getElementById('toast-pit-button').addEventListener('click', async () => {
@@ -6412,8 +6582,6 @@ function initializeHomePage() {
         }
     });
 
-    showAutoPit();
-    showAutoStrategy();
     measurePanels();
     if (document.fonts) {
         document.fonts.ready.then(measurePanels);
@@ -6492,7 +6660,7 @@ function initializeEndPage() {
                 const leaderTime = data.cars.length ? data.cars[0].total_race_time : 0;
                 backdrop.setScene(((data.track.start_time + leaderTime / 60) / 60) % 24, data.track.weather.condition);
             }
-            const context = { ...timingContext(data.cars), fastest: data.fastest_lap };
+            const context = { ...timingContext(data.cars), fastest: data.fastest_lap, finished: data.finished };
             fillStandings(data.cars, context);
             assignPictures(data.cars);
             renderPodium(data.cars, context.gapOf);
@@ -6582,7 +6750,7 @@ function initializeEndPage() {
             if (item.kind === 'booth') {
                 head.append(el('span', 'feed-tag', 'Booth'));
             } else if (item.kind === 'radio') {
-                head.append(el('span', item.role ? `radio-tag is-engineer role-${item.role}` : 'radio-tag', item.role ? 'Boss' : 'Radio'));
+                head.append(el('span', 'feed-tag', item.role ? 'Team boss' : 'Radio'));
             }
             head.append(scrollingName('feed-who', item.who));
             if (item.kind === 'social' && item.group !== 'fan') {
@@ -6686,10 +6854,13 @@ function initializeEndPage() {
         document.getElementById('stats-body').replaceChildren(...data.cars.map((car, index) => {
             const place = index + 1;
             const moved = car.grid ? car.grid - place : 0;
-            const row = el('tr', isPlayer(car) ? `player-${car.ai_or_player}` : '');
+            const row = linkDriver(el('tr', isPlayer(car) ? `player-${car.ai_or_player}` : ''), car);
+            row.tabIndex = 0;
             const change = el('td', `num ${moved > 0 ? 'is-up' : moved < 0 ? 'is-down' : ''}`, moved > 0 ? `+${moved}` : moved < 0 ? `−${-moved}` : '·');
-            const best = el('td', `num${car.number === fastest ? ' is-purple' : ''}`, car.best_lap ? lapText(car.best_lap) : '--');
-            row.append(el('td', '', place), el('td', '', `${car.flag ? `${car.flag} ` : ''}${car.name}`), el('td', 'num', car.grid || '--'), change,
+            const best = el('td', `num lap-time${car.number === fastest ? ' is-purple' : ''}`, car.best_lap ? lapText(car.best_lap) : '--');
+            const who = el('td');
+            who.append(...withFlag(car.flag, car.name));
+            row.append(el('td', '', place), who, el('td', 'num', car.grid || '--'), change,
                 el('td', 'num', car.laps_led || '·'), el('td', 'num', car.stops), best);
             if (extra && data.stages) {
                 row.append(el('td', 'num', car.stage_points || '·'));
@@ -6764,7 +6935,7 @@ function initializeEndPage() {
         const leader = data.cars[0].total_race_time;
         const rows = data.cars.map((car, index) => ({
             pos: index + 1, car: car.number, driver: car.name, flag: car.flag || '', age: car.age || '',
-            gap: car.out ? `OUT (lap ${car.out_lap}, ${outWhy(car)})` : index ? `+${(car.total_race_time - leader).toFixed(2)}` : 'Winner',
+            gap: car.out ? `Out (lap ${car.out_lap}, ${outWhy(car)})` : index ? `+${(car.total_race_time - leader).toFixed(2)}` : 'Winner',
             total: car.out ? '' : car.total_race_time.toFixed(2),
             stops: car.stops, best: car.best_lap ? car.best_lap.toFixed(3) : '', who: isPlayer(car) ? `Player ${car.ai_or_player}` : 'AI'
         }));
@@ -6816,143 +6987,67 @@ function initializeEndPage() {
         }
     });
 
-    // ---- Fireworks and confetti, whatever the weather was, for as long as the page is open.
-    // They come in waves: quiet spells with a rocket now and then, build-ups, and every so
-    // often a big volley with a fresh shower of paper. Rockets come in all sizes. Nothing at
-    // all for anyone who has asked for less motion, and nothing while the tab is out of sight. ----
+    // ---- Confetti over the podium: about two seconds of paper falling over the top three when
+    // the results open, then nothing. None at all for anyone who has asked for less motion. ----
     function celebrate() {
         const canvas = document.getElementById('celebration');
-        if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const podium = document.getElementById('podium');
+        if (!canvas || !podium || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             return;
         }
         const ctx = canvas.getContext('2d');
-        const COLORS = ['#ff453a', '#ff9f0a', '#ffd60a', '#30d158', '#64d2ff', '#0a84ff', '#bf5af2', '#ff375f', '#ffffff'];
-        const pick = list => list[Math.floor(Math.random() * list.length)];
-        const between = (low, high) => low + Math.random() * (high - low);
-        let width = 0, height = 0;
-        function size() {
-            const scale = Math.min(window.devicePixelRatio || 1, 2);
-            width = window.innerWidth;
-            height = window.innerHeight;
-            canvas.width = width * scale;
-            canvas.height = height * scale;
-            ctx.setTransform(scale, 0, 0, scale, 0, 0);
-        }
-        size();
-        window.addEventListener('resize', size);
-
-        const sparks = [];       // firework sparks: fly out, fall, fade
-        const confetti = [];     // paper: flutters down
-        const MOST_SPARKS = 1400;
-        function burst(big = between(0.55, 1.7)) {
-            if (sparks.length > MOST_SPARKS) {
-                return;
-            }
-            const x = width * between(0.08, 0.92), y = height * between(0.08, 0.55);
-            const color = pick(COLORS), second = pick(COLORS);
-            const count = Math.round(34 * big + Math.random() * 20);
-            for (let i = 0; i < count; i += 1) {
-                const angle = Math.PI * 2 * i / count + Math.random() * 0.2;
-                const speed = (80 + Math.random() * 170) * big;
-                sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, fade: between(0.45, 1) / Math.sqrt(big),
-                              size: 0.9 + big * 0.5, color: i % 3 ? color : second });
-            }
-        }
-        function paper(count) {
-            for (let i = 0; i < count && confetti.length < 420; i += 1) {
-                confetti.push({ x: Math.random() * width, y: -20 - Math.random() * height * 0.6, vx: (Math.random() - 0.5) * 60,
-                                vy: 70 + Math.random() * 110, w: 6 + Math.random() * 6, h: 3 + Math.random() * 5, turn: Math.random() * 6.3,
-                                spin: (Math.random() - 0.5) * 9, sway: Math.random() * 6.3, color: pick(COLORS) });
-            }
-        }
-
-        // The waves. Each has a gap between rockets and lasts a while; then another is drawn.
-        const WAVES = [
-            { name: 'quiet', gap: [1600, 4200], lasts: [6000, 14000], weight: 5 },
-            { name: 'steady', gap: [700, 1500], lasts: [5000, 10000], weight: 4 },
-            { name: 'building', gap: [220, 520], lasts: [2500, 5000], weight: 3 },
-            { name: 'volley', gap: [70, 160], lasts: [900, 1500], weight: 2 }
-        ];
-        const draw = () => {
-            let roll = Math.random() * WAVES.reduce((sum, wave) => sum + wave.weight, 0);
-            return WAVES.find(wave => (roll -= wave.weight) < 0) || WAVES[0];
-        };
-        let wave = WAVES[3], waveEnds = 0, nextBurst = 0, last = 0;
-        function begin(now, next) {
-            wave = next;
-            waveEnds = now + between(...wave.lasts);
-            if (wave.name === 'volley') {
-                paper(Math.round(between(90, 160)));        // a big one brings the paper down again
-            }
-        }
-
+        const COLORS = ['#ffffff', '#d1d1d6', 'rgba(255, 255, 255, 0.6)', 'var(--player-1)', 'var(--player-2)'];
+        const colors = COLORS.map(color => (color.startsWith('var(') ? getComputedStyle(document.body).getPropertyValue(color.slice(4, -1)).trim() || '#fff' : color));
+        const SPAWN_MS = 2000;
+        const scale = Math.min(window.devicePixelRatio || 1, 2);
+        const width = window.innerWidth, height = window.innerHeight;
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        const box = podium.getBoundingClientRect();
+        const pieces = [];
+        let start = 0, last = 0;
         function frame(now) {
-            if (document.hidden) {
-                last = 0;
-                return;                                    // picked up again by visibilitychange
-            }
-            if (!last) {
-                last = now;
-                if (!waveEnds) {
-                    begin(now, WAVES[3]);                   // it opens with a volley
-                }
-            }
+            if (!start) start = last = now;
             const dt = Math.min(0.05, (now - last) / 1000);
             last = now;
-            if (now >= waveEnds) {
-                begin(now, draw());
-            }
-            if (now >= nextBurst) {
-                burst(wave.name === 'volley' ? between(0.9, 1.9) : undefined);
-                nextBurst = now + between(...wave.gap);
+            if (now - start < SPAWN_MS) {
+                for (let i = 0; i < 4; i += 1) {
+                    pieces.push({ x: box.left + Math.random() * box.width, y: box.top - 10, vx: (Math.random() - 0.5) * 40, vy: 80 + Math.random() * 90,
+                                  w: 5 + Math.random() * 5, h: 3 + Math.random() * 4, turn: Math.random() * 6.3, spin: (Math.random() - 0.5) * 9,
+                                  sway: Math.random() * 6.3, color: colors[Math.floor(Math.random() * colors.length)] });
+                }
             }
             ctx.clearRect(0, 0, width, height);
-            ctx.globalCompositeOperation = 'lighter';
-            for (let i = sparks.length - 1; i >= 0; i -= 1) {
-                const spark = sparks[i];
-                spark.life -= spark.fade * dt;
-                if (spark.life <= 0) {
-                    sparks.splice(i, 1);
-                    continue;
-                }
-                spark.vx *= 1 - 1.6 * dt;
-                spark.vy = spark.vy * (1 - 1.6 * dt) + 120 * dt;
-                spark.x += spark.vx * dt;
-                spark.y += spark.vy * dt;
-                ctx.globalAlpha = Math.min(1, spark.life * 1.4);
-                ctx.fillStyle = spark.color;
-                ctx.beginPath();
-                ctx.arc(spark.x, spark.y, spark.size * (0.5 + spark.life), 0, Math.PI * 2);
-                ctx.fill();
-            }
-            ctx.globalCompositeOperation = 'source-over';
-            for (let i = confetti.length - 1; i >= 0; i -= 1) {
-                const piece = confetti[i];
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(box.left, box.top - 12, box.width, box.height + 12);   // over the podium only
+            ctx.clip();
+            for (let i = pieces.length - 1; i >= 0; i -= 1) {
+                const piece = pieces[i];
                 piece.sway += 2.4 * dt;
                 piece.turn += piece.spin * dt;
-                piece.x += (piece.vx + Math.sin(piece.sway) * 40) * dt;
+                piece.x += (piece.vx + Math.sin(piece.sway) * 30) * dt;
                 piece.y += piece.vy * dt;
-                if (piece.y > height + 20) {
-                    confetti.splice(i, 1);
+                if (piece.y > box.bottom + 10) {
+                    pieces.splice(i, 1);
                     continue;
                 }
-                ctx.globalAlpha = 0.9;
                 ctx.fillStyle = piece.color;
                 ctx.save();
                 ctx.translate(piece.x, piece.y);
                 ctx.rotate(piece.turn);
-                ctx.scale(1, Math.cos(piece.sway * 1.7));       // the paper turns edge-on as it falls
+                ctx.scale(1, Math.cos(piece.sway * 1.7));        // the paper turns edge-on as it falls
                 ctx.fillRect(-piece.w / 2, -piece.h / 2, piece.w, piece.h);
                 ctx.restore();
             }
-            ctx.globalAlpha = 1;
-            requestAnimationFrame(frame);
-        }
-        document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) {
+            ctx.restore();
+            if (pieces.length || now - start < SPAWN_MS) {
                 requestAnimationFrame(frame);
+            } else {
+                ctx.clearRect(0, 0, width, height);
             }
-        });
+        }
         requestAnimationFrame(frame);
     }
 }

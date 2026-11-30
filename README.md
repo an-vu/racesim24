@@ -70,7 +70,6 @@ The tests cover the race engine (`tests/test_race.py`) and the Flask routes (`te
 | POST | `/api/race/pit` | Pit a player car. Body: `{"number": 2}` |
 | POST | `/api/race/auto_strategy` | Let the planner pick push levels. Body: `{"enabled": true}`, optionally with `"number"` for one car |
 | POST | `/api/race/reset` | Clear the race |
-| GET | `/api/map` | Per-car lap times and positions |
 
 The player cars use the numbers picked on the setup page.
 
@@ -108,7 +107,6 @@ tests/               Pytest suite
 **Sources.**
 - **NASCAR's own data feeds** (`cf.nascar.com`): every lap, pit stop, caution, result and loop-data line of the 2024, 2025 and 2026 Cup seasons.
 - **The Jolpica F1 API** (`api.jolpi.ca`): the Formula 1 profiles and track histories.
-- **Wikimedia Commons:** driver portraits, credited on each card.
 
 [docs/DATA.md](docs/DATA.md) has the sources, the cleaning rules and what's missing.
 
@@ -161,6 +159,6 @@ tests/               Pytest suite
 
 - [changelog.md](changelog.md): what changed and when
 
-## Your own pictures
+## Driver photos
 
-Any driver's card can show a picture of your own instead: put it in `data/portraits/`, named for the driver in lower case with dashes (`takumi-fujiwara.jpg`, `cole-trickle.png`, `brian-oconner.webp`). The `data` folder isn't in the repository, so pictures you add there (a still from a film, say) stay on your machine and are never published.
+A driver's card shows their photo from `frontend/static/images/drivers/`, named for the driver in lower case with dashes (`takumi-fujiwara.jpg`, `cole-trickle.png`, `brian-oconner.webp`). A driver without one shows their initials.

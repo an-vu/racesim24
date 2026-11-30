@@ -31,7 +31,7 @@
                     <span id="weather-icon" class="widget-icon" aria-hidden="true"></span>
                 </div>
                 <p id="weather-condition" class="widget-condition">--</p>
-                <p id="weather-range" class="widget-range">--</p>
+                <p id="weather-range" class="widget-range"><span id="wind-text">--</span> · <span id="grip-text">--</span></p>
             </div>
 
             <!-- Second page: the weather radar and the forecast lap by lap. Click to flip. -->
@@ -64,11 +64,9 @@
             <p class="clock-race"><span class="clock-race-label">Race</span><span id="clock-race">0:00:00</span></p>
         </section>
 
-        <!-- Readouts: three figures off the timing stand -->
-        <section id="readouts" class="card readouts" aria-label="Readouts">
+        <!-- Readout: what a pit stop costs right now (one idea a tile; wind and grip are the weather's) -->
+        <section id="readouts" class="card readouts" aria-label="Pit loss">
             <p class="readout" id="readout-pit"><span class="readout-label">Pit loss</span><span class="readout-value"><b id="pit-loss">--</b><small>s</small></span></p>
-            <p class="readout" id="readout-wind"><span class="readout-label">Wind</span><span class="readout-value"><svg id="wind-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M4.2 7 8 3l3.8 4"/></svg><b id="wind-speed">--</b><small>mph</small></span></p>
-            <p class="readout" id="readout-grip"><span class="readout-label">Grip</span><span class="readout-value"><b id="grip">--</b><small>%</small></span></p>
         </section>
 
         <!-- Two screens, like the weather card: the battle around each player's car, then the
@@ -137,9 +135,7 @@
             <div class="pit-panel pit-status">
                 <div class="pit-row">
                     <span class="live"><span class="live-dot"></span>Live</span>
-                    <span id="pit-flag" class="flag-chip" data-flag="green">Green</span>
                 </div>
-                <p class="pit-lap"><span class="pit-label">Lap</span><span id="pit-lap">1</span><span class="pit-lap-total">/<span id="pit-lap-total">267</span></span></p>
                 <div>
                     <p class="pit-label">Leader</p>
                     <p id="map-leader" class="pit-value">--</p>
@@ -176,13 +172,10 @@
                         <button class="mini-option" data-view="trace" aria-pressed="false">Trace</button>
                     </div>
                 </div>
-                <!-- Status bar: laps to go, finish time, temperatures, wind, humidity -->
+                <!-- Status bar: laps to go and the finish time (the weather is the weather widget's) -->
                 <ul class="status-bar" aria-label="Race status">
                     <li class="status-item" data-item="togo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14V2.5h8.5l-1.8 3 1.8 3H4"/></svg><b id="status-togo">--</b><span>to go</span></li>
                     <li class="status-item" data-item="finish"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg><span>Finish</span><b id="status-finish">--</b></li>
-                    <li class="status-item" data-item="temp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5V3a1.5 1.5 0 0 1 3 0v6.5a3 3 0 1 1-3 0z"/></svg><b id="status-air">--</b><span>air</span><b id="status-track">--</b><span>track</span></li>
-                    <li class="status-item" data-item="wind"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h8a2 2 0 1 0-2-2M2 10h11a2 2 0 1 1-2 2"/></svg><b id="status-wind">--</b><span>mph</span></li>
-                    <li class="status-item" data-item="humidity"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2s4.5 5 4.5 8a4.5 4.5 0 0 1-9 0C3.5 7 8 2 8 2z"/></svg><b id="status-humidity">--</b><span>%</span></li>
                 </ul>
                 <p id="race-feed" class="race-feed" aria-live="polite"></p>
             </header>
@@ -220,14 +213,12 @@
         </div>
 
         <div class="lap-controls ornament">
-            <button id="nav-prev-button" class="btn btn-ghost" aria-label="Previous lap">&lsaquo;</button>
-            <button id="autoplay-button" class="btn" aria-pressed="false">&#9654; Auto Play</button>
-            <button id="autopit-button" class="btn" aria-pressed="false" title="Pit automatically when a car runs low, instead of pausing">Auto-pit</button>
-            <button id="autostrategy-button" class="btn" aria-pressed="false" title="Let the planner pick each car's push level every lap">Auto-strategy</button>
+            <button id="nav-prev-button" class="btn btn-ghost icon-btn" aria-label="Previous lap" title="Previous lap"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/chevron.backward.svg') }}')" aria-hidden="true"></span></button>
+            <button id="autoplay-button" class="btn" aria-pressed="false"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/play.fill.svg') }}')" aria-hidden="true"></span>Auto Play</button>
             <button id="lap-button" class="btn btn-primary">Advance Lap</button>
             <!-- After the flag, looking back from the finished screen: the way back to it, between the lap arrows -->
             <button id="results-button" class="btn btn-primary" hidden>Results</button>
-            <button id="nav-next-button" class="btn btn-ghost" aria-label="Next lap">&rsaquo;</button>
+            <button id="nav-next-button" class="btn btn-ghost icon-btn" aria-label="Next lap" title="Next lap"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/chevron.forward.svg') }}')" aria-hidden="true"></span></button>
         </div>
     </section>
 
@@ -263,18 +254,27 @@
                     <span class="pit-window-text">--</span>
                 </div>
 
+                <!-- The push level, 1 (conserve) to 5 (attack). With Auto-strategy on, the level the
+                     planner picked is lit and tagged Auto; picking a level hands the car back to you. -->
                 <fieldset class="strategy" id="player-car-{{ slot }}-strategy">
                     <legend>Strategy <span class="auto-tag">Auto</span></legend>
                     <div class="segmented">
                         {% for i in range(1, 6) %}
-                        <label>
+                        <label{% if i == 1 %} title="Conserve"{% elif i == 5 %} title="Attack"{% endif %}>
                             <input type="radio" name="strategy{{ slot }}" value="{{ i }}">
                             <span>{{ i }}</span>
                         </label>
                         {% endfor %}
                     </div>
-                    <div class="strategy-ends muted small"><span>Conserve</span><span>Attack</span></div>
                 </fieldset>
+
+                <!-- This car's switches: the planner picks its push level every lap; it pits by itself
+                     on the planned lap, or when it runs low -->
+                <div class="car-switches">
+                    <span class="car-switches-label">Auto</span>
+                    <button type="button" class="switch-row" role="switch" aria-checked="false" aria-label="Auto-strategy" title="The planner picks the push level every lap" id="player-car-{{ slot }}-autostrategy"><span>Strategy</span><span class="switch" aria-hidden="true"></span></button>
+                    <button type="button" class="switch-row" role="switch" aria-checked="false" aria-label="Auto-pit" title="Stops by itself on the planned lap, or when it runs low" id="player-car-{{ slot }}-autopit"><span>Pit</span><span class="switch" aria-hidden="true"></span></button>
+                </div>
 
                 <!-- Formula 1: the tires for the next stop (or, on the grid, to start on); Auto lets the team pick -->
                 <div class="pit-actions">
@@ -284,7 +284,7 @@
                         <button class="mini-option" data-compound="M" aria-pressed="false" title="Medium"><span class="compound-dot" data-compound="M"></span>M</button>
                         <button class="mini-option" data-compound="H" aria-pressed="false" title="Hard: slowest, lasts longest"><span class="compound-dot" data-compound="H"></span>H</button>
                     </div>
-                    <button id="player-car-{{ slot }}-pit" class="btn btn-block">Pit</button>
+                    <button id="player-car-{{ slot }}-pit" class="btn btn-block pit-button"><span>Pit</span><span id="player-car-{{ slot }}-pit-cost" class="pit-cost"></span></button>
                 </div>
             </section>
             {% endfor %}

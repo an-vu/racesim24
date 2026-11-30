@@ -13,13 +13,16 @@
                 <!-- Race modes (backend/modes.py): each one lights the tracks it races at and says
                      how long the race is there, and brings its own rules: Formula 1's compounds
                      and no refuelling, NASCAR's stages, Endurance's six hours. -->
-                <div class="mode-switch" role="radiogroup" aria-label="Race mode">
+                <div class="mode-switch mode-picker" role="radiogroup" aria-label="Race mode">
                     {% for id, mode in modes.items() %}
                     <button type="button" class="mode-option" role="radio" aria-checked="{{ 'true' if loop.first else 'false' }}" data-mode="{{ id }}">{{ mode.name }}</button>
                     {% endfor %}
-                    <button type="button" id="drivers-button" class="mode-gear mode-trophy" aria-pressed="false" aria-controls="home-drivers-card" aria-label="Drivers" title="Drivers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.2 14.6c.4-.1.9-.1 1.3-.1 2.1 0 3.6 1.4 4.2 4"/></svg></button>
-                    <button type="button" id="board-button" class="mode-gear mode-trophy" aria-pressed="false" aria-controls="home-board-card" aria-label="Leaderboard" title="Leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.5M16 6h2.5a2.5 2.5 0 0 1-2.6 3.5M12 13v4M8.5 20h7M10 17h4"/></svg></button>
-                    <button type="button" id="settings-button" class="mode-gear" aria-pressed="false" aria-controls="settings-card" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+                </div>
+                <!-- The views over the players and the tracks: symbols, a group of their own -->
+                <div class="mode-switch view-switch" role="group" aria-label="Views">
+                    <button type="button" id="drivers-button" class="mode-gear" aria-pressed="false" aria-controls="home-drivers-card" aria-label="Drivers" title="Drivers"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/person.2.svg') }}')" aria-hidden="true"></span></button>
+                    <button type="button" id="board-button" class="mode-gear" aria-pressed="false" aria-controls="home-board-card" aria-label="Leaderboard" title="Leaderboard"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/trophy.svg') }}')" aria-hidden="true"></span></button>
+                    <button type="button" id="settings-button" class="mode-gear" aria-pressed="false" aria-controls="settings-card" aria-label="Settings" title="Settings"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/gearshape.svg') }}')" aria-hidden="true"></span></button>
                 </div>
             </div>
             <div class="players">
@@ -127,11 +130,12 @@
                         <p id="home-board-note" class="board-note"></p>
                     </div>
                     <div class="home-board-scroll">
-                        <ul id="home-board-awards" class="end-awards board-awards" aria-label="All-time awards"></ul>
                         <table class="board-table">
                             <thead><tr><th>#</th><th>Driver</th><th class="num" title="Races">Races</th><th class="num" title="Wins">Wins</th><th class="num" title="Podiums">Pod</th><th class="num" title="Average finish">Avg</th><th class="num" title="Points in all">Pts</th><th class="num" title="Points a race: the number to beat">Per race</th></tr></thead>
                             <tbody id="home-board-body"></tbody>
                         </table>
+                        <!-- the table first; four of the all-time awards under it, the rest behind More awards -->
+                        <ul id="home-board-awards" class="end-awards board-awards" aria-label="All-time awards"></ul>
                     </div>
                     <!-- a driver opened from the board: the same card as the Drivers tab's, in this glass -->
                     <div id="home-board-detail" class="dc-detail" hidden></div>
@@ -140,26 +144,13 @@
                 <!-- Settings, in the track picker's place while the gear is on -->
                 <section id="settings-card" class="card settings-card" aria-label="Settings" hidden>
                     <h2 class="card-title">Settings</h2>
+                    <!-- Auto-pit and Auto-strategy are on each player's card in the race, a switch per car -->
                     <div class="setting">
                         <p class="setting-text"><b>Sandbox race length</b><span>How many laps a Sandbox race runs. NASCAR and Formula 1 use the real race's laps.</span></p>
                         <div class="mini-switch" role="group" aria-label="Sandbox race length" data-setting="sandboxLaps" data-default="{{ sandbox_laps }}">
                             {% for laps in sandbox_choices %}
                             <button type="button" class="mini-option" data-value="{{ laps }}">{{ laps }}</button>
                             {% endfor %}
-                        </div>
-                    </div>
-                    <div class="setting">
-                        <p class="setting-text"><b>Auto-pit</b><span>Pit by itself when a car runs low, without pausing to ask</span></p>
-                        <div class="mini-switch" role="group" aria-label="Auto-pit" data-setting="autoPit">
-                            <button type="button" class="mini-option" data-value="false">Off</button>
-                            <button type="button" class="mini-option" data-value="true">On</button>
-                        </div>
-                    </div>
-                    <div class="setting">
-                        <p class="setting-text"><b>Auto-strategy</b><span>Let the planner pick each car's push level every lap</span></p>
-                        <div class="mini-switch" role="group" aria-label="Auto-strategy" data-setting="autoStrategy">
-                            <button type="button" class="mini-option" data-value="false">Off</button>
-                            <button type="button" class="mini-option" data-value="true">On</button>
                         </div>
                     </div>
                 </section>

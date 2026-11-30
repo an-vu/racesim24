@@ -70,11 +70,12 @@
                     </div>
                     <div id="end-board" class="end-view is-over" data-back="Leaderboard" hidden>
                         <p id="board-note" class="board-note"></p>
-                        <ul id="board-awards" class="end-awards board-awards" aria-label="All-time awards"></ul>
                         <table class="standings-table board-table">
                             <thead><tr><th>#</th><th>Driver</th><th class="num" title="Races">Races</th><th class="num" title="Wins">Wins</th><th class="num" title="Podiums">Pod</th><th class="num" title="Average finish">Avg</th><th class="num" title="Points in all">Pts</th><th class="num" title="Points a race: the number to beat">Per race</th></tr></thead>
                             <tbody id="board-body"></tbody>
                         </table>
+                        <!-- the table first; four of the all-time awards under it, the rest behind More awards -->
+                        <ul id="board-awards" class="end-awards board-awards" aria-label="All-time awards"></ul>
                     </div>
                 </div>
             </div>

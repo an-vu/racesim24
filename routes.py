@@ -11,7 +11,7 @@ from backend.race import Race, restart
 from backend.tracks import REAL_HISTORY, TRACKS, TRACK_BY_ID, TRACK_IDS, pick_race_day
 from backend.modes import (lap_length, ENDURANCE_START, ENGINE_LAP, MODES, SANDBOX_CHOICES, SANDBOX_LAPS, lap_seconds, race_laps, rules,
                            setup_modes)
-from backend.drivers import (FICTIONAL, FICTION_CHANCE, HISTORY, LEGEND_CHANCE, LEGENDS, PLACES, PORTRAITS, PROFILES, REAL_NUMBERS, SCREEN,
+from backend.drivers import (FICTIONAL, FICTION_CHANCE, HISTORY, LEGEND_CHANCE, LEGENDS, PLACES, PROFILES, REAL_NUMBERS, SCREEN,
                              SCREEN_TIMELINE, flag_and_age, headline, place_of, profile_of)
 from backend import cup, f1sim, leaderboard, ratings
 from backend.names import F1_DRIVERS, FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, TEAM_KINDS, TEAM_WORDS, random_names, random_team, surname
@@ -521,17 +521,19 @@ def team_of(car):
 
 def season_rows(profile):
     """A real driver's season as (label, value) rows for their card."""
+    # each value with its unit: points, a place (P3.6), a count
     count = lambda value: f"{value:,}" if isinstance(value, int) else f"{value:g}"
+    place = lambda value: f"P{value:g}" if value is not None else "–"
     if profile["series"] == "Formula 1":
-        keys = (("Championship", f"P{profile['rank']}"), ("Points", count(profile["points"])), ("Wins", count(profile["wins"])),
+        keys = (("Championship", f"P{profile['rank']}"), ("Points", f"{count(profile['points'])} pts"), ("Wins", count(profile["wins"])),
                 ("Podiums", count(profile["podiums"])), ("Poles", count(profile["poles"])), ("Starts", count(profile["starts"])),
-                ("Average start", count(profile["avg_start"])), ("Average finish", count(profile["avg_finish"])),
+                ("Average start", place(profile["avg_start"])), ("Average finish", place(profile["avg_finish"])),
                 ("Fastest laps", count(profile["fastest_laps"])), ("Retirements", count(profile["dnfs"])))
     else:
         keys = (("Championship", f"P{profile['rank']}"), ("Wins", count(profile["wins"])), ("Top fives", count(profile["top5"])),
                 ("Top tens", count(profile["top10"])), ("Poles", count(profile["poles"])), ("Laps led", count(profile["laps_led"])),
-                ("Starts", count(profile["starts"])), ("Average start", count(profile["avg_start"])),
-                ("Average finish", count(profile["avg_finish"])), ("Driver rating", count(profile["driver_rating"] or 0)))
+                ("Starts", count(profile["starts"])), ("Average start", place(profile["avg_start"])),
+                ("Average finish", place(profile["avg_finish"])), ("Driver rating", count(profile["driver_rating"] or 0)))
     # a 2026 card (from the season's data) has no championship place: the data doesn't hold the final standings
     return [list(row) for row in keys if row[0] != "Championship" or profile.get("rank")]
 
@@ -640,10 +642,10 @@ def driver_card():
     return jsonify(card)
 
 
-# Pictures of your own for any driver (a still from the film, say), kept on this machine only:
-# data/portraits/<name>.jpg (or .png, .webp), with the name in lower case and dashes, like
-# cole-trickle.jpg. The data folder isn't in the repository, so they're never published.
-OWN_PORTRAITS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "portraits")
+# The drivers' photos: frontend/static/images/drivers/<name>.jpg (or .png, .webp), with the name
+# in lower case and dashes, like cole-trickle.jpg, committed like the other images. A driver
+# without one shows a placeholder (their initials).
+OWN_PORTRAITS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "frontend", "static", "images", "drivers")
 OWN_KINDS = (".jpg", ".jpeg", ".png", ".webp")
 
 
@@ -654,7 +656,7 @@ def portrait_slug(name):
 
 
 def own_portrait(name):
-    """The file of a picture of your own for this driver, if there is one."""
+    """The file of this driver's photo, if there is one."""
     folder = app.config.get("OWN_PORTRAITS", OWN_PORTRAITS)
     for kind in OWN_KINDS:
         path = os.path.join(folder, portrait_slug(name) + kind)
@@ -665,23 +667,19 @@ def own_portrait(name):
 
 @app.route('/portraits/<path:filename>')
 def own_portrait_file(filename):
-    """Serves a picture from data/portraits (only the kinds of image it allows)."""
+    """Serves a driver's photo (only the kinds of image it allows)."""
     if not filename.lower().endswith(OWN_KINDS) or "/" in filename:
         return jsonify({"error": "Not found"}), 404
     return send_from_directory(app.config.get("OWN_PORTRAITS", OWN_PORTRAITS), filename, max_age=0)
 
 
 def portrait_of(name):
-    """A driver's portrait: its address, where to centre the round crop, and the photo's credit; None if there's none."""
+    """A driver's photo: its address (new whenever the file changes) and where to centre the round crop; None if there's none."""
     own = own_portrait(name)
-    if own:
-        # yours wins: centred, no credit, and a new address whenever the file changes
-        return {"url": url_for('own_portrait_file', filename=os.path.basename(own), v=int(os.path.getmtime(own))),
-                "focus": "50% 30%", "own": True}
-    portrait = PORTRAITS.get(name)
-    if not portrait:
+    if not own:
         return None
-    return {**portrait, "url": asset(portrait["file"])}         # a new photo gets a new address
+    return {"url": url_for('own_portrait_file', filename=os.path.basename(own), v=int(os.path.getmtime(own))),
+            "focus": "50% 30%", "own": True}
 
 
 @app.route('/api/drivers', methods=['GET'])
@@ -919,16 +917,6 @@ def restart_race():
         # Call the standalone restart function and pass the race_state instance
         restart(race)
         return jsonify({"status": "success", "message": "Race restarted successfully"}), 200
-    except Exception as e:
-        return jsonify({"status": "error", "message": str(e)}), 500
-
-@app.route('/api/map', methods=['GET'])
-def get_map():
-    """
-    API Route to pull the map data
-    """
-    try:
-        return jsonify(race.lap_data), 200
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 

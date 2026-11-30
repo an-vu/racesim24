@@ -58,13 +58,6 @@ def place_of(name, flag=None):
     return None
 
 
-# Each real driver's portrait, from Wikimedia Commons, with who took it and under what licence:
-# built by tools/fetch_driver_portraits.py. The driver cards show the credit with the photo.
-try:
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "driver_portraits.json"), encoding="utf-8") as _file:
-        PORTRAITS = json.load(_file)
-except OSError:
-    PORTRAITS = {}
 
 
 # A few drivers who never existed, from the films and the manga. Now and then one or two of
@@ -218,7 +211,7 @@ if F1_MODEL:
 
 
 def flag_and_age(name):
-    """A driver's flag and age (a real driver's, in the season their figures are from); (None, None) for a player."""
+    """A driver's flag and age (a real driver's today, from their date of birth); (None, None) for a player."""
     if name in FICTIONAL:
         return FLAGS.get(FICTIONAL[name]["country"]), FICTIONAL[name]["age"]
     if name in LEGENDS:
@@ -234,8 +227,10 @@ def flag_and_age(name):
     born = profile.get("born")
     if not born:
         return FLAGS.get(profile["country"]), None
-    # their age in the season their figures are from
-    return FLAGS.get(profile["country"]), profile["season"] - int(born[:4])
+    # their age today, from their date of birth
+    born = date.fromisoformat(born[:10])
+    today = date.today()
+    return FLAGS.get(profile["country"]), today.year - born.year - ((today.month, today.day) < (born.month, born.day))
 
 
 def profile_of(name):

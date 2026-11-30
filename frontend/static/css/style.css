@@ -10,11 +10,14 @@
 :root {
     /* Text, in three levels of vibrancy */
     --text: #fff;
-    --text-2: rgba(255, 255, 255, 0.62);
-    --text-3: rgba(255, 255, 255, 0.4);
+    --text-2: rgba(255, 255, 255, 0.7);
+    --text-3: rgba(255, 255, 255, 0.55);        /* the faintest text, still 4.5:1 on the panels */
 
-    --accent: #ff453a;               /* system red, dark appearance */
-    --accent-hover: #ff5a50;
+    /* The one accent: white, for the one prominent button and for what's selected. Red and blue
+       are the players' colours only. */
+    --accent: #fff;
+    --accent-hover: #e8e8ed;
+    --on-accent: #111114;
 
     /* Each player's color, used on the map, the legend, and their avatar ring */
     --player-1: #ff453a;
@@ -53,8 +56,17 @@
     --grow-row: scale(1.01);
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-    --font: -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
-    --font-display: -apple-system, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
+    /* Type: one family (the system's, which picks its own optical size), five text sizes and one
+       display size for big numbers, two weights. Every font in the app is one of these. Digits
+       are tabular everywhere, so numbers line up in columns and don't jiggle as they change. */
+    --font: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    --font-display: var(--font);
+    --size-display: 48px;  --lh-display: 52px;   /* big numbers: the clock, the temperature, a car's number */
+    --size-title: 28px;    --lh-title: 34px;     /* window titles, big values */
+    --size-headline: 15px; --lh-headline: 20px;  /* section titles, names, primary values */
+    --size-body: 13px;     --lh-body: 18px;      /* everything else, tables */
+    --size-footnote: 12px; --lh-footnote: 16px;  /* secondary lines, table headers */
+    --size-caption: 11px;  --lh-caption: 14px;   /* the smallest text: axis labels, captions */
 }
 
 *,
@@ -70,7 +82,8 @@ body {
     display: grid;
     place-items: center;
     overflow-x: hidden;
-    font: 15px/1.4 var(--font);
+    font: 400 var(--size-body)/var(--lh-body) var(--font);
+    font-variant-numeric: tabular-nums;
     color: var(--text);
     background: #08080b;               /* shown only before the backdrop paints */
     -webkit-font-smoothing: antialiased;
@@ -88,12 +101,8 @@ p {
     margin: 0;
 }
 
-.muted {
-    color: var(--text-2);
-}
-
 .small {
-    font-size: 12.5px;
+    font-size: var(--size-footnote);
 }
 
 /* ==========================================================================
@@ -170,6 +179,25 @@ p {
     position: relative;
 }
 
+/* Text panels (the timing, the feed, the radio, the brief, the results, the leaderboard, the
+   drivers, settings, the track list, a driver's card) are regular glass: frosted, with a 35%
+   dark layer, so the scene behind never runs through words. The widgets stay clear glass. */
+.standings-card,
+.feed-card,
+.log-card,
+.brief-card,
+.pager-card,
+.end-card,
+.home-board-card,
+.settings-card,
+.track-picker,
+.driver-card,
+.not-found-card {
+    background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), var(--glass);
+    -webkit-backdrop-filter: var(--frost-blur);
+    backdrop-filter: var(--frost-blur);
+}
+
 @media (prefers-reduced-transparency: reduce) {
     .card,
     .ornament,
@@ -217,8 +245,7 @@ p {
 
 .card-title {
     margin-bottom: 16px;
-    font: 700 22px/1.2 var(--font-display);
-    letter-spacing: -0.01em;
+    font: 600 var(--size-title)/1.2 var(--font);
     text-align: left;
 }
 
@@ -250,7 +277,7 @@ p {
     border-radius: var(--pill);
     background-color: var(--fill);
     color: var(--text);
-    font: 600 14px/1.2 var(--font);
+    font: 600 var(--size-body)/1.2 var(--font);
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
@@ -267,15 +294,14 @@ p {
     transform: scale(0.98);
 }
 
-.btn:focus-visible,
-.avatar-lg:focus-visible {
+.btn:focus-visible {
     outline: 2px solid #fff;
     outline-offset: 2px;
 }
-
 .btn-primary {
     background-color: var(--accent);
-    box-shadow: 0 8px 20px -8px rgba(255, 69, 58, 0.7);
+    box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.5);
+    color: var(--on-accent);
 }
 
 .btn-primary:hover {
@@ -299,7 +325,7 @@ p {
 
 .btn-lg {
     padding: 12px 32px;
-    font-size: 16px;
+    font-size: var(--size-headline);
 }
 
 .btn-block {
@@ -397,8 +423,7 @@ p {
 
 /* The app's name as a large title. Pointing at it shows the build after it, in a lighter weight. */
 .brand {
-    font: 700 40px/1.1 var(--font-display);
-    letter-spacing: -0.025em;
+    font: 600 var(--size-display)/1.1 var(--font);
     text-shadow: 0 2px 16px rgba(0, 0, 0, 0.18);
 }
 
@@ -416,8 +441,7 @@ p {
     margin-left: 0.08em;
     color: rgba(255, 255, 255, 0.42);
     font-size: 0.5em;
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    font-weight: 400;
 }
 
 /* Out of sight until the pointer is on the name (or the keyboard is). Then it eases out from
@@ -504,7 +528,7 @@ p {
     }
 
     .setup-number {
-        font-size: 24px;
+        font-size: var(--size-title);
     }
 }
 
@@ -585,8 +609,7 @@ p {
     height: var(--setup-row, 38px);
     margin: 0;
     color: var(--text);
-    font: 800 26px/1 var(--font-display);
-    letter-spacing: -0.02em;
+    font: 600 var(--size-title)/1 var(--font);
 }
 
 .setup-number label {
@@ -637,8 +660,7 @@ p {
     outline: none;
     background: transparent;
     color: var(--text);
-    font: 700 26px/1.15 var(--font-display);
-    letter-spacing: -0.01em;
+    font: 600 var(--size-title)/1.15 var(--font);
     transition: background 0.2s;
 }
 
@@ -663,7 +685,7 @@ p {
 
 .setup-age-word {
     color: var(--text-2);
-    font: 500 13px var(--font);
+    font: 400 var(--size-body) var(--font);
 }
 
 .setup-age-input {
@@ -675,7 +697,7 @@ p {
     outline: none;
     background: transparent;
     color: var(--text);
-    font: 600 17px var(--font);
+    font: 600 var(--size-headline) var(--font);
     font-variant-numeric: tabular-nums;
     text-align: right;
     transition: background 0.2s;
@@ -714,7 +736,7 @@ p {
     flex: none;
     width: 58px;
     color: var(--text-2);
-    font: 500 13px var(--font);
+    font: 400 var(--size-body) var(--font);
     cursor: text;
 }
 
@@ -727,7 +749,7 @@ p {
     outline: none;
     background: transparent;
     color: var(--text);
-    font: 500 15px var(--font);
+    font: 400 var(--size-headline) var(--font);
     text-align: left;
 }
 
@@ -787,7 +809,7 @@ p {
     inset: 0;
     display: block;
     color: var(--text);
-    font: 500 15px var(--font);
+    font: 400 var(--size-headline) var(--font);
     line-height: 36px;               /* the field's own height: 9px above and below the text */
     pointer-events: none;            /* a click goes through to the field */
 }
@@ -828,103 +850,6 @@ p {
     border-radius: 50%;
     background: #ddd center / cover no-repeat;
     box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.5), 0 6px 14px -6px rgba(0, 0, 0, 0.4);
-}
-
-.avatar-lg {
-    display: block;
-    width: 100px;
-    height: 100px;
-    margin: 0 auto;
-    cursor: pointer;
-    transition: transform 0.25s var(--ease), box-shadow 0.2s;
-}
-
-.avatar-lg:hover {
-    transform: var(--grow-control);
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 10px 24px -8px rgba(0, 0, 0, 0.45);
-}
-
-.floating-label {
-    position: relative;
-    margin-top: 26px;
-    text-align: left;
-}
-
-/* Recessed text field */
-.input-field {
-    width: 100%;
-    padding: 12px 16px;
-    border: 0;
-    border-radius: var(--radius-inner);
-    outline: none;
-    background: var(--recessed);
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
-    color: var(--text);
-    font: 15px var(--font);
-    transition: background 0.2s, box-shadow 0.2s;
-}
-
-.input-field:focus {
-    background: rgba(0, 0, 0, 0.22);
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18), 0 0 0 2px rgba(255, 255, 255, 0.55);
-}
-
-.input-field::placeholder {
-    color: var(--text-2);            /* the suggested name, used if left blank */
-}
-
-/* Label sits above the field */
-.floating-label label {
-    position: absolute;
-    top: -18px;
-    left: 4px;
-    color: var(--text-2);
-    font-size: 12px;
-    pointer-events: none;
-}
-
-
-
-.shuffle-button {
-    position: absolute;
-    top: 50%;
-    right: 6px;
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: var(--fill);
-    color: var(--text);
-    cursor: pointer;
-    transform: translateY(-50%);
-    transition: background 0.2s, transform 0.25s var(--ease);
-}
-
-.shuffle-button:hover {
-    background: var(--fill-hover);
-    transform: translateY(-50%) var(--grow-control);
-}
-
-.shuffle-button:active {
-    transform: translateY(-50%) rotate(180deg);
-}
-
-.shuffle-button:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 2px;
-}
-
-.shuffle-button svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
 }
 
 /* Setup screen: players and tracks on the left, the globe on the right */
@@ -1017,6 +942,13 @@ p {
     cursor: grabbing;
 }
 
+/* The globe and its labels never get selected, and nothing on the page does while it spins */
+.globe-volume,
+body.is-spinning-globe {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
 /* The locate button, like the one in Apple Maps: outlined until it's found you, then blue.
    It sits still in the globe's bottom right corner, outside the planet. */
 .globe-locate {
@@ -1034,7 +966,7 @@ p {
 }
 
 .globe-locate[data-state="on"] {
-    color: #0a84ff;
+    color: var(--text-2);
 }
 
 .globe-locate[data-state="on"] svg {
@@ -1073,21 +1005,19 @@ p {
     border-radius: 6px;
     background: rgba(255, 255, 255, 0.14);
     color: var(--text-2);
-    font: 700 10px var(--font);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 600 var(--size-caption) var(--font);
 }
 
 .globe-name {
     min-width: 0;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: var(--size-body);
+    font-weight: 600;
 }
 
 .globe-place {
     flex: none;
     color: var(--text-2);
-    font-size: 12px;
+    font-size: var(--size-footnote);
     white-space: nowrap;
 }
 
@@ -1101,14 +1031,17 @@ p {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px 16px;
+    gap: 8px 10px;
     width: 100%;
+}
+
+.setup-head .brand {
+    margin-right: auto;
 }
 
 #setup-page .brand {
     margin: 0 0 2px 4px;
-    font-size: 46px;
+    font-size: var(--size-display);
 }
 
 /* Race modes: the same kind of switch as Play / Log / Brief, sitting on the scene itself */
@@ -1128,7 +1061,7 @@ p {
     border-radius: var(--pill);
     background: transparent;
     color: var(--text-2);
-    font: 600 13px var(--font);
+    font: 600 var(--size-body) var(--font);
     white-space: nowrap;
     cursor: pointer;
 }
@@ -1158,14 +1091,14 @@ p {
     transition: background 0.2s, color 0.2s, transform 0.4s var(--ease);
 }
 
-.mode-gear svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.mode-gear .icon {
+    width: 21px;
+    height: 21px;
+}
+
+/* The views beside the modes, a group of their own */
+.view-switch .mode-gear {
+    margin-left: 0;
 }
 
 .mode-gear:hover {
@@ -1175,7 +1108,6 @@ p {
 .mode-gear[aria-pressed="true"] {
     background: var(--fill-selected);
     color: var(--text);
-    transform: rotate(60deg);
 }
 
 .mode-switch.shows-settings .mode-option[aria-checked="true"] {
@@ -1251,11 +1183,6 @@ p {
     overflow-y: auto;
 }
 
-/* the trophy doesn't turn like the gear */
-.mode-trophy[aria-pressed="true"] {
-    transform: none;
-}
-
 .setting {
     display: flex;
     align-items: center;
@@ -1276,13 +1203,13 @@ p {
 }
 
 .setting-text b {
-    font-size: 15px;
+    font-size: var(--size-headline);
     font-weight: 600;
 }
 
 .setting-text span {
     color: var(--text-2);
-    font-size: 12.5px;
+    font-size: var(--size-footnote);
 }
 
 .setting .mini-switch {
@@ -1291,7 +1218,7 @@ p {
 
 .setting .mini-option {
     padding: 4px 14px;
-    font-size: 12.5px;
+    font-size: var(--size-footnote);
 }
 
 /* What kind of race the chosen mode is, at the far end of the track picker's title */
@@ -1302,7 +1229,7 @@ p {
 .mode-line {
     min-width: 0;
     color: var(--text-2);
-    font-size: 13px;
+    font-size: var(--size-body);
     text-align: right;
 }
 
@@ -1312,16 +1239,11 @@ p {
     }
 
     #setup-page .brand {
-        font-size: 36px;
+        font-size: var(--size-title);
     }
 
     #setup-page .setup-card {
         padding: 14px 18px;
-    }
-
-    #setup-page .avatar-lg {
-        width: 76px;
-        height: 76px;
     }
 
     #setup-page .setup-card .setup-avatar {
@@ -1405,7 +1327,11 @@ p {
         var(--photo) center / cover;
 }
 
-.track-option.has-photo .track-option-place {
+.track-option.has-photo .track-option[hidden] {
+    display: none;
+}
+
+.track-option-place {
     color: rgba(255, 255, 255, 0.75);
 }
 
@@ -1442,20 +1368,20 @@ p {
 
 .track-option-random {
     fill: #fff;
-    font: 700 120px/1 var(--font-display);
+    font: 600 var(--size-display)/1 var(--font);
     text-anchor: middle;
     dominant-baseline: central;
 }
 
 .track-option-name {
-    font-size: 14px;
+    font-size: var(--size-body);
     font-weight: 600;
 }
 
 .track-option-place {
     width: 100%;
     color: var(--text-2);
-    font-size: 11.5px;
+    font-size: var(--size-caption);
     text-align: center;
 }
 
@@ -1542,20 +1468,19 @@ p {
 
 /* The name and build, styled like the title on the setup page */
 .about-version {
-    font: 700 20px/1.2 var(--font-display);
-    letter-spacing: -0.02em;
+    font: 600 var(--size-title)/1.2 var(--font);
 }
 
 /* The panel is narrow, so the build goes under the name */
 .about-version .brand-build {
     display: block;
     margin: 2px 0 0;
-    font-size: 12px;
+    font-size: var(--size-footnote);
 }
 
 .about-text {
     color: var(--text-2);
-    font-size: 13px;
+    font-size: var(--size-body);
     line-height: 1.35;
 }
 
@@ -1569,7 +1494,7 @@ p {
     margin: 2px 0 0;
     padding: 0;
     color: var(--text-3);
-    font-size: 11px;
+    font-size: var(--size-caption);
     line-height: 1.45;
     list-style: none;
 }
@@ -1578,7 +1503,7 @@ p {
 .race-feed {
     min-width: 0;
     color: var(--text-2);
-    font-size: 13px;
+    font-size: var(--size-body);
     text-align: right;
 }
 
@@ -1594,8 +1519,7 @@ p {
 .race-feed {
     --control: var(--timing-green);
     color: var(--text);
-    font: 700 11.5px var(--font);
-    letter-spacing: 0.05em;
+    font: 600 var(--size-caption) var(--font);
 }
 
 .race-feed[data-code="sc_out"],
@@ -1630,7 +1554,7 @@ p {
     padding: 4px 12px;
     border-radius: var(--pill);
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
     font-weight: 600;
 }
 
@@ -1692,13 +1616,13 @@ p {
 }
 
 .status-lap {
-    font-size: 20px;
+    font-size: var(--size-title);
     white-space: nowrap;
 }
 
 .status-of {
     color: var(--text-3);
-    font-size: 15px;
+    font-size: var(--size-headline);
     font-weight: 600;
 }
 
@@ -1726,12 +1650,12 @@ p {
     align-items: baseline;
     gap: 4px;
     color: var(--text-3);
-    font-size: 11.5px;
+    font-size: var(--size-caption);
 }
 
 .status-item b {
     color: var(--text);
-    font: 600 12.5px var(--mono);
+    font: 600 var(--size-footnote) var(--font);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1747,7 +1671,6 @@ p {
 }
 
 .status-item[data-item="togo"] svg { fill: var(--text-2); stroke: none; }
-
 
 /* The race trace sits where the timing tower is, the same size */
 .center-body {
@@ -1778,7 +1701,7 @@ p {
     top: 6px;
     left: 56px;
     color: var(--text-2);
-    font: 600 11.5px var(--mono);
+    font: 600 var(--size-caption) var(--font);
     font-variant-numeric: tabular-nums;
     pointer-events: none;
 }
@@ -1795,8 +1718,7 @@ p {
 .player-number {
     flex: none;
     margin-left: auto;
-    font: 800 32px/1 var(--font-display);
-    letter-spacing: -0.03em;
+    font: 600 var(--size-title)/1 var(--font);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1813,31 +1735,30 @@ p {
 
 .player-who {
     color: var(--text-2);
-    font: 600 11px/1 var(--font);
+    font: 600 var(--size-caption)/1 var(--font);
     white-space: nowrap;
 }
 
 /* A driver's flag in the standings, set so the emoji never makes its row taller */
-.driver-flag {
+/* A country's flag: a small image, 4:3, with a hairline so white flags show on glass */
+img.flag {
     display: inline-block;
-    height: 14px;
-    margin-right: 5px;
-    font-size: 11.5px;
-    line-height: 14px;
+    width: 16px;
+    height: 12px;
+    margin-right: 6px;
+    border-radius: 2px;
+    box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.25);
+    object-fit: cover;
     vertical-align: -1px;
 }
 
 /* In a narrow standings window the longest names need the room more than the flags do */
-@container (max-width: 720px) {
-    .driver-flag {
-        display: none;
-    }
-}
+@container (max-width: 720px) {}
 
 .player-first {
     overflow: hidden;
     color: var(--text-2);
-    font-size: 13px;
+    font-size: var(--size-body);
     font-weight: 600;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -1846,8 +1767,7 @@ p {
 .player-last {
     display: block;
     overflow: hidden;
-    font: 700 23px/1.1 var(--font-display);
-    letter-spacing: -0.02em;
+    font: 600 var(--size-title)/1.1 var(--font);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -1855,20 +1775,7 @@ p {
 .player-header .card-title {
     min-width: 0;
     margin-bottom: 0;
-    font-size: 20px;
-}
-
-.meter-row {
-    display: grid;
-    grid-template-columns: 34px 1fr 40px;
-    align-items: center;
-    gap: 10px;
-    margin: 7px 0;
-    font-size: 13px;
-}
-
-.meter-row > span:first-child {
-    color: var(--text-2);
+    font-size: var(--size-title);
 }
 
 .meter {
@@ -1887,13 +1794,7 @@ p {
 }
 
 .meter-fill.is-low {
-    background: var(--accent);
-}
-
-.meter-value {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
+    background: var(--timing-red);
 }
 
 /* Tire diagram: the car from above beside the tire, temperature, and fuel readouts */
@@ -1946,9 +1847,9 @@ p {
     color: var(--tire);
 }
 
-.tire.is-cold     { --tire: #64d2ff; }
-.tire.is-cool     { --tire: #66d4cf; }
-.tire.is-good     { --tire: var(--timing-green); }
+.tire.is-cold     { --tire: var(--text-2); }
+.tire.is-cool     { --tire: var(--text-2); }
+.tire.is-good     { --tire: var(--text-2); }
 .tire.is-hot      { --tire: var(--timing-orange); }
 .tire.is-overheat { --tire: var(--timing-red); }
 
@@ -1975,7 +1876,7 @@ p {
     grid-template-columns: 31px auto minmax(0, 1fr);
     align-items: baseline;
     gap: 5px;
-    font-size: 12.5px;
+    font-size: var(--size-footnote);
 }
 
 .tire-label {
@@ -1983,14 +1884,14 @@ p {
 }
 
 .tire-value {
-    font-weight: 700;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
 
 .tire-laps {
     overflow: hidden;
     color: var(--text-3);
-    font-size: 11px;
+    font-size: var(--size-caption);
     text-align: right;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -2017,8 +1918,8 @@ p {
     border: 1.5px solid var(--compound, var(--text-2));
     border-radius: 50%;
     color: var(--compound, var(--text-2));
-    font-size: 7.5px;
-    font-weight: 800;
+    font-size: var(--size-caption);
+    font-weight: 600;
     line-height: 1;
     align-self: center;
 }
@@ -2032,7 +1933,7 @@ p {
 .compound-letter {
     margin-right: 4px;
     color: var(--compound);
-    font-weight: 800;
+    font-weight: 600;
 }
 
 /* The tire switch beside the Pit button, in Formula 1 */
@@ -2076,9 +1977,9 @@ p {
     background: var(--compound);
 }
 
-.tire-temp.is-cold     { color: #64d2ff; }
-.tire-temp.is-cool     { color: #66d4cf; }
-.tire-temp.is-good     { color: var(--timing-green); }
+.tire-temp.is-cold     { color: var(--text-2); }
+.tire-temp.is-cool     { color: var(--text-2); }
+.tire-temp.is-good     { color: var(--text-2); }
 .tire-temp.is-hot      { color: var(--timing-orange); }
 .tire-temp.is-overheat { color: var(--timing-red); }
 
@@ -2094,7 +1995,7 @@ p {
     align-items: center;
     gap: 8px;
     margin-top: 10px;
-    font-size: 12.5px;
+    font-size: var(--size-footnote);
 }
 
 .pit-window-label {
@@ -2117,7 +2018,7 @@ p {
     transition: left 0.35s ease, width 0.35s ease, background 0.3s;
 }
 
-.pit-window[data-state="open"] .pit-window-open   { background: rgba(48, 209, 88, 0.55); box-shadow: 0 0 8px rgba(48, 209, 88, 0.5); }
+.pit-window[data-state="open"] .pit-window-open   { background: var(--fill); box-shadow: 0 0 8px var(--fill); }
 .pit-window[data-state="urgent"] .pit-window-open { background: rgba(255, 69, 58, 0.7); box-shadow: 0 0 8px rgba(255, 69, 58, 0.6); }
 .pit-window[data-state="clear"] .pit-window-open  { background: rgba(48, 209, 88, 0.22); }
 
@@ -2149,12 +2050,12 @@ p {
 
 .pit-window-text {
     color: var(--text-2);
-    font: 700 11.5px var(--mono);
+    font: 600 var(--size-caption) var(--font);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 
-.pit-window[data-state="open"] .pit-window-text   { color: var(--timing-green); }
+.pit-window[data-state="open"] .pit-window-text   { color: var(--text-2); }
 .pit-window[data-state="urgent"] .pit-window-text { color: var(--timing-red); }
 
 .strategy {
@@ -2167,7 +2068,7 @@ p {
     margin-bottom: 7px;
     padding: 0;
     color: var(--text-2);
-    font-size: 13px;
+    font-size: var(--size-body);
 }
 
 /* Segmented picker */
@@ -2198,7 +2099,7 @@ p {
     padding: 6px 0;
     border-radius: var(--pill);
     color: var(--text-2);
-    font-size: 13px;
+    font-size: var(--size-body);
     font-weight: 600;
     text-align: center;
     transition: background 0.2s, color 0.2s, transform 0.25s var(--ease);
@@ -2220,17 +2121,16 @@ p {
     outline: 2px solid #fff;
 }
 
-/* While auto-strategy drives, the picker shows the planner's choice and locks */
+/* While Auto-strategy drives, the level the planner picked each lap is lit in the accent and
+   the legend says Auto; picking a level by hand turns it off for that car */
 .auto-tag {
     display: none;
     margin-left: 6px;
     padding: 1px 6px;
     border-radius: 5px;
-    background: var(--timing-purple);
-    color: #fff;
-    font: 800 9.5px var(--mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    background: var(--accent);
+    color: var(--on-accent);
+    font: 600 var(--size-caption) var(--font);
     vertical-align: 1px;
 }
 
@@ -2238,24 +2138,113 @@ p {
     display: inline-block;
 }
 
-.strategy.is-auto .segmented label {
+.strategy.is-auto .segmented input:checked + span {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+/* Each car's switches, side by side: Auto-strategy and Auto-pit */
+.car-switches {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.car-switches-label {
+    color: var(--text-3);
+    font-size: var(--size-footnote);
+}
+
+.switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 6px 4px 10px;
+    border: 0;
+    border-radius: var(--pill);
+    background: var(--fill);
+    color: var(--text-2);
+    font: 400 var(--size-footnote) var(--font);
+    cursor: pointer;
+}
+
+.switch-row[aria-checked="true"] {
+    color: var(--text);
+}
+
+.switch-row:disabled {
+    opacity: 0.4;
     cursor: default;
 }
 
-.strategy.is-auto .segmented label:hover span {
-    transform: none;
-    background: transparent;
+.switch-row:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
 }
 
-.strategy.is-auto .segmented input:checked + span {
-    background: rgba(191, 90, 242, 0.35);
+/* A switch: a track with a knob, on when it's lit in the accent */
+.switch {
+    position: relative;
+    flex: none;
+    width: 30px;
+    height: 18px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.18);
+    transition: background 0.2s;
 }
 
-.strategy-ends {
+.switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s var(--ease);
+}
+
+[aria-checked="true"] > .switch {
+    background: var(--accent);
+}
+
+[aria-checked="true"] > .switch::after {
+    background: var(--on-accent);
+    transform: translateX(12px);
+}
+
+/* The Pit button: "Pit", and beside it what a stop costs now, or the lap Auto-pit stops on */
+.pit-button {
     display: flex;
-    justify-content: space-between;
-    margin-top: 6px;
-    color: var(--text-3);
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+}
+
+.pit-cost {
+    color: var(--text-2);
+    font: 400 var(--size-caption) var(--font);
+}
+
+/* An SF Symbol: drawn in the text's colour, at the text's size */
+.icon {
+    display: inline-block;
+    flex: none;
+    width: 1.4em;                    /* the symbols' box: 1.4 em tall, the baseline three quarters down */
+    height: 1.4em;
+    background: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+    vertical-align: -0.35em;
+}
+
+.btn .icon:not(:only-child) {
+    margin-right: 6px;
 }
 
 /* ==========================================================================
@@ -2263,8 +2252,9 @@ p {
    the sky behind it follows the conditions
    ========================================================================== */
 
+/* Widgets share one tile spec: 16px in from the edge, a 24px corner, one idea each */
 .widget {
-    padding: 16px 18px;
+    padding: 16px;
     border-radius: 24px;
     background: var(--sky);
     line-height: 1.25;
@@ -2356,7 +2346,6 @@ p {
     transition: opacity 1.2s ease;
 }
 
-
 /* Weather on the photo: rain and beads on the glass, snow, hail, sand, fog, lightning (main.js) */
 .scene-rain {
     position: absolute;
@@ -2423,10 +2412,8 @@ p {
     align-items: center;
     gap: 5px;
     color: rgba(235, 235, 245, 0.7);
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: var(--size-caption);
+    font-weight: 600;
 }
 
 .radar-title svg {
@@ -2440,8 +2427,7 @@ p {
 
 .radar-headline {
     margin-top: 3px;
-    font: 700 16px/1.2 var(--font-display);
-    letter-spacing: -0.01em;
+    font: 600 var(--size-headline)/1.2 var(--font);
     text-wrap: balance;            /* on a narrow widget, two even lines, not one word left over */
 }
 
@@ -2458,13 +2444,13 @@ p {
     justify-items: center;
     gap: 4px;
     color: rgba(235, 235, 245, 0.75);
-    font: 600 10.5px var(--font);
+    font: 600 var(--size-caption) var(--font);
     font-variant-numeric: tabular-nums;
 }
 
 .radar-cell:first-child {
     color: #fff;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .radar-cell svg {
@@ -2538,7 +2524,7 @@ p {
     min-width: 0;
     overflow: hidden;
     color: var(--text-3);
-    font-size: 10.5px;
+    font-size: var(--size-caption);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     text-overflow: ellipsis;
@@ -2560,7 +2546,7 @@ p {
     padding: 8px 10px 9px;
     border-radius: 14px;
     background: var(--recessed);
-    font-size: 12.5px;
+    font-size: var(--size-footnote);
     line-height: 1.35;
     animation: feed-in 0.3s ease;
 }
@@ -2591,33 +2577,31 @@ p {
 .feed-who {
     flex: 0 1 auto;
     min-width: 0;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .feed-tick {
     flex: none;
     width: 11px;
     height: 11px;
-    fill: var(--timing-blue);
+    fill: var(--text-2);
 }
 
 .feed-item[data-group="brand"] .feed-tick {
-    fill: var(--timing-yellow);
+    fill: var(--text-2);
 }
 
 .feed-item[data-group="driver"] .feed-tick {
-    fill: var(--timing-green);
+    fill: var(--text-2);
 }
 
 .feed-tag {
     flex: none;
     padding: 1px 5px;
     border-radius: 4px;
-    background: rgba(255, 69, 58, 0.2);
-    color: var(--timing-red);
-    font: 800 9px var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    background: var(--fill);
+    color: var(--text-2);
+    font: 600 var(--size-caption) var(--font);
 }
 
 .feed-lap {
@@ -2625,7 +2609,7 @@ p {
     margin-left: auto;
     padding-left: 4px;
     color: var(--text-3);
-    font: 600 10px var(--mono);
+    font: 600 var(--size-caption) var(--font);
 }
 
 .feed-meta {
@@ -2634,7 +2618,7 @@ p {
     gap: 6px;
     margin-top: 4px;
     color: var(--text-3);
-    font-size: 10.5px;
+    font-size: var(--size-caption);
     font-weight: 600;
     white-space: nowrap;
 }
@@ -2651,17 +2635,17 @@ p {
 .feed-empty {
     margin: 8px 6px;
     color: var(--text-2);
-    font-size: 12.5px;
+    font-size: var(--size-footnote);
 }
 
 /* ==========================================================================
    Readouts: three figures in a row, each a small label over a number
    ========================================================================== */
 
+/* The pit-loss tile: one figure */
 .readouts {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    padding: 12px 8px 11px;
+    padding: 12px 16px;
     border-radius: 24px;
 }
 
@@ -2679,9 +2663,7 @@ p {
 
 .readout-label {
     color: var(--text-2);
-    font: 700 9.5px var(--font);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 600 var(--size-caption) var(--font);
     white-space: nowrap;
 }
 
@@ -2695,14 +2677,13 @@ p {
 }
 
 .readout-value b {
-    font: 700 19px/22px var(--font-display);
+    font: 600 var(--size-headline)/var(--lh-headline) var(--font);
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
 }
 
 .readout-value small {
     color: var(--text-2);
-    font-size: 10.5px;
+    font-size: var(--size-caption);
     font-weight: 600;
 }
 
@@ -2713,14 +2694,14 @@ p {
     height: 12px;
     margin-right: 1px;
     fill: none;
-    stroke: var(--timing-cyan);
+    stroke: var(--text-2);
     stroke-width: 2.2;
     stroke-linecap: round;
     stroke-linejoin: round;
     transition: transform 0.6s var(--ease);
 }
 
-.readout[data-tone="good"] .readout-value { --tone: var(--timing-green); }
+.readout[data-tone="good"] .readout-value { --tone: var(--text-2); }
 .readout[data-tone="warn"] .readout-value { --tone: var(--timing-yellow); }
 .readout[data-tone="bad"] .readout-value { --tone: var(--timing-red); }
 
@@ -2731,6 +2712,8 @@ p {
 
 .pager-card {
     display: grid;
+    padding: 16px;
+    border-radius: 24px;
     cursor: pointer;
 }
 
@@ -2769,8 +2752,8 @@ p {
     align-items: center;
     gap: 7px;
     margin-bottom: 5px;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: var(--size-body);
+    font-weight: 600;
 }
 
 .battle-place {
@@ -2780,7 +2763,7 @@ p {
     border-radius: 7px;
     background: var(--player);
     color: #fff;
-    font: 800 11.5px/15px var(--mono);
+    font: 600 var(--size-caption)/var(--lh-caption) var(--font);
     text-align: center;
 }
 
@@ -2815,13 +2798,13 @@ p {
 
 .battle-rival {
     min-width: 0;
-    font-size: 13px;
+    font-size: var(--size-body);
     font-weight: 600;
     line-height: 17px;
 }
 
 .battle-gap {
-    font: 600 12.5px/17px var(--mono);
+    font: 600 var(--size-footnote)/var(--lh-footnote) var(--font);
     font-variant-numeric: tabular-nums;
 }
 
@@ -2829,7 +2812,7 @@ p {
     grid-column: 2 / -1;
     overflow: hidden;
     color: var(--tone);
-    font-size: 11px;
+    font-size: var(--size-caption);
     font-weight: 600;
     line-height: 14px;
     text-overflow: ellipsis;
@@ -2837,9 +2820,9 @@ p {
 }
 
 .battle-row[data-state="catching"],
-.battle-row[data-state="clear"] { --tone: var(--timing-green); }
-.battle-row[data-state="threat"] { --tone: var(--timing-red); }
-.battle-row[data-state="dropping"] { --tone: var(--timing-orange); }
+.battle-row[data-state="clear"] { --tone: var(--text-2); }
+.battle-row[data-state="threat"] { --tone: var(--text-2); }
+.battle-row[data-state="dropping"] { --tone: var(--text-2); }
 .battle-row[data-state="caution"] { --tone: var(--timing-yellow); }
 .battle-row.is-empty .battle-rival { color: var(--text-2); }
 
@@ -2850,13 +2833,13 @@ p {
     text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
 }
 
-/* Racing clock: one hero, the local time as an amber LED display, centred. Above it the
+/* Racing clock: one hero, the local time in big plain digits, centred. Above it the
    time of day, below it the sun's path through the day (as in Apple Weather) and the race time. */
 .clock-widget {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 13px 16px 12px;
+    padding: 16px;
     border-radius: 24px;
     text-align: center;
 }
@@ -2865,10 +2848,8 @@ p {
     display: flex;
     align-items: center;
     gap: 5px;
-    color: var(--phase-color, var(--timing-yellow));
-    font: 700 10.5px var(--font);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    color: var(--phase-color, var(--text-2));
+    font: 600 var(--size-caption) var(--font);
 }
 
 .clock-phase svg {
@@ -2876,41 +2857,16 @@ p {
     height: 13px;
 }
 
-.clock-phase[data-phase="Dawn"]   { --phase-color: #ff9f8a; }
-.clock-phase[data-phase="Sunset"] { --phase-color: var(--timing-orange); }
-.clock-phase[data-phase="Dusk"]   { --phase-color: var(--timing-purple); }
-.clock-phase[data-phase="Night"]  { --phase-color: var(--timing-cyan); }
+.clock-phase[data-phase="Dawn"]   { --phase-color: var(--text-2); }
+.clock-phase[data-phase="Sunset"] { --phase-color: var(--text-2); }
+.clock-phase[data-phase="Dusk"]   { --phase-color: var(--text-2); }
+.clock-phase[data-phase="Night"]  { --phase-color: var(--text-2); }
 
-/* Seven-segment LED digits: lit segments glow amber, unlit ones stay faint */
+/* The local time: plain digits at the display size */
 .clock-digits {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    margin: 9px 0 6px;
-    transform: skewX(-6deg);
-    filter: drop-shadow(0 0 8px rgba(255, 159, 10, 0.45));
-}
-
-.clock-digits .seg-digit { height: 58px; width: 31.6px; }
-.clock-digits .seg-colon { height: 58px; width: 11px; }
-
-.seg-digit .on,
-.seg-colon rect {
-    fill: #ffb340;
-}
-
-.seg-digit .off {
-    fill: rgba(255, 179, 64, 0.07);
-}
-
-/* The colon between hours and minutes blinks */
-.clock-digits .seg-colon {
-    animation: colon 1s steps(2) infinite;
-}
-
-@keyframes colon {
-    50% { opacity: 0.15; }
+    margin: 4px 0 2px;
+    color: var(--text);
+    font: 600 var(--size-display)/var(--lh-display) var(--font);
 }
 
 /* The sun's path: a curve that peaks at noon, bright above the horizon, faint below */
@@ -2937,10 +2893,10 @@ p {
 .sun-curve-day { stroke: rgba(255, 214, 10, 0.55); }
 
 .sun-dot {
-    fill: #ffd60a;
+    fill: var(--text-2);
     stroke: rgba(8, 10, 24, 0.9);
     stroke-width: 2;
-    filter: drop-shadow(0 0 5px rgba(255, 214, 10, 0.8));
+    filter: drop-shadow(0 0 5px var(--fill));
     transition: cx 0.6s var(--ease), cy 0.6s var(--ease);
 }
 
@@ -2955,25 +2911,23 @@ p {
     gap: 7px;
     margin-top: 6px;
     color: var(--text);
-    font: 600 13px var(--mono);
+    font: 600 var(--size-body) var(--font);
     font-variant-numeric: tabular-nums;
 }
 
 .clock-race-label {
     color: var(--text-3);
-    font: 700 10.5px var(--font);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 600 var(--size-caption) var(--font);
 }
 
 .widget-track {
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--size-body);
+    font-weight: 600;
 }
 
 .widget-location {
     color: rgba(255, 255, 255, 0.8);
-    font-size: 12px;
+    font-size: var(--size-footnote);
 }
 
 .widget-main {
@@ -2984,8 +2938,7 @@ p {
 }
 
 .widget-temp {
-    font: 300 44px/1 var(--font-display);
-    letter-spacing: -0.02em;
+    font: 400 var(--size-display)/1 var(--font);
 }
 
 .widget-icon svg {
@@ -2995,13 +2948,13 @@ p {
 }
 
 .widget-condition {
-    font-size: 13px;
+    font-size: var(--size-body);
     font-weight: 600;
 }
 
 .widget-range {
     color: rgba(255, 255, 255, 0.8);
-    font-size: 12px;
+    font-size: var(--size-footnote);
 }
 
 /* ==========================================================================
@@ -3018,9 +2971,7 @@ p {
     --timing-orange: #ff9f0a;
     --timing-blue: #0a84ff;
     --timing-cyan: #64d2ff;
-    --mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
-
 
 .map-card {
     display: grid;
@@ -3046,38 +2997,36 @@ p {
 
 .pit-label {
     color: var(--text-3);
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--size-caption);
+    font-weight: 600;
 }
 
 .pit-value {
-    font-size: 15px;
+    font-size: var(--size-headline);
     font-weight: 600;
 }
 
 .pit-sub {
     display: block;
     color: var(--text-2);
-    font-size: 12px;
+    font-size: var(--size-footnote);
 }
 
 .lap-time {
-    font-family: var(--mono);
     font-variant-numeric: tabular-nums;
     font-weight: 600;
 }
 
-.is-purple { color: var(--timing-purple); }
-.is-green  { color: var(--timing-green); }
-.is-yellow { color: var(--timing-yellow); }
+/* Colour has one meaning each. The timing colours (purple: the fastest of the race, green: a
+   driver's own best, yellow: slower) only in lap and sector cells; orange and red only for low
+   tires and fuel and for flags. Everywhere else these classes are plain text. */
+.is-purple, .is-green, .is-yellow, .is-blue, .is-cyan, .is-good { color: inherit; }
+.is-warn   { color: var(--timing-orange); }
+.is-bad,
 .is-red    { color: var(--timing-red); }
-.is-blue   { color: var(--timing-cyan); }
-.is-cyan   { color: var(--timing-cyan); }
-.is-good   { color: var(--timing-green); }
-.is-warn   { color: var(--timing-yellow); }
-.is-bad    { color: var(--timing-red); }
+.lap-time.is-purple { color: var(--timing-purple); }
+.lap-time.is-green  { color: var(--timing-green); }
+.lap-time.is-yellow { color: var(--timing-yellow); }
 
 .pit-fastest {
     display: flex;
@@ -3088,7 +3037,7 @@ p {
 
 .pit-fastest .lap-time {
     flex: none;
-    font-size: 15px;
+    font-size: var(--size-headline);
 }
 
 /* LIVE light */
@@ -3097,17 +3046,15 @@ p {
     align-items: center;
     gap: 6px;
     color: var(--text);
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: var(--size-caption);
+    font-weight: 600;
 }
 
 .live-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--accent);
+    background: var(--timing-red);
     box-shadow: 0 0 0 0 rgba(255, 69, 58, 0.6);
     animation: live 1.6s ease-out infinite;
 }
@@ -3130,39 +3077,8 @@ p {
     to { box-shadow: 0 0 0 7px rgba(255, 69, 58, 0); }
 }
 
-/* Flag chip */
-.flag-chip {
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-.flag-chip[data-flag="green"]     { background: rgba(48, 209, 88, 0.18);  color: var(--timing-green); }
-.flag-chip[data-flag="sc"]        { background: rgba(255, 214, 10, 0.2);  color: var(--timing-yellow); animation: flag-blink 0.9s steps(2) infinite; }
-.flag-chip[data-flag="checkered"] { background: #fff; color: #1c1c1e; }
-
 @keyframes flag-blink {
     50% { opacity: 0.45; }
-}
-
-/* Big lap counter, with its label in front */
-.pit-lap {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    font: 800 28px/1 var(--mono);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
-}
-
-.pit-lap-total {
-    margin-left: -6px;
-    color: var(--text-3);
-    font-size: 15px;
-    font-weight: 600;
 }
 
 /* The track in 3D: a canvas filling its space, sized to the window's free height,
@@ -3196,7 +3112,7 @@ p {
 
 .map-views .mini-option {
     padding: 2px 9px;
-    font-size: 11px;
+    font-size: var(--size-caption);
     white-space: nowrap;            /* a player's number and surname stay on one line, scrolling if long */
     max-width: 10.5em;
     overflow: hidden;
@@ -3238,7 +3154,7 @@ p {
     border-radius: 5px;
     background: rgba(255, 255, 255, 0.08);
     color: var(--text-3);
-    font: 600 10px var(--mono);
+    font: 600 var(--size-caption) var(--font);
     font-variant-numeric: tabular-nums;
 }
 
@@ -3258,7 +3174,7 @@ p {
 .pit-player-delta {
     grid-area: delta;
     color: var(--text-3);
-    font: 700 11px var(--mono);
+    font: 600 var(--size-caption) var(--font);
     font-variant-numeric: tabular-nums;
     text-align: right;
 }
@@ -3288,7 +3204,7 @@ p {
     height: 44px;
     border-radius: 10px;
     color: #fff;
-    font: 800 15px var(--mono);
+    font: 600 var(--size-headline) var(--font);
     font-variant-numeric: tabular-nums;
 }
 
@@ -3297,20 +3213,20 @@ p {
 
 .pit-player-name {
     grid-area: name;
-    font-size: 14px;
+    font-size: var(--size-body);
     font-weight: 600;
 }
 
 .pit-player-gap {
     grid-area: gap;
     color: var(--text-2);
-    font: 600 12px var(--mono);
+    font: 600 var(--size-footnote) var(--font);
     font-variant-numeric: tabular-nums;
 }
 
 .pit-player-time {
     grid-area: time;
-    font-size: 12px;
+    font-size: var(--size-footnote);
 }
 
 /* Player windows carry their player's color on the avatar ring */
@@ -3322,30 +3238,67 @@ p {
 }
 
 /* ==========================================================================
-   Standings list (dashboard and results page)
+   Tables: one style for every table (the timing tower, the results, the stats, the leaderboard).
+   A hairline between rows; pointing at a row tints it (it doesn't grow); the driver last
+   opened stays selected; the focused row has a ring, and the arrow keys move between rows; a
+   player's row has their colour as a bar at its start. Headers are footnotes, numbers line up
+   on the right.
    ========================================================================== */
 
-.standings-table {
+.standings-table,
+.board-table {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    font-size: 14px;
-    font-variant-numeric: tabular-nums;
+    font-size: var(--size-body);
 }
 
-.standings-table th {
+.standings-table th,
+.board-table th {
     padding: 0 12px 8px;
     color: var(--text-3);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--size-footnote);
+    font-weight: 400;
     text-align: left;
+    white-space: nowrap;
 }
 
-.standings-table td {
+.standings-table td,
+.board-table td {
     padding: 4.5px 12px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
     line-height: 20px;             /* a set height, so every browser's rows are 30px (see .car-badge) */
     white-space: nowrap;           /* rows stay one line high */
+}
+
+.standings-table tbody tr,
+.board-table tbody tr {
+    outline: none;
+}
+
+.standings-table tbody tr:hover td,
+.board-table tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.standings-table tr.is-selected td,
+.board-table tr.is-selected td {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.standings-table tbody tr:focus-visible td,
+.board-table tbody tr:focus-visible td {
+    box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent);
+}
+
+.standings-table tbody tr:focus-visible td:first-child,
+.board-table tbody tr:focus-visible td:first-child {
+    box-shadow: inset 2px 0 0 var(--accent), inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent);
+}
+
+.standings-table tbody tr:focus-visible td:last-child,
+.board-table tbody tr:focus-visible td:last-child {
+    box-shadow: inset -2px 0 0 var(--accent), inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent);
 }
 
 /* The driver column takes the room the others leave, and a long name ends in "…" */
@@ -3383,55 +3336,27 @@ p {
     color: var(--text-2);
 }
 
-/* Rows become rounded platters when hovered or when they are a player's car */
-.standings-table td:first-child {
-    border-radius: var(--radius-inner) 0 0 var(--radius-inner);
-}
-
-.standings-table td:last-child {
-    border-radius: 0 var(--radius-inner) var(--radius-inner) 0;
-}
-
-.standings-table tbody tr {
-    transition: transform 0.25s var(--ease);
-}
-
-.standings-table tbody tr:hover {
-    transform: var(--grow-row);
-}
-
-.standings-table tbody tr:hover td {
-    background: rgba(255, 255, 255, 0.07);
-}
-
 .standings-table tr.player-row td {
-    background: rgba(255, 255, 255, 0.12);
-    border-top-color: transparent;
     font-weight: 600;
 }
 
-.standings-table tr.player-1 td:first-child { box-shadow: inset 3px 0 0 var(--player-1); }
-.standings-table tr.player-2 td:first-child { box-shadow: inset 3px 0 0 var(--player-2); }
-
-.standings-table tr.player-row + tr td {
-    border-top-color: transparent;
-}
-
-
+.standings-table tr.player-1 td:first-child,
+.board-table tr.player-1 td:first-child { box-shadow: inset 3px 0 0 var(--player-1); }
+.standings-table tr.player-2 td:first-child,
+.board-table tr.player-2 td:first-child { box-shadow: inset 3px 0 0 var(--player-2); }
 
 /* ==========================================================================
    Timing table: the standings read like a timing tower
    ========================================================================== */
 
 .standings-table .timing {
-    font-family: var(--mono);
-    font-size: 13px;
+    font-size: var(--size-body);
     font-variant-numeric: tabular-nums;
 }
 
 /* Gap within a second of the car ahead */
 .standings-table .is-battle {
-    color: var(--timing-cyan);
+    color: var(--text-2);
 }
 
 /* NASCAR: a car out of the race, classified at the back, dimmed */
@@ -3439,8 +3364,7 @@ p {
     opacity: 0.45;
 }
 .standings-table td.is-out {
-    color: var(--timing-red);
-    letter-spacing: 0.04em;
+    color: var(--text-2);
 }
 .player-card.is-out .tire-panel,
 .player-card.is-out .pit-window,
@@ -3452,32 +3376,32 @@ p {
 .pos-num {
     display: inline-block;
     min-width: 18px;
-    font: 700 13px var(--mono);
+    font: 600 var(--size-body) var(--font);
 }
 
-.standings-table td[data-place="1"] .pos-num { color: var(--timing-yellow); }
-.standings-table td[data-place="2"] .pos-num { color: #d1d1d6; }
-.standings-table td[data-place="3"] .pos-num { color: #e0a46e; }
+.standings-table td[data-place="1"] .pos-num { color: var(--text-2); }
+.standings-table td[data-place="2"] .pos-num { color: var(--text-2); }
+.standings-table td[data-place="3"] .pos-num { color: var(--text-2); }
 
 .pos-delta {
     margin-left: 4px;
-    font: 700 11px var(--mono);
+    font: 600 var(--size-caption) var(--font);
 }
 
-.pos-delta.is-up   { color: var(--timing-green); }
-.pos-delta.is-down { color: var(--timing-red); }
+.pos-delta.is-up   { color: var(--text-2); }
+.pos-delta.is-down { color: var(--text-2); }
 
-/* Car number in its team color */
+/* Car number, plain: the team bar beside the name is the one team cue */
 .car-badge {
     display: inline-block;
     min-width: 28px;
     padding: 1px 5px;
-    border: 1.5px solid var(--team);
+    border: 1px solid var(--line);
     border-radius: 6px;
-    color: var(--team);
+    color: var(--text-2);
     /* A set line height: left to the font, Safari's badge came out 2px taller than Chrome's,
        which made its rows taller, and over 16 rows the page a few pixels too tall to fit */
-    font: 700 12px/13px var(--mono);
+    font: 600 var(--size-footnote)/var(--lh-footnote) var(--font);
     text-align: center;
 }
 
@@ -3496,14 +3420,13 @@ p {
     margin-left: 8px;
     padding: 1px 6px;
     border-radius: 5px;
-    font: 800 9.5px var(--mono);
-    letter-spacing: 0.06em;
+    font: 600 var(--size-caption) var(--font);
     vertical-align: 1px;
 }
 
-.badge-pit     { background: rgba(100, 210, 255, 0.18); color: var(--timing-cyan); }
-.badge-crash   { background: rgba(255, 69, 58, 0.2);    color: var(--timing-red); }
-.badge-penalty { background: rgba(255, 159, 10, 0.2);   color: var(--timing-orange); }
+.badge-pit     { background: var(--fill); color: var(--text-2); }
+.badge-crash   { background: var(--fill);    color: var(--text-2); }
+.badge-penalty { background: var(--fill);   color: var(--text-2); }
 
 /* ==========================================================================
    Pause prompt, floating above the lap controls
@@ -3541,16 +3464,16 @@ p {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: var(--timing-yellow);
+    background: var(--text-3);
     color: #1c1c1e;
-    font: 900 13px var(--font);
+    font: 600 var(--size-body) var(--font);
 }
 
 .pause-text {
     flex: 1;
     min-width: 0;
     margin: 0 6px;
-    font-size: 13px;
+    font-size: var(--size-body);
     font-weight: 600;
 }
 
@@ -3582,7 +3505,7 @@ p {
     border-radius: var(--pill);
     background: transparent;
     color: var(--text-2);
-    font: 600 11.5px var(--font);
+    font: 600 var(--size-caption) var(--font);
     text-align: center;
     cursor: pointer;
     transition: background 0.2s, color 0.2s;
@@ -3653,7 +3576,7 @@ p {
     border-radius: var(--pill);
     background: transparent;
     color: var(--text-2);
-    font: 600 11.5px var(--font);
+    font: 600 var(--size-caption) var(--font);
     cursor: pointer;
 }
 
@@ -3680,7 +3603,7 @@ p {
     gap: 8px;
     padding: 6px 8px;
     border-radius: 10px;
-    font-size: 13px;
+    font-size: var(--size-body);
     animation: feed-in 0.3s ease;
 }
 
@@ -3690,27 +3613,12 @@ p {
 
 .log-lap {
     color: var(--text-3);
-    font: 600 11.5px var(--mono);
+    font: 600 var(--size-caption) var(--font);
 }
 
-/* How long ago it was said, on the race clock, under the lap; the local time and weather on hover */
-.log-ago {
-    display: block;
-    margin-top: 1px;
-    color: var(--text-3);
-    font: 600 9.5px var(--mono);
-    white-space: nowrap;
-}
-
-.log-ago .ago-word {
-    display: none;
-}
-
-.said-ago,
-.log-ago {
+.said-ago {
     cursor: default;
 }
-
 .log-dot {
     width: 8px;
     height: 8px;
@@ -3718,14 +3626,14 @@ p {
     background: var(--text-3);
 }
 
-.kind-crash   .log-dot { background: var(--timing-red); box-shadow: 0 0 8px var(--timing-red); }
-.kind-pit     .log-dot { background: var(--timing-cyan); }
-.kind-penalty .log-dot { background: var(--timing-orange); }
-.kind-start   .log-dot { background: var(--timing-green); }
-.kind-strategy .log-dot { background: var(--timing-purple); }
-.kind-weather .log-dot { background: var(--timing-yellow); box-shadow: 0 0 8px var(--timing-yellow); }
-.kind-control .log-dot { border-radius: 2px; background: var(--timing-yellow); }
-.kind-control .log-text { letter-spacing: 0.03em; text-transform: uppercase; font-size: 12px; font-weight: 600; }
+.kind-crash   .log-dot { background: var(--text-3); box-shadow: 0 0 8px transparent; }
+.kind-pit     .log-dot { background: var(--text-3); }
+.kind-penalty .log-dot { background: var(--text-3); }
+.kind-start   .log-dot { background: var(--text-3); }
+.kind-strategy .log-dot { background: var(--text-3); }
+.kind-weather .log-dot { background: var(--text-3); box-shadow: 0 0 8px transparent; }
+.kind-control .log-dot { border-radius: 2px; background: var(--text-3); }
+.kind-control .log-text { font-size: var(--size-footnote); font-weight: 600; }
 
 .kind-crash .log-text { color: #ffb3ad; }
 .kind-weather .log-text { color: #ffe58a; }
@@ -3740,49 +3648,30 @@ p {
     margin-top: 4px;
 }
 
-.mood-angry .log-dot { background: var(--timing-red); }
-.mood-cocky .log-dot { background: var(--timing-purple); }
-.mood-funny .log-dot { background: var(--timing-yellow); }
-.mood-calm  .log-dot { background: var(--timing-cyan); }
-.mood-happy .log-dot { background: var(--timing-green); }
-.mood-sad   .log-dot { background: var(--timing-blue); }
-
-.radio-tag {
-    margin-right: 6px;
-    padding: 1px 5px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.12);
-    color: var(--text-2);
-    font: 800 9px var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    vertical-align: 1px;
-}
-
-.radio-tag.is-engineer {
-    background: rgba(100, 210, 255, 0.2);
-    color: var(--timing-cyan);
-}
+.mood-angry .log-dot { background: var(--text-3); }
+.mood-cocky .log-dot { background: var(--text-3); }
+.mood-funny .log-dot { background: var(--text-3); }
+.mood-calm  .log-dot { background: var(--text-3); }
+.mood-happy .log-dot { background: var(--text-3); }
+.mood-sad   .log-dot { background: var(--text-3); }
 
 /* The rest of the team, each in a color of their own */
-.radio-tag.role-chief { background: rgba(255, 159, 10, 0.2); color: var(--timing-orange); }
-.radio-tag.role-spotter { background: rgba(48, 209, 88, 0.2); color: var(--timing-green); }
-.radio-tag.role-strategist { background: rgba(191, 90, 242, 0.22); color: var(--timing-purple); }
-.radio-tag.role-boss { background: rgba(255, 214, 10, 0.2); color: var(--timing-yellow); }
 
-.radio-speaker {
-    color: var(--team, var(--text));
-    font-weight: 700;
+/* a radio call: who, on a caption line, then the words */
+.radio-who {
+    display: block;
+    color: var(--text-3);
+    font-size: var(--size-caption);
 }
 
-.radio-speaker::after {
-    content: ": ";
-    color: var(--text-3);
+.radio-speaker {
+    color: var(--text-2);
+    font-weight: 600;
 }
 
 .radio-quote {
-    color: rgba(255, 255, 255, 0.86);
-    font-style: italic;
+    display: block;
+    color: var(--text);
     font-weight: 400;
 }
 
@@ -3819,10 +3708,8 @@ p {
 .brief-heading {
     margin-bottom: 6px;
     color: var(--text-3);
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--size-caption);
+    font-weight: 600;
 }
 
 .brief-player {
@@ -3830,15 +3717,14 @@ p {
     align-items: center;
     gap: 8px;
     color: var(--text);
-    font-size: 13px;
-    letter-spacing: 0;
+    font-size: var(--size-body);
     text-transform: none;
 }
 
 .brief-place {
     padding: 2px 7px;
     border-radius: 6px;
-    font: 800 12px var(--mono);
+    font: 600 var(--size-footnote) var(--font);
 }
 
 .player-1 .brief-place { background: var(--player-1); }
@@ -3854,7 +3740,7 @@ p {
     justify-content: space-between;
     gap: 10px;
     padding: 3px 0;
-    font-size: 12.5px;
+    font-size: var(--size-footnote);
 }
 
 .brief-label {
@@ -3864,8 +3750,7 @@ p {
 
 .brief-value {
     min-width: 0;
-    font-family: var(--mono);
-    font-size: 12px;
+    font-size: var(--size-footnote);
     font-weight: 600;
     text-align: right;
 }
@@ -3909,13 +3794,13 @@ p {
     min-width: 0;
     overflow: hidden;
     color: var(--text-2);
-    font: 600 17px var(--font-display);
+    font: 600 var(--size-headline) var(--font);
     white-space: nowrap;
 }
 
 .end-winner b {
     color: var(--text);
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .end-winner.player-1 b { color: var(--player-1); }
@@ -4014,28 +3899,37 @@ p {
 .end-awards li.player-1 { box-shadow: inset 3px 0 0 var(--player-1); }
 .end-awards li.player-2 { box-shadow: inset 3px 0 0 var(--player-2); }
 
+/* the button that shows the rest of the awards, across the row */
+.board-awards .awards-more {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
 .award-title {
-    color: var(--timing-yellow);
-    font: 700 9.5px var(--font);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    color: var(--text-2);
+    font: 600 var(--size-caption) var(--font);
     white-space: nowrap;
 }
 
 .award-who {
     margin-top: 2px;
-    font: 700 14px/1.25 var(--font-display);
+    font: 600 var(--size-body)/1.25 var(--font);
 }
 
 .award-detail {
     color: var(--text-2);
-    font-size: 11.5px;
+    font-size: var(--size-caption);
     line-height: 1.3;
 }
 
 /* The all-time awards over a leaderboard: as many to a row as fit */
 .board-awards {
     grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    margin-top: 14px;
 }
 
 .board-awards[hidden] {
@@ -4059,56 +3953,34 @@ p {
 
 .end-stats dt {
     color: var(--text-2);
-    font: 700 9.5px var(--font);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 600 var(--size-caption) var(--font);
     white-space: nowrap;
 }
 
 .end-stats dd small {
     margin-left: 5px;
     color: var(--text-2);
-    font: 600 11px var(--font);
+    font: 600 var(--size-caption) var(--font);
 }
 
 .end-stats dd {
     margin: 2px 0 0;
     overflow: hidden;
-    font: 700 14px/1.2 var(--font-display);
+    font: 600 var(--size-body)/1.2 var(--font);
     font-variant-numeric: tabular-nums;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.feed-item .radio-tag {
-    flex: none;
-    margin-right: 0;
-}
-
-.feed-item.is-radio .feed-text {
-    font-style: italic;
 }
 
 /* The leaderboard: every real driver over every race finished here */
 .board-note {
     margin: 0 4px 8px;
     color: var(--text-2);
-    font-size: 12px;
-}
-
-.board-table {
-    width: 100%;
-    font-size: 12.5px;
-}
-
-.board-table th,
-.board-table td {
-    padding: 4px 4px;
-    white-space: nowrap;
+    font-size: var(--size-footnote);
 }
 
 .board-table .num {
-    padding-left: 12px;
+    text-align: right;
 }
 
 .board-table td:nth-child(2) {
@@ -4119,7 +3991,7 @@ p {
 }
 
 .board-table .is-here td:nth-child(2) {
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .board-table th:nth-child(-n+2) {
@@ -4141,38 +4013,27 @@ p {
     min-width: 26px;
     margin-left: 6px;
     color: var(--text-3);
-    font: 700 10px var(--mono);
+    font: 600 var(--size-caption) var(--font);
 }
 
-.board-move.is-up { color: var(--timing-green); }
-.board-move.is-down { color: var(--timing-red); }
-.board-move.is-new { color: var(--timing-cyan); }
+.board-move.is-up { color: var(--text-2); }
+.board-move.is-down { color: var(--text-2); }
+.board-move.is-new { color: var(--text-2); }
 
 /* Points a race: the number to beat */
 .board-table .board-score {
     color: var(--text);
-    font-weight: 800;
+    font-weight: 600;
 }
 
 .board-note b {
-    color: var(--timing-yellow);
+    color: var(--text-2);
 }
 
 /* A player's score in this race, in among the drivers where it would rank */
 .board-table tr.is-you td {
-    background: var(--fill);
-    font-weight: 700;
+    font-weight: 600;
 }
-
-.board-table tr.is-you td:first-child { border-radius: 8px 0 0 8px; }
-.board-table tr.is-you td:last-child { border-radius: 0 8px 8px 0; }
-.board-table tr.is-you.player-1 td:first-child { box-shadow: inset 3px 0 0 var(--player-1); }
-.board-table tr.is-you.player-2 td:first-child { box-shadow: inset 3px 0 0 var(--player-2); }
-
-.stats-table .is-up { color: var(--timing-green); }
-.stats-table .is-down { color: var(--timing-red); }
-.stats-table tr.player-1 td:first-child { box-shadow: inset 3px 0 0 var(--player-1); }
-.stats-table tr.player-2 td:first-child { box-shadow: inset 3px 0 0 var(--player-2); }
 
 .end-actions {
     display: flex;
@@ -4265,19 +4126,20 @@ p {
 }
 
 .export-item b {
-    font: 600 14px var(--font);
+    font: 600 var(--size-body) var(--font);
 }
 
 .export-item small {
     color: var(--text-2);
-    font: 500 12px var(--font);
+    font: 400 var(--size-footnote) var(--font);
 }
 
 /* Fireworks and confetti, behind the board: they show through its glass and around it */
+/* The confetti's canvas: over the page (it draws over the podium only, for two seconds) */
 .celebration {
     position: fixed;
     inset: 0;
-    z-index: 0;
+    z-index: 5;
     width: 100%;
     height: 100%;
     pointer-events: none;
@@ -4322,9 +4184,9 @@ p {
     animation: podium-rise 0.7s var(--ease) both;
 }
 
-.podium-spot.place-1 { --medal: #ffd60a; }
-.podium-spot.place-2 { --medal: #d1d1d6; }
-.podium-spot.place-3 { --medal: #e0a46e; }
+.podium-spot.place-1 { --medal: var(--text-2); }
+.podium-spot.place-2 { --medal: var(--text-2); }
+.podium-spot.place-3 { --medal: var(--text-2); }
 
 @keyframes podium-rise {
     from { opacity: 0; transform: translateY(24px); }
@@ -4347,13 +4209,13 @@ p {
 
 .podium-name {
     width: 100%;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: var(--size-body);
+    font-weight: 600;
 }
 
 .podium-car {
     color: var(--text-2);
-    font: 600 11.5px var(--mono);
+    font: 600 var(--size-caption) var(--font);
 }
 
 .is-player.player-1 .podium-car { color: var(--player-1); }
@@ -4361,11 +4223,11 @@ p {
 
 .podium-time {
     margin: 2px 0 8px;
-    color: var(--timing-cyan);
-    font: 600 12px var(--mono);
+    color: var(--text-2);
+    font: 600 var(--size-footnote) var(--font);
 }
 
-.place-1 .podium-time { color: var(--timing-green); }
+.place-1 .podium-time { color: var(--text-2); }
 
 .podium-block {
     display: grid;
@@ -4383,7 +4245,7 @@ p {
 
 .podium-place {
     color: var(--medal);
-    font: 800 34px/1 var(--font-display);
+    font: 600 var(--size-title)/1 var(--font);
     text-shadow: 0 0 18px var(--medal);
 }
 
@@ -4417,13 +4279,13 @@ p {
 }
 
 .winner-quote-text {
-    font: italic 600 16px/1.35 var(--font-display);
+    font: 600 var(--size-headline)/1.35 var(--font);
 }
 
 .winner-quote-by {
     margin-top: 6px;
-    color: var(--timing-yellow);
-    font-size: 12px;
+    color: var(--text-2);
+    font-size: var(--size-footnote);
     font-weight: 600;
 }
 
@@ -4431,7 +4293,6 @@ p {
     color: var(--text-2);
     text-align: center;
 }
-
 
 .not-found-card .btn {
     margin-top: 16px;
@@ -4444,10 +4305,6 @@ p {
 
 .not-found-card p {
     margin: 6px 0;
-}
-
-.not-found-card .not-found-code {
-    font: 700 30px/1.2 var(--font-display);
 }
 
 /* ==========================================================================
@@ -4501,11 +4358,8 @@ p {
         padding-block: 20px;
     }
 
-    .clock-digits .seg-digit { height: 48px; width: 26px; }
-    .clock-digits .seg-colon { height: 48px; width: 9px; }
-
     .clock-digits {
-        margin: 6px 0 4px;
+        margin: 2px 0;
     }
 
     .standings-table td {
@@ -4521,7 +4375,7 @@ p {
     }
 
     .widget-temp {
-        font-size: 36px;
+        font-size: var(--size-title);
     }
 }
 
@@ -4553,11 +4407,11 @@ p {
     }
 
     .side-right .player-card .player-number {
-        font-size: 27px;
+        font-size: var(--size-title);
     }
 
     .side-right .player-card .player-last {
-        font-size: 20px;
+        font-size: var(--size-title);
     }
 }
 
@@ -4653,8 +4507,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
     top: -6px;
     right: 8px;
     color: rgba(255, 255, 255, 0.06);
-    font: 900 120px/1 var(--font-display);
-    letter-spacing: -0.05em;
+    font: 600 var(--size-display)/1 var(--font);
     font-variant-numeric: tabular-nums;
     pointer-events: none;
 }
@@ -4680,7 +4533,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
     display: grid;
     place-items: center;
     color: var(--text-2);
-    font: 800 40px var(--font-display);
+    font: 600 var(--size-display) var(--font);
 }
 
 .dc-name {
@@ -4691,20 +4544,24 @@ body.shows-driver-card > :not(.driver-card-layer) {
 
 .dc-first {
     color: var(--text-2);
-    font: 600 15px var(--font);
+    font: 600 var(--size-headline) var(--font);
 }
 
 .dc-last {
-    font: 800 30px var(--font-display);
-    letter-spacing: -0.02em;
+    font: 600 var(--size-title) var(--font);
     overflow-wrap: anywhere;
 }
 
 .dc-meta {
     margin-top: 6px;
     color: var(--text-2);
-    font-size: 13px;
+    font-size: var(--size-body);
     white-space: pre;
+}
+
+/* The four tiles under the ratings on the card's left */
+.dc-front-tiles {
+    margin: 0 14px 14px;
 }
 
 .dc-chips {
@@ -4720,12 +4577,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
     border-radius: var(--pill);
     background: rgba(255, 255, 255, 0.1);
     color: var(--text);
-    font: 600 12px var(--font);
-}
-
-.dc-chip.is-number {
-    font-family: var(--mono);
-    font-weight: 800;
+    font: 600 var(--size-footnote) var(--font);
 }
 
 /* A track's card: the photo as a wide picture where a driver's portrait is round, and the
@@ -4787,7 +4639,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
     border-radius: var(--pill);
     background: var(--fill);
     color: var(--text);
-    font: 600 13px var(--font);
+    font: 600 var(--size-body) var(--font);
     cursor: pointer;
 }
 
@@ -4798,7 +4650,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
 .tc-source {
     margin: 12px 0 18px;
     color: var(--text-3);
-    font-size: 11.5px;
+    font-size: var(--size-caption);
     text-align: center;
 }
 
@@ -4822,7 +4674,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
 .dc-switch .mini-option {
     flex: 1;
     padding: 5px 10px;
-    font-size: 12.5px;
+    font-size: var(--size-footnote);
 }
 
 .dc-side {
@@ -4850,13 +4702,13 @@ body.shows-driver-card > :not(.driver-card-layer) {
 }
 
 .dc-tile-value {
-    font: 800 22px/1 var(--font-display);
+    font: 600 var(--size-title)/1 var(--font);
     font-variant-numeric: tabular-nums;
 }
 
 .dc-tile-label {
     color: var(--text-2);
-    font: 600 10.5px var(--font);
+    font: 600 var(--size-caption) var(--font);
 }
 
 .dc-more {
@@ -4872,7 +4724,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
     justify-content: space-between;
     gap: 14px;
     padding: 7px 0;
-    font-size: 13px;
+    font-size: var(--size-body);
 }
 
 .dc-row + .dc-row {
@@ -4893,7 +4745,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
 
 .dc-heading {
     margin: 20px 4px 4px;
-    font: 700 17px var(--font-display);
+    font: 600 var(--size-headline) var(--font);
 }
 
 .dc-heading.is-first {
@@ -4902,10 +4754,10 @@ body.shows-driver-card > :not(.driver-card-layer) {
 }
 
 /* The ratings, each in its own color, like the readouts on an instrument panel */
-.is-pace { --rating: #ff9f0a; }
-.is-passing { --rating: #30d158; }
-.is-defending { --rating: #64d2ff; }
-.is-qualifying { --rating: #bf5af2; }
+.is-pace { --rating: var(--text); }
+.is-passing { --rating: var(--text); }
+.is-defending { --rating: var(--text); }
+.is-qualifying { --rating: var(--text); }
 
 /* Two ratings (a Formula 1 card): a bar each, under the hero, where the radar goes */
 .dc-bars {
@@ -4931,20 +4783,20 @@ body.shows-driver-card > :not(.driver-card-layer) {
 
 .dc-bar-name {
     color: var(--rating);
-    font-size: 13px;
+    font-size: var(--size-body);
     font-weight: 600;
 }
 
 .dc-bar-score {
     color: var(--text);
-    font-size: 15px;
+    font-size: var(--size-headline);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
 
 .dc-bar-rank {
     color: var(--text-3);
-    font-size: 12px;
+    font-size: var(--size-footnote);
     font-weight: 400;
 }
 
@@ -4990,7 +4842,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
 .dc-radar svg {
     display: block;
     width: 100%;
-    max-width: 250px;
+    max-width: 290px;
     overflow: visible;
 }
 
@@ -5006,41 +4858,42 @@ body.shows-driver-card > :not(.driver-card-layer) {
 }
 
 .dc-radar-field {
-    fill: rgba(255, 255, 255, 0.04);
-    stroke: rgba(255, 255, 255, 0.55);
-    stroke-width: 1.2;
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.35);
+    stroke-width: 1;
     stroke-dasharray: 3 3;
 }
 
 .dc-radar-shape {
-    fill: url(#dc-radar-fill);
-    fill-opacity: 0.28;
+    fill: rgba(255, 255, 255, 0.1);
     stroke: #fff;
-    stroke-width: 1.8;
+    stroke-width: 1.5;
     stroke-linejoin: round;
 }
 
+.dc-radar-level {
+    fill: var(--text-3);
+    font: 400 var(--size-caption) var(--font);
+}
+
 .dc-radar-dot {
-    fill: var(--rating);
-    stroke: #fff;
-    stroke-width: 1.4;
+    fill: #fff;
 }
 
 .dc-radar-score {
     fill: var(--text);
-    font: 700 17px var(--mono);
+    font: 600 var(--size-headline) var(--font);
     font-variant-numeric: tabular-nums;
 }
 
 .dc-radar-name {
-    fill: var(--rating);
-    font: 700 9.5px var(--font);
-    letter-spacing: 0.08em;
+    fill: var(--text-2);
+    font: 400 var(--size-caption) var(--font);
 }
 
 .dc-radar-rank {
     fill: var(--text-3);
-    font: 600 10px var(--mono);
+    font: 600 var(--size-caption) var(--font);
 }
 
 .dc-radar-legend {
@@ -5048,7 +4901,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
     gap: 14px;
     margin: 2px 0 0;
     color: var(--text-3);
-    font-size: 11px;
+    font-size: var(--size-caption);
 }
 
 .dc-radar-key::before {
@@ -5080,11 +4933,30 @@ body.shows-driver-card > :not(.driver-card-layer) {
     border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
+/* a rating's row is a button: it opens to the figures and what they mean */
 .dc-rating-head {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
     gap: 12px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.dc-rating-head:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 6px;
+}
+
+.dc-rating-more {
+    margin-top: 8px;
 }
 
 .dc-rating-title {
@@ -5093,17 +4965,17 @@ body.shows-driver-card > :not(.driver-card-layer) {
 }
 
 .dc-rating-name {
-    font: 600 15px var(--font);
+    font: 600 var(--size-headline) var(--font);
 }
 
 .dc-rating-rank {
     color: var(--text-3);
-    font: 500 12px var(--font);
+    font: 400 var(--size-footnote) var(--font);
 }
 
 .dc-rating-score {
     color: var(--rating);
-    font: 700 28px/1 var(--mono);
+    font: 600 var(--size-title)/1 var(--font);
     font-variant-numeric: tabular-nums;
 }
 
@@ -5156,7 +5028,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
     display: flex;
     justify-content: space-between;
     color: var(--text-3);
-    font: 600 10px var(--mono);
+    font: 600 var(--size-caption) var(--font);
 }
 
 /* the engine's numbers, a row each: the label (and which way is better), then the figure */
@@ -5176,23 +5048,14 @@ body.shows-driver-card > :not(.driver-card-layer) {
 
 .dc-spec dt {
     color: var(--text-2);
-    font-size: 12px;
+    font-size: var(--size-footnote);
 }
 
 /* which way is better for a figure in seconds: down (fewer lost) or up (more it costs a passer) */
-.dc-better {
-    margin-left: 6px;
-    padding: 1px 6px;
-    border-radius: var(--pill);
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--text-3);
-    font: 600 10px var(--font);
-    white-space: nowrap;
-}
 
 .dc-spec dd {
     margin: 0;
-    font: 600 12px var(--mono);
+    font: 600 var(--size-footnote) var(--font);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -5200,28 +5063,28 @@ body.shows-driver-card > :not(.driver-card-layer) {
 .dc-rating-text {
     margin: 0;
     color: var(--text-2);
-    font-size: 13px;
+    font-size: var(--size-body);
     line-height: 1.4;
 }
 
 .dc-note {
     margin: 8px 4px 0;
     color: var(--text-3);
-    font-size: 12px;
+    font-size: var(--size-footnote);
 }
 
 /* what decides a race: a list like the activity's, each with its own symbol */
-.dc-how .dc-icon.is-pace    { background: rgba(250, 17, 79, 0.16);  color: #ff4d7a; }
-.dc-how .dc-icon.is-push    { background: rgba(255, 159, 10, 0.16); color: #ff9f0a; }
-.dc-how .dc-icon.is-traffic { background: rgba(100, 210, 255, 0.14); color: #64d2ff; }
-.dc-how .dc-icon.is-pit     { background: rgba(191, 90, 242, 0.16); color: #bf5af2; }
+.dc-how .dc-icon.is-pace    { background: var(--fill);  color: #ff4d7a; }
+.dc-how .dc-icon.is-push    { background: var(--fill); color: var(--text-2); }
+.dc-how .dc-icon.is-traffic { background: var(--fill); color: var(--text-2); }
+.dc-how .dc-icon.is-pit     { background: var(--fill); color: var(--text-2); }
 .dc-how .dc-icon.is-weather { background: rgba(90, 200, 250, 0.14); color: #5ac8fa; }
-.dc-how .dc-icon.is-luck    { background: rgba(48, 209, 88, 0.15);  color: var(--timing-green); }
+.dc-how .dc-icon.is-luck    { background: var(--fill);  color: var(--text-2); }
 
 .dc-empty {
     margin: 8px 4px 0;
     color: var(--text-2);
-    font-size: 13px;
+    font-size: var(--size-body);
     line-height: 1.4;
 }
 
@@ -5235,8 +5098,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
 .dc-year {
     margin: 14px 4px 6px;
     color: var(--text-3);
-    font: 700 11px var(--font);
-    letter-spacing: 0.08em;
+    font: 600 var(--size-caption) var(--font);
 }
 
 .dc-moment {
@@ -5270,12 +5132,12 @@ body.shows-driver-card > :not(.driver-card-layer) {
     stroke-linejoin: round;
 }
 
-.dc-icon.is-win    { background: rgba(255, 214, 10, 0.16);  color: var(--timing-yellow); }
-.dc-icon.is-title  { background: rgba(255, 214, 10, 0.24);  color: var(--timing-yellow); }
-.dc-icon.is-podium { background: rgba(100, 210, 255, 0.14); color: #64d2ff; }
-.dc-icon.is-pole   { background: rgba(191, 90, 242, 0.16);  color: #bf5af2; }
-.dc-icon.is-debut  { background: rgba(48, 209, 88, 0.15);   color: var(--timing-green); }
-.dc-icon.is-team   { background: rgba(255, 159, 10, 0.15);  color: #ff9f0a; }
+.dc-icon.is-win    { background: var(--fill);  color: var(--text-2); }
+.dc-icon.is-title  { background: var(--fill);  color: var(--text-2); }
+.dc-icon.is-podium { background: var(--fill); color: var(--text-2); }
+.dc-icon.is-pole   { background: var(--fill);  color: var(--text-2); }
+.dc-icon.is-debut  { background: var(--fill);   color: var(--text-2); }
+.dc-icon.is-team   { background: var(--fill);  color: var(--text-2); }
 
 .dc-moment-head {
     display: flex;
@@ -5286,7 +5148,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
 
 .dc-moment-title {
     min-width: 0;
-    font: 600 13.5px var(--font);
+    font: 600 var(--size-body) var(--font);
 }
 
 /* a moment that names someone with a card: a tap opens it */
@@ -5306,22 +5168,21 @@ body.shows-driver-card > :not(.driver-card-layer) {
     border-radius: var(--pill);
     background: rgba(255, 255, 255, 0.1);
     color: var(--text-2);
-    font: 700 10px var(--font);
-    letter-spacing: 0.02em;
+    font: 600 var(--size-caption) var(--font);
     vertical-align: 1px;
 }
 
 .dc-moment-date {
     flex: none;
     color: var(--text-3);
-    font-size: 11.5px;
+    font-size: var(--size-caption);
     font-variant-numeric: tabular-nums;
 }
 
 .dc-moment-text {
     margin-top: 2px;
     color: var(--text-2);
-    font-size: 12.5px;
+    font-size: var(--size-footnote);
     line-height: 1.35;
 }
 
@@ -5335,9 +5196,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
 .dc-group-title {
     margin: 2px 0 8px;
     color: var(--text-2);
-    font: 700 11px var(--font);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 600 var(--size-caption) var(--font);
 }
 
 .dc-group-count {
@@ -5392,7 +5251,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.08) center / cover no-repeat;
     color: var(--text-2);
-    font: 800 15px var(--font-display);
+    font: 600 var(--size-headline) var(--font);
 }
 
 .dc-mini-photo img {
@@ -5403,17 +5262,12 @@ body.shows-driver-card > :not(.driver-card-layer) {
 }
 
 .dc-mini-name {
-    font: 600 13px var(--font);
+    font: 600 var(--size-body) var(--font);
 }
 
 .dc-mini-sub {
     color: var(--text-2);
-    font-size: 11.5px;
-}
-
-.dc-mini-races {
-    color: var(--text-3);
-    font-size: 11.5px;
+    font-size: var(--size-caption);
 }
 
 /* The Drivers tab's view switch, and its Cards view: each driver like the players' card */
@@ -5433,7 +5287,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
 .drivers-count {
     margin: 0;
     color: var(--text-2);
-    font: 500 14px var(--font);
+    font: 400 var(--size-body) var(--font);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -5500,7 +5354,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
     background: rgba(255, 255, 255, 0.08) center / cover no-repeat;
     box-shadow: 0 0 0 2px var(--ring, rgba(255, 255, 255, 0.3));
     color: var(--text-2);
-    font: 800 18px var(--font-display);
+    font: 600 var(--size-headline) var(--font);
 }
 
 .dc-reg-photo img {
@@ -5511,8 +5365,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
 }
 
 .dc-reg-number {
-    font: 800 19px/1 var(--font-display);
-    letter-spacing: -0.02em;
+    font: 600 var(--size-headline)/1 var(--font);
     font-variant-numeric: tabular-nums;
 }
 
@@ -5532,8 +5385,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
 .dc-reg-name {
     flex: 1;
     min-width: 0;
-    font: 700 19px/1.2 var(--font-display);
-    letter-spacing: -0.01em;
+    font: 600 var(--size-headline)/1.2 var(--font);
 }
 
 .dc-reg-age {
@@ -5545,11 +5397,11 @@ body.shows-driver-card > :not(.driver-card-layer) {
 
 .dc-reg-age-word {
     color: var(--text-2);
-    font: 500 12px var(--font);
+    font: 400 var(--size-footnote) var(--font);
 }
 
 .dc-reg-age-value {
-    font: 600 15px var(--font);
+    font: 600 var(--size-headline) var(--font);
     font-variant-numeric: tabular-nums;
 }
 
@@ -5577,13 +5429,13 @@ body.shows-driver-card > :not(.driver-card-layer) {
     flex: none;
     width: 52px;
     color: var(--text-2);
-    font: 500 12px var(--font);
+    font: 400 var(--size-footnote) var(--font);
 }
 
 .dc-reg-value {
     flex: 1;
     min-width: 0;
-    font: 500 13px var(--font);
+    font: 400 var(--size-body) var(--font);
 }
 
 /* One driver opened in the Drivers or the Leaderboard glass: the card takes the glass's place,
@@ -5615,7 +5467,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
     border-radius: var(--pill);
     background: transparent;
     color: var(--text-2);
-    font: 600 14px var(--font);
+    font: 600 var(--size-body) var(--font);
     cursor: pointer;
     transition: background 0.2s, color 0.2s;
 }
@@ -5657,13 +5509,6 @@ body.shows-driver-card > :not(.driver-card-layer) {
     display: none;
 }
 
-.dc-home {
-    margin: 0 18px 18px;
-    color: var(--text-3);
-    font-size: 12px;
-    text-align: center;
-}
-
 .dc-split-right {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
@@ -5682,4 +5527,32 @@ body.shows-driver-card > :not(.driver-card-layer) {
     display: none;
 }
 
+/* ==========================================================================
+   Accessibility: a visible ring wherever the keyboard is (some controls draw their own),
+   and stronger text, lines and glass for anyone who asks for more contrast
+   ========================================================================== */
 
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.board-table tbody tr:focus-visible,
+.standings-table tbody tr:focus-visible {
+    outline: none;                   /* rows draw their own ring, inside the row */
+}
+
+@media (prefers-contrast: more) {
+    :root {
+        --text-2: rgba(255, 255, 255, 0.86);
+        --text-3: rgba(255, 255, 255, 0.74);
+        --line: rgba(255, 255, 255, 0.24);
+        --fill: rgba(255, 255, 255, 0.18);
+        --glass: rgba(14, 16, 26, 0.86);
+    }
+
+    .standings-table td,
+    .board-table td {
+        border-top-color: rgba(255, 255, 255, 0.22);
+    }
+}

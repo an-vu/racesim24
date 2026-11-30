@@ -226,8 +226,11 @@ def test_setup_page_shows_race_modes(client):
     for name in ("Sandbox", "NASCAR", "Formula 1", "Endurance"):
         assert f">{name}</button>" in page
     assert page.count('class="mode-option"') == 4 and page.count('aria-checked="true" data-mode="sandbox"') == 1
-    # and the gear after them opens the settings
-    assert 'id="settings-button"' in page and 'data-setting="autoPit"' in page and 'data-setting="autoStrategy"' in page
+    # and the gear after them opens the settings (Auto-pit and Auto-strategy are switches on each player's card in the race)
+    assert 'id="settings-button"' in page and 'data-setting="sandboxLaps"' in page and 'data-setting="autoPit"' not in page
+    start(client)
+    race_page = client.get('/home').get_data(as_text=True)
+    assert race_page.count('role="switch"') == 4 and 'id="autopit-button"' not in race_page
 
 def test_about_shows_version(client):
     """The About panel and the setup title show the build from the VERSION file, matching the release tag."""
@@ -555,6 +558,7 @@ def test_formula_one_has_compounds_and_no_refuelling(client):
         return next(car for car in client.get('/api/race').get_json()["cars"] if car["number"] == number)
 
     assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1"}).status_code == 200
+    routes.race.maybe_crash = lambda *args, **kwargs: None     # no retirements: the players' cars are pitted below
     race = client.get('/api/race').get_json()
     assert race["rules"]["refuel"] is False and race["rules"]["compounds"] is True
     assert race["rules"]["compound_rule"] == (race["track"]["weather"]["surface"] in ("Dry", "Scorching"))   # off in the wet
@@ -682,7 +686,7 @@ def test_what_is_said_has_a_time(client):
     race = client.get('/api/race').get_json()
     times = [item["at"] for item in race["feed"]]
     assert times == sorted(times), "the feed never goes back in time"
-    finish = min(car["total_race_time"] for car in race["cars"])
+    finish = min(car["total_race_time"] for car in race["cars"] if not car["out"])     # the winner's (a car out stopped earlier)
     assert all(item["at"] <= finish + 0.1 for item in race["feed"])
     events = [event["at"] for event in race["events"]]
     assert events == sorted(events)
@@ -728,16 +732,16 @@ def test_posts_start_fights(client):
 
 
 def test_driver_cards(client):
-    """Anyone's card: a real driver's has a portrait with its credit and their real season, a film driver's what they
-    did on screen, a saved player's only their record in RS24; the RS24 record is apart."""
+    """Anyone's card: a real driver's has their real season (no photo until one is added: a placeholder), a film
+    driver's what they did on screen, a saved player's only their record in RS24; the RS24 record is apart."""
     real = client.get('/api/driver', query_string={"name": "Max Verstappen"}).get_json()
     assert real["kind"] == "real" and (real["number"], real["flag"], real["country"], real["age"], real["team"]) == (3, "🇳🇱", "Netherlands", 29, "Red Bull")
-    assert real["portrait"]["url"].startswith("/static/images/drivers/") and real["portrait"]["author"] and real["portrait"]["license"]
+    assert real["portrait"] is None, "the free photos are gone; a driver's own photo comes from frontend/static/images/drivers"
     assert ["Championship", "P2"] in real["season"] and real["career"] is None and real["screen"] is None
     film = client.get('/api/driver', query_string={"name": "Lightning McQueen"}).get_json()
     assert film["kind"] == "film" and film["number"] == 95 and film["team"] == "Rust-eze" and film["season"] is None
     assert film["series"] == "RS24" and film["film"] == "Cars", "a film driver races in RS24; the film is kept apart"
-    assert any("Piston Cup" in label for label, _ in film["screen"]) and "lightning-mcqueen.jpg?v=" in film["portrait"]["url"]
+    assert any("Piston Cup" in label for label, _ in film["screen"]) and film["portrait"] is None
     assert film["activity"] and all(item["year_only"] for item in film["activity"])
     assert real["activity"][0]["date"] >= real["activity"][-1]["date"] and any(item["kind"] == "title" for item in real["activity"])
     # a player: what the setup page sends, and no real record
@@ -780,23 +784,22 @@ def test_cards_keep_an_activity(client):
     groups = {driver["group"] for driver in listed}
     assert groups == {"players", "f1", "cup", "film"}
     assert {"Ann", "Bo"} <= {driver["name"] for driver in listed if driver["group"] == "players"}
-    # a portrait for everyone who has one on file (the 2026 newcomers to Formula 1 don't yet)
-    assert all(driver["portrait"] for driver in listed if driver["group"] in ("cup", "film") or driver["name"] in routes.PORTRAITS)
+    # no photos until the drivers' own are added: every card has a placeholder
+    assert not any(driver["portrait"] for driver in listed if driver["group"] in ("f1", "cup", "film"))
     assert [driver["name"] for driver in listed if driver["group"] == "f1"][0] == "Andrea Kimi Antonelli", "in championship order"
 
 
 def test_static_files_get_a_new_address_when_they_change(client):
-    """Browsers keep static files for a week, so the pages ask for the stylesheet and the script (and the cards for a
-    portrait) at an address with the file's date in it: a changed file is fetched again."""
+    """Browsers keep static files for a week, so the pages ask for the stylesheet and the script at an address with the
+    file's date in it: a changed file is fetched again."""
     page = client.get('/').get_data(as_text=True)
     assert "css/style.css?v=" in page and "js/main.js?v=" in page
-    card = client.get('/api/driver', query_string={"name": "Cole Trickle"}).get_json()
-    assert "cole-trickle.jpg?v=" in card["portrait"]["url"]
 
 
 
 def test_a_picture_of_your_own_wins(client, own_portraits):
-    """A picture in data/portraits, named for the driver, takes the place of the free photo on this machine only."""
+    """A photo in the drivers' folder (frontend/static/images/drivers), named for the driver, shows on their card,
+    at an address that changes with the file; any other driver has none (a placeholder)."""
     picture = own_portraits / "takumi-fujiwara.png"
     picture.write_bytes(b"\x89PNG\r\n\x1a\n" + b"0" * 64)
     card = client.get('/api/driver', query_string={"name": "Takumi Fujiwara"}).get_json()
@@ -806,7 +809,7 @@ def test_a_picture_of_your_own_wins(client, own_portraits):
     assert client.get('/portraits/../leaderboard.json').status_code == 404
     assert client.get('/portraits/notes.txt').status_code == 404
     listed = {driver["name"]: driver for driver in client.get('/api/drivers').get_json()["drivers"]}
-    assert listed["Takumi Fujiwara"]["portrait"]["own"] and not listed["Lightning McQueen"]["portrait"].get("own")
+    assert listed["Takumi Fujiwara"]["portrait"]["own"] and listed["Lightning McQueen"]["portrait"] is None
     assert "o-conner" not in __import__("routes").portrait_slug("Brian O'Conner") and routes.portrait_slug("Brian O'Conner") == "brian-oconner"
 
 

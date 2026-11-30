@@ -1,6 +1,6 @@
 # RS24 data: NASCAR Cup Series
 
-Where the race data behind RS24's NASCAR ratings comes from, how it is cleaned, and what is missing. Formula 1 and the film drivers come later.
+Where the race data behind RS24's NASCAR ratings comes from, how it is cleaned, and what is missing; Formula 1's is in [F1_DATA.md](F1_DATA.md). The credits and terms for everything RS24 uses are at the end.
 
 ## Sources
 
@@ -119,10 +119,24 @@ The raw responses are kept under `data/raw/`, and a second run asks only for wha
 - **Qualifying:** a real grid agrees with the race's fitted pace at a rank correlation of 0.686 (30 races of 2026 with a pace fit). A car's qualifying lap is its pace that day, give or take 0.67% of a lap, which gives the same agreement.
 - **The options' numbers:** wreck and caution rates, wreck sizes, retirement chances, caution lengths and traffic, all measured on 2026 (`tools/engine_options.py`).
 - **Cards for the rest of the roster:** 25 of the 38 had no profile in the app. Their cards show their 2026 season from `results.csv`: starts, wins, top fives and tens, poles, laps led, average start and finish, and the loop data's driver rating. Their birthdays and hometowns come from NASCAR's driver list. There's no championship place, because the data doesn't hold the final standings.
-  - Their portraits are the lead photos of their Wikipedia articles, freely licensed on Wikimedia Commons, credited on each card (`tools/fetch_driver_portraits.py`).
   - Their hometowns were geocoded with OpenStreetMap's Nominatim (`tools/build_driver_places.py`).
 
 ## Formula 1
 
 The Formula 1 data (2021 to 2026) is in [F1_DATA.md](F1_DATA.md). It comes from the Jolpica F1 database and API and from OpenF1. Like NASCAR's feeds, OpenF1 is unofficial: a community relay of the live timing feed, not checked against the FIA's documents.
 
+
+## Credits and terms
+
+What RS24 uses that someone else made, and on what terms:
+
+| Source | What RS24 uses | Terms |
+| --- | --- | --- |
+| NASCAR's data feeds (`cf.nascar.com`) | Cup results, laps, pit stops, cautions, loop data, drivers (2015–2026) | Public but undocumented; the data belongs to NASCAR. Used here for a non-commercial project, with a raw copy kept locally and not redistributed. |
+| [Jolpica F1](https://github.com/jolpica/jolpica-f1) (database dump and API) | Formula 1 results, grids, qualifying, laps, pit stops, standings (2021–2026), the F1 profiles and track histories | Free for non-commercial use, as Jolpica publishes it; the data is the Ergast set's successor, rebuilt from published results. |
+| [OpenF1](https://openf1.org) | Race control messages and tire stints, 2023 on | A free, unofficial community relay of the live timing feed; not affiliated with Formula 1. |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) via Nominatim | Drivers' hometowns as points on the globe | © OpenStreetMap contributors, under the Open Database Licence; Nominatim's usage policy (one request a second). |
+| [flag-icons](https://github.com/lipis/flag-icons) by Panayiotis Lipiridis | The country flags (`frontend/static/images/flags/`) | MIT licence, kept beside the files. |
+| SF Symbols, by Apple | The interface symbols (`frontend/static/icons/`, drawn from the SF Symbols app by `tools/sf_symbols.swift`) | Apple's SF Symbols licence. |
+
+The drivers' photos are their own files in `frontend/static/images/drivers/`; a driver without one shows their initials.

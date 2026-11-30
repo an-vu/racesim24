@@ -19,6 +19,6 @@
 
         {% block content %}{% endblock %}
 
-        <script src="{{ asset('js/main.js') }}"></script>
+        {% block scripts %}<script src="{{ asset('js/main.js') }}"></script>{% endblock %}
     </body>
 </html>
