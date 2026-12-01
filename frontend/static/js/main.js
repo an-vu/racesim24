@@ -3356,7 +3356,8 @@ function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-pod
     };
 
     // the podium: the top three's photos, the first in the middle and biggest, like Game Center's;
-    // not gold, silver and bronze (the race's podium has those) but black titanium, diamond and platinum
+    // not gold, silver and bronze (the race's podium has those) but the materials of a members' club:
+    // black and gold, black titanium, platinum
     const podium = document.getElementById(ids.podium);
     podium.hidden = !board.races || !entries.length;
     podium.replaceChildren(...[1, 0, 2].filter(index => entries[index]).map(index => {

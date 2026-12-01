@@ -1050,7 +1050,9 @@ body.is-spinning-globe {
     margin-bottom: 4.5px;
 }
 
-.setup-head .brand {
+/* RS24 on the left, the tabs on the right, their end in line with the cards' below: wherever the
+   build that eases in beside the title ends (it changes length with the release's name) */
+#setup-page .setup-head .brand {
     margin-right: auto;
 }
 
@@ -4846,7 +4848,7 @@ img.flag {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: start;
     gap: 12px;
-    padding: 18px 0 18px;
+    padding: 30px 0 18px;            /* room above the number 1 for its gold light */
 }
 
 .lb-spot:not(.is-1) {
@@ -4863,20 +4865,21 @@ img.flag {
     cursor: pointer;
 }
 
-/* The board's podium in materials, not medals (the race's podium has gold, silver and bronze): the
-   number 1 black titanium, 2 diamond, 3 platinum. --tier is the colour for its words, --tier-fill
-   the material, --tier-ink the lettering on it, --tier-ring the ring round the photo. */
+/* The board's podium in a members' club's materials, not medals (the race's podium has gold,
+   silver and bronze): the number 1 black with gold, 2 black titanium, 3 platinum.
+   --tier is the colour for its words, --tier-fill the material, --tier-ink the lettering on it,
+   --tier-ring the ring round the photo. */
 .lb-spot.is-1 {
+    --tier: #f1d592;
+    --tier-fill: linear-gradient(135deg, #3b3220 0%, #0d0b07 36%, #2a2316 56%, #060504 100%);
+    --tier-ink: #f1d592;
+    --tier-ring: conic-gradient(from 200deg, #f8e3a6, #3a2f18, #0b0906, #c9a24e, #fff1c9, #2b2414, #0b0906, #b88f3c, #f8e3a6);
+}
+.lb-spot.is-2 {
     --tier: #e5e5ea;
     --tier-fill: linear-gradient(135deg, #48484a 0%, #0c0c0e 38%, #2c2c2e 58%, #050506 100%);
     --tier-ink: #f2f2f7;
     --tier-ring: conic-gradient(from 210deg, #f2f2f7, #3a3a3c, #0c0c0e, #8e8e93, #f2f2f7, #2c2c2e, #0c0c0e, #c7c7cc, #f2f2f7);
-}
-.lb-spot.is-2 {
-    --tier: #e8f6ff;
-    --tier-fill: linear-gradient(135deg, #ffffff 0%, #d4f1ff 28%, #f3dcff 52%, #fff4d6 74%, #ffffff 100%);
-    --tier-ink: #1c1c1e;
-    --tier-ring: conic-gradient(from 0deg, #ffffff, #bfeaff, #ecd2ff, #fff1c4, #ffffff, #c9f5e6, #ffffff);
 }
 .lb-spot.is-3 {
     --tier: #d8dde3;
@@ -4905,8 +4908,41 @@ img.flag {
 
 .lb-spot.is-1 .lb-photo::before {
     inset: -5px;
-    box-shadow: 0 0 22px rgba(255, 255, 255, 0.18);
+    box-shadow: 0 0 16px rgba(241, 213, 146, 0.3);      /* short: a turning ring's wide shadow gets cut square */
     animation: legend-turn 10s linear infinite;
+}
+
+/* the club's own light: a soft gold pool behind the number 1, standing still */
+.lb-spot.is-1 .lb-photo::after {
+    content: "";
+    position: absolute;
+    inset: -28px;                    /* inside the podium's top padding, so the scroll's edge never cuts it */
+    z-index: -2;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(241, 213, 146, 0.24), rgba(241, 213, 146, 0.09) 62%, rgba(241, 213, 146, 0));
+    pointer-events: none;
+}
+
+/* a light sweeping across each place's badge now and then, as across a metal card */
+.lb-spot .lb-place {
+    overflow: hidden;
+}
+
+.lb-spot .lb-place::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.55) 48%, transparent 66%);
+    transform: translateX(-120%);
+    animation: tier-sweep 5s ease-in-out infinite;
+}
+
+.lb-spot.is-2 .lb-place::after { animation-delay: 1.4s; }
+.lb-spot.is-3 .lb-place::after { animation-delay: 2.8s; }
+
+@keyframes tier-sweep {
+    0%, 70% { transform: translateX(-120%); }
+    100% { transform: translateX(120%); }
 }
 
 @keyframes legend-turn {
@@ -4915,6 +4951,7 @@ img.flag {
 
 @media (prefers-reduced-motion: reduce) {
     .lb-spot.is-1 .lb-photo::before { animation: none; }
+    .lb-spot .lb-place::after { animation: none; }
 }
 
 .lb-spot .lb-place {
