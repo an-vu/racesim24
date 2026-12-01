@@ -66,10 +66,14 @@ def test_the_race_says_so_and_an_earthquake_brings_out_the_safety_car(client):
     state = client.get('/api/race').get_json()
     assert [item["kind"] for item in state["sky"]] == ["earthquake"] and state["sky"][0]["amount"] == 1
     notices = [event["text"] for event in state["events"] if event["lap"] == 6 and event["kind"] == "control"]
-    assert any(text.startswith("EARTHQUAKE · MAGNITUDE") for text in notices) and "SAFETY CAR DEPLOYED" in notices
-    assert state["safety_car"] >= 1
+    assert any(text.startswith("EARTHQUAKE · MAGNITUDE") for text in notices)
+    # the safety car is out for the inspection (called now, unless a crash had it out already)
+    assert state["safety_car"] >= 1 and state["neutral"] == "sc"
+    assert "SAFETY CAR DEPLOYED" in notices or any(event.get("code") == "sc_out" and event["lap"] < 6 for event in state["events"])
+    # the booth and the Feed say one of their lines about it
     said = [item["text"] for item in state["feed"] if item["lap"] == 6]
-    assert any("earthquake" in text.lower() or "ground" in text.lower() or "shook" in text.lower() or "moved" in text.lower() for text in said)
+    openings = [line.split("{")[0][:16] for _, line in phenomena.BOOTH["earthquake"] + phenomena.POSTS["earthquake"]]
+    assert any(text.startswith(opening) for text in said for opening in openings), said
     assert any(event["kind"] == "radio" and event["lap"] == 6 for event in state["events"])
     client.post('/api/race/lap', json={"laps": 1})
     state = client.get('/api/race').get_json()

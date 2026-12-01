@@ -53,6 +53,7 @@
     /* Hover growth: big things grow less than small things, so they all feel the same */
     --grow-window: scale(1.015);
     --grow-control: scale(1.06);
+    --scroll-fade: 26px;             /* how far a scrolling area fades at an edge with more beyond it */
     --grow-row: scale(1.01);
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -363,6 +364,24 @@ p {
 /* ==========================================================================
    Scrolling text (set up by setMarquee in main.js)
    ========================================================================== */
+
+/* Every scrolling area fades out at whichever edge has more beyond it, the same everywhere:
+   the track tiles, the feed, race control's log, the brief, the results, a driver's card.
+   main.js keeps .more-above and .more-below up to date (SCROLL_AREAS). */
+.more-below {
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--scroll-fade)), transparent);
+    mask-image: linear-gradient(180deg, #000 calc(100% - var(--scroll-fade)), transparent);
+}
+
+.more-above {
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 var(--scroll-fade));
+    mask-image: linear-gradient(180deg, transparent, #000 var(--scroll-fade));
+}
+
+.more-above.more-below {
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 var(--scroll-fade), #000 calc(100% - var(--scroll-fade)), transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 var(--scroll-fade), #000 calc(100% - var(--scroll-fade)), transparent);
+}
 
 .marquee {
     display: block;
@@ -1003,12 +1022,20 @@ body.is-spinning-globe {
 }
 
 /* The title, with the race modes at the far end of its line */
+/* The controls beside a line of text stand on that line: their bottom edge on the text's
+   baseline, not centred against its box (.sits-on-line's children with no text line of their
+   own, by layout containment, are placed by their bottom edge) */
 .setup-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     gap: 8px 10px;
     width: 100%;
+}
+
+.setup-head .mode-switch,
+.setting .mini-switch {
+    contain: layout;
 }
 
 .setup-head .brand {
@@ -1163,7 +1190,8 @@ body.is-spinning-globe {
 
 .setting {
     display: flex;
-    align-items: center;
+    align-items: flex-end;               /* where "last baseline" isn't known */
+    align-items: last baseline;          /* the switch stands on the last line of the words beside it */
     justify-content: space-between;
     gap: 16px;
     padding: 12px 0;
@@ -1265,13 +1293,30 @@ body.is-spinning-globe {
     width: min(1000px, 100%);
 }
 
+/* The tiles scroll inside the card, so the card keeps its size however many tracks there are:
+   two rows show and the tops of the next row say there's more (--rows-height is set by
+   main.js from where the rows are). Scrolling settles on a row. The padding leaves room for a
+   tile to grow under the pointer and for its focus ring. */
 .track-options {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 10px;
+    max-height: var(--rows-height, none);
+    margin: -6px;
+    padding: 6px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: y proximity;
+    scroll-padding-block: 6px;
+    scrollbar-width: none;
+}
+
+.track-options::-webkit-scrollbar {
+    display: none;
 }
 
 .track-option {
+    scroll-snap-align: start;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -5391,7 +5436,7 @@ img.flag {
     flex-direction: column;
     width: 100%;
     max-width: 460px;
-    min-height: 172px;
+    min-height: 140px;               /* main.js makes it as tall as its tallest post */
     margin: 0;
     padding: 14px 18px 18px;
     overflow: hidden;
@@ -5755,6 +5800,7 @@ img.flag {
 
     .track-options {
         grid-template-columns: repeat(4, 1fr);
+        max-height: none;            /* the page scrolls here, so the tiles needn't */
     }
 
     .map-card {
@@ -7089,4 +7135,9 @@ html.quake body > :not(.backdrop) {
 .setting.is-soon .mini-switch {
     opacity: 0.45;
     pointer-events: none;
+}
+
+/* The finished card's results share out the height of their side (main.js, fitResults) */
+#end-results .standings-table tbody tr {
+    height: var(--end-row, auto);
 }

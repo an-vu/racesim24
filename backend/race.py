@@ -504,10 +504,12 @@ class Race:
 
     def inspect_track(self, lap):
         """The safety car, for a few laps, while the track is checked after an earthquake."""
-        already = self.safety_car > 0
+        # Formula 1's model tells a safety car from a virtual one: a virtual one that's out becomes the real thing
+        virtual = getattr(self, "neutral", None) == "vsc"
+        already = self.safety_car > 0 and not virtual
         self.safety_car = max(self.safety_car, random.randint(*phenomena.INSPECTION_LAPS))
-        if self.mode == "f1" and getattr(self, "neutral", 0) is None:
-            self.neutral = "sc"            # Formula 1's model tells a safety car from a virtual one
+        if self.mode == "f1" and getattr(self, "neutral", 0) in (None, "vsc"):
+            self.neutral = "sc"
         self.set_caution(True)
         if not already:
             self.control(lap, "SAFETY CAR DEPLOYED", "sc_out")

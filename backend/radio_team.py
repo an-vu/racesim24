@@ -311,6 +311,11 @@ ODD_EVENTS = [
         ("calm", "Reindeer at turn five, standing on the line. Very calm about it."),
         ("funny", "I braked for Rudolph. Put that in the report."),
     ]},
+    {"notice": "WATER BUFFALO ON TRACK · TURN 9", "tracks": ["hagiang"], "lines": [
+        ("funny", "There's a water buffalo on the racing line. He's not moving. He lives here."),
+        ("calm", "Buffalo at turn nine. Big one. I'm going round the outside, slowly."),
+        ("funny", "A kid on a buffalo just waved at me. I waved back. Lost two tenths. Worth it."),
+    ]},
     {"notice": "CIVILIAN VEHICLE ON CIRCUIT · BEING ESCORTED OFF", "tracks": ["shuto", "lasvegas", "baku", "monaco"], "lines": [
         ("funny", "There's a taxi on the circuit. Meter running."),
         ("angry", "Is that a delivery truck?! On the racing line?! Who let him in?"),

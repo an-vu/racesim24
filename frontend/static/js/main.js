@@ -1185,6 +1185,38 @@ function createWeatherFX(canvas, { glass = false, bolts = false } = {}) {
 // pauses, glides left to show the rest, and loops. Text that fits stays still.
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Scrolling areas fade out at whichever edge has more beyond it, the same
+// everywhere (.more-above and .more-below in the stylesheet). Kept up to date
+// as one scrolls, as the window changes size, and as what's on the page changes.
+// ---------------------------------------------------------------------------
+const SCROLL_AREAS = '.track-options, .home-board-scroll, .feed-list, .race-log, .race-brief, #end-results, .end-view.is-over, '
+    + '.dc-split-left, .dc-split-scroll';
+
+function fadeScrollArea(area) {
+    const more = area.scrollHeight - area.clientHeight > 4;
+    area.classList.toggle('more-above', more && area.scrollTop > 4);
+    area.classList.toggle('more-below', more && area.scrollTop + area.clientHeight < area.scrollHeight - 4);
+}
+
+let scrollFadesDue = false;
+function fadeScrollAreas() {
+    if (scrollFadesDue) return;
+    scrollFadesDue = true;
+    setTimeout(() => {
+        scrollFadesDue = false;
+        document.querySelectorAll(SCROLL_AREAS).forEach(fadeScrollArea);
+    }, 120);
+}
+
+document.addEventListener('scroll', event => {
+    if (event.target instanceof Element && event.target.matches(SCROLL_AREAS)) fadeScrollArea(event.target);
+}, { capture: true, passive: true });
+window.addEventListener('resize', fadeScrollAreas);
+new MutationObserver(fadeScrollAreas).observe(document.documentElement,
+    { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+fadeScrollAreas();
+
 const MARQUEE_SPEED = 32;            // pixels per second
 
 function setMarquee(element, content) {
@@ -3697,6 +3729,33 @@ function initializeSetupPage() {
         backdrop.setTrack(circuits[cycleIndex]);
     }
 
+    // The tiles scroll inside the track card: two rows show, with the tops of the next row
+    // peeking where there are more (and, like every scrolling area, a fade at an edge with more beyond it)
+    const trackBox = document.querySelector('.track-options');
+    const TRACK_ROWS = 2, TRACK_PEEK = 18, TRACK_PAD = 6;      // rows shown, how much of the next one, and the box's padding
+    function sizeTrackBox() {
+        if (!trackBox || !trackOptions[0] || !trackOptions[0].offsetHeight) return;
+        // where each row starts, from the box's top (the rows aren't all one height)
+        const top = trackBox.getBoundingClientRect().top - trackBox.scrollTop;
+        const rows = [...new Set(trackOptions.map(tile => Math.round(tile.getBoundingClientRect().top - top)))].sort((a, b) => a - b);
+        // down to the tops of the row after the last one shown; with no more rows, as tall as it likes
+        trackBox.style.setProperty('--rows-height', rows.length > TRACK_ROWS ? `${rows[TRACK_ROWS] + TRACK_PEEK}px` : 'none');
+        fadeScrollArea(trackBox);
+    }
+    // a tile chosen from somewhere else (the globe, the last race's track) is brought into view
+    function revealTrack(option) {
+        const box = trackBox.getBoundingClientRect(), tile = option.getBoundingClientRect();
+        if (tile.top < box.top + TRACK_PAD) trackBox.scrollBy({ top: tile.top - box.top - TRACK_PAD, behavior: 'smooth' });
+        else if (tile.bottom > box.bottom - TRACK_PAD) trackBox.scrollBy({ top: tile.bottom - box.bottom + TRACK_PAD, behavior: 'smooth' });
+    }
+    if (trackBox) {
+        new ResizeObserver(sizeTrackBox).observe(trackOptions[0]);
+        sizeTrackBox();
+    }
+
+    // How many tracks Random picks from: the ones the chosen mode races at
+    const tracksToPick = () => trackOptions.filter(option => option.dataset.track !== 'random' && !option.disabled).length;
+
     function chooseTrack(id) {
         if (!trackOptions.some(option => option.dataset.track === id && !option.disabled)) {
             id = 'random';
@@ -3704,6 +3763,7 @@ function initializeSetupPage() {
         chosenTrack = id;
         trackOptions.forEach(option => option.setAttribute('aria-checked', String(option.dataset.track === id)));
         const option = trackOptions.find(o => o.dataset.track === id);
+        if (option && trackBox) revealTrack(option);
         clearInterval(circuitTimer);
         if (id === 'random') {
             cycleCircuit();
@@ -3711,7 +3771,7 @@ function initializeSetupPage() {
             globe.spin();
             document.getElementById('globe-series').textContent = 'World';
             setMarquee(document.getElementById('globe-name'), 'Random track');
-            document.getElementById('globe-place').textContent = 'Anywhere in the world';
+            document.getElementById('globe-place').textContent = `Any of ${tracksToPick()} tracks`;
         } else {
             globe.focus(id);
             backdrop.setTrack(circuitOf(option));
@@ -3753,6 +3813,17 @@ function initializeSetupPage() {
             option.disabled = other;
             option.hidden = other;
         });
+        // Random says how many it picks from
+        const randomPlace = document.querySelector('.track-option[data-track="random"] .track-option-place');
+        if (randomPlace) setMarquee(randomPlace, `${tracksToPick()} tracks`);
+        // The tiles in order, one after another: Random, then the tracks the mode races at, then
+        // the ones it doesn't (dimmed), each lot in the picker's own order (the ovals, the Grand
+        // Prix circuits by the season, the made-up ones)
+        if (trackBox) {
+            trackBox.append(...trackOptions.filter(option => !option.disabled), ...trackOptions.filter(option => option.disabled));
+            trackBox.scrollTop = 0;
+            sizeTrackBox();
+        }
         chooseTrack(chosenTrack);        // falls back to Random if the mode doesn't race there
         showModeLine();
     }
@@ -7197,8 +7268,12 @@ function initializeEndPage() {
             text.textContent = quoted ? `“${story.text}”` : story.summary || story.text || '';
             text.classList.toggle('is-quote', quoted);
             // a debrief: under its summary, what worked (green, up) and what cost time (red, down)
-            const points = [...(story.worked || []).map(point => ['is-up', 'arrowtriangle.up.fill', point]),
-                            ...(story.cost || []).map(point => ['is-down', 'arrowtriangle.down.fill', point])];
+            // a debrief shows the first thing that worked and the first that cost time (the Feed's
+            // post has them all), so it's no taller than the other posts
+            const every = [...(story.worked || []).map(point => ['is-up', 'arrowtriangle.up.fill', point]),
+                           ...(story.cost || []).map(point => ['is-down', 'arrowtriangle.down.fill', point])];
+            const points = [every.find(([way]) => way === 'is-up'), every.find(([way]) => way === 'is-down')].filter(Boolean);
+            if (points.length < 2 && every.length > 1) points.push(every.find(point => !points.includes(point)));
             const list = el('ul', 'highlights-points');
             points.forEach(([way, symbol, point]) => {
                 const row = el('li', way);
@@ -7218,10 +7293,26 @@ function initializeEndPage() {
         });
         box.style.minHeight = `${tallest}px`;
         show(0);
+        fitResults();
         box.addEventListener('click', () => show(index + 1));
         // the line along the bottom is the clock: when it has run its length the next one shows (it
         // stops while the pointer is on the card, and doesn't run for anyone who asked for less motion)
         bar.addEventListener('animationend', () => show(index + 1));
+    }
+
+    // The results fill their side of the card: the rows share the height the podium side has made
+    // (never tighter than the timing tower's rows, never so tall they look empty)
+    const ROW_HEIGHTS = [30, 40];
+    function fitResults() {
+        const view = document.getElementById('end-results');
+        const table = view && view.querySelector('table');
+        const rows = table ? table.querySelectorAll('tbody tr').length : 0;
+        if (!rows || !view.clientHeight) return;
+        const room = view.clientHeight - table.tHead.offsetHeight - 2;
+        table.style.setProperty('--end-row', `${Math.max(ROW_HEIGHTS[0], Math.min(ROW_HEIGHTS[1], Math.floor(room / rows * 10) / 10))}px`);
+    }
+    if (document.getElementById('end-results')) {
+        new ResizeObserver(fitResults).observe(document.getElementById('end-results'));
     }
 
     // Podium: second, first, third from left to right, like the real thing
@@ -7274,9 +7365,6 @@ function initializeEndPage() {
                 const name = el('p', 'ticket-name');
                 const where = el('p', 'ticket-where');
                 place.append(name, where);
-                setMarquee(name, event ? event.title : track.short || track.name);
-                setMarquee(where, event ? [event.running > 1 ? `${ordinal(event.running)} running` : 'Inaugural', track.short, track.location].filter(Boolean).join(' · ')
-                    : [track.location, track.series].filter(Boolean).join(' · '));
                 const map = document.createElementNS(SVG, 'svg');
                 map.setAttribute('class', 'ticket-map');
                 map.setAttribute('aria-hidden', 'true');
@@ -7300,6 +7388,10 @@ function initializeEndPage() {
                 ticket.replaceChildren(main, stub);
                 ticket.title = `${event ? `${event.title}, ` : ''}${track.name}, ${track.location}`;
                 ticket.hidden = false;
+                // set once the stub is on the page, so a title too long for it is measured and scrolls
+                setMarquee(name, event ? event.title : track.short || track.name);
+                setMarquee(where, event ? [event.running > 1 ? `${ordinal(event.running)} running` : 'Inaugural', track.short, track.location].filter(Boolean).join(' · ')
+                    : [track.location, track.series].filter(Boolean).join(' · '));
                 // the outline fills its box, whatever the circuit's shape (measured once it's on the page)
                 if (track.outline) {
                     const size = line.getBBox();

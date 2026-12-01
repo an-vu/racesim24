@@ -1433,6 +1433,13 @@ TRACK_LINES = {
         ("cocky", "Thunderdome. Sixteen cars enter. One car leaves first. Me."),
         ("funny", "The red dust's in everything. The car's a different color now."),
     ],
+    "hagiang": [
+        ("funny", "Mountain on one side, a very long way down on the other. Great. Love it."),
+        ("calm", "Coming up to the pass. The clouds are below us. Beautiful."),
+        ("funny", "I just got overtaken by a motorbike with three people and a pig on it."),
+        ("cocky", "A few hundred hairpins. I've memorised two. Should be enough."),
+        ("funny", "Somebody's selling phở at the hairpin. Can I box for that?"),
+    ],
 }
 
 # They're picked like any other lines, as "track:<id>"

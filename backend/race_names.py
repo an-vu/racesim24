@@ -14,7 +14,7 @@ import hashlib
 import random
 from datetime import date, timedelta
 
-from backend.tracks import TRACK_BY_ID
+from backend.tracks import MADE_UP, TRACK_BY_ID
 
 KM_PER_MILE = 1.609344
 SHORT_LIST = 3            # the titles a track keeps for one occasion; a race gets one of them
@@ -27,14 +27,14 @@ RACE_WORDS = {"f1": "Grand Prix", "endurance": "6 Hours"}
 # main event.
 CHANCES = (("holiday", 0.6), ("weather", 0.55), ("time", 0.35), ("weekday", 0.2), ("season", 0.3), ("place", 0.3))
 PLAIN_WEATHER = 0.15      # the chance for a blue-sky day or an ordinary afternoon to name the race
-SPONSORED = 0.3           # how many of the titles without a sponsor in them get one in front
+SPONSORED = 0.3           # how many of a track's plain titles (its main events, its own names) get a sponsor in front
 
 REAL_SPONSORS = [
     "Apple", "Coca-Cola", "Pepsi", "Popeyes", "McDonald's", "Taco Bell", "Wendy's", "KFC", "Chick-fil-A", "Waffle House",
     "Buc-ee's", "Costco", "IKEA", "LEGO", "Nintendo", "PlayStation", "Xbox", "Red Bull", "Monster Energy", "Gatorade",
     "Mountain Dew", "Dr Pepper", "Sprite", "Heineken 0.0", "Rolex", "TAG Heuer", "Pirelli", "Goodyear", "Michelin", "Bridgestone",
     "Shell", "Mobil 1", "Castrol", "Sunoco", "DHL", "FedEx", "UPS", "Amazon", "Netflix", "Spotify",
-    "YouTube", "Twitch", "Discord", "Duolingo", "Oreo", "Doritos", "Cheez-It", "Pringles", "Skittles", "M&M's",
+    "YouTube", "Twitch", "Discord", "Oreo", "Doritos", "Cheez-It", "Pringles", "Skittles", "M&M's",
     "Snickers", "Reese's", "Haribo", "Nutella", "Tabasco", "Heinz", "Home Depot", "Bass Pro Shops", "Craftsman", "DeWalt",
     "WD-40", "NAPA", "AutoZone", "Pennzoil", "Valvoline", "STP", "Visa", "Mastercard", "Crocs", "Nike",
     "Adidas", "Liquid Death", "Casio", "Sony", "Samsung", "GoPro", "Dunkin'", "Starbucks", "Krispy Kreme", "Little Caesars",
@@ -84,7 +84,6 @@ LONG_RACES = {"spa": "6 Hours of Spa-Francorchamps", "interlagos": "6 Hours of S
               "indianapolis": "Battle on the Bricks", "nurburgring": "6 Hours of Nürburgring", "silverstone": "6 Hours of Silverstone",
               "monza": "6 Hours of Monza", "suzuka": "6 Hours of Suzuka", "daytona": "6 Hours of Daytona"}
 
-MADE_UP = {"shuto", "lofoten", "dunesea", "outback"}
 STREETS = {"monaco", "singapore", "lasvegas", "baku", "shuto", "jeddah", "miami", "albertpark", "melbourne", "montreal"}
 US_STATES = {"Alabama", "Arizona", "California", "Delaware", "Florida", "Georgia", "Illinois", "Indiana", "Iowa", "Kansas",
              "Kentucky", "Michigan", "Missouri", "Nevada", "New Hampshire", "New York", "North Carolina", "Ohio", "Pennsylvania",
@@ -387,6 +386,8 @@ POOL = {
     "@lofoten": ["Fjord {race}", "Northern Lights {race}", "Stockfish {race}", "Arctic Circle {race}"],
     "@lofoten summer": ["Midnight Sun {race}"],
     "@dunesea": ["Dune Sea {race}", "Sahara {race}", "Merzouga {race}", "Erg Chebbi {race}"],
+    "@hagiang": ["Mã Pí Lèng {race}", "Heaven's Gate {race}", "Rice Terrace {race}", "Easy Rider {race}", "Karst {race}"],
+    "@hagiang autumn": ["Buckwheat Flower {race}"],
     "@outback": ["Outback {race}", "Thunderdome {race}", "Red Centre {race}", "Kangaroo Crossing {race}", "Didgeridoo {race}"],
 }
 
@@ -579,7 +580,8 @@ def title_for(track_id, mode, laps, day=None, start_time=None, condition=None, t
     # the track's own few for this occasion, the same ones every time; this race is one of them
     listed = sorted(found[chosen][name], key=lambda pair: steady(track_id, mode, chosen, name, pair[0]))[:SHORT_LIST]
     template = rng.choice(listed)[0]
-    if "{sponsor}" not in template and steady("sponsored", track_id, mode, template) % 100 < SPONSORED * 100:
+    # a sponsor in front of a plain title only: a title that's a joke about the day reads oddly with a brand on it
+    if "{sponsor}" not in template and chosen in ("base", "place") and steady("sponsored", track_id, mode, template) % 100 < SPONSORED * 100:
         template = "{sponsor} " + template
     race = RACE_WORDS.get(mode) or str(distance(track, laps))
     return template.format(sponsor=sponsor_for(track_id, mode, template), place=track["short"], race=race,

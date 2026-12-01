@@ -674,8 +674,8 @@ def test_tracks_are_complete():
     """Every track has what the picker and the map need."""
     from backend.tracks import TRACKS
 
-    assert len(TRACKS) == 33
-    assert len({track["id"] for track in TRACKS}) == 33
+    assert len(TRACKS) == 34
+    assert len({track["id"] for track in TRACKS}) == 34
     for track in TRACKS:
         assert track["short"] and track["name"] and track["location"]
         assert track["series"] in {"Oval", "Formula 1", "Street", "Road course", "Figure 8"}
@@ -993,3 +993,18 @@ def test_times_are_real_seconds_at_the_track():
     race.scale = 83.0 / ENGINE_LAP
     assert race.real(ENGINE_LAP) == pytest.approx(83.0)
     assert race.lap_text(ENGINE_LAP) == "1:23.000" and race.lap_text(22.0) == "59.869"
+
+
+def test_the_picker_lists_the_tracks_by_kind_and_the_circuits_by_the_season():
+    """The track picker's order: the ovals, the Grand Prix circuits in the order of the Formula 1 season (the
+    Nürburgring, not on the calendar, last), then the made-up tracks. Every track is there once."""
+    from backend.tracks import MADE_UP, SEASON, TRACKS, picker_order
+    listed = picker_order()
+    assert sorted(track["id"] for track in listed) == sorted(track["id"] for track in TRACKS)
+    groups = [track["group"] for track in listed]
+    assert groups == sorted(groups, key=("oval", "circuit", "madeup").index)
+    assert [track["id"] for track in listed if track["group"] == "oval"] == ["daytona", "indianapolis", "bristol", "martinsville"]
+    circuits = [track["id"] for track in listed if track["group"] == "circuit"]
+    assert circuits == list(SEASON) and circuits[0] == "albertpark" and circuits[-2:] == ["yasmarina", "nurburgring"]
+    assert [track["id"] for track in listed if track["group"] == "madeup"] == list(MADE_UP)
+    assert "hagiang" in MADE_UP and all("group" not in track for track in TRACKS)

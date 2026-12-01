@@ -10,7 +10,7 @@ from werkzeug.local import LocalProxy
 from backend.car import COMPOUNDS, WORN, Car
 from backend.car_ai import AI
 from backend.race import Race, restart
-from backend.tracks import REAL_HISTORY, TRACKS, TRACK_BY_ID, TRACK_IDS, pick_race_day
+from backend.tracks import REAL_HISTORY, TRACKS, TRACK_BY_ID, TRACK_IDS, pick_race_day, picker_order
 from backend.weather import EFFECTS as weather_kinds
 
 TREADS = {"W": "wet", "D": "dry"}      # the tire choices that aren't a compound
@@ -1066,7 +1066,7 @@ def setup():
     Function to bring user to setup.html when navigating to the root directory webpage
     """
     players = [player_view(player_id, line) for player_id, line in default_players().items()]
-    return render_template('setup.html', tracks=TRACKS, first_names=FIRST_NAMES, last_names=LAST_NAMES,
+    return render_template('setup.html', tracks=picker_order(), first_names=FIRST_NAMES, last_names=LAST_NAMES,
                            modes=setup_modes(TRACKS), real_numbers=sorted(REAL_NUMBERS), players=players,
                            teams={"words": TEAM_WORDS, "kinds": TEAM_KINDS},
                            sandbox_laps=SANDBOX_LAPS, sandbox_choices=SANDBOX_CHOICES)

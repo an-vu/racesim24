@@ -75,10 +75,10 @@
                     <button type="button" class="track-option" role="radio" aria-checked="true" data-track="random">
                         <span class="icon track-option-dice" style="--icon: url('{{ url_for('static', filename='icons/dice.svg') }}')" aria-hidden="true"></span>
                         <span class="track-option-name">Random</span>
-                        <span class="track-option-place">Anywhere</span>
+                        <span class="track-option-place">{{ tracks | length }} tracks</span>
                     </button>
                     {% for track in tracks %}
-                    <button type="button" class="track-option has-photo" role="radio" aria-checked="false" data-track="{{ track.id }}"
+                    <button type="button" class="track-option has-photo" role="radio" aria-checked="false" data-track="{{ track.id }}" data-group="{{ track.group }}"
                             data-lat="{{ track.coords[0] }}" data-lon="{{ track.coords[1] }}" data-name="{{ track.name }}"
                             data-place="{{ track.location }}" data-short="{{ track.short }}" data-series="{{ track.series }}"
                             data-start="{{ track.start | join(',') }}" data-direction="{{ track.direction }}"
@@ -180,7 +180,7 @@
                 <div class="globe-ornament ornament">
                     <span id="globe-series" class="globe-series">World</span>
                     <span id="globe-name" class="globe-name">Random track</span>
-                    <span id="globe-place" class="globe-place">Anywhere in the world</span>
+                    <span id="globe-place" class="globe-place">Any of {{ tracks | length }} tracks</span>
                 </div>
                 <button type="button" id="globe-locate" class="ornament globe-locate" title="Show where you are" aria-label="Show where you are">
                     <span class="icon" style="--icon: url('{{ url_for('static', filename='icons/location.svg') }}')" aria-hidden="true"></span>
