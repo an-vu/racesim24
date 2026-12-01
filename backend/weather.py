@@ -103,6 +103,13 @@ def air(condition, rng):
     return {"wind": rng.randint(*wind), "humidity": rng.randint(*humidity), "wind_from": rng.randrange(0, 360, 5)}
 
 
+def day_of(condition, track, rng):
+    """A race day's weather of one kind at a track: its temperatures, wind, humidity and effects."""
+    temperature, high, low = temperatures(condition, *track["temperature"], rng)
+    return {"condition": condition, "temperature": temperature, "high": high, "low": low,
+            **air(condition, rng), **describe(condition)}
+
+
 def describe(condition):
     """
     The weather's effects in the shape the dashboard uses.

@@ -151,14 +151,72 @@
                             <button type="button" class="mini-option" data-value="frosted">Frosted</button>
                         </div>
                     </div>
-                    <!-- God mode: a placeholder for now. It will let whoever is staging a demo or a
-                         screenshot set what's on screen by hand (the weather, the sky, the numbers). -->
-                    <div class="setting is-soon">
-                        <p class="setting-text"><b>God mode</b><span>For staging a demo or a screenshot: set the weather, the sky and the numbers on screen by hand. Not built yet.</span></p>
-                        <div class="mini-switch" role="group" aria-label="God mode" aria-disabled="true">
-                            <button type="button" class="mini-option" aria-pressed="true" disabled>Off</button>
-                            <button type="button" class="mini-option" aria-pressed="false" disabled>On</button>
-                        </div>
+                    <!-- God mode: for staging a demo or a screenshot, the next race's weather, time of day and
+                         sky set by hand, and the players on the front row. Kept on this Mac. -->
+                    <div class="setting">
+                        <p class="setting-text"><b>God mode</b><span>For staging a demo or a screenshot: the next race's weather, time of day and sky, set by hand.</span></p>
+                        <button type="button" class="setting-toggle" role="switch" aria-checked="false" aria-label="God mode" data-toggle="god"><span class="switch"></span></button>
+                    </div>
+                    <!-- its controls stay in view, dimmed and out of reach while it's off -->
+                    <div id="god-settings" class="god-settings">
+                    <div class="setting god-setting">
+                        <p class="setting-text"><b>Weather</b></p>
+                        <label class="pop-up">
+                            <select data-god="weather" aria-label="Weather">
+                                <option value="">As forecast</option>
+                                <option value="Sunny">Sunny</option>
+                                <option value="Partly Cloudy">Partly Cloudy</option>
+                                <option value="Cloudy">Cloudy</option>
+                                <option value="Rain">Rain</option>
+                                <option value="Downpour">Downpour</option>
+                                <option value="Thunderstorm">Thunderstorm</option>
+                                <option value="Hail">Hail</option>
+                                <option value="Typhoon">Typhoon</option>
+                                <option value="Fog">Fog</option>
+                                <option value="Snow">Snow</option>
+                                <option value="Blizzard">Blizzard</option>
+                                <option value="Sandstorm">Sandstorm</option>
+                                <option value="Heatwave">Heatwave</option>
+                            </select>
+                            <span class="icon" style="--icon: url('{{ url_for('static', filename='icons/chevron.up.chevron.down.svg') }}')" aria-hidden="true"></span>
+                        </label>
+                    </div>
+                    <div class="setting god-setting">
+                        <p class="setting-text"><b>Time of day</b></p>
+                        <label class="pop-up">
+                            <select data-god="time" aria-label="Time of day">
+                                <option value="">As drawn</option>
+                                <option value="345">Dawn · 5:45</option>
+                                <option value="540">Morning · 9:00</option>
+                                <option value="720">Noon · 12:00</option>
+                                <option value="1110">Golden hour · 18:30</option>
+                                <option value="1170">Sunset · 19:30</option>
+                                <option value="1320">Night · 22:00</option>
+                                <option value="0">Midnight · 0:00</option>
+                            </select>
+                            <span class="icon" style="--icon: url('{{ url_for('static', filename='icons/chevron.up.chevron.down.svg') }}')" aria-hidden="true"></span>
+                        </label>
+                    </div>
+                    <div class="setting god-setting">
+                        <p class="setting-text"><b>Sky</b></p>
+                        <label class="pop-up">
+                            <select data-god="sky" aria-label="Sky">
+                                <option value="">As it comes</option>
+                                <option value="eclipse">Solar eclipse</option>
+                                <option value="bloodmoon">Blood moon</option>
+                                <option value="meteors">Meteor shower</option>
+                                <option value="aurora">Aurora</option>
+                                <option value="rainbow">Rainbow</option>
+                                <option value="surge">The worst of the weather</option>
+                                <option value="earthquake">Earthquake</option>
+                            </select>
+                            <span class="icon" style="--icon: url('{{ url_for('static', filename='icons/chevron.up.chevron.down.svg') }}')" aria-hidden="true"></span>
+                        </label>
+                    </div>
+                    <div class="setting god-setting">
+                        <p class="setting-text"><b>Start your cars 1st and 2nd</b></p>
+                        <button type="button" class="setting-toggle" role="switch" aria-checked="false" aria-label="Start your cars 1st and 2nd" data-toggle="godFrontRow"><span class="switch"></span></button>
+                    </div>
                     </div>
                 </section>
             </div>

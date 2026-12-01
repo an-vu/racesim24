@@ -11,7 +11,7 @@ from backend.car import COMPOUNDS, WORN, Car
 from backend.car_ai import AI
 from backend.race import Race, restart
 from backend.tracks import REAL_HISTORY, TRACKS, TRACK_BY_ID, TRACK_IDS, pick_race_day, picker_order
-from backend.weather import EFFECTS as weather_kinds
+from backend.weather import EFFECTS as weather_kinds, day_of as weather_day
 
 TREADS = {"W": "wet", "D": "dry"}      # the tire choices that aren't a compound
 from backend.modes import (lap_length, ENDURANCE_START, ENGINE_LAP, MODES, SANDBOX_CHOICES, SANDBOX_LAPS, lap_seconds, race_laps, rules,
@@ -393,8 +393,19 @@ def initialize_race():
             day.update(start_time=13 * 60, forecast=[{"lap": max(3, race.lap_count // 3), "condition": "Partly Cloudy"}])
         elif wanted != "earthquake":
             day["forecast"] = []
+    # God mode (Settings): the weather held all race, the start time, a sky held from the grid, and the
+    # players on the front row, for staging a screenshot
+    god = data.get("god") if isinstance(data.get("god"), dict) else {}
+    if god.get("weather") in weather_kinds:
+        day["weather"] = weather_day(god["weather"], TRACK_BY_ID[track_id], random)
+        day["forecast"] = []
+    if isinstance(god.get("time"), int) and 0 <= god["time"] < 24 * 60:
+        day["start_time"] = god["time"]
     race.set_track(day)
-    race.phenomena = phenomena.plan(race.track, race.lap_count, lap_seconds(mode, TRACK_BY_ID[track_id]), force=wanted)
+    if god.get("sky") in phenomena.KINDS:
+        race.phenomena = phenomena.held(god["sky"], race.track, race.lap_count)
+    else:
+        race.phenomena = phenomena.plan(race.track, race.lap_count, lap_seconds(mode, TRACK_BY_ID[track_id]), force=wanted)
     # The race's title, like a real event's, from what fits the day, and which running of it this is
     title = race_names.title_for(track_id, mode, race.lap_count, datetime.now().date(), race.track["start_time"],
                                  race.track["weather"]["condition"], race.track["weather"]["temperature"])
@@ -465,8 +476,17 @@ def initialize_race():
         # Sandbox and Endurance: retirements too. The engine's own crashes, the crashed car out of
         # the race at the chance the 2026 Cup season measured, and mechanical failures at its rate
         cup.install(this, {"dnf": "crash_retires"}, cup.MODEL["params"], cup.kind_of(TRACK_BY_ID[track_id]))
+    if god.get("front_row"):
+        # the two players on the front row, everyone else behind in the order they qualified
+        order = sorted(race.cars, key=lambda car: car.total_race_time)
+        slots = [car.total_race_time for car in order]
+        for car, slot in zip([car for car in order if not isinstance(car, AI)] + [car for car in order if isinstance(car, AI)], slots):
+            if car.last_race_time == car.total_race_time:
+                car.last_race_time = slot
+            car.total_race_time = slot
     race.record_trace(0)
     race.pre_race()
+    race.update_phenomena(0)          # what God mode holds from the grid is in race control's log from the start
     race.log_event(race.lap, "Green flag", "start")
     weather = race.track["weather"]
     if weather["extreme"]:

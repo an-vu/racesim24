@@ -1464,3 +1464,29 @@ def test_a_record_rated_for_the_first_time_shows_nobody_moved(leaderboard_file):
     assert [driver["name"] for driver in board["drivers"]] == ["A", "B", "C"]
     assert all(driver["moved"] == 0 for driver in board["drivers"]), "the old order isn't compared with the new one"
     assert board["drivers"][0]["rated"] == 3 and board["drivers"][0]["rating"] > leaderboard.START_RATING > board["drivers"][2]["rating"]
+
+
+def test_god_mode_stages_the_next_race(client):
+    """God mode (Settings) sets the next race up for a screenshot: the weather held all race, the start time, a sky held
+    at full strength from the grid, and the two players on the front row. Without it the race is drawn as usual."""
+    god = {"weather": "Snow", "time": 22 * 60, "sky": "aurora", "front_row": True}
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "lofoten", "mode": "sandbox", "laps": 30, "god": god}).status_code == 200
+    race = routes.race
+    assert race.track["weather"]["condition"] == "Snow" and race.track["forecast"] == [] and race.track["start_time"] == 22 * 60
+    grid = sorted(race.cars, key=lambda car: car.total_race_time)
+    assert {car.name for car in grid[:2]} == {"Ann", "Bo"}, "the players on the front row"
+    state = client.get('/api/race').get_json()
+    assert [(item["kind"], item["amount"]) for item in state["sky"]] == [("aurora", 1.0)], "held from the grid"
+    assert any(event["text"] == "AURORA OVER THE CIRCUIT" for event in state["events"])
+    client.post('/api/race/lap', json={"laps": 20})
+    state = client.get('/api/race').get_json()
+    assert state["track"]["weather"]["condition"] == "Snow" and state["sky"][0]["amount"] == 1.0
+    # the worst of the weather needs weather it can be the worst of
+    client.post('/initialize_race', json={**PLAYERS, "track": "monza", "god": {"weather": "Sunny", "sky": "surge"}})
+    assert routes.race.phenomena == []
+    client.post('/initialize_race', json={**PLAYERS, "track": "monza", "god": {"weather": "Typhoon", "sky": "surge"}})
+    from backend.weather import EFFECTS
+    assert routes.race.phenomena[0]["name"] == "super typhoon" and routes.race.weather.pace > EFFECTS["Typhoon"].pace, "worse from the start"
+    # off, nothing is held: rubbish in a request changes nothing either
+    client.post('/initialize_race', json={**PLAYERS, "track": "monza", "god": {"weather": "Lava", "time": 9999, "sky": "dragons"}})
+    assert routes.race.track["weather"]["condition"] != "Lava" and routes.race.track["start_time"] != 9999

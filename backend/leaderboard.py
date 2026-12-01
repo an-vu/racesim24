@@ -390,7 +390,7 @@ def awards(board, drivers):
     plural = lambda count, word: f"{count:g} {word}{'' if count == 1 else 's'}"
 
     mvp = max(regulars, key=lambda driver: (driver["per_race"], -driver["average"]))
-    give("All-time MVP", mvp, f"{mvp['per_race']} points a race over {plural(mvp['races'], 'race')}")
+    give("All-time MVP", mvp, f"{mvp['per_race']} points a race")
     winner = max(drivers, key=lambda driver: (driver["wins"], -driver["races"]))
     if winner["wins"]:
         give("Winningest", winner, f"{plural(winner['wins'], 'win')} in {plural(winner['races'], 'race')}")

@@ -139,6 +139,23 @@ def plan(track, lap_count, lap_seconds, rng=random, force=None):
     return sorted(planned, key=lambda item: item["from"])
 
 
+def held(kind, track, lap_count):
+    """
+    One of KINDS asked for in God mode, for a screenshot: held at full strength from the grid to the
+    flag (an earthquake comes on lap 3 as usual). The worst of the weather needs weather it can be
+    the worst of; without it there's nothing.
+    """
+    if kind == "earthquake":
+        return [{"kind": "earthquake", "from": 3, "to": 3, "magnitude": 4.8}] if lap_count >= 8 else []
+    item = {"kind": kind, "from": 0, "to": max(0, lap_count - 1), "held": True}
+    if kind == "surge":
+        condition = track["weather"]["condition"]
+        if condition not in SURGES:
+            return []
+        item.update(name=SURGES[condition], condition=condition)
+    return [item]
+
+
 def amount(item, lap):
     """
     How much of it there is once a lap has been run, 0 to 1: an eclipse deepens to totality in
@@ -146,6 +163,8 @@ def amount(item, lap):
     """
     if not item["from"] <= lap <= item["to"]:
         return 0.0
+    if item.get("held"):
+        return 1.0
     length = item["to"] - item["from"] + 1
     done = (lap - item["from"] + 0.5) / length
     if item["kind"] == "eclipse":

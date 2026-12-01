@@ -3292,11 +3292,9 @@ function awardCapsule(award, named) {
 }
 // A driver's awards, each by name, with what won it in words, so nobody has to guess what an
 // award is for. On the podium the words sit under each capsule; in a row the capsules lead the
-// line and the words end it ("NASCAR Cup Series · 52 races · 3 wins · 6 fastest laps"). The
-// champion's figure is the score the board shows, so that one says what it's for instead; in a
-// row the wins are on the line already, so Most Wins needs no words there.
-const awardReason = (award, inRow) =>
-    (award.title === 'All-time MVP' ? award.what : inRow && award.title === 'Winningest' ? '' : award.detail);
+// line and the words end it ("NASCAR Cup Series · 52 races · 3 wins · 6 fastest laps"). In a row
+// the wins are on the line already, so Most Wins needs no words there.
+const awardReason = (award, inRow) => (inRow && award.title === 'Winningest' ? '' : award.detail);
 const awardCapsules = (held, withReasons = true) => {
     const row = el('span', 'award-capsules');
     held.forEach(award => {
@@ -3449,9 +3447,21 @@ function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-pod
 }
 
 function initializeSetupPage() {
-    // The sky behind the setup page is the one outside right now
-    const now = new Date();
-    backdrop.setScene(now.getHours() + now.getMinutes() / 60, 'Partly Cloudy');
+    // The sky behind the setup page is the one outside right now; with God mode on, the one it
+    // stages (its weather, time of day and sky event), so the home screen can be shot that way too
+    const STORMY = ['Rain', 'Downpour', 'Thunderstorm', 'Hail', 'Typhoon', 'Snow', 'Blizzard', 'Sandstorm', 'Heatwave', 'Fog'];
+    function homeSky() {
+        const now = new Date();
+        const god = localStorage.getItem('god') === 'on';
+        const time = god ? localStorage.getItem('godTime') : null;
+        const hour = time !== null && time !== '' ? Number(time) / 60 : now.getHours() + now.getMinutes() / 60;
+        const condition = (god && localStorage.getItem('godWeather')) || 'Partly Cloudy';
+        const kind = god ? localStorage.getItem('godSky') : null;
+        // an earthquake is a moment, not a sky; the worst of the weather needs stormy weather to be the worst of
+        const sights = kind && kind !== 'earthquake' && (kind !== 'surge' || STORMY.includes(condition)) ? [{ kind, amount: 1 }] : [];
+        backdrop.setScene(hour, condition, sights);
+    }
+    homeSky();
 
     // The cards start as the two saved players, every time, and whatever's changed on one is
     // saved to it, so their record carries on (by the player, through a change of name). The
@@ -4219,6 +4229,55 @@ function initializeSetupPage() {
         show();
     });
 
+    // Settings' switches (God mode, the front row): on or off, kept as "on" or "off"
+    const toggleOn = key => ['on', 'front'].includes(localStorage.getItem(key));
+    document.querySelectorAll('.setting-toggle[data-toggle]').forEach(toggle => {
+        const show = () => toggle.setAttribute('aria-checked', String(toggleOn(toggle.dataset.toggle)));
+        toggle.addEventListener('click', () => {
+            localStorage.setItem(toggle.dataset.toggle, toggleOn(toggle.dataset.toggle) ? 'off' : 'on');
+            show();
+            if (toggle.dataset.toggle === 'god') {
+                showGod();
+                homeSky();                    // the home screen's sky follows God mode on and off
+            }
+        });
+        show();
+    });
+    // God mode: its controls stay in view, dimmed and out of reach while it's off; each is kept as it's changed
+    const godBox = document.getElementById('god-settings');
+    function showGod() {
+        if (!godBox) return;
+        const on = toggleOn('god');
+        godBox.classList.toggle('is-off', !on);
+        godBox.querySelectorAll('select, button').forEach(control => { control.disabled = !on; });
+    }
+    document.querySelectorAll('select[data-god]').forEach(select => {
+        const key = `god${select.dataset.god[0].toUpperCase()}${select.dataset.god.slice(1)}`;
+        select.value = localStorage.getItem(key) || '';
+        if (select.selectedIndex < 0) select.value = '';
+        select.addEventListener('change', () => {
+            localStorage.setItem(key, select.value);
+            homeSky();                        // seen at once behind the home screen
+            if (select.value === 'earthquake') {
+                // an earthquake is a moment: the home screen shakes once to show it
+                document.documentElement.classList.add('quake');
+                setTimeout(() => document.documentElement.classList.remove('quake'), 4200);
+            }
+        });
+    });
+    showGod();
+    // what God mode asks of the next race, or nothing while it's off
+    function godRequest() {
+        if (!toggleOn('god')) return undefined;
+        const time = localStorage.getItem('godTime');
+        return {
+            weather: localStorage.getItem('godWeather') || null,
+            time: time === null || time === '' ? null : Number(time),
+            sky: localStorage.getItem('godSky') || null,
+            front_row: toggleOn('godFrontRow')
+        };
+    }
+
     // the saved players as they were left (a missing one is dealt, like a shuffle)
     players.forEach((player, i) => saved[i] && showSaved(player, saved[i]));
     players.filter(player => !player.saved).forEach(player => {
@@ -4249,6 +4308,7 @@ function initializeSetupPage() {
                 mode: chosenMode,
                 // ?sky=eclipse (bloodmoon, meteors, aurora, rainbow, earthquake, surge) on the address asks for that one, for a look at it
                 sky: new URLSearchParams(location.search).get('sky') || undefined,
+                god: godRequest(),
                 laps: sandboxLaps()            // only Sandbox goes by it
             });
             if (data.status === 'success') {
