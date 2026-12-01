@@ -13,9 +13,18 @@ from datetime import datetime
 
 PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "leaderboard.json")
 
-# Points for a finishing place, first to sixteenth. A driver's points a race is the number to beat.
+# Points for a finishing place, first to sixteenth (a driver's points a race; the Champion award).
 POINTS = (25, 18, 15, 12, 10, 8, 6, 5, 4, 3, 2, 1, 0, 0, 0, 0)
 HISTORY = 100        # the races kept for a card's activity, newest first
+
+# The rating the board ranks by, as racing sims rate drivers: every race is a head-to-head between
+# each pair of drivers in it (the players too), and a driver gains for finishing ahead of one rated
+# higher and loses for finishing behind one rated lower, more the bigger the surprise. Everyone
+# starts at START_RATING; beating an even field of any size is worth about RATING_K / 2. (At 64 the
+# last fifteen races or so outweighed everything before them, and five good races could top the
+# board; at 32 it still follows form without forgetting.)
+START_RATING = 1500
+RATING_K = 32
 
 
 def remember(line, place, figures, race):
@@ -23,7 +32,7 @@ def remember(line, place, figures, race):
     if not race:
         return
     entry = {"date": race.get("date") or datetime.now().isoformat(timespec="minutes"), "track": race.get("track"),
-             "mode": race.get("mode"), "laps": race.get("laps"), "field": race.get("field"), "place": place,
+             "mode": race.get("mode"), "laps": race.get("laps"), "field": race.get("field"), "place": place, "race_no": race.get("number"),
              "led": figures.get("led", 0), "fastest": bool(figures.get("fastest")), "gained": figures.get("gained", 0)}
     if race.get("name"):                 # the race's title, and which running of that event it was
         entry["name"], entry["running"] = race["name"], race.get("running", 1)
@@ -38,6 +47,63 @@ def event_key(track, name):
 def running(track, name, path=None):
     """Which running of an event its next race will be: 1 for a title never run at that track."""
     return load(path).get("events", {}).get(event_key(track, name), 0) + 1
+
+
+def race_key(entry):
+    """Which race a history entry belongs to: its number, or for an entry from before races were
+    numbered, its date, track and kind of race."""
+    if entry.get("race_no"):
+        return f"race {entry['race_no']}"
+    return f"{entry.get('date')}|{entry.get('track')}|{entry.get('mode')}"
+
+
+def rate_new_races(board):
+    """
+    Brings the ratings up to date: every race in the drivers' and players' histories that hasn't
+    been rated yet, oldest first. A rated race is remembered (board["rated"]), so it counts once
+    even after it has dropped out of a history. Changes the board in place; returns it.
+    """
+    first = "rated" not in board         # a record rated for the first time
+    done = set(board.get("rated", []))
+    races = {}
+    lines = [("driver", name, line) for name, line in board["drivers"].items()] + \
+            [("player", player_id, line) for player_id, line in (board.get("players") or {}).items()]
+    for kind, who, line in lines:
+        for entry in line.get("history", []):
+            key = race_key(entry)
+            if key in done or not entry.get("place") or not entry.get("date"):
+                continue
+            race = races.setdefault(key, {"date": entry["date"], "no": entry.get("race_no") or 0, "field": []})
+            race["field"].append((line, entry["place"]))
+    for key, race in sorted(races.items(), key=lambda item: (item[1]["date"], item[1]["no"])):
+        rate_race(race["field"])
+        done.add(key)
+    board["rated"] = sorted(done)
+    if first:
+        # the board was in another order before there were ratings: start from this one, so nobody
+        # shows as moved until the next race
+        board["previous"] = [driver["name"] for driver in ranked(board)]
+    return board
+
+
+def rate_race(field):
+    """One race's ratings: field is (line, finishing place) for each driver and player in it."""
+    if len(field) < 2:
+        return
+    rating = lambda line: line.get("rating", START_RATING)
+    changes = []
+    for line, place in field:
+        score = 0.0
+        for other, other_place in field:
+            if other is line:
+                continue
+            expected = 1 / (1 + 10 ** ((rating(other) - rating(line)) / 400))
+            score += (1.0 if place < other_place else 0.5 if place == other_place else 0.0) - expected
+        changes.append(RATING_K * score / (len(field) - 1))
+    for (line, _), change in zip(field, changes):
+        line["rating"] = round(rating(line) + change, 2)
+        line["rated"] = line.get("rated", 0) + 1
+        line["peak"] = max(line.get("peak", START_RATING), line["rating"])
 
 
 def points_for(place):
@@ -141,7 +207,8 @@ def record_players(finishes, path=None, race=None):
             figures led, fastest and gained.
     """
     board = load(path)
-    if race and race.get("name"):        # record() has counted this running already
+    race = {**(race or {}), "number": board["races"]}      # the race record() has just counted
+    if race.get("name"):                 # record() has counted this running already
         race = {**race, "running": board.get("events", {}).get(event_key(race.get("track"), race["name"]), 1)}
     for place, player_id, details in finishes:
         line = board.setdefault("players", {}).setdefault(player_id, new_record())
@@ -166,7 +233,7 @@ def career(name, path=None):
     Someone's record in RS24, for their card: a driver's from the leaderboard (with their
     rank on it), or a player's from theirs. None if they haven't finished a race.
     """
-    board = load(path)
+    board = rate_new_races(load(path))
     line = board["drivers"].get(name) or player_named(name, board)[1]
     if not line or not line.get("races"):
         return None
@@ -175,7 +242,17 @@ def career(name, path=None):
             "average": round(line["places"] / line["races"], 1), "points": round(line["points"], 1),
             "per_race": round(line["points"] / line["races"], 1), "rank": ranks.index(name) + 1 if name in ranks else None,
             "of": len(ranks), "led": line.get("led", 0), "fastest": line.get("fastest", 0), "gained": line.get("gained", 0),
-            "last": line.get("finishes", [])[-5:], "player": name not in board["drivers"], "history": line.get("history", [])}
+            "last": line.get("finishes", [])[-5:], "player": name not in board["drivers"], "history": line.get("history", []),
+            "rating": round(line.get("rating", START_RATING)), "rated": line.get("rated", 0),
+            "peak": round(line.get("peak", START_RATING))}
+
+
+def rate(path=None):
+    """Rates the races finished since the last time and saves the record (after both record() and record_players())."""
+    path = path or PATH
+    board = rate_new_races(load(path))
+    save(board, path)
+    return board
 
 
 def track_record(short, path=None):
@@ -238,9 +315,11 @@ def record(finishers, path=None, race=None):
     path = path or PATH
     board = load(path)
     # the order as it stood before this race, so the board can show who moved
+    rate_new_races(board)            # the order before this race is by the ratings so far
     board["previous"] = [driver["name"] for driver in ranked(board)]
     board["races"] += 1
-    if race and race.get("name"):
+    race = {**(race or {}), "number": board["races"]}      # the race's number, which tells its entries apart
+    if race.get("name"):
         # the event has been run once more; everyone's history says which running this was
         events = board.setdefault("events", {})
         key = event_key(race.get("track"), race["name"])
@@ -270,15 +349,16 @@ def record(finishers, path=None, race=None):
 
 def standings(path=None):
     """
-    The leaderboard in order: most points a race first, the better average finish breaking a tie.
+    The leaderboard in order: the highest rating first (see rate_race), points a race breaking a tie.
 
     Returns:
         dict: "races" run so far, "points" (what each finishing place is worth), and
               "drivers": a list of {name, series, races, wins, podiums, best, average (the
-              average finishing place), points, per_race (points a race, the number to beat),
+              average finishing place), points, per_race (points a race), rating, rated (the
+              races rated), peak (the best rating reached), provisional (fewer than MIN_RACES rated),
               moved (places up the board since the race before; None if new to it)}.
     """
-    board = load(path)
+    board = rate_new_races(load(path))
     drivers = ranked(board)
     before = {name: rank for rank, name in enumerate(board.get("previous", []), start=1)}
     for rank, driver in enumerate(drivers, start=1):
@@ -373,7 +453,7 @@ def players_on_board(board, drivers):
         list of dict: {id, slot (1 or 2), name, races, wins, podiums, average, per_race,
         provisional, rank, picture}, for each player with a finished race.
     """
-    key = lambda line: (line["provisional"], -line["per_race"], line["average"], -line["wins"])
+    key = lambda line: (line["provisional"], -line["rating"], -line["per_race"], line["average"], -line["wins"])
     out = []
     for player_id, line in sorted((board.get("players") or {}).items()):
         if not line.get("races"):
@@ -381,7 +461,8 @@ def players_on_board(board, drivers):
         mine = {"id": player_id, "slot": int(player_id[1:]) if player_id[1:].isdigit() else None, "name": line.get("name") or player_id,
                 "races": line["races"], "wins": line["wins"], "podiums": line["podiums"],
                 "average": round(line["places"] / line["races"], 1), "per_race": round(line["points"] / line["races"], 1),
-                "provisional": line["races"] < MIN_RACES, "picture": line.get("picture")}
+                "rating": round(line.get("rating", START_RATING)), "rated": line.get("rated", 0),
+                "provisional": line.get("rated", 0) < MIN_RACES, "picture": line.get("picture")}
         mine["rank"] = 1 + sum(1 for driver in drivers if key(driver) < key(mine))
         out.append(mine)
     return out
@@ -389,13 +470,16 @@ def players_on_board(board, drivers):
 
 def ranked(board):
     """
-    The drivers of a loaded record in leaderboard order, with their figures: most points a
-    race first, but a driver with fewer than MIN_RACES races ("provisional") goes below
-    everyone who has that many, so one or two lucky races can't top the board.
+    The drivers of a loaded record in leaderboard order, with their figures: the highest rating
+    first, but a driver with fewer than MIN_RACES rated races ("provisional") goes below everyone
+    who has that many, so one or two lucky races can't top the board.
     """
     drivers = [{"name": name, "series": line["series"], "races": line["races"], "wins": line["wins"], "podiums": line["podiums"],
                 "best": line["best"], "average": round(line["places"] / line["races"], 1), "points": round(line["points"], 1),
-                "per_race": round(line["points"] / line["races"], 1), "provisional": line["races"] < MIN_RACES}
+                "per_race": round(line["points"] / line["races"], 1), "rating": round(line.get("rating", START_RATING)),
+                "rated": line.get("rated", 0), "peak": round(line.get("peak", START_RATING)),
+                "provisional": line.get("rated", 0) < MIN_RACES}
                for name, line in board["drivers"].items() if line["races"]]
-    drivers.sort(key=lambda driver: (driver["provisional"], -driver["per_race"], driver["average"], -driver["wins"], driver["name"]))
+    drivers.sort(key=lambda driver: (driver["provisional"], -driver["rating"], -driver["per_race"], driver["average"],
+                                     -driver["wins"], driver["name"]))
     return drivers

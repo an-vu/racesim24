@@ -638,6 +638,8 @@ def record_result():
                                                         "team": getattr(car, "team", None), "picture": getattr(car, "picture", None)})
                                 for place, car in enumerate(order, start=1) if getattr(car, "player_id", None)],
                                app.config.get("LEADERBOARD_PATH"), details)
+    # and then the ratings, with the drivers and the players of this race both in the record
+    leaderboard.rate(app.config.get("LEADERBOARD_PATH"))
 
 
 def team_of(car):

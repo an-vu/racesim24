@@ -1217,19 +1217,67 @@ def test_each_car_has_its_stints_for_the_tire_chart(client):
 
 
 def test_the_players_are_ranked_on_the_board_by_their_own_record():
-    """The two players sit on the all-time board where their own points a race (over every race they've finished)
-    would place them, by the board's rules: not by one race's points, and below everyone with three races or more
-    while they have fewer."""
+    """The two players sit on the all-time board where their own rating would place them, by the board's rules:
+    the highest rating first, and below everyone with three rated races or more while they have fewer."""
     from backend.leaderboard import players_on_board, ranked
-    line = lambda races, points, places, wins=0: {"series": "Formula 1", "races": races, "wins": wins, "podiums": 0, "best": 1,
-                                                  "points": points, "places": places}
-    board = {"drivers": {"Fast": line(10, 150, 30), "Middle": line(10, 80, 80), "Slow": line(10, 20, 140), "New": line(1, 25, 1, 1)},
-             "players": {"p1": {**line(10, 100, 60), "name": "Ann"}, "p2": {**line(2, 50, 2, 2), "name": "Bo"}}}
+    line = lambda races, points, places, rating, rated, wins=0: {"series": "Formula 1", "races": races, "wins": wins, "podiums": 0,
+                                                                "best": 1, "points": points, "places": places,
+                                                                "rating": rating, "rated": rated}
+    board = {"drivers": {"Fast": line(10, 150, 30, 1700, 10), "Middle": line(10, 80, 80, 1550, 10),
+                         "Slow": line(10, 20, 140, 1400, 10), "New": line(1, 25, 1, 1530, 1, 1)},
+             "players": {"p1": {**line(10, 100, 60, 1600, 10), "name": "Ann"}, "p2": {**line(2, 50, 2, 1800, 2, 2), "name": "Bo"}}}
     drivers = ranked(board)
-    assert [driver["name"] for driver in drivers] == ["Fast", "Middle", "Slow", "New"]
+    assert [driver["name"] for driver in drivers] == ["Fast", "Middle", "Slow", "New"], "New has one rated race: below the regulars"
     ann, bo = players_on_board(board, drivers)
-    assert (ann["name"], ann["slot"], ann["per_race"], ann["rank"]) == ("Ann", 1, 10.0, 2), "10 a race: between Fast and Middle"
-    assert (bo["per_race"], bo["provisional"], bo["rank"]) == (25.0, True, 4), "two races: below the regulars, above New"
+    assert (ann["name"], ann["slot"], ann["rating"], ann["rank"]) == ("Ann", 1, 1600, 2), "1600: between Fast and Middle"
+    assert (bo["rating"], bo["provisional"], bo["rank"]) == (1800, True, 4), "two races: below the regulars, above New"
+
+
+def test_the_rating_rewards_beating_stronger_drivers():
+    """A race is a head-to-head between every pair in it: the winner of an even field gains about half of RATING_K,
+    the last loses as much, and nothing is made or lost overall. Beating drivers rated higher is worth more than
+    beating drivers rated lower."""
+    from backend.leaderboard import RATING_K, START_RATING, rate_race
+    field = [{} for _ in range(16)]
+    rate_race([(line, place) for place, line in enumerate(field, start=1)])
+    assert field[0]["rating"] - START_RATING == pytest.approx(RATING_K / 2)
+    assert field[-1]["rating"] - START_RATING == pytest.approx(-RATING_K / 2)
+    assert sum(line["rating"] for line in field) == pytest.approx(16 * START_RATING)
+    assert [line["rating"] for line in field] == sorted((line["rating"] for line in field), reverse=True)
+    assert all(line["rated"] == 1 for line in field) and field[0]["peak"] == field[0]["rating"]
+    underdog, favourite, others = {"rating": 1400}, {"rating": 1700}, [{"rating": 1550} for _ in range(4)]
+    rate_race([(underdog, 1), (favourite, 2)] + [(line, place) for place, line in enumerate(others, start=3)])
+    favourite_wins = {"rating": 1700}
+    rate_race([(favourite_wins, 1), ({"rating": 1400}, 2)] + [({"rating": 1550}, place) for place in range(3, 7)])
+    assert underdog["rating"] - 1400 > favourite_wins["rating"] - 1700 > 0, "an upset is worth more than a win expected"
+
+
+def test_finished_races_are_rated_once_with_the_players_in_them(client, leaderboard_file):
+    """Each finished race is rated once, after both the drivers and the saved players are in the record: the board
+    ranks by the rating, a player is rated alongside the drivers, and rating the record again changes nothing."""
+    from backend import leaderboard
+    for mode in ("f1", "f1"):
+        payload = {**PLAYERS, "track": "monza", "mode": mode, "laps": 30}
+        saved = client.get('/api/players').get_json()["players"]
+        payload.update({f"player{slot}_id": player["id"] for slot, player in enumerate(saved, start=1)})
+        payload.update({f"player{slot}_name": player["name"] for slot, player in enumerate(saved, start=1)})
+        assert client.post('/initialize_race', json=payload).status_code == 200
+        client.post('/api/race/lap', json={"laps": 500})
+        client.get('/api/race')
+    kept = leaderboard.load(leaderboard_file)
+    assert len(kept["rated"]) == 2, "two races, each rated once"
+    rated = [line for line in list(kept["drivers"].values()) + list(kept["players"].values()) if "rating" in line]
+    assert rated and all(line["rated"] == line["races"] for line in rated)
+    assert all(line.get("rated") for line in kept["players"].values()), "both saved players are rated"
+    total = sum(line["rating"] - leaderboard.START_RATING for line in rated)
+    assert total == pytest.approx(0, abs=0.5), "a race moves ratings between drivers, it doesn't add any"
+    before = {id(line): line["rating"] for line in rated}
+    again = leaderboard.rate_new_races(kept)
+    assert all(line["rating"] == before[id(line)] for line in rated) and len(again["rated"]) == 2
+    board = client.get('/api/leaderboard').get_json()
+    keys = [(driver["provisional"], -driver["rating"]) for driver in board["drivers"]]
+    assert keys == sorted(keys), "the board is ranked by rating"
+    assert all(player["rating"] and "rank" in player for player in board["players"])
 
 
 def test_formula_one_teams_plan_their_races_differently(client):
@@ -1399,3 +1447,20 @@ def test_private_races_give_every_browser_its_own(client):
         routes.app.config.pop("PRIVATE_RACES", None)
         routes.RACES.clear()
         routes.LAST_RACE[0] = routes.Race()
+
+
+def test_a_record_rated_for_the_first_time_shows_nobody_moved(leaderboard_file):
+    """A record kept before there were ratings is rated from its histories the first time it's read, and that order
+    is where the board starts: no driver shows as moved until the next race."""
+    from backend import leaderboard
+    entry = lambda place, when: {"date": when, "track": "Monza", "mode": "Sandbox", "laps": 60, "field": 3, "place": place}
+    line = lambda places, wins: {"series": "Formula 1", "races": len(places), "wins": wins, "podiums": len(places), "places": sum(places),
+                                 "best": min(places), "points": 0, "finishes": places,
+                                 "history": [entry(place, f"2026-11-30T0{n}:00") for n, place in enumerate(places)]}
+    old = {"races": 3, "previous": ["C", "B", "A"],
+           "drivers": {"A": line([1, 1, 1], 3), "B": line([2, 2, 2], 0), "C": line([3, 3, 3], 0)}}
+    json.dump(old, open(leaderboard_file, "w", encoding="utf-8"))
+    board = leaderboard.standings(leaderboard_file)
+    assert [driver["name"] for driver in board["drivers"]] == ["A", "B", "C"]
+    assert all(driver["moved"] == 0 for driver in board["drivers"]), "the old order isn't compared with the new one"
+    assert board["drivers"][0]["rated"] == 3 and board["drivers"][0]["rating"] > leaderboard.START_RATING > board["drivers"][2]["rating"]

@@ -1960,7 +1960,9 @@ function driverCardBody(card, extra = {}) {
     const sides = [];
     const career = card.career;
     const recordRows = career ? [['Races', career.races], ['Wins', career.wins], ['Podiums', career.podiums], ['Avg finish', `P${career.average}`],
-        ['Best finish', `P${career.best}`], ['Points a race', career.per_race], ...(career.rank ? [['Leaderboard', `#${career.rank}`, `of ${career.of}`]] : []),
+        ['Best finish', `P${career.best}`], ['Points a race', career.per_race],
+        ...(career.rated ? [['Rating', career.rating.toLocaleString('en-US')]] : []),
+        ...(career.rank ? [['Leaderboard', `#${career.rank}`, `of ${career.of}`]] : []),
         ['Laps led', career.led.toLocaleString('en-US')], ['Fastest laps', career.fastest], ['Places gained', career.gained]]
         .map(([label, value, small]) => [label, String(value), small]) : [];
     // the figures live in the tabs, so the left side is who they are and their ratings
@@ -3337,13 +3339,18 @@ function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-pod
         if (award) (held[award.who] = held[award.who] || []).push({ ...award, label, what });
     });
 
-    // One ranking for everyone: the drivers and the two players, each by their all-time points a
-    // race (below the regulars while under three races), so a player good enough is on the podium
-    // and everyone after them moves down a place
+    // One ranking for everyone: the drivers and the two players, each by their rating (below the
+    // regulars while under three rated races), so a player good enough is on the podium and
+    // everyone after them moves down a place
     const entries = [
         ...drivers.map(driver => ({ ...driver, player: false })),
         ...(board.players || []).map(player => ({ ...player, player: true }))
-    ].sort((a, b) => (a.provisional - b.provisional) || (b.per_race - a.per_race) || (a.average - b.average) || (b.wins - a.wins));
+    ].sort((a, b) => (a.provisional - b.provisional) || (b.rating - a.rating) || (b.per_race - a.per_race) || (a.average - b.average) || (b.wins - a.wins));
+    // the rating as it reads on the board, and what's behind it for a pointer resting on it
+    const ratingText = entry => entry.rating.toLocaleString('en-US');
+    const ratingTitle = entry => `${entry.name}: rating ${ratingText(entry)}`
+        + (entry.peak && entry.peak > entry.rating ? ` (best ${entry.peak.toLocaleString('en-US')})` : '')
+        + ` · ${entry.per_race.toFixed(1)} points a race over ${plural(entry.races, 'race')}`;
     // a player's car in the race just run, their slot, picture and the line under their name
     const playerOf = entry => {
         const car = data ? data.cars.find(other => isPlayer(other) && other.name === entry.name) : null;
@@ -3366,11 +3373,11 @@ function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-pod
         const spot = el('div', `lb-spot is-${index + 1}${you && you.slot ? ` is-you player-${you.slot}` : ''}`);
         spot.dataset.driver = entry.name;
         if (you && you.car) linkDriver(spot, you.car);
-        spot.title = `${entry.name}: ${entry.per_race.toFixed(1)} points a race over ${plural(entry.races, 'race')}`;
+        spot.title = ratingTitle(entry);
         const photo = boardPhoto('lb-photo', entry.name, you ? you.picture : entry.photo);
         photo.append(el('span', 'lb-place', ['I', 'II', 'III'][index]));      // the all-time board's places in Roman numerals
-        const score = el('p', 'lb-score', entry.per_race.toFixed(1));
-        score.append(el('span', 'board-row-unit', 'pts a race'));
+        const score = el('p', 'lb-score', ratingText(entry));
+        score.append(el('span', 'board-row-unit', 'rating'));
         spot.append(photo, scrollingName('lb-name', entry.name), score);
         if (!entry.player && held[entry.name]) spot.append(awardCapsules(held[entry.name]));
         return spot;
@@ -3382,14 +3389,14 @@ function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-pod
         const place = offset + 4;
         if (entry.player) {
             const you = playerOf(entry);
-            const row = boardRow(place, entry.name, you.picture, you.line, entry.per_race.toFixed(1));
+            const row = boardRow(place, entry.name, you.picture, you.line, ratingText(entry));
             row.classList.add('is-you');
             if (you.slot) row.classList.add(`player-${you.slot}`);
             if (entry.provisional) row.classList.add('is-provisional');
             row.dataset.driver = entry.name;
             row.dataset.rank = place;
             if (you.car) linkDriver(row, you.car);
-            row.title = `${entry.name}: ${entry.per_race.toFixed(1)} points a race over ${plural(entry.races, 'race')}, all time`;
+            row.title = ratingTitle(entry);
             return row;
         }
         let move = null;
@@ -3402,7 +3409,7 @@ function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-pod
         // an award holder's line ends with what won the awards
         const reasons = (held[entry.name] || []).map(award => awardReason(award, true)).filter(Boolean);
         const row = boardRow(place, entry.name, entry.photo,
-            [entry.series, plural(entry.races, 'race'), plural(entry.wins, 'win'), ...reasons].join(' · '), entry.per_race.toFixed(1), move);
+            [entry.series, plural(entry.races, 'race'), plural(entry.wins, 'win'), ...reasons].join(' · '), ratingText(entry), move);
         row.dataset.driver = entry.name;
         row.dataset.rank = place;
         if (held[entry.name]) {
@@ -3410,9 +3417,10 @@ function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-pod
             row.classList.add('has-award');
             row.querySelector('.board-row-line').prepend(awardCapsules(held[entry.name], false));
         }
+        row.title = ratingTitle(entry);
         if (entry.provisional) {
             row.classList.add('is-provisional');
-            row.title = 'Fewer than 3 races, so ranked below everyone with 3 or more';
+            row.title += ' · fewer than 3 rated races, so below everyone with 3 or more';
         }
         return row;
     });
