@@ -2,7 +2,7 @@
 Rated M for language, with nods to racing films and famous F1 radio moments. """
 
 import random
-from collections import Counter, deque
+from collections import deque
 
 # ---------------------------------------------------------------------------
 # Single lines, by situation, each with the speaker's mood.

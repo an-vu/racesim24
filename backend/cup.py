@@ -307,7 +307,7 @@ ROSTER = {driver["name"]: driver for driver in (MODEL or {}).get("drivers", [])}
 
 def kind_of(track):
     """A track as the Cup data types it: "oval", "road" or "superspeedway"."""
-    return TRACK_KIND.get(track["id"], "oval" if track.get("series") in ("Oval", "Figure 8") else "road")
+    return TRACK_KIND.get(track["id"], "oval" if track.get("series") == "Oval" else "road")
 
 
 def numbers_of(driver, kind):

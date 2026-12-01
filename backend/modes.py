@@ -9,6 +9,7 @@ the clock: six hours, turned into laps at the track, starting in the afternoon s
 
 import math
 from backend.car import FUEL_PER_LAP, PUSH_LEVELS
+from backend.tracks import MADE_UP
 
 SANDBOX_LAPS = 60             # a Sandbox race, unless the player picks another length
 SANDBOX_CHOICES = (30, 60, 100, 267)   # the lengths on offer; 267 is 400 miles at a 1.5-mile oval, where RS24 started
@@ -24,17 +25,18 @@ GRAND_PRIX_LAPS = {"monaco": 78, "silverstone": 52, "spa": 44, "monza": 53, "suz
                    "montreal": 70, "barcelona": 66, "redbullring": 71, "hungaroring": 70, "mexicocity": 71, "lusail": 57,
                    "imola": 63}
 
-# id: name, the tracks it races at (None for every track), the distance in words (shown when
+# id: name, the tracks it races at (None for every track; the made-up tracks are raced in every
+# mode, over the mode's distance), the distance in words (shown when
 # no track is picked yet), the rules in words, and the unit its track lengths are given in
 # (None: miles at ovals, km elsewhere)
 MODES = {
     "sandbox": {"name": "Sandbox", "tracks": None, "distance": "Any track", "rules": f"{SANDBOX_LAPS} laps", "unit": None},
-    "f1": {"name": "Formula 1", "tracks": list(GRAND_PRIX_LAPS), "distance": f"{GRAND_PRIX_KM} km",
+    "f1": {"name": "Formula 1", "tracks": list(GRAND_PRIX_LAPS) + list(MADE_UP), "distance": f"{GRAND_PRIX_KM} km",
            "rules": "two tire compounds, no refuelling", "unit": "km"},
     "endurance": {"name": "Endurance", "distance": "Hypercars and GT cars", "rules": "6 hours into the night · driver stints",
-                  "tracks": ["daytona", "indianapolis", "silverstone", "spa", "monza", "suzuka", "interlagos", "nurburgring", "cota"],
+                  "tracks": ["daytona", "indianapolis", "silverstone", "spa", "monza", "suzuka", "interlagos", "nurburgring", "cota"] + list(MADE_UP),
                   "unit": None},
-    "nascar": {"name": "NASCAR", "tracks": list(CUP_LAPS), "distance": f"{CUP_MILES} miles",
+    "nascar": {"name": "NASCAR", "tracks": list(CUP_LAPS) + list(MADE_UP), "distance": f"{CUP_MILES} miles",
                "rules": "stages, fuel and tires", "unit": "mi"},
 }
 
@@ -74,13 +76,13 @@ LAP_FACTOR = {"nascar": {"oval": 1.0, "circuit": 1.33}, "f1": {"oval": 0.8, "cir
 
 def lap_seconds(mode, track):
     """A lap of the track at race pace, in seconds, for the cars of this mode."""
-    kind = "oval" if track["series"] in ("Oval", "Figure 8") else "circuit"
+    kind = "oval" if track["series"] == "Oval" else "circuit"
     return round(track["lap"] * LAP_FACTOR[mode][kind], 1)
 
 
 def lap_length(mode, track):
     """A track's lap length in words, in the unit the mode uses: "2.5 mi" or "5.793 km"."""
-    unit = MODES[mode]["unit"] or ("mi" if track["series"] in ("Oval", "Figure 8") else "km")
+    unit = MODES[mode]["unit"] or ("mi" if track["series"] == "Oval" else "km")
     if unit == "mi":
         return f"{track['km'] / KM_PER_MILE:.3f}".rstrip("0").rstrip(".") + " mi"
     return f"{track['km']:.3f} km"

@@ -24,7 +24,7 @@ from backend.names import F1_DRIVERS, REAL_DRIVERS  # noqa: E402
 CACHE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache")
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "backend", "driver_profiles.json")
 SEASON = 2024
-F1_RATINGS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "f1_car_info.csv")
+F1_RATINGS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "datasets", "f1_car_info.csv")
 COUNTRIES = {"Dutch": "Netherlands", "British": "United Kingdom", "Monegasque": "Monaco", "Australian": "Australia",
              "Spanish": "Spain", "Mexican": "Mexico", "French": "France", "German": "Germany", "Japanese": "Japan",
              "Canadian": "Canada"}
@@ -139,7 +139,7 @@ def nascar_cup():
 
 def formula_1_ratings(profiles):
     """
-    Writes f1_car_info.csv: the Formula 1 drivers' ratings for the race engine, on the scale
+    Writes datasets/f1_car_info.csv: the Formula 1 drivers' ratings for the race engine, on the scale
     the Cup drivers' file uses, worked out from their season:
       fast lap time  from the average grid position (best 30.500, worst 30.530)
       passing        from the average places gained from the grid to the flag (16 to 26)

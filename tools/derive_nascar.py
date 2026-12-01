@@ -204,19 +204,6 @@ def entry_passing(races, laps, results, per_race):
     return rows
 
 
-def adjusted(rows, key):
-    """
-    A stat per green lap, adjusted for pace and running position: the residual of a fit
-    stat ~ pace + running position (+ position squared), so a fast car or one running at the
-    back isn't credited for what its speed or its place hands it. Returns {start: residual}.
-    """
-    x = np.array([[1.0, row["pace"], row["position"], row["position"] ** 2] for row in rows])
-    y = np.array([row[key] for row in rows])
-    w = np.sqrt(np.array([row["laps"] for row in rows], dtype=float))
-    beta, *_ = np.linalg.lstsq(x * w[:, None], y * w, rcond=None)
-    return {(row["race_id"], row["driver"]): float(y[i] - x[i] @ beta) for i, row in enumerate(rows)}
-
-
 def ratings(race_ids, per_race, entry, passing_rows, k, target_team=None):
     """
     Everyone's ratings from the races given: oval pace (team + shrunk gap), road pace (the
@@ -473,7 +460,6 @@ def main(argv):
         both = [d for d in a if d in b]
         report["passing_defending_2025_regulars"][f"{name}_split_half_r"] = corr([a[d] for d in both], [b[d] for d in both])
         report["passing_defending_2025_regulars"][f"{name}_split_half_drivers"] = len(both)
-    full_pace = [statistics.mean(season[d]) for d in regs]
     for key, sign, name in (("gained", 1, "passing"), ("lost", -1, "defending")):
         res = season_residuals(season_ids, key, sign)
         both = [d for d in regs if d in res]

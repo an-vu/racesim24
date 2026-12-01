@@ -130,7 +130,6 @@ class Race:
         self.lap = 1
         self.cars = []
         self.retired = []       # NASCAR: cars out of the race ({"car", "laps", "cause"}), classified behind the running ones
-        self.lap_map = None
         self.lap_count = 267
         self.mode = "sandbox" # the kind of race (see backend.modes)
         # The engine's arithmetic is tuned around a 30.5 second lap. A real lap at this track

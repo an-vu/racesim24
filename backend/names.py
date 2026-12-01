@@ -3,7 +3,7 @@ players mixed from racing legends and car culture icons """
 
 import random
 
-# The AI cars are real drivers: the 2024 NASCAR Cup season's numbers are in ai_car_info.csv
+# The AI cars are real drivers: the 2024 NASCAR Cup season's numbers are in datasets/ai_car_info.csv
 # under these codes, and they race under their own names.
 REAL_DRIVERS = {
     "HAM": "Denny Hamlin",
@@ -23,7 +23,7 @@ REAL_DRIVERS = {
 }
 
 # In Formula 1 mode they are Formula 1 drivers: the top fourteen of the 2024 championship, with
-# their own numbers (f1_car_info.csv). Their ratings there are estimates from the order they
+# their own numbers (datasets/f1_car_info.csv). Their ratings there are estimates from the order they
 # finished that season in, not measured figures like the Cup drivers'.
 F1_DRIVERS = {
     "VER": "Max Verstappen",

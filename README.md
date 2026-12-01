@@ -86,8 +86,6 @@ The server holds one race in memory, so it runs one race at a time, and a restar
 
 ```
 routes.py            Flask app: pages and API routes
-ai_car_info.csv      The 2024 Cup field Sandbox and Endurance race: driver, car number, pace, passing, defending
-f1_car_info.csv      The 2024 Formula 1 field Sandbox and Endurance race, the same way
 backend/
   car.py             Car: lap times, tire wear, fuel, pit stops
   car_ai.py          AI car: picks a strategy and decides when to pit
@@ -96,8 +94,11 @@ backend/
   cup_2026.json      What NASCAR mode races with (tools/build_cup_model.py)
   f1sim.py           The Formula 1 model: safety cars, virtual safety cars, retirements, qualifying, the 2026 field
   f1_2026.json       What Formula 1 mode races with (tools/build_f1_model.py)
-datasets/nascar/     The cleaned 2024-2026 Cup data, the ratings and the backtests
-datasets/f1/         The cleaned 2021-2026 Formula 1 data, the ratings and the backtests
+datasets/
+  ai_car_info.csv    The 2024 Cup field Sandbox and Endurance race: driver, car number, pace, passing, defending
+  f1_car_info.csv    The 2024 Formula 1 field Sandbox and Endurance race, the same way
+  nascar/            The cleaned 2024-2026 Cup data, the ratings and the backtests
+  f1/                The cleaned 2021-2026 Formula 1 data, the ratings and the backtests
 tools/               Data collection, ratings, calibration and backtests
 frontend/
   templates/         Pages: setup, home (the dashboard), end, 404

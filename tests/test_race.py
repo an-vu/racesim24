@@ -286,7 +286,7 @@ def test_safety_car_period(race_state, mocker):
 
     car = race_state.cars[0]
     car.edit_push(3)
-    tires, time = car.tire_life, car.total_race_time
+    tires = car.tire_life
     car.drive()
     assert car.tire_life == pytest.approx(tires - LEVELS[3].wear * 0.45 * car.tire_care)     # each car a little easier or harder on its tires
     assert car.last_lap_time > 30.5 + 8
@@ -918,7 +918,6 @@ def test_radio_exchanges_and_finish():
 def test_pit_window(race_state):
     """The next stop's window sits between the earliest sensible lap and running out, the
     ideal lap is inside it, and a stop costs the places of the cars less than a stop behind."""
-    from backend.car import PIT_STOP_TIME
     race = Race()
     cars = [Car(f"Car {n}", n, 30.5, 22.45, -10.65, race_state, 1) for n in range(4)]
     for car in cars:

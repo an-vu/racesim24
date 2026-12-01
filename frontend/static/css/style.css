@@ -1100,21 +1100,33 @@ body.is-spinning-globe {
     box-shadow: none;
 }
 
-.mode-option {
-    padding: 6px 14px;
+/* A segmented control's choice, wherever one is: the mode tabs, the small switches in the cards,
+   the tabs under a column, the strategy levels. Plain and quiet until it's the one picked; each
+   kind sets only its own size below. */
+.mode-option,
+.mini-option,
+.tab {
     border: 0;
     border-radius: var(--pill);
     background: transparent;
     color: var(--text-2);
-    font: 600 var(--size-body) var(--font);
-    white-space: nowrap;
     cursor: pointer;
 }
 
-.mode-option[aria-checked="true"] {
+.mode-option[aria-checked="true"],
+.mini-option[aria-pressed="true"],
+.tab[aria-selected="true"],
+.segmented input:checked + span {
     background: var(--fill-selected);
     color: var(--text);
 }
+
+.mode-option {
+    padding: 6px 14px;
+    font: 600 var(--size-body) var(--font);
+    white-space: nowrap;
+}
+
 
 .mode-option:hover {
     color: var(--text);
@@ -1893,12 +1905,6 @@ body.is-spinning-globe {
     line-height: 1.05;
 }
 
-.player-who {
-    color: var(--text-2);
-    font: 600 var(--size-caption)/1 var(--font);
-    white-space: nowrap;
-}
-
 /* A driver's flag in the standings, set so the emoji never makes its row taller */
 /* A country's flag: a small image, 4:3, with a hairline so white flags show on glass */
 img.flag {
@@ -2284,8 +2290,6 @@ img.flag {
 }
 
 .segmented input:checked + span {
-    background: var(--fill-selected);
-    color: var(--text);
     box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.25);
 }
 
@@ -2319,34 +2323,6 @@ img.flag {
     background: var(--timing-purple);
     color: #fff;
     box-shadow: 0 2px 10px -2px color-mix(in srgb, var(--timing-purple) 60%, transparent);
-}
-
-.switch-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 4px 6px 4px 10px;
-    border: 0;
-    border-radius: var(--pill);
-    background: var(--fill);
-    color: var(--text-2);
-    font: 400 var(--size-footnote) var(--font);
-    cursor: pointer;
-}
-
-.switch-row[aria-checked="true"] {
-    color: var(--text);
-}
-
-.switch-row:disabled {
-    opacity: 0.4;
-    cursor: default;
-}
-
-.switch-row:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
 }
 
 /* A switch, as Apple draws one: a white knob on a grey track, the track green when it's on */
@@ -3338,7 +3314,7 @@ img.flag {
    driver's own best, yellow: slower) in lap and sector cells; green up and red down for places;
    a thermometer for tire temperatures (cyan cold to red overheating); orange and red for low
    tires and fuel and for flags; cyan for a gap within a second. Elsewhere these classes are plain. */
-.is-purple, .is-green, .is-yellow, .is-blue, .is-cyan, .is-good { color: inherit; }
+.is-purple, .is-green, .is-yellow, .is-good { color: inherit; }
 .is-warn   { color: var(--timing-orange); }
 .is-bad,
 .is-red    { color: var(--timing-red); }
@@ -3564,16 +3540,14 @@ img.flag {
    on the right.
    ========================================================================== */
 
-.standings-table,
-.board-table {
+.standings-table {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
     font-size: var(--size-body);
 }
 
-.standings-table th,
-.board-table th {
+.standings-table th {
     padding: 0 12px 8px;
     color: var(--text-3);
     font-size: var(--size-footnote);
@@ -3582,41 +3556,34 @@ img.flag {
     white-space: nowrap;
 }
 
-.standings-table td,
-.board-table td {
+.standings-table td {
     padding: 4.5px 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     line-height: 20px;             /* a set height, so every browser's rows are 30px (see .car-badge) */
     white-space: nowrap;           /* rows stay one line high */
 }
 
-.standings-table tbody tr,
-.board-table tbody tr {
+.standings-table tbody tr {
     outline: none;
 }
 
-.standings-table tbody tr:hover td,
-.board-table tbody tr:hover td {
+.standings-table tbody tr:hover td {
     background: rgba(255, 255, 255, 0.06);
 }
 
-.standings-table tr.is-selected td,
-.board-table tr.is-selected td {
+.standings-table tr.is-selected td {
     background: rgba(255, 255, 255, 0.18);
 }
 
-.standings-table tbody tr:focus-visible td,
-.board-table tbody tr:focus-visible td {
+.standings-table tbody tr:focus-visible td {
     box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent);
 }
 
-.standings-table tbody tr:focus-visible td:first-child,
-.board-table tbody tr:focus-visible td:first-child {
+.standings-table tbody tr:focus-visible td:first-child {
     box-shadow: inset 2px 0 0 var(--accent), inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent);
 }
 
-.standings-table tbody tr:focus-visible td:last-child,
-.board-table tbody tr:focus-visible td:last-child {
+.standings-table tbody tr:focus-visible td:last-child {
     box-shadow: inset -2px 0 0 var(--accent), inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent);
 }
 
@@ -3701,10 +3668,8 @@ img.flag {
 .standings-table tr.player-1:hover td { background: color-mix(in srgb, var(--player-1) 24%, transparent); }
 .standings-table tr.player-2:hover td { background: color-mix(in srgb, var(--player-2) 26%, transparent); }
 
-.standings-table tr.player-1 td:first-child,
-.board-table tr.player-1 td:first-child { box-shadow: inset 3px 0 0 var(--player-1); }
-.standings-table tr.player-2 td:first-child,
-.board-table tr.player-2 td:first-child { box-shadow: inset 3px 0 0 var(--player-2); }
+.standings-table tr.player-1 td:first-child { box-shadow: inset 3px 0 0 var(--player-1); }
+.standings-table tr.player-2 td:first-child { box-shadow: inset 3px 0 0 var(--player-2); }
 
 /* ==========================================================================
    Timing table: the standings read like a timing tower
@@ -3865,22 +3830,12 @@ img.flag {
 
 .tab {
     padding: 3px 10px;
-    border: 0;
-    border-radius: var(--pill);
-    background: transparent;
-    color: var(--text-2);
     font: 600 var(--size-caption) var(--font);
     text-align: center;
-    cursor: pointer;
     transition: background 0.2s, color 0.2s;
 }
 
 .tab:hover {
-    color: var(--text);
-}
-
-.tab[aria-selected="true"] {
-    background: var(--fill-selected);
     color: var(--text);
 }
 
@@ -3936,17 +3891,7 @@ img.flag {
 
 .mini-option {
     padding: 3px 10px;
-    border: 0;
-    border-radius: var(--pill);
-    background: transparent;
-    color: var(--text-2);
     font: 600 var(--size-caption) var(--font);
-    cursor: pointer;
-}
-
-.mini-option[aria-pressed="true"] {
-    background: var(--fill-selected);
-    color: var(--text);
 }
 
 /* Race log */
@@ -4516,7 +4461,6 @@ img.flag {
 .tone-p2      { --key: var(--player-2); }
 .tone-field   { --key: rgba(255, 255, 255, 0.4); }
 .tone-grey-1  { --key: #98989d; }
-.tone-grey-2  { --key: #636366; }
 .tone-S       { --key: var(--compound-S); }
 .tone-M       { --key: var(--compound-M); }
 .tone-H       { --key: var(--compound-H); }
@@ -5261,34 +5205,13 @@ img.flag {
     font-size: var(--size-footnote);
 }
 
-.board-table .num {
-    text-align: right;
-}
-
 /* the figures sit closer together, so the names have the room */
-.board-table th.num,
-.board-table td.num,
 #end-results .standings-table th.num,
 #end-results .standings-table td.num,
 .stats-table th.num,
 .stats-table td.num {
     padding-left: 4px;
     padding-right: 10px;
-}
-
-.board-table td:nth-child(2) {
-    max-width: 0;
-    width: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-}
-
-.board-table .is-here td:nth-child(2) {
-    font-weight: 600;
-}
-
-.board-table th:nth-child(-n+2) {
-    text-align: left;
 }
 
 /* How a driver's rank moved in the last race, beside the rank */
@@ -5314,18 +5237,9 @@ img.flag {
 .board-move.is-new { color: var(--timing-cyan); }
 
 /* Points a race: the number to beat */
-.board-table .board-score {
-    color: var(--text);
-    font-weight: 600;
-}
 
 .board-note b {
     color: var(--text-2);
-}
-
-/* A player's score in this race, in among the drivers where it would rank */
-.board-table tr.is-you td {
-    font-weight: 600;
 }
 
 /* the card's actions along its foot: back to the pit wall on the leading side (where back
@@ -6389,6 +6303,113 @@ body.shows-driver-card > :not(.driver-card-layer) {
     font: 600 var(--size-caption) var(--font);
 }
 
+/* A driver's record as a bento of two pages (recordBento in main.js): one big tile for what the
+   page is about, four small ones for the rest; a click turns the page, dots under it say which */
+.dc-bento {
+    position: relative;
+    display: grid;                   /* both pages in the one cell, so it's as tall as the taller */
+    padding-bottom: 16px;
+    border-radius: 16px;
+    cursor: pointer;
+}
+
+.dc-bento:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+}
+
+.dc-bento-page {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 8px;
+}
+
+.dc-bento-page[hidden] {
+    display: grid;                   /* keeps its room, so turning the page moves nothing under it */
+    visibility: hidden;
+}
+
+.dc-bento.is-turning .dc-bento-page {
+    animation: dc-turn 0.28s var(--ease);
+}
+
+@keyframes dc-turn {
+    from { opacity: 0; transform: translateX(10px); }
+}
+
+.dc-bento .bento-dots {
+    bottom: 0;
+}
+
+.dc-bento .dc-tile {
+    align-content: center;
+}
+
+.dc-tile.is-hero {
+    grid-column: span 2;
+    grid-row: span 2;
+    gap: 5px;
+    padding: 16px 14px;
+}
+
+.dc-tile.is-hero .dc-tile-value {
+    font-size: min(var(--size-display), 24cqi);
+}
+
+.dc-tile.is-hero .dc-tile-small {
+    margin-left: 2px;
+    font-size: var(--size-headline);
+    font-weight: 600;
+}
+
+/* where a place is from first (left) to last */
+.dc-rank-track {
+    position: relative;
+    width: min(70%, 180px);
+    height: 4px;
+    margin: 9px auto 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.dc-rank-mark {
+    position: absolute;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    transform: translate(-50%, -50%);
+}
+
+/* the last five finishes, oldest first: a win in gold, a podium bright */
+.dc-form {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 5px;
+}
+
+.dc-form span {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-2);
+    font: 600 var(--size-caption) var(--font);
+    font-variant-numeric: tabular-nums;
+}
+
+.dc-form span.is-podium { color: var(--text); }
+.dc-form span.is-win { color: var(--timing-yellow); }
+
+.dc-tile-note {
+    color: var(--text-3);
+    font-size: var(--size-caption);
+}
+
 .dc-more {
     display: grid;
     margin: 10px 0 0;
@@ -7195,7 +7216,6 @@ body.shows-driver-card > :not(.driver-card-layer) {
     outline-offset: 2px;
 }
 
-.board-table tbody tr:focus-visible,
 .standings-table tbody tr:focus-visible {
     outline: none;                   /* rows draw their own ring, inside the row */
 }
@@ -7209,8 +7229,7 @@ body.shows-driver-card > :not(.driver-card-layer) {
         --glass: rgba(14, 16, 26, 0.86);
     }
 
-    .standings-table td,
-    .board-table td {
+    .standings-table td {
         border-top-color: rgba(255, 255, 255, 0.22);
     }
 }
@@ -7263,12 +7282,6 @@ html.quake body > :not(.backdrop) {
     .backdrop.is-gusting .weather-canvas {
         animation: none;
     }
-}
-
-/* A setting that isn't built yet: there to be seen, not to be used */
-.setting.is-soon .mini-switch {
-    opacity: 0.45;
-    pointer-events: none;
 }
 
 /* The finished card's results share out the height of their side (main.js, fitResults) */

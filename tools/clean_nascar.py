@@ -221,7 +221,6 @@ def main():
     for season in SEASONS:
         season_races = [race for race in races if race["season"] == season]
         season_results = [row for row in results if row["season"] == season]
-        entries_2026 = [row for row in season_results] if season == 2026 else []
         coverage["races"][season] = {
             "points_races": len(season_races),
             "by_track_type": dict(Counter(race["track_type"] for race in season_races)),

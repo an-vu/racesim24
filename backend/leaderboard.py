@@ -237,11 +237,15 @@ def career(name, path=None):
     line = board["drivers"].get(name) or player_named(name, board)[1]
     if not line or not line.get("races"):
         return None
-    ranks = [driver["name"] for driver in ranked(board)]
+    drivers = ranked(board)
+    ranks = [driver["name"] for driver in drivers]
+    # a player's place is where their rating would put them among the drivers, as the board shows it
+    as_player = next((player for player in players_on_board(board, drivers) if player["name"] == name), None) if name not in ranks else None
     return {"races": line["races"], "wins": line["wins"], "podiums": line["podiums"], "best": line["best"],
             "average": round(line["places"] / line["races"], 1), "points": round(line["points"], 1),
-            "per_race": round(line["points"] / line["races"], 1), "rank": ranks.index(name) + 1 if name in ranks else None,
-            "of": len(ranks), "led": line.get("led", 0), "fastest": line.get("fastest", 0), "gained": line.get("gained", 0),
+            "per_race": round(line["points"] / line["races"], 1),
+            "rank": ranks.index(name) + 1 if name in ranks else as_player["rank"] if as_player else None,
+            "of": len(ranks) + (1 if as_player else 0), "led": line.get("led", 0), "fastest": line.get("fastest", 0), "gained": line.get("gained", 0),
             "last": line.get("finishes", [])[-5:], "player": name not in board["drivers"], "history": line.get("history", []),
             "rating": round(line.get("rating", START_RATING)), "rated": line.get("rated", 0),
             "peak": round(line.get("peak", START_RATING))}

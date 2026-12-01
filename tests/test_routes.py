@@ -766,7 +766,8 @@ def test_driver_cards(client):
                                                  "track": "monza", "laps": 10}).status_code == 200
     client.post('/api/race/lap', json={"laps": 20})
     card = client.get('/api/driver', query_string={"name": "Ann"}).get_json()
-    assert card["career"]["races"] == 1 and card["career"]["player"] and card["career"]["rank"] is None and card["team"] == "Apex Racing"
+    assert card["career"]["races"] == 1 and card["career"]["player"] and card["team"] == "Apex Racing"
+    assert 1 <= card["career"]["rank"] <= card["career"]["of"], "a player has a place too: where their rating puts them among the drivers"
     assert len(card["career"]["last"]) == 1
     racer = next(car for car in client.get('/api/race').get_json()["cars"] if car["ai_or_player"] == 3)
     assert client.get('/api/driver', query_string={"name": racer["name"]}).get_json()["career"]["races"] == 1

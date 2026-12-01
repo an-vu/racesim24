@@ -49,10 +49,6 @@ def plural(count, word):
     return f"{count:,} {word}" if count == 1 else f"{count:,} {word}s"
 
 
-def ordinal_place(value):
-    return f"P{value}"
-
-
 # ---------------------------------------------------------------- Formula 1
 
 def f1_races():

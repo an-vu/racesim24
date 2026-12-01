@@ -24,7 +24,6 @@ const raceMotion = {
 // Weather icons for the track widget, drawn inline so there is nothing to download
 const SUN = '<circle cx="12" cy="12" r="4.5" fill="#FFD60A"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="#FFD60A" stroke-width="1.8" stroke-linecap="round"/>';
 const CLOUD = '<path d="M7.5 19h9.5a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 10.2 4.4 4.4 0 0 0 7.5 19z" fill="#fff"/>';
-const MOON = '<path d="M15.5 3.5a8.5 8.5 0 1 0 5 15.4A7 7 0 0 1 15.5 3.5z" fill="#f2f4ff"/>';
 const UP = svg => `<g transform="translate(0 -3)">${svg}</g>`;          // the cloud raised for what falls from it
 const BOLT = '<path d="M13 13.2 9.6 18.6h2.9l-1.4 4.2 4.6-6h-2.9l1.7-3.6z" fill="#FFD60A"/>';
 const SNOWFLAKE = '<path d="M12 2.8v18.4M4 7.4l16 9.2M4 16.6l16-9.2M12 2.8l-2 2M12 2.8l2 2M12 21.2l-2-2M12 21.2l2-2" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none"/>';
@@ -1419,7 +1418,7 @@ let units = 'metric';
 function unitsFor(mode, track) {
     if (mode === 'nascar') return 'us';
     if (mode === 'f1') return 'metric';
-    return track && (track.series === 'Oval' || track.series === 'Figure 8') ? 'us' : 'metric';
+    return track && track.series === 'Oval' ? 'us' : 'metric';
 }
 function setUnits(mode, track) {
     units = unitsFor(mode, track);
@@ -1642,6 +1641,81 @@ function withFlag(flag, text) {
     return flag ? [flagImage(flag, countryOfFlag(flag)), document.createTextNode(text)] : [document.createTextNode(text)];
 }
 
+// A driver's record in RS24 as a bento of two pages, like a widget with two screens: where they
+// stand (their place on the leaderboard big, then the rating and the totals), and how they race
+// (the average finish with the last five, then what they did on track). A click, or Return, turns
+// the page; the page showing is kept from one driver to the next.
+let recordPage = 0;
+function recordBento(career) {
+    const box = el('div', 'dc-bento');
+    box.tabIndex = 0;
+    box.setAttribute('role', 'button');
+    const tile = (label, value, small, kind = '') => {
+        const item = el('div', `dc-tile${kind ? ` ${kind}` : ''}`);
+        const figure = el('span', 'dc-tile-value', String(value));
+        if (small) figure.append(el('span', 'dc-tile-small', small));
+        item.append(figure, el('span', 'dc-tile-label', label));
+        return item;
+    };
+    const number = value => Number(value).toLocaleString('en-US');
+    // page one: the place among everyone, with a mark for where that is from first to last
+    const standing = career.rank ? tile('Leaderboard', career.rank, `/${career.of}`, 'is-hero') : tile('Rating', number(career.rating), '', 'is-hero');
+    if (career.rank && career.of > 1) {
+        const track = el('div', 'dc-rank-track');
+        const mark = el('span', 'dc-rank-mark');
+        mark.style.left = `${((career.rank - 1) / (career.of - 1)) * 100}%`;
+        track.append(mark);
+        standing.append(track);
+        standing.title = `${ordinal(career.rank)} of ${career.of} on the leaderboard`;
+    }
+    const first = el('div', 'dc-bento-page');
+    first.append(standing,
+        career.rank && career.rated ? tile('Rating', number(career.rating)) : tile('Best finish', `P${career.best}`),
+        tile('Races', number(career.races)), tile('Wins', number(career.wins)), tile('Podiums', number(career.podiums)));
+    // page two: the finishes (the average big, the last five under it), then the racing itself
+    const finishes = tile('Avg finish', `P${career.average}`, '', 'is-hero');
+    const last = career.last || [];
+    if (last.length) {
+        const form = el('div', 'dc-form');
+        last.forEach(place => form.append(el('span', place === 1 ? 'is-win' : place <= 3 ? 'is-podium' : '', `P${place}`)));
+        finishes.append(form);
+    }
+    finishes.append(el('span', 'dc-tile-note', `${last.length > 1 ? `Last ${last.length} · ` : ''}best P${career.best}`));
+    const second = el('div', 'dc-bento-page');
+    second.append(finishes, tile('Points a race', career.per_race),
+        tile('Places gained', career.gained > 0 ? `+${number(career.gained)}` : number(career.gained)),
+        tile('Laps led', number(career.led)), tile('Fastest laps', number(career.fastest)));
+    const pages = [[first, 'Standing'], [second, 'Racing']];
+    const dots = el('div', 'bento-dots');
+    pages.forEach(() => dots.append(el('span')));
+    box.append(first, second, dots);
+    const show = index => {
+        recordPage = index;
+        pages.forEach(([page], at) => {
+            page.hidden = at !== index;
+            dots.children[at].className = at === index ? 'is-on' : '';
+        });
+        const next = pages[(index + 1) % pages.length][1];
+        box.title = `${pages[index][1]} · click for ${next}`;
+        box.setAttribute('aria-label', `${pages[index][1]}, page ${index + 1} of ${pages.length}. Next: ${next}`);
+    };
+    const turn = () => {
+        show((recordPage + 1) % pages.length);
+        box.classList.remove('is-turning');
+        void box.offsetWidth;                       // so the turn plays again
+        box.classList.add('is-turning');
+    };
+    box.addEventListener('click', turn);
+    box.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            turn();
+        }
+    });
+    show(Math.min(recordPage, pages.length - 1));
+    return box;
+}
+
 function statBlock(rows, tileLabels) {
     const block = el('div', 'dc-stats');
     const tiles = el('div', 'dc-tiles');
@@ -1774,10 +1848,6 @@ function ratingStrip(key, rating, field) {
 // what they're worth in seconds; then what else decides a race in RS24
 function ratingParts(numbers, player) {
     const group = el('div', 'dc-ratings');
-    const signed = value => (value < 0 ? `−${Math.abs(value).toFixed(2)}` : value.toFixed(2));
-    // each figure: a label, the value, and for the seconds which way is better (fewer lost is
-    // better for pace and passing; more cost to the passer is better for defending)
-    const LOWER = 'lower', HIGHER = 'higher';
     // NASCAR mode's Cup model: passing and defending as time within a second of the car ahead
     const cup = numbers.cup;
     const plus = value => (value > 0 ? `+${seconds(value)}` : value < 0 ? `−${seconds(-value)}` : seconds(0));
@@ -1959,16 +2029,10 @@ function driverCardBody(card, extra = {}) {
     // on screen). A player has only the first two.
     const sides = [];
     const career = card.career;
-    const recordRows = career ? [['Races', career.races], ['Wins', career.wins], ['Podiums', career.podiums], ['Avg finish', `P${career.average}`],
-        ['Best finish', `P${career.best}`], ['Points a race', career.per_race],
-        ...(career.rated ? [['Rating', career.rating.toLocaleString('en-US')]] : []),
-        ...(career.rank ? [['Leaderboard', `#${career.rank}`, `of ${career.of}`]] : []),
-        ['Laps led', career.led.toLocaleString('en-US')], ['Fastest laps', career.fastest], ['Places gained', career.gained]]
-        .map(([label, value, small]) => [label, String(value), small]) : [];
     // the figures live in the tabs, so the left side is who they are and their ratings
     const legend = card.kind === 'legend';
     sides.push({ key: 'rs24', label: 'Record', parts: () => [
-        career ? figures(recordRows) : el('p', 'dc-empty', 'No finished races yet. Every race finished adds to this.'),
+        career ? recordBento(career) : el('p', 'dc-empty', 'No finished races yet. Every race finished adds to this.'),
         ...activityParts(career ? (career.history || []).map(raceMoment) : [], 'Races run from now on show up here, newest first.')] });
     if (card.ratings) sides.push({ key: 'ratings', label: 'Ratings', parts: () => ratingParts(card.ratings, card.kind === 'player') });
     if (card.season) {
@@ -5362,7 +5426,7 @@ function initializeHomePage() {
     // straight; ovals never slow down much). The speeds go in race order from the line.
 
     const SERIES_SPEED = {   // slowest corner and top speed, mph
-        'Formula 1': [50, 205], 'Street': [45, 185], 'Road course': [60, 190], 'Oval': [160, 200], 'Figure 8': [70, 150]
+        'Formula 1': [50, 205], 'Street': [45, 185], 'Road course': [60, 190], 'Oval': [160, 200]
     };
     const PROFILE_POINTS = 360;
 
@@ -6178,7 +6242,6 @@ function initializeHomePage() {
                            'Rain': -14, 'Thunderstorm': -14, 'Hail': -16, 'Downpour': -20, 'Typhoon': -22, 'Snow': -26, 'Blizzard': -34 };
     const CORNER_WORK = {   // how hard each corner works: front left, front right, rear left, rear right
         'Oval': [0.85, 1.18, 0.82, 1.15],
-        'Figure 8': [1, 1, 1, 1],
         'road': [1.08, 1.12, 0.92, 0.88]
     };
     const TEMP_STATES = [   // degrees C up to which each state holds, and its color
@@ -6443,7 +6506,6 @@ function initializeHomePage() {
             return cell;
         };
         const slots = new Map(data.cars.map(car => [car.number, car.ai_or_player]));
-        const carsByNumber = new Map(data.cars.map(car => [car.number, car]));
         // Newest lap first, but within a lap in the order things were said, so conversations read top to bottom
         const shown = events
             .map((event, index) => ({ event, index }))

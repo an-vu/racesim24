@@ -14,7 +14,7 @@ import hashlib
 import random
 from datetime import date, timedelta
 
-from backend.tracks import MADE_UP, TRACK_BY_ID
+from backend.tracks import TRACK_BY_ID
 
 KM_PER_MILE = 1.609344
 SHORT_LIST = 3            # the titles a track keeps for one occasion; a race gets one of them
@@ -512,10 +512,10 @@ def fits(template, key, mode):
 
 def distance(track, laps):
     """The number in a title like "Daytona 500": laps at a short oval, else miles in America and kilometres elsewhere."""
-    if track["series"] in ("Oval", "Figure 8") and track["km"] < 1.7:
+    if track["series"] == "Oval" and track["km"] < 1.7:
         return laps
     far = track["km"] * laps
-    if track["location"].split(", ")[-1] in US_STATES or track["series"] in ("Oval", "Figure 8"):
+    if track["location"].split(", ")[-1] in US_STATES or track["series"] == "Oval":
         far /= KM_PER_MILE
     step = 50 if far >= 175 else 25
     return max(step, round(far / step) * step)

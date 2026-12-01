@@ -22,8 +22,8 @@ from backend import cup, f1sim, leaderboard, phenomena, race_names, ratings
 from backend.names import F1_DRIVERS, FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, TEAM_KINDS, TEAM_WORDS, random_names, random_team, surname
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-AI_CAR_INFO = os.path.join(BASE_DIR, "ai_car_info.csv")
-F1_CAR_INFO = os.path.join(BASE_DIR, "f1_car_info.csv")
+AI_CAR_INFO = os.path.join(BASE_DIR, "datasets", "ai_car_info.csv")
+F1_CAR_INFO = os.path.join(BASE_DIR, "datasets", "f1_car_info.csv")
 FIELD_SIZE = 14          # AI cars in a race
 VERSION_FILE = os.path.join(BASE_DIR, "VERSION")
 PLAYER_CAR_NUMBERS = (2, 3)      # when the page doesn't say
