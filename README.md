@@ -1,27 +1,75 @@
 # RS24
 
-**RS24** is a race strategy simulator that runs in your browser. Two players each run a car against 14 AI drivers, deciding how hard to push and when to pit.
+**RS24** is a race strategy simulator that runs in your browser.
 
-It is built with Flask and plain JavaScript.
+- Two players each run a car against 14 AI drivers.
+- You decide how hard to push and when to pit; the simulator does the rest.
+- The AI drivers are real Formula 1 and NASCAR Cup drivers, rated from real race data.
+- Built with Flask and plain JavaScript. No build step, no accounts, nothing to sign up for.
 
-![The pit wall during a Formula 1 night race](docs/screenshots/race.jpg)
-
----
-
-## How It Works
-
-1. **Set up**: pick a mode (Sandbox, Formula 1, Endurance or NASCAR) and a track, then press **Start Race**. Each mode runs its series' rules: NASCAR's stages, Formula 1's tire compounds with no refuelling, six hours of endurance into the night. Lap times are the track's real ones for that kind of car.
-2. **Race**: run it lap by lap or with **Auto Play**. For each car, set the push level from 1 (conserve) to 5 (attack) and call the pit stops, or switch on that car's **Auto-strategy** and **Auto-pit**. Every car, the players' too, has form on the day, and in every mode a car can crash or break down and be out of the race. The arrows step back through earlier laps.
-3. **Follow it**: live timing, a 3D map of the track, weather that changes during the race (with wet and dry tires to match), team radio, and a feed of the commentary booth and the internet reacting. Every race has a title like a real event's, and an event counts its runnings. Now and then the sky or the ground joins in: an eclipse, a blood moon, the aurora, a small earthquake.
-4. **Finish**: the results, the race's stats and awards, an all-time leaderboard kept on your machine, and an export to CSV or Markdown.
-
-The AI drivers are real Formula 1 and NASCAR Cup drivers, with profiles and careers built from real data (see `tools/`). Click any driver for their card: their record in RS24, the ratings the simulator races them with, and their real career.
-
-In **NASCAR** mode the race runs on the 2026 Cup season's data, and in **Formula 1** mode on 2026's Grands Prix to date (see below). Each player's car is the middle of the 2026 field.
+![The pit wall in a typhoon at Suzuka](docs/screenshots/race.jpg)
 
 ---
 
-## Getting Started
+## The four modes
+
+| Mode | What it runs |
+| --- | --- |
+| **Sandbox** | Any track, any length (30, 60, 100 or 267 laps), a mixed field |
+| **NASCAR** | The 2026 Cup field and data: stages, fuel and tires, 400 miles |
+| **Formula 1** | The 2026 grid and data: tire compounds, no refuelling, 305 km |
+| **Endurance** | Six hours from the afternoon into the night, with driver stints |
+
+---
+
+## A race, start to finish
+
+**Set up**
+- Pick a mode and one of 34 tracks: 4 ovals, 25 Grand Prix circuits and 5 made-up ones.
+- Name your two drivers, and give each a number, a country, a team and a picture.
+- Press **Start Race**.
+
+**Race**
+- Run it lap by lap, ten laps at a time, or with **Auto Play**.
+- For each car, set the push level from 1 (conserve) to 5 (attack) and call the pit stops.
+- Or switch on **Auto Strategy** and **Auto Pit** and watch.
+- The arrows step back through earlier laps.
+
+**Follow it**
+- Live timing with sectors, gaps, tires and fuel.
+- A 3D map of the track, a race trace, and a brief comparing your two cars.
+- Team radio, race control, and a feed of the commentary booth and the internet reacting.
+- Weather that changes during the race, with wet and dry tires to match.
+- Now and then the sky or the ground joins in: an eclipse, a blood moon, the aurora, an earthquake, a typhoon.
+
+**Finish**
+- Results, the race's stats and awards, and an export to CSV or Markdown.
+- An all-time leaderboard kept on your machine, ranked by a head-to-head rating.
+
+---
+
+## Drivers
+
+- Click any driver, anywhere, for their card.
+- **RS24**: their record in the simulator (place on the leaderboard, rating, wins, finishes).
+- **Ratings**: the numbers the simulator races them with.
+- **Career**: their real season or career.
+- A handful of film drivers race too.
+
+---
+
+## Settings
+
+- **Units**: follow the series (mph and °F for NASCAR, km/h and °C for Formula 1), or hold everything to one.
+- **Glass**: clear or frosted windows.
+- **Sandbox race length**.
+- **God mode**: set the next race's weather, time of day and sky by hand, for a demo or a screenshot.
+
+Settings are on the home screen and in the race page's RS24 menu.
+
+---
+
+## Getting started
 
 ### Run locally
 
@@ -36,9 +84,10 @@ pip install -r requirements.txt
 python routes.py
 ```
 
-Then open `http://127.0.0.1:5001` in your browser.
+Then open `http://127.0.0.1:5001`.
 
-To turn on Flask's reloader and debugger while developing, start it with `FLASK_DEBUG=1 python routes.py`.
+- For Flask's reloader and debugger while developing: `FLASK_DEBUG=1 python routes.py`.
+- Run this way there is one race, and every browser on your network shares it, so a phone can follow the race a computer is running.
 
 ### Run with Docker
 
@@ -49,7 +98,8 @@ docker run -p 5001:5001 rs24
 
 Then open `http://localhost:5001`.
 
-The image runs RS24 under gunicorn and gives every browser a race of its own (`RS24_PRIVATE_RACES=1`). Run with `python routes.py`, there is one race and every browser on your network shares it, so a phone can follow the race a computer is running.
+- The image runs RS24 under gunicorn.
+- Every browser gets a race of its own (`RS24_PRIVATE_RACES=1`).
 
 ---
 
@@ -60,29 +110,38 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The tests cover the race engine (`tests/test_race.py`) and the Flask routes (`tests/test_routes.py`). They also run on every push through GitHub Actions.
+- `tests/test_race.py`: the race engine.
+- `tests/test_routes.py`: the Flask routes, the modes and the leaderboard.
+- `tests/test_race_names.py` and `tests/test_phenomena.py`: race titles, and the sky and ground events.
+- The tests also run on every push through GitHub Actions.
 
 ---
 
-## API Endpoints
+## API
 
 | Method | Path | What it does |
 | --- | --- | --- |
-| POST | `/initialize_race` | Start a fresh race. Body: `{"player1_name": "...", "player2_name": "..."}` |
-| GET | `/api/race` | Current lap, standings, and car data |
-| POST | `/api/race/lap` | Advance one lap, or several with `{"laps": 10}` |
-| POST | `/api/race/strategy` | Set a player car's push level. Body: `{"number": 2, "push_level": 4}` |
-| POST | `/api/race/pit` | Pit a player car. Body: `{"number": 2}` |
-| POST | `/api/race/auto_strategy` | Let the planner pick push levels. Body: `{"enabled": true}`, optionally with `"number"` for one car |
+| POST | `/initialize_race` | Start a race. Body: the two players' names, and optionally `track`, `mode` and `laps` |
+| GET | `/api/race` | The race now: lap, standings, every car, weather, events |
+| GET | `/api/race/trace` | Every car's gap to the leader, lap by lap |
+| POST | `/api/race/lap` | Run one lap, or several with `{"laps": 10}` |
+| POST | `/api/race/strategy` | Set a player car's push level: `{"number": 2, "push_level": 4}` |
+| POST | `/api/race/auto_strategy` | Let the planner pick push levels: `{"enabled": true}`, optionally with `"number"` |
+| POST | `/api/race/pit` | Pit a player car: `{"number": 2}` |
+| POST | `/api/race/tires` | Pick the tires for a car's next stop: `{"number": 2, "compound": "S"}` |
 | POST | `/api/race/reset` | Clear the race |
+| GET | `/api/leaderboard` | The all-time leaderboard |
+| GET | `/api/drivers` | Every driver |
+| GET | `/api/driver?name=...` | One driver's card |
+| GET | `/api/track/<id>` | One track's card |
+| GET | `/api/players` | The two saved players |
+| POST | `/api/players/<id>` | Save a change to a saved player's card |
 
-The player cars use the numbers picked on the setup page.
-
-The server holds one race in memory, so it runs one race at a time, and a restart clears the race.
+The server keeps its races in memory, so a restart clears a race in progress.
 
 ---
 
-## Project Layout
+## Project layout
 
 ```
 routes.py            Flask app: pages and API routes
@@ -90,6 +149,11 @@ backend/
   car.py             Car: lap times, tire wear, fuel, pit stops
   car_ai.py          AI car: picks a strategy and decides when to pit
   race.py            Race: laps, dirty air, crashes, standings
+  tracks.py          The 34 tracks
+  modes.py           The four modes: where they race and how far
+  weather.py         Weather and its effects
+  phenomena.py       The sky and ground events
+  leaderboard.py     The all-time record and the rating
   cup.py             The NASCAR Cup model: wrecks, cautions, traffic, push ladder, the 2026 field
   cup_2026.json      What NASCAR mode races with (tools/build_cup_model.py)
   f1sim.py           The Formula 1 model: safety cars, virtual safety cars, retirements, qualifying, the 2026 field
@@ -101,8 +165,8 @@ datasets/
   f1/                The cleaned 2021-2026 Formula 1 data, the ratings and the backtests
 tools/               Data collection, ratings, calibration and backtests
 frontend/
-  templates/         Pages: setup, home (the dashboard), end, 404
-  static/            CSS, JavaScript, and images
+  templates/         Pages: setup (the home screen), home (the race), end, 404
+  static/            CSS, JavaScript, icons and images
 tests/               Pytest suite
 ```
 
@@ -157,10 +221,11 @@ tests/               Pytest suite
 
 ---
 
-## More
-
-- Releases are git tags named `x26.MMDD.HHMM` (the build in `VERSION`); each tag's commit says what changed.
+---
 
 ## Driver photos
 
-A driver's card shows their photo from `frontend/static/images/drivers/`, named for the driver in lower case with dashes (`takumi-fujiwara.jpg`, `cole-trickle.png`, `brian-oconner.webp`). A driver without one shows their initials. The Formula 1 and Cup drivers' are their series' official 2026 photos (F1's fetched by `tools/fetch_driver_photos.py`, NASCAR's saved by hand; Martin Truex Jr., retired, from 2024), framed alike by `tools/frame_driver_photos.swift`; the film drivers' come from their films' character art and stills, the posters cut out with `--lift`, Han kept leaning on his RX-7 and Ricky Bobby's whole cap kept in. Any picture put through that tool comes out matching the set.
+- A driver's card shows their photo from `frontend/static/images/drivers/`, named for the driver in lower case with dashes (`takumi-fujiwara.jpg`).
+- A driver without one shows their initials.
+- The Formula 1 and Cup drivers' are their series' official 2026 photos; the film drivers' come from their films' character art and stills.
+- `tools/frame_driver_photos.swift` frames every picture alike, so any picture put through it matches the set.

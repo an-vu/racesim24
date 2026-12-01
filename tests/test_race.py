@@ -1007,3 +1007,14 @@ def test_the_picker_lists_the_tracks_by_kind_and_the_circuits_by_the_season():
     assert circuits == list(SEASON) and circuits[0] == "albertpark" and circuits[-2:] == ["yasmarina", "nurburgring"]
     assert [track["id"] for track in listed if track["group"] == "madeup"] == list(MADE_UP)
     assert "hagiang" in MADE_UP and all("group" not in track for track in TRACKS)
+
+
+def test_the_last_car_running_is_never_retired():
+    """A race always has someone to take the flag: when every other car is out, the one left can't be retired
+    (a long oval endurance race once lost all sixteen, and could never finish)."""
+    from types import SimpleNamespace
+    from backend import cup
+    race = SimpleNamespace(cars=["a", "b", "c"], retired=[])
+    for lap, car in enumerate(["a", "b", "c"], start=1):
+        cup.retire(race, car, lap, "crash")
+    assert race.cars == ["c"] and [entry["car"] for entry in race.retired] == ["a", "b"]

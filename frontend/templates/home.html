@@ -89,27 +89,15 @@
             <div class="pager-page menu-page">
             <h2 class="card-title">RS24</h2>
 
-            <div id="menu-panel" class="btn-column">
-                <button id="lapx10-button" class="btn">Advance Lap x10</button>
-                <button id="skip-button" class="btn">Skip to Final Lap</button>
+            <!-- The race's own actions, plain like the dock's (Next Lap, Auto Pit): a symbol, then the
+                 words. Settings opens in the lap panel, as a driver's card does; About is in Settings
+                 on the home screen. -->
+            <div id="menu-panel" class="btn-column menu-actions" data-build="{{ build }}">
+                <button id="lapx10-button" class="btn btn-ghost menu-action" title="Run the next ten laps"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/forward.fill.svg') }}')" aria-hidden="true"></span>Next 10 Laps</button>
+                <button id="skip-button" class="btn btn-ghost menu-action" title="Run every lap left, to the flag"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/forward.end.fill.svg') }}')" aria-hidden="true"></span>Skip to Finish</button>
                 <div class="menu-gap" aria-hidden="true"></div>
-                <button id="reset-button" class="btn">Reset Race</button>
-                <button id="about-button" class="btn" aria-expanded="false" aria-controls="about-panel">About</button>
-            </div>
-
-            <!-- Takes the place of the buttons when About is pressed -->
-            <div id="about-panel" class="about-panel" hidden>
-                <p class="about-version">RS24<span class="brand-build">{{ build }}</span></p>
-                <p class="about-text">RS24 is a Flask-based race simulation platform using real-world racer data.</p>
-
-                <ul class="about-credits" aria-label="Credits">
-                    <li class="is-active">An Vu</li>
-                </ul>
-
-                <div class="about-actions">
-                    <button id="about-back-button" class="btn btn-ghost"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/chevron.backward.svg') }}')" aria-hidden="true"></span>Back</button>
-                    <a class="btn" href="https://github.com/an-vu/racesim24" target="_blank" rel="noopener">GitHub</a>
-                </div>
+                <button id="reset-button" class="btn btn-ghost menu-action" title="Leave this race and set up another on the home screen"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/flag.checkered.svg') }}')" aria-hidden="true"></span>New Race</button>
+                <button id="race-settings-button" class="btn btn-ghost menu-action" title="Every setting, in the lap panel"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/gearshape.svg') }}')" aria-hidden="true"></span>Settings</button>
             </div>
             </div>
             <div class="widget-dots" aria-hidden="true"><span></span><span></span></div>

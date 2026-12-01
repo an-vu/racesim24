@@ -151,6 +151,14 @@
                             <button type="button" class="mini-option" data-value="frosted">Frosted</button>
                         </div>
                     </div>
+                    <div class="setting">
+                        <p class="setting-text"><b>Units</b><span>Auto follows the series: NASCAR in mph and °F, Formula 1 in km/h and °C.</span></p>
+                        <div class="mini-switch" role="group" aria-label="Units" data-setting="units" data-default="auto">
+                            <button type="button" class="mini-option" data-value="auto">Auto</button>
+                            <button type="button" class="mini-option" data-value="us">mph · °F</button>
+                            <button type="button" class="mini-option" data-value="metric">km/h · °C</button>
+                        </div>
+                    </div>
                     <!-- God mode: for staging a demo or a screenshot, the next race's weather, time of day and
                          sky set by hand, and the players on the front row. Kept on this Mac. -->
                     <div class="setting">
@@ -217,6 +225,11 @@
                         <p class="setting-text"><b>Start your cars 1st and 2nd</b></p>
                         <button type="button" class="setting-toggle" role="switch" aria-checked="false" aria-label="Start your cars 1st and 2nd" data-toggle="godFrontRow"><span class="switch"></span></button>
                     </div>
+                    </div>
+                    <!-- About: what this is, which build, and who made it -->
+                    <div class="setting">
+                        <p class="setting-text"><b>About</b><span>{{ build }} · RS24 is a race simulation platform using real-world racer data. Made by An Vu.</span></p>
+                        <a class="setting-link" href="https://github.com/an-vu/racesim24" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/github.svg') }}')" aria-hidden="true"></span></a>
                     </div>
                 </section>
             </div>

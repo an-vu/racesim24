@@ -80,6 +80,8 @@ def standings(race):
 
 def retire(race, car, lap, why):
     """Takes a car out of the race: it's classified behind the running cars, by the laps it ran."""
+    if len(race.cars) <= 1:
+        return               # the last car running stays in: a race always has someone to take the flag
     race.cars.remove(car)
     race.retired.append({"car": car, "laps": lap, "cause": why})
     if hasattr(race, "on_retire"):

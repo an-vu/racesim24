@@ -1190,7 +1190,7 @@ function createWeatherFX(canvas, { glass = false, bolts = false } = {}) {
 // as one scrolls, as the window changes size, and as what's on the page changes.
 // ---------------------------------------------------------------------------
 const SCROLL_AREAS = '.track-options, .home-board-scroll, .feed-list, .race-log, .race-brief, #end-results, .end-view.is-over, '
-    + '.dc-split-left, .dc-split-scroll';
+    + '.dc-split-left, .dc-split-scroll, .settings-card';
 
 function fadeScrollArea(area) {
     const more = area.scrollHeight - area.clientHeight > 4;
@@ -1414,8 +1414,14 @@ function tickAgo(root, now) {
 // Units follow the series and never mix on one screen: NASCAR in °F and mph, Formula 1 in °C
 // and km/h, Sandbox and Endurance as the track's own series would (an oval in °F and mph, a road
 // circuit in °C and km/h). The server gives the weather in °F and mph and the tires in °C.
-let units = 'metric';
+// Settings > Units can hold everything to one or the other; "Auto" is the rule above.
+const unitsPicked = () => {
+    const picked = localStorage.getItem('units');
+    return picked === 'us' || picked === 'metric' ? picked : null;
+};
+let units = unitsPicked() || 'metric';
 function unitsFor(mode, track) {
+    if (unitsPicked()) return unitsPicked();
     if (mode === 'nascar') return 'us';
     if (mode === 'f1') return 'metric';
     return track && track.series === 'Oval' ? 'us' : 'metric';
@@ -1428,6 +1434,14 @@ const tireTempText = celsius => (units === 'us' ? `${Math.round(celsius * 9 / 5 
 const speedValue = mph => Math.round(units === 'us' ? mph : mph * 1.609344);
 const speedUnit = () => (units === 'us' ? 'mph' : 'km/h');
 const speedText = mph => `${speedValue(mph)} ${speedUnit()}`;
+// A lap's length as the server words it ("2.5 mi", "5.793 km"), in the units picked in Settings
+function lengthText(text) {
+    const picked = unitsPicked();
+    const parts = /^([\d.]+) (mi|km)$/.exec(text || '');
+    if (!picked || !parts || (picked === 'us') === (parts[2] === 'mi')) return text;
+    const km = parts[2] === 'km' ? Number(parts[1]) : Number(parts[1]) * 1.609344;
+    return picked === 'us' ? `${(km / 1.609344).toFixed(3).replace(/\.?0+$/, '')} mi` : `${km.toFixed(3)} km`;
+}
 
 // Race control writes in capitals, as the real one does; RS24 shows it in sentence case, the
 // drivers' names (in brackets) kept as names: "Car 22 (Moss) out of the race: mechanical"
@@ -1611,13 +1625,6 @@ function activityList(moments) {
     return list;
 }
 
-// Four figures big, like a scoreboard, and the rest as a list
-// Figures as tiles where they're short (a number, a place, a year), the rest as label and value rows
-function figures(rows) {
-    const short = rows.filter(([, value]) => String(value).length <= 9).map(([label]) => label);
-    return statBlock(rows, short);
-}
-
 // A name's initials, for a driver with no photo yet: "Kimi Antonelli" is KA
 function initialsOf(name) {
     const words = String(name).split(/\s+/).filter(word => word && !SUFFIXES.has(word.toLowerCase()));
@@ -1641,66 +1648,48 @@ function withFlag(flag, text) {
     return flag ? [flagImage(flag, countryOfFlag(flag)), document.createTextNode(text)] : [document.createTextNode(text)];
 }
 
-// A driver's record in RS24 as a bento of two pages, like a widget with two screens: where they
-// stand (their place on the leaderboard big, then the rating and the totals), and how they race
-// (the average finish with the last five, then what they did on track). A click, or Return, turns
-// the page; the page showing is kept from one driver to the next.
-let recordPage = 0;
-function recordBento(career) {
+// A bento of pages, like a widget with more than one screen: each page one big tile for what it's
+// about and up to four small ones for the rest. A click, or Return, turns the page; dots under
+// it say which, and the page showing is kept from one driver to the next. A page is
+// { name, hero: [label, value, small, ...nodes under it], tiles: [[label, value, small]] }.
+const bentoPage = {};
+function bentoOf(key, pages) {
     const box = el('div', 'dc-bento');
-    box.tabIndex = 0;
-    box.setAttribute('role', 'button');
-    const tile = (label, value, small, kind = '') => {
+    const tile = ([label, value, small, ...under], kind = '') => {
+        // a unit after a number is the small part ("274 pts" is 274, then "pts")
+        const unit = !small && /^(\S+) (pts|laps|races|km|mph|s)$/.exec(String(value));
+        if (unit) [value, small] = [unit[1], ` ${unit[2]}`];
         const item = el('div', `dc-tile${kind ? ` ${kind}` : ''}`);
         const figure = el('span', 'dc-tile-value', String(value));
         if (small) figure.append(el('span', 'dc-tile-small', small));
-        item.append(figure, el('span', 'dc-tile-label', label));
+        item.append(figure, el('span', 'dc-tile-label', label), ...under);
         return item;
     };
-    const number = value => Number(value).toLocaleString('en-US');
-    // page one: the place among everyone, with a mark for where that is from first to last
-    const standing = career.rank ? tile('Leaderboard', career.rank, `/${career.of}`, 'is-hero') : tile('Rating', number(career.rating), '', 'is-hero');
-    if (career.rank && career.of > 1) {
-        const track = el('div', 'dc-rank-track');
-        const mark = el('span', 'dc-rank-mark');
-        mark.style.left = `${((career.rank - 1) / (career.of - 1)) * 100}%`;
-        track.append(mark);
-        standing.append(track);
-        standing.title = `${ordinal(career.rank)} of ${career.of} on the leaderboard`;
-    }
-    const first = el('div', 'dc-bento-page');
-    first.append(standing,
-        career.rank && career.rated ? tile('Rating', number(career.rating)) : tile('Best finish', `P${career.best}`),
-        tile('Races', number(career.races)), tile('Wins', number(career.wins)), tile('Podiums', number(career.podiums)));
-    // page two: the finishes (the average big, the last five under it), then the racing itself
-    const finishes = tile('Avg finish', `P${career.average}`, '', 'is-hero');
-    const last = career.last || [];
-    if (last.length) {
-        const form = el('div', 'dc-form');
-        last.forEach(place => form.append(el('span', place === 1 ? 'is-win' : place <= 3 ? 'is-podium' : '', `P${place}`)));
-        finishes.append(form);
-    }
-    finishes.append(el('span', 'dc-tile-note', `${last.length > 1 ? `Last ${last.length} · ` : ''}best P${career.best}`));
-    const second = el('div', 'dc-bento-page');
-    second.append(finishes, tile('Points a race', career.per_race),
-        tile('Places gained', career.gained > 0 ? `+${number(career.gained)}` : number(career.gained)),
-        tile('Laps led', number(career.led)), tile('Fastest laps', number(career.fastest)));
-    const pages = [[first, 'Standing'], [second, 'Racing']];
+    const sheets = pages.map(page => {
+        const sheet = el('div', `dc-bento-page has-${page.tiles.length}`);
+        sheet.append(tile(page.hero, 'is-hero'), ...page.tiles.map(row => tile(row)));
+        return sheet;
+    });
+    box.append(...sheets);
+    if (pages.length < 2) return box;
+    box.classList.add('is-paged');
+    box.tabIndex = 0;
+    box.setAttribute('role', 'button');
     const dots = el('div', 'bento-dots');
     pages.forEach(() => dots.append(el('span')));
-    box.append(first, second, dots);
+    box.append(dots);
     const show = index => {
-        recordPage = index;
-        pages.forEach(([page], at) => {
-            page.hidden = at !== index;
+        bentoPage[key] = index;
+        sheets.forEach((sheet, at) => {
+            sheet.hidden = at !== index;
             dots.children[at].className = at === index ? 'is-on' : '';
         });
-        const next = pages[(index + 1) % pages.length][1];
-        box.title = `${pages[index][1]} · click for ${next}`;
-        box.setAttribute('aria-label', `${pages[index][1]}, page ${index + 1} of ${pages.length}. Next: ${next}`);
+        const next = pages[(index + 1) % pages.length].name;
+        box.title = `${pages[index].name} · click for ${next}`;
+        box.setAttribute('aria-label', `${pages[index].name}, page ${index + 1} of ${pages.length}. Next: ${next}`);
     };
     const turn = () => {
-        show((recordPage + 1) % pages.length);
+        show((bentoPage[key] + 1) % pages.length);
         box.classList.remove('is-turning');
         void box.offsetWidth;                       // so the turn plays again
         box.classList.add('is-turning');
@@ -1712,8 +1701,52 @@ function recordBento(career) {
             turn();
         }
     });
-    show(Math.min(recordPage, pages.length - 1));
+    show(Math.min(bentoPage[key] || 0, pages.length - 1));
     return box;
+}
+
+// Someone's record in RS24: where they stand (their place on the leaderboard big, then the rating
+// and the totals), and how they race (the average finish with the last five, then what they did on track)
+function recordBento(career) {
+    const number = value => Number(value).toLocaleString('en-US');
+    const last = career.last || [];
+    const form = el('div', 'dc-form');
+    last.forEach(place => form.append(el('span', place === 1 ? 'is-win' : place <= 3 ? 'is-podium' : '', `P${place}`)));
+    const note = el('span', 'dc-tile-note', `${last.length > 1 ? `Last ${last.length} · ` : ''}best P${career.best}`);
+    return bentoOf('rs24', [
+        { name: 'Standing',
+          hero: career.rank ? ['Leaderboard', career.rank, `/${career.of}`] : ['Rating', number(career.rating)],
+          tiles: [career.rank && career.rated ? ['Rating', number(career.rating)] : ['Best finish', `P${career.best}`],
+                  ['Races', number(career.races)], ['Wins', number(career.wins)], ['Podiums', number(career.podiums)]] },
+        { name: 'Racing',
+          hero: ['Avg finish', `P${career.average}`, '', ...(last.length ? [form] : []), note],
+          tiles: [['Points a race', career.per_race], ['Places gained', career.gained > 0 ? `+${number(career.gained)}` : number(career.gained)],
+                  ['Laps led', number(career.led)], ['Fastest laps', number(career.fastest)]] }
+    ]);
+}
+
+// A real season's (or a legend's career's) figures the same way: the first five as they come, the
+// first of them big; then the rest, the average finish big if it's among them. A figure too long
+// for a tile (a legend's title years) is a line under the bento.
+function careerBento(rows) {
+    const short = rows.filter(([, value]) => String(value).length <= 9);
+    const long = rows.filter(row => !short.includes(row));
+    const first = short.slice(0, 5);
+    const rest = short.slice(5);
+    const lead = rest.find(([label]) => label === 'Average finish') || rest[0];
+    const pages = [{ name: 'Results', hero: first[0], tiles: first.slice(1) }];
+    if (rest.length) pages.push({ name: 'Racing', hero: lead, tiles: rest.filter(row => row !== lead) });
+    const parts = [bentoOf('career', pages)];
+    if (long.length) {
+        const more = el('dl', 'dc-more');
+        long.forEach(([label, value]) => {
+            const row = el('div', 'dc-row');
+            row.append(el('dt', '', label), el('dd', '', value));
+            more.append(row);
+        });
+        parts.push(more);
+    }
+    return parts;
 }
 
 function statBlock(rows, tileLabels) {
@@ -2031,7 +2064,7 @@ function driverCardBody(card, extra = {}) {
     const career = card.career;
     // the figures live in the tabs, so the left side is who they are and their ratings
     const legend = card.kind === 'legend';
-    sides.push({ key: 'rs24', label: 'Record', parts: () => [
+    sides.push({ key: 'rs24', label: 'RS24', parts: () => [
         career ? recordBento(career) : el('p', 'dc-empty', 'No finished races yet. Every race finished adds to this.'),
         ...activityParts(career ? (career.history || []).map(raceMoment) : [], 'Races run from now on show up here, newest first.')] });
     if (card.ratings) sides.push({ key: 'ratings', label: 'Ratings', parts: () => ratingParts(card.ratings, card.kind === 'player') });
@@ -2039,7 +2072,7 @@ function driverCardBody(card, extra = {}) {
         // a legend's whole career, or a driver's season
         const heading = legend && card.seasons ? `Formula 1, ${card.seasons[0]}–${card.seasons[1]}` : `${card.season_year} season`;
         sides.push({ key: 'real', label: 'Career', parts: () => [el('h3', 'dc-heading is-first', heading),
-            figures(card.season), ...activityParts(card.activity || [], 'Nothing to show yet.')] });
+            ...careerBento(card.season), ...activityParts(card.activity || [], 'Nothing to show yet.')] });
     } else if (card.screen) {
         // a film driver's career is the one on screen: just the moments
         sides.push({ key: 'real', label: 'Career', parts: () => activityParts(card.activity || [], 'Nothing to show yet.') });
@@ -2105,7 +2138,7 @@ function trackCardBody(track) {
     if (!track.real_track) chips.append(el('span', 'dc-chip is-quiet', 'Made for RS24'));
     // the length of a lap, said as people say it: "6.2 km lap" (the official 6.201 read like six
     // thousand), "0.533 mi lap" (a short oval's own number)
-    const lap = track.length && track.length.replace(/^(\d+\.\d+) km$/, (whole, km) => `${Number(km).toFixed(1)} km`);
+    const lap = track.length && lengthText(track.length).replace(/^(\d+\.\d+) km$/, (whole, km) => `${Number(km).toFixed(1)} km`);
     hero.append(photo, name, el('p', 'dc-meta', [track.location, lap && `${lap} lap`].filter(Boolean).join('  ·  ')), chips);
 
     // RS24: the races finished here, who has won most, how the players have done
@@ -3920,9 +3953,9 @@ function initializeSetupPage() {
     function showModeLine() {
         const mode = MODES[chosenMode];
         const here = mode.at[chosenTrack];
-        const parts = chosenMode === 'sandbox' ? (here ? [`${sandboxLaps()} laps`, here.length] : [mode.distance, `${sandboxLaps()} laps`])
+        const parts = chosenMode === 'sandbox' ? (here ? [`${sandboxLaps()} laps`, lengthText(here.length)] : [mode.distance, `${sandboxLaps()} laps`])
             : !here || chosenMode === 'endurance' ? [mode.distance, mode.rules]
-            : [`${here.laps} laps`, here.length, mode.rules];
+            : [`${here.laps} laps`, lengthText(here.length), mode.rules];
         document.getElementById('mode-line').textContent = parts.join(' · ');
     }
     function chooseMode(id) {
@@ -4441,6 +4474,125 @@ function initializeHomePage() {
             return true;
         };
         document.addEventListener('keydown', event => { if (event.key === 'Escape') closeRaceDetail(); });
+        // Settings, from the RS24 menu: in the lap panel as a driver's card is, every one the home
+        // screen has. Units and glass take effect as they're picked; the race length and God mode
+        // are for the next race, as they are there.
+        const openRaceSettings = () => {
+            const back = lapPanel.querySelector('.center-views .mini-option[aria-pressed="true"]');
+            if (!lapPanel.classList.contains('shows-detail')) lapPanel.style.height = `${lapPanel.offsetHeight}px`;   // the panel keeps its size
+            const backButton = el('button', 'dc-back');
+            backButton.type = 'button';
+            backButton.append(icon('chevron.backward'), back ? back.textContent.trim() : 'Timing');
+            backButton.addEventListener('click', closeRaceDetail);
+            const setting = (name, words, key, usual, choices, picked) => {
+                const row = el('div', 'setting');
+                const text = el('p', 'setting-text');
+                text.append(el('b', '', name), el('span', '', words));
+                const group = el('div', 'mini-switch');
+                group.setAttribute('role', 'group');
+                group.setAttribute('aria-label', name);
+                const show = () => group.querySelectorAll('.mini-option').forEach(option =>
+                    option.setAttribute('aria-pressed', String(option.dataset.value === (localStorage.getItem(key) || usual))));
+                choices.forEach(([value, label]) => {
+                    const option = el('button', 'mini-option', label);
+                    option.type = 'button';
+                    option.dataset.value = value;
+                    option.addEventListener('click', () => {
+                        localStorage.setItem(key, value);
+                        show();
+                        picked(value);
+                    });
+                    group.append(option);
+                });
+                show();
+                row.append(text, group);
+                return row;
+            };
+            // a switch (God mode, the front row), kept as "on" or "off"
+            const isOn = key => ['on', 'front'].includes(localStorage.getItem(key));
+            const toggle = (name, words, key, picked = () => {}, kind = 'setting') => {
+                const row = el('div', kind);
+                const text = el('p', 'setting-text');
+                text.append(el('b', '', name), ...(words ? [el('span', '', words)] : []));
+                const button = el('button', 'setting-toggle');
+                button.type = 'button';
+                button.setAttribute('role', 'switch');
+                button.setAttribute('aria-label', name);
+                button.append(el('span', 'switch'));
+                const show = () => button.setAttribute('aria-checked', String(isOn(key)));
+                button.addEventListener('click', () => {
+                    localStorage.setItem(key, isOn(key) ? 'off' : 'on');
+                    show();
+                    picked();
+                });
+                show();
+                row.append(text, button);
+                return row;
+            };
+            // a menu of choices (God mode's weather, time of day and sky), the first one "as it comes"
+            const menu = (name, key, choices) => {
+                const row = el('div', 'setting god-setting');
+                const text = el('p', 'setting-text');
+                text.append(el('b', '', name));
+                const label = el('label', 'pop-up');
+                const select = el('select');
+                select.setAttribute('aria-label', name);
+                choices.forEach(([value, words]) => {
+                    const option = el('option', '', words);
+                    option.value = value;
+                    select.append(option);
+                });
+                select.value = localStorage.getItem(key) || '';
+                if (select.selectedIndex < 0) select.value = '';
+                select.addEventListener('change', () => localStorage.setItem(key, select.value));
+                label.append(select, icon('chevron.up.chevron.down'));
+                row.append(text, label);
+                return row;
+            };
+            const god = el('div', 'god-settings');
+            god.append(
+                menu('Weather', 'godWeather', [['', 'As forecast'], ...['Sunny', 'Partly Cloudy', 'Cloudy', 'Rain', 'Downpour', 'Thunderstorm', 'Hail',
+                    'Typhoon', 'Fog', 'Snow', 'Blizzard', 'Sandstorm', 'Heatwave'].map(kind => [kind, kind])]),
+                menu('Time of day', 'godTime', [['', 'As drawn'], ['345', 'Dawn · 5:45'], ['540', 'Morning · 9:00'], ['720', 'Noon · 12:00'],
+                    ['1110', 'Golden hour · 18:30'], ['1170', 'Sunset · 19:30'], ['1320', 'Night · 22:00'], ['0', 'Midnight · 0:00']]),
+                menu('Sky', 'godSky', [['', 'As it comes'], ['eclipse', 'Solar eclipse'], ['bloodmoon', 'Blood moon'], ['meteors', 'Meteor shower'],
+                    ['aurora', 'Aurora'], ['rainbow', 'Rainbow'], ['surge', 'The worst of the weather'], ['earthquake', 'Earthquake']]),
+                toggle('Start your cars 1st and 2nd', '', 'godFrontRow', () => {}, 'setting god-setting'));
+            const showGod = () => {
+                god.classList.toggle('is-off', !isOn('god'));
+                god.querySelectorAll('select, button').forEach(control => { control.disabled = !isOn('god'); });
+            };
+            showGod();
+            const about = el('div', 'setting');
+            const aboutText = el('p', 'setting-text');
+            const build = document.getElementById('menu-panel')?.dataset.build || '';
+            aboutText.append(el('b', '', 'About'), el('span', '', `${build ? `${build} · ` : ''}RS24 is a race simulation platform using real-world racer data. Made by An Vu.`));
+            const github = el('a', 'setting-link');
+            github.append(icon('github'));
+            github.title = 'GitHub';
+            github.setAttribute('aria-label', 'GitHub');
+            github.href = 'https://github.com/an-vu/racesim24';
+            github.target = '_blank';
+            github.rel = 'noopener';
+            about.append(aboutText, github);
+            const sheet = el('div', 'race-settings');
+            sheet.append(el('h2', 'card-title', 'Settings'),
+                setting('Units', 'Auto follows the series: NASCAR in mph and °F, Formula 1 in km/h and °C.', 'units', 'auto',
+                    [['auto', 'Auto'], ['us', 'mph · °F'], ['metric', 'km/h · °C']], () => { if (shownData) render(shownData); }),
+                setting('Glass', 'The same on every window: clear, so the track shows through, or frosted and darker, so the words stand out.', 'glass', 'clear',
+                    [['clear', 'Clear'], ['frosted', 'Frosted']], value => { document.documentElement.dataset.glass = value; }),
+                setting('Sandbox race length', 'How many laps the next Sandbox race runs.', 'sandboxLaps', '60',
+                    [['30', '30'], ['60', '60'], ['100', '100'], ['267', '267']], () => {}),
+                toggle('God mode', 'For staging a demo or a screenshot: the next race\'s weather, time of day and sky, set by hand.', 'god', showGod),
+                god, about);
+            raceDetail.replaceChildren(backButton, sheet);
+            raceDetail.hidden = false;
+            lapPanel.classList.add('shows-detail');
+            raceDetail.classList.remove('is-turning');
+            void raceDetail.offsetWidth;
+            raceDetail.classList.add('is-turning');
+        };
+        document.getElementById('race-settings-button')?.addEventListener('click', openRaceSettings);
     }
 
     raceMotion.synced = true;            // the cars drive only while laps are being run
@@ -4541,7 +4693,7 @@ function initializeHomePage() {
                 badges: lapBadges(data), finished: data.finished });
         }
         renderPlayerCards(data.cars);
-        renderBattle(data.battles || []);
+        renderBattle(data.battles || [], data.cars || []);
         renderReadouts(data);
         renderBroadcast(data.feed || []);
         renderFeed(data.events || []);
@@ -4727,7 +4879,9 @@ function initializeHomePage() {
     };
     let battleShown = '';
 
-    function battleRow(side, fight) {
+    // The battle knows its cars by surname; a click opens the driver's card, which goes by the whole
+    // name, so each name is linked to its car (the player's by their slot, a rival's by its number)
+    function battleRow(side, fight, cars = []) {
         const row = el('div', 'battle-row');
         row.append(icon(side === 'ahead' ? 'chevron.up' : 'chevron.down', 'battle-chevron'));
         if (!fight) {
@@ -4738,14 +4892,13 @@ function initializeHomePage() {
         }
         row.dataset.state = fight.state;
         row.title = `${side === 'ahead' ? 'Ahead' : 'Behind'}: car ${fight.number}`;
-        const rival = scrollingName('battle-rival', fight.name);
-        rival.dataset.driver = fight.name;
+        const rival = linkDriver(scrollingName('battle-rival', fight.name), cars.find(car => car.number === fight.number) || { name: fight.name });
         row.append(rival, el('span', 'battle-gap', `${fight.gap < 100 ? fight.gap.toFixed(1) : Math.round(fight.gap)}s`),
             el('span', 'battle-note', BATTLE_NOTES[fight.state](fight)));
         return row;
     }
 
-    function renderBattle(battles) {
+    function renderBattle(battles, cars = []) {
         const key = JSON.stringify(battles);
         if (key === battleShown) {
             return;
@@ -4755,8 +4908,8 @@ function initializeHomePage() {
             const block = el('div', `battle-car player-${car.slot}`);
             const head = el('p', 'battle-head');
             head.append(el('span', 'battle-place', `P${car.position}`),
-                linkDriver(scrollingName('battle-name', car.name), { name: car.name, ai_or_player: car.slot }));
-            block.append(head, battleRow('ahead', car.ahead), battleRow('behind', car.behind));
+                linkDriver(scrollingName('battle-name', car.name), cars.find(full => full.ai_or_player === car.slot) || { name: car.name, ai_or_player: car.slot }));
+            block.append(head, battleRow('ahead', car.ahead, cars), battleRow('behind', car.behind, cars));
             return block;
         }));
         fitNames(battleList);
@@ -5290,7 +5443,7 @@ function initializeHomePage() {
         // the clock's label is the part of the day, or what the sky is doing instead
         const showing = sights.filter(item => item.amount > 0)[0];
         const phase = phaseOf(hour);
-        const sceneKey = `${phase}|${weather.condition}|${weather.temperature}|${showing ? showing.kind : ''}`;
+        const sceneKey = `${phase}|${weather.condition}|${weather.temperature}|${showing ? showing.kind : ''}|${units}`;
         if (sceneKey !== shownPhase) {
             shownPhase = sceneKey;
             sceneCard.dataset.weather = weather.condition;
@@ -6572,6 +6725,12 @@ function initializeHomePage() {
         const events = data.events || [];
         const weather = data.track.weather;
 
+        // who holds each of the three fastest sectors ("Norris · Leclerc · Norris"), and the next change of weather
+        const holders = (data.best_sectors || []).map(best => best && data.cars.find(car => car.number === best.number));
+        const sectorHolders = holders.length === 3 && holders.every(Boolean) ? holders.map(car => surname(car.name)).join(' · ') : '';
+        const nextWeather = (data.forecast || []).find(change => change.lap >= data.lap - 1);
+        const mostStagePoints = data.stages ? data.cars.reduce((best, car) => ((car.stage_points || 0) > (best.stage_points || 0) ? car : best), data.cars[0]) : null;
+
         // Only what the rest of the screen doesn't show: the lap, the leader, the fastest lap,
         // the weather, the clock and the flag are each shown once, elsewhere
         const race = el('section', 'brief-section');
@@ -6579,45 +6738,77 @@ function initializeHomePage() {
             el('h3', 'brief-heading', 'Race'),
             ...(weather.pace ? [briefRow('Conditions', `+${(weather.pace * (data.scale || 1)).toFixed(1)} s a lap · tires ×${weather.wear.toFixed(2)} · crashes ×${weather.crash.toFixed(1)}`, weather.extreme ? 'is-red' : '')] : []),
             ...(data.stages ? [briefRow('Stage', stageText(data))] : []),
+            ...(mostStagePoints && (mostStagePoints.stage_points || 0) > 0 ? [briefRow('Most stage points', `${mostStagePoints.stage_points} · ${surname(mostStagePoints.name)}`)] : []),
             briefRow('Crashes', String(events.filter(event => event.kind === 'crash').length)),
             briefRow('Safety cars', String(events.filter(event => event.code === 'sc_out').length) + (data.safety_car ? ` · out, ${data.safety_car} lap${data.safety_car > 1 ? 's' : ''} left` : '')),
-            briefRow('Pit stops', String(events.filter(event => event.kind === 'pit' || (event.kind === 'penalty' && !event.compound)).length))
+            briefRow('Pit stops', String(events.filter(event => event.kind === 'pit' || (event.kind === 'penalty' && !event.compound)).length)),
+            briefRow('Lead changes', String(data.lead_changes || 0)),
+            ...(sectorHolders ? [briefRow('Fastest sectors', sectorHolders)] : []),
+            briefRow('Weather ahead', nextWeather ? `${nextWeather.condition} from lap ${nextWeather.lap + 1}${nextWeather.lap + 1 > data.lap ? ` · in ${plural(nextWeather.lap + 1 - data.lap, 'lap')}` : ''}` : 'No change forecast')
         );
 
-        const sections = [race];
-        const { gapOf } = timingContext(data.cars);
-        data.cars
-            .map((car, index) => ({ car, place: index + 1 }))
-            .filter(({ car }) => isPlayer(car))
-            .sort((a, b) => a.car.ai_or_player - b.car.ai_or_player)
-            .forEach(({ car, place }) => {
-                const onBoard = Math.min(car.tire_laps, car.fuel_laps);
-                const stopsNeeded = onBoard >= lapsToGo ? 0 : Math.ceil((lapsToGo - onBoard) / Math.max(1, car.stint_laps));
-                // Two lines, each kept whole: when to stop next, then how many stops are left
-                const lines = (...texts) => texts.map(text => el('span', 'brief-line', text));
-                const plan = stopsNeeded === 0
-                    ? [lines('No more stops', 'Makes it to the flag'), '']
-                    : [lines(`Stop in ~${onBoard} laps`, `${stopsNeeded} more stop${stopsNeeded > 1 ? 's' : ''}`), onBoard <= 3 ? 'is-red' : ''];
-
-                const section = el('section', `brief-section player-${car.ai_or_player}`);
-                const heading = el('h3', 'brief-heading brief-player');
-                heading.append(el('span', 'brief-place', `P${place}`), linkDriver(scrollingName('brief-name', car.name), car));
-                // what the player cards and the timing don't already show
-                section.append(
-                    heading,
-                    briefRow('Stops made', String(car.stops)),
-                    ...(data.stages ? [briefRow('Stage points', String(car.stage_points || 0))] : []),
-                    ...(data.mode === 'endurance' && car.stint_time !== undefined
-                        ? [briefRow('Stint', `${raceText(car.stint_time).replace(/\.\d$/, '')} in the car`, car.stint_time > 2 * 3600 ? 'is-warn' : '')] : []),
-                    briefRow('Best lap', car.best_lap ? lapText(car.best_lap) : '--'),
-                    ...(car.compound ? [briefRow('Compounds', compoundText(car), car.needs_compound ? 'is-warn' : '')] : []),
-                    briefRow('Plan', plan[0], plan[1])
-                );
-                sections.push(section);
+        // The players' two cars side by side, a column each, so every figure is on screen at once and
+        // one car reads against the other. Only what the player cards and the timing don't already show.
+        const cars = data.cars.map((car, index) => ({ car, place: index + 1 })).filter(({ car }) => isPlayer(car))
+            .sort((a, b) => a.car.ai_or_player - b.car.ai_or_player);
+        const duo = el('section', 'brief-section');
+        const grid = el('div', 'brief-duo');
+        const heads = cars.map(({ car, place }) => {
+            // the column's head is the driver, in their colour; a click opens their card
+            const head = el('span', `brief-head player-${car.ai_or_player}`);
+            head.append(linkDriver(el('span', 'brief-place', surname(car.name)), car));
+            return head;
+        });
+        grid.append(el('span', 'brief-label', ''), ...heads);
+        const leader = data.cars[0];
+        const figures = cars.map(({ car, place }) => {
+            const onBoard = Math.min(car.tire_laps, car.fuel_laps);
+            const stopsNeeded = onBoard >= lapsToGo ? 0 : Math.ceil((lapsToGo - onBoard) / Math.max(1, car.stint_laps));
+            const moved = car.grid ? car.grid - place : 0;
+            const sectors = (car.best_sectors || []).filter(time => typeof time === 'number');
+            const mate = (cars.find(other => other.car !== car) || {}).car;
+            const stint = (car.stints || [])[(car.stints || []).length - 1];
+            const gone = Boolean(car.out);
+            return {
+                'Place': [`P${place}`],
+                'Started': car.grid ? [`P${car.grid} · ${moved > 0 ? `+${moved}` : moved < 0 ? `−${-moved}` : '0'}`, moved > 0 ? 'is-good' : ''] : null,
+                'Best place': car.best_place ? [`P${car.best_place}`] : null,
+                'Laps led': [String(car.laps_led || 0)],
+                'To teammate': mate && !gone && !mate.out ? [`${car.total_race_time <= mate.total_race_time ? '−' : '+'}${Math.abs(car.total_race_time - mate.total_race_time).toFixed(1)} s`] : null,
+                'Stops': [car.stops ? `${car.stops} · ${Math.round(car.pit_lost || 0)} s` : '0'],
+                'Tire age': stint && !gone ? [plural(stint.to - stint.from + 1, 'lap')] : null,
+                'Stage points': data.stages ? [String(car.stage_points || 0)] : null,
+                'Stint': data.mode === 'endurance' && car.stint_time !== undefined && !gone
+                    ? [raceText(car.stint_time).replace(/\.\d$/, ''), car.stint_time > 2 * 3600 ? 'is-warn' : ''] : null,
+                'Best lap': [car.best_lap ? lapText(car.best_lap) : '--'],
+                'Ideal lap': sectors.length === 3 && car.best_lap ? [lapText(sectors[0] + sectors[1] + sectors[2])] : null,
+                'Lap vs leader': car !== leader && car.last_lap && leader.last_lap && !gone
+                    ? [`${car.last_lap >= leader.last_lap ? '+' : '−'}${Math.abs(car.last_lap - leader.last_lap).toFixed(3)}`] : null,
+                'Compounds': car.compound ? [(car.compounds_used || [car.compound]).join(' → '), car.needs_compound ? 'is-warn' : '', compoundText(car)] : null,
+                'Next stop': gone ? null : [stopsNeeded === 0 ? 'None' : onBoard <= 0 ? 'Now' : `~${plural(onBoard, 'lap')}`, stopsNeeded && onBoard <= 3 ? 'is-red' : ''],
+                'Stops left': gone ? null : [String(stopsNeeded)]
+            };
+        });
+        Object.keys(figures[0] || {}).forEach(label => {
+            if (figures.every(car => !car[label])) return;            // a row neither car has anything for
+            grid.append(el('span', 'brief-label', label));
+            figures.forEach(car => {
+                const [text, kind, title] = car[label] || ['--', ''];
+                const cell = el('span', `brief-value ${kind || ''}`, text);
+                if (title) cell.title = title;
+                grid.append(cell);
             });
+        });
+        duo.append(grid);
+        const sections = cars.length ? [race, duo] : [race];
 
         brief.replaceChildren(...sections);
         fitNames(brief);
+        // it all shows at once: when a race has more to say than fits (a wet NASCAR race has the most
+        // rows), the rows close up, and then the type goes down a size
+        brief.classList.remove('is-tight', 'is-tighter');
+        if (brief.scrollHeight > brief.clientHeight + 1) brief.classList.add('is-tight');
+        if (brief.scrollHeight > brief.clientHeight + 1) brief.classList.add('is-tighter');
     }
 
     // ---- Race trace ----
@@ -7298,21 +7489,6 @@ function initializeHomePage() {
     document.getElementById('skip-button').addEventListener('click', manual(skipToFinalLap));
     document.getElementById('reset-button').addEventListener('click', manual(resetAndGoToSetup));
 
-    // About swaps the menu buttons for the about text, inside the same window
-    const aboutButton = document.getElementById('about-button');
-    const aboutPanel = document.getElementById('about-panel');
-    const menuPanel = document.getElementById('menu-panel');
-    function showAbout(open) {
-        aboutPanel.hidden = !open;
-        menuPanel.hidden = open;
-        // About has the name as its own heading, so the window's title steps aside
-        menuPanel.closest('.card').classList.toggle('is-about', open);
-        aboutButton.setAttribute('aria-expanded', String(open));
-        (open ? document.getElementById('about-back-button') : aboutButton).focus({ preventScroll: true });
-    }
-    aboutButton.addEventListener('click', () => showAbout(true));
-    document.getElementById('about-back-button').addEventListener('click', () => showAbout(false));
-
     playerCards.forEach((card, i) => {
         const image = localStorage.getItem(`player${i + 1}Picture`) || PROFILE_IMAGES[i];
         card.avatar.style.backgroundImage = profileUrl(image);
@@ -7515,6 +7691,7 @@ function initializeEndPage() {
 
     getJSON('/api/race')
         .then(data => {
+            setUnits(data.mode, data.track);        // the finished card in the race's units, as the pit wall was
             if (data.track) {
                 backdrop.setTrack(data.track);
                 backdrop.setPace(0.35);

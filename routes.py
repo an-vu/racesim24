@@ -572,6 +572,11 @@ def race_state():
             "last_lap": timed(car.last_lap_time or None),
             "best_lap": timed(car.best_lap_time),
             "laps_led": race.laps_led.get(car.number, 0),
+            # for the Brief: the time a player's car has spent on its stops, and the best place it has held
+            "pit_lost": real(getattr(car, "time_in_pits", 0)),
+            "best_place": None if isinstance(car, AI) else min(
+                (1 + sum(1 for gap in entry["gaps"].values() if gap < entry["gaps"][car.number])
+                 for entry in race.trace[1:] if car.number in entry["gaps"]), default=None),
             "grid": grid.get(car.number),
             "stops": car.pit_stops,
             "tire_laps": tire_laps,

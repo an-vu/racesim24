@@ -234,12 +234,13 @@ def test_setup_page_shows_race_modes(client):
     assert race_page.count('role="switch"') == 2 and 'id="dock-autostrategy"' in race_page and 'id="dock-autopit"' in race_page
 
 def test_about_shows_version(client):
-    """The About panel and the setup title show the build from the VERSION file, matching the release tag."""
+    """About (in Settings on the home screen) and the title there show the build from the VERSION file, matching the release tag."""
     start(client)
     build = routes.short_build(routes.read_version())
     assert build and routes.read_version().endswith(build)
-    assert build in client.get('/home').get_data(as_text=True)
-    assert build in client.get('/').get_data(as_text=True)
+    home = client.get('/').get_data(as_text=True)
+    assert home.count(build) >= 2 and f"{build} · RS24 is" in home and "<b>About</b>" in home
+    assert "about-panel" not in client.get('/home').get_data(as_text=True), "the race page keeps only the race's own actions"
 
 def test_short_build():
     """The build is the release name, x26.MMDD.HHMM (an older name without its "rs24" or "racesim24"); anything else shows no build."""

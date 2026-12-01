@@ -89,6 +89,7 @@ class Car:
         self.caution = False        # running behind the safety car (set by the race)
         self.tire_care = 1.0        # how this car uses its tires up against the field's rate (an AI car's is drawn on the day)
         self.tire_age = 0           # laps run on the current set of tires
+        self.time_in_pits = 0       # race time spent on pit stops so far
         self.last_sectors = None    # the last lap's three sector times
         self.best_sectors = [None, None, None]  # this car's best time in each sector
         self.best_lap_time = None   # fastest lap this car has driven
@@ -258,7 +259,9 @@ class Car:
             self.next_compound = None
             if self.compound not in self.compounds_used:
                 self.compounds_used.append(self.compound)
-        self.total_race_time += self.sc_pit_time if self.caution else self.pit_time
+        stop_time = self.sc_pit_time if self.caution else self.pit_time
+        self.total_race_time += stop_time
+        self.time_in_pits += stop_time
         self.pit_stops += 1
         self.stint_start = self.total_race_time
 
