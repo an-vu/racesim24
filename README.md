@@ -158,7 +158,7 @@ tests/               Pytest suite
 
 ## More
 
-- Releases are git tags named `rs24x26.MMDD.HHMM.SS` (the build in `VERSION`); each tag's commit says what changed.
+- Releases are git tags named `x26.MMDD.HHMM` (the build in `VERSION`); each tag's commit says what changed.
 
 ## Driver photos
 

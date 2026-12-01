@@ -78,7 +78,7 @@ def current_race():
 race = LocalProxy(current_race)
 
 def read_version():
-    """The release name from the VERSION file, e.g. rs24x26.1128.0607.12."""
+    """The release name from the VERSION file, e.g. x26.1130.0224."""
     try:
         with open(VERSION_FILE, encoding="utf-8") as file:
             return file.read().strip()
@@ -87,9 +87,11 @@ def read_version():
 
 def short_build(version):
     """
-    The build shown after the name, matching the git tag: rs24x26.1128.0607.12 -> x26.1128.0607.12.
-    Releases were named racesim24x26.MMDD.HHMMSS until Nov 28, 2026; those still work.
+    The build shown after the name, matching the git tag: x26.1130.0224. Releases are named
+    x26.MMDD.HHMM; a name from before (rs24x26..., racesim24x26...) shows without its prefix.
     """
+    if version.startswith("x26."):
+        return version
     for prefix in ("rs24", "racesim24"):
         if version.startswith(prefix):
             return version[len(prefix):]

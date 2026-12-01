@@ -242,7 +242,8 @@ def test_about_shows_version(client):
     assert build in client.get('/').get_data(as_text=True)
 
 def test_short_build():
-    """The build is the release name after "rs24" (or "racesim24" before); anything else shows no build."""
+    """The build is the release name, x26.MMDD.HHMM (an older name without its "rs24" or "racesim24"); anything else shows no build."""
+    assert routes.short_build("x26.1130.0224") == "x26.1130.0224"
     assert routes.short_build("rs24x26.1128.0607.12") == "x26.1128.0607.12"
     assert routes.short_build("racesim24x26.1128.004512") == "x26.1128.004512"
     assert routes.short_build("dev") == ""

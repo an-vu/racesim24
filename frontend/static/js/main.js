@@ -3245,10 +3245,19 @@ const RACE_AWARDS = {
     'Rookie of the Race': ['sparkles', '#64d2ff'], 'Wrong Way': ['arrow.uturn.backward', '#ff453a'],
     "Body Shop's Favorite": ['bandage.fill', '#ff375f'], 'Wooden Spoon': ['tortoise.fill', '#ac8e68']
 };
-const BOARD_TOP = 10;          // the list shows the top ten until Show all
-// the nine awards the board shows, three by three: the ones a driver earns (the record keeps the rest)
-const BOARD_AWARDS = ['All-time MVP', 'Winningest', 'Podium Machine', 'Mr. Consistent', 'Iron Man', 'In Form',
-    'Lap Leader', 'Fastest Hands', 'Hard Charger'];
+const BOARD_TOP = 20;          // the list shows the top twenty until Show all
+// The five awards the board shows, each on the driver who holds it, the biggest first: racing's
+// own prizes, the ones Formula 1 and NASCAR hand out beside the podium, by their short names (the
+// champion, the most wins, the fastest lap, the lap leader, and NASCAR's Hard Charger for the
+// most places made up). The record works out other awards too; these are the five. Each: the
+// record's award, the prize's name, and what it's for.
+const BOARD_AWARDS = [
+    ['All-time MVP', 'Champion', 'most points a race'],
+    ['Winningest', 'Most Wins', 'most wins'],
+    ['Fastest Hands', 'Fastest Lap', 'most fastest laps'],
+    ['Lap Leader', 'Lap Leader', 'most laps led'],
+    ['Hard Charger', 'Hard Charger', 'most places gained']
+];
 
 // A driver's photo in a circle, or their initials
 function boardPhoto(className, name, photo) {
@@ -3262,6 +3271,38 @@ function boardPhoto(className, name, photo) {
 }
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+// An award a driver holds, as a small capsule in the award's colour (the fastest lap's purple, as
+// on a timing screen): its symbol, and its name too on the first one (the others say theirs to a
+// pointer or a screen reader), so colour and shape are never all there is to go on
+function awardCapsule(award, named) {
+    const [symbol, color] = AWARD_BADGES[award.title] || ['star.fill', '#8e8e93'];
+    const capsule = el('span', `award-capsule${named ? ' is-named' : ''}`);
+    capsule.style.setProperty('--award', color);
+    capsule.setAttribute('role', 'img');
+    const name = award.label || award.title;
+    const says = `${name}, for the ${award.what}: ${award.detail}`;
+    capsule.setAttribute('aria-label', says);
+    capsule.title = says;
+    capsule.append(icon(symbol));
+    if (named) capsule.append(name);
+    return capsule;
+}
+// A driver's awards, each by name, with what won it in words, so nobody has to guess what an
+// award is for. On the podium the words sit under each capsule; in a row the capsules lead the
+// line and the words end it ("NASCAR Cup Series · 52 races · 3 wins · 6 fastest laps"). The
+// champion's figure is the score the board shows, so that one says what it's for instead; in a
+// row the wins are on the line already, so Most Wins needs no words there.
+const awardReason = (award, inRow) =>
+    (award.title === 'All-time MVP' ? award.what : inRow && award.title === 'Winningest' ? '' : award.detail);
+const awardCapsules = (held, withReasons = true) => {
+    const row = el('span', 'award-capsules');
+    held.forEach(award => {
+        row.append(awardCapsule(award, true));
+        if (withReasons) row.append(el('span', 'award-reason', awardReason(award, false)));
+    });
+    return row;
+};
 
 // A row on the board, like Game Center's: the place (and how it moved), the photo, the name over a
 // grey line, and one score; the rest is on their card, a click away
@@ -3284,28 +3325,17 @@ function boardRow(place, name, photo, line, score, move) {
     return row;
 }
 
-function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-podium', body: 'board-body', more: 'board-more', awards: 'board-awards', drivers: 'board-drivers' }) {
+function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-podium', body: 'board-body', more: 'board-more' }) {
     const drivers = board.drivers;
     const note = document.getElementById(ids.note);
-    if (note) note.textContent = board.races ? `${plural(board.races, 'race')} so far` : 'No finished races yet. Every race you finish is added here.';
+    if (note) note.textContent = board.races ? `All time · ${plural(board.races, 'race')}` : 'No races yet';
 
-    // Drivers or Awards: the switch over the board
-    const view = document.getElementById(ids.drivers);
-    const awards = document.getElementById(ids.awards);
-    const switcher = view && view.parentElement.parentElement.querySelector('.board-switch');
-    if (switcher && !switcher.dataset.ready) {
-        switcher.dataset.ready = 'yes';
-        switcher.addEventListener('click', event => {
-            const option = event.target.closest('.mini-option');
-            if (!option) return;
-            switcher.querySelectorAll('.mini-option').forEach(other => other.setAttribute('aria-pressed', String(other === option)));
-            view.hidden = option.dataset.board !== 'drivers';
-            awards.hidden = option.dataset.board !== 'awards';
-            const scroller = view.closest('.home-board-scroll, .end-view');
-            if (scroller) scroller.scrollTop = 0;                 // each view from its top
-            fitNames(option.dataset.board === 'awards' ? awards : view);
-        });
-    }
+    // The all-time awards, by who holds them: shown on that driver, on the podium or in their row
+    const held = {};
+    BOARD_AWARDS.forEach(([title, label, what]) => {
+        const award = (board.awards || []).find(other => other.title === title);
+        if (award) (held[award.who] = held[award.who] || []).push({ ...award, label, what });
+    });
 
     // One ranking for everyone: the drivers and the two players, each by their all-time points a
     // race (below the regulars while under three races), so a player good enough is on the podium
@@ -3341,10 +3371,11 @@ function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-pod
         const score = el('p', 'lb-score', entry.per_race.toFixed(1));
         score.append(el('span', 'board-row-unit', 'pts a race'));
         spot.append(photo, scrollingName('lb-name', entry.name), score);
+        if (!entry.player && held[entry.name]) spot.append(awardCapsules(held[entry.name]));
         return spot;
     }));
 
-    // the rest, a row each from 4th: the top ten, then Show all; the players lit in their colour
+    // the rest, a row each from 4th: the top twenty, then Show all; the players lit in their colour
     // with their own picture (and, after a race, how they finished it), and always in view
     const rows = entries.slice(3).map((entry, offset) => {
         const place = offset + 4;
@@ -3367,10 +3398,17 @@ function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-pod
             if (moved) move.append(icon(moved > 0 ? 'arrowtriangle.up.fill' : 'arrowtriangle.down.fill'), String(Math.abs(moved)));
             else move.textContent = 'new';
         }
+        // an award holder's line ends with what won the awards
+        const reasons = (held[entry.name] || []).map(award => awardReason(award, true)).filter(Boolean);
         const row = boardRow(place, entry.name, entry.photo,
-            [entry.series, plural(entry.races, 'race'), plural(entry.wins, 'win')].join(' · '), entry.per_race.toFixed(1), move);
+            [entry.series, plural(entry.races, 'race'), plural(entry.wins, 'win'), ...reasons].join(' · '), entry.per_race.toFixed(1), move);
         row.dataset.driver = entry.name;
         row.dataset.rank = place;
+        if (held[entry.name]) {
+            // an award holder: their awards lead the line under the name, and the row stays in view
+            row.classList.add('has-award');
+            row.querySelector('.board-row-line').prepend(awardCapsules(held[entry.name], false));
+        }
         if (entry.provisional) {
             row.classList.add('is-provisional');
             row.title = 'Fewer than 3 races, so ranked below everyone with 3 or more';
@@ -3382,8 +3420,11 @@ function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-pod
     const more = document.getElementById(ids.more);
     const fold = () => {
         const all = body.classList.contains('shows-all');
-        rows.forEach(row => { row.hidden = !all && !row.classList.contains('is-you') && Number(row.dataset.rank) > BOARD_TOP; });
-        if (more) more.replaceChildren(all ? 'Show top 10' : `Show all ${entries.length}`, icon(all ? 'chevron.up' : 'chevron.down'));
+        // the top twenty, and below them whoever is a player or holds an award
+        rows.forEach(row => {
+            row.hidden = !all && Number(row.dataset.rank) > BOARD_TOP && !row.classList.contains('is-you') && !row.classList.contains('has-award');
+        });
+        if (more) more.replaceChildren(all ? `Show top ${BOARD_TOP}` : `Show all ${entries.length}`, icon(all ? 'chevron.up' : 'chevron.down'));
         fitNames(body);
     };
     if (more) {
@@ -3395,28 +3436,6 @@ function renderBoard(board, data, ids = { note: 'board-note', podium: 'board-pod
     }
     fold();
 
-    // the awards: nine, three across, each like a widget: the award in its color over a wash of
-    // it, then who has it (their photo) and what for
-    if (awards) {
-        const photos = Object.fromEntries(drivers.map(driver => [driver.name, driver.photo]));
-        const shown = BOARD_AWARDS.map(title => (board.awards || []).find(award => award.title === title)).filter(Boolean);
-        awards.replaceChildren(...shown.map(award => {
-            const [symbol, color] = AWARD_BADGES[award.title] || ['star.fill', '#8e8e93'];
-            const card = el('li', 'board-badge');
-            card.style.setProperty('--award', color);
-            card.dataset.driver = award.who;
-            card.title = `${award.title}: ${award.who}, ${award.detail}`;
-            const head = el('p', 'board-badge-title');
-            head.append(icon(symbol), award.title);
-            const who = el('div', 'board-badge-who');
-            const text = el('div', 'board-badge-text');
-            text.append(scrollingName('board-badge-name', award.who), scrollingName('board-badge-detail', award.detail));
-            who.append(boardPhoto('board-badge-photo', award.who, photos[award.who]), text);
-            card.append(head, who);
-            return card;
-        }));
-        if (!awards.hidden) fitNames(awards);
-    }
     fitNames(podium);
 }
 
@@ -3729,10 +3748,10 @@ function initializeSetupPage() {
         backdrop.setTrack(circuits[cycleIndex]);
     }
 
-    // The tiles scroll inside the track card: two rows show, with the tops of the next row
+    // The tiles scroll inside the track card: three rows show, with the tops of the next row
     // peeking where there are more (and, like every scrolling area, a fade at an edge with more beyond it)
     const trackBox = document.querySelector('.track-options');
-    const TRACK_ROWS = 2, TRACK_PEEK = 18, TRACK_PAD = 6;      // rows shown, how much of the next one, and the box's padding
+    const TRACK_ROWS = 3, TRACK_PEEK = 18, TRACK_PAD = 6;      // rows shown, how much of the next one, and the box's padding
     function sizeTrackBox() {
         if (!trackBox || !trackOptions[0] || !trackOptions[0].offsetHeight) return;
         // where each row starts, from the box's top (the rows aren't all one height)
@@ -3813,9 +3832,11 @@ function initializeSetupPage() {
             option.disabled = other;
             option.hidden = other;
         });
-        // Random says how many it picks from
+        // Random says how many it picks from, and so does the card's foot
         const randomPlace = document.querySelector('.track-option[data-track="random"] .track-option-place');
         if (randomPlace) setMarquee(randomPlace, `${tracksToPick()} tracks`);
+        const trackCount = document.getElementById('track-count');
+        if (trackCount) trackCount.textContent = `${tracksToPick()} tracks`;
         // The tiles in order, one after another: Random, then the tracks the mode races at, then
         // the ones it doesn't (dimmed), each lot in the picker's own order (the ovals, the Grand
         // Prix circuits by the season, the made-up ones)
@@ -3853,8 +3874,8 @@ function initializeSetupPage() {
             playersBox.classList.toggle('is-covered', covering());
         }
     }
-    // Settings shows where RS24 is made: vHuman Studios, Wyoming (the coordinates in the
-    // footer of vhumanstudios.com's About page), as the globe's blue dot
+    // Settings shows where RS24 is made, as the globe's blue dot, with nothing under it but the
+    // coordinates
     const STUDIO = { lat: 44.60114, lon: -109.52514 };
     function showSettings(on) {
         if (on) {
@@ -3867,10 +3888,12 @@ function initializeSetupPage() {
         cover();
         if (on && !was) {
             globe.pin(STUDIO);
-            document.getElementById('globe-series').textContent = 'Studio';
-            setMarquee(document.getElementById('globe-name'), 'vHuman Studios');
-            document.getElementById('globe-place').textContent = '44.60114° N, 109.52514° W';
+            document.getElementById('globe-series').hidden = true;
+            document.getElementById('globe-place').hidden = true;
+            setMarquee(document.getElementById('globe-name'), '44.60114° N, 109.52514° W');
         } else if (!on && was) {
+            document.getElementById('globe-series').hidden = false;
+            document.getElementById('globe-place').hidden = false;
             globe.pin(null);
             chooseTrack(chosenTrack);          // the ornament and the globe back on the track picked
         }
@@ -3893,7 +3916,7 @@ function initializeSetupPage() {
         }
         if (on) {
             getJSON('/api/leaderboard')
-                .then(board => renderBoard(board, null, { note: 'home-board-note', podium: 'home-board-podium', body: 'home-board-body', more: 'home-board-more', awards: 'home-board-awards', drivers: 'home-board-drivers' }))
+                .then(board => renderBoard(board, null, { note: 'home-board-note', podium: 'home-board-podium', body: 'home-board-body', more: 'home-board-more' }))
                 .catch(() => { document.getElementById('home-board-note').textContent = "Couldn't load the leaderboard."; });
         }
     }
