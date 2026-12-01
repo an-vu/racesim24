@@ -3557,10 +3557,15 @@ function initializeSetupPage() {
         player.numberText.style.width = `${Math.max(1, player.numberText.value.length)}ch`;
     };
     // the flag and the country's name: "🇧🇩 Bangladesh"
+    const codeOfFlag = flag => (flag ? [...flag].map(letter => String.fromCharCode(letter.codePointAt(0) - 0x1F1E6 + 65)).join('') : '');
     const showCountry = player => {
         const name = countryOfFlag(player.flag);
         setMarquee(player.flagText, player.flag ? withFlag(player.flag, name || '') : '');   // a long name scrolls
+        if (player.countryMenu) player.countryMenu.value = codeOfFlag(player.flag);
     };
+    // every country by name, for the menu a click on a player's country opens
+    const COUNTRY_MENU = COUNTRIES.map(code => [code, countryOfFlag(flagOf(code))]).filter(([, name]) => name)
+        .sort((a, b) => a[1].localeCompare(b[1]));
     // a team, made up from racing talk (the server's words, the ones the saved players got theirs from)
     const teamWords = JSON.parse(document.getElementById('team-words')?.textContent || '{"words": ["Flat Out"], "kinds": ["Racing"]}');
     const randomTeam = () => `${pick(teamWords.words)} ${pick(teamWords.kinds)}`;
@@ -3697,8 +3702,24 @@ function initializeSetupPage() {
             && !players.some(other => other !== player && other.number === value));
         ['input', 'change'].forEach(kind => player.numberText.addEventListener(kind, () => fitNumber(player)));
         typed(player, player.ageText, 'age', value => value >= 16 && value <= 80);
-        player.flagText.addEventListener('click', () => {
-            player.flag = flagOf(pick(COUNTRIES));
+        // the country: a click opens the system's menu of every country (it lies over the row,
+        // unseen, so the row looks as it did and the menu is the Mac's own)
+        player.countryMenu = el('select', 'setup-country-menu');
+        player.countryMenu.setAttribute('aria-label', player.flagText.getAttribute('aria-label') || 'Country');
+        player.countryMenu.title = 'Click to choose a country';
+        COUNTRY_MENU.forEach(([code, name]) => {
+            const option = el('option', '', `${flagOf(code)} ${name}`);
+            option.value = code;
+            player.countryMenu.append(option);
+        });
+        player.countryMenu.value = codeOfFlag(player.flag);
+        player.flagText.tabIndex = -1;                 // the menu takes the keyboard in its place
+        player.flagText.removeAttribute('title');
+        player.flagText.parentElement.classList.add('has-menu');
+        player.flagText.after(player.countryMenu);
+        player.countryMenu.addEventListener('change', () => {
+            if (!player.countryMenu.value) return;
+            player.flag = flagOf(player.countryMenu.value);
             player.home = null;                        // another country: the hometown goes
             showCountry(player);
             save(player);
@@ -4056,7 +4077,6 @@ function initializeSetupPage() {
     // The globe in the Drivers tab: a pin where each driver is from (the players at their country's
     // middle), and a click on one opens that driver. The ornament under it names who's picked.
     let driverCountries = {};
-    const codeOfFlag = flag => [...(flag || '')].map(letter => String.fromCharCode(letter.codePointAt(0) - 0x1F1E6 + 65)).join('');
     const extraFor = name => {
         const player = players.find(item => nameOf(item) === name);
         return player ? { number: player.number, age: player.age, flag: player.flag, team: teamOf(player), picture: PROFILE_IMAGES[player.imageIndex] } : {};
@@ -6205,15 +6225,15 @@ function initializeHomePage() {
             const rainAbout = wet || car.wrong_tires || Boolean(car.next_tread) || WET_TRACKS.includes(weather.surface)
                 || (data.forecast || []).some(change => WET_SKIES.includes(change.condition));
             card.compoundSwitch.hidden = !(has || rainAbout);
-            card.compoundSwitch.classList.toggle('is-tight', has && rainAbout);
+            card.compoundSwitch.classList.toggle('is-tight', has);     // with compounds, every choice goes by its letter
             if (has || rainAbout) {
                 // on the grid the switch picks the tires to start on, so the one on the car is lit
                 const onGrid = data.lap === 1;
                 const picked = onGrid ? (wet ? 'W' : car.compound || 'D')
                     : car.next_tread === 'wet' ? 'W' : has ? (car.next_compound || '') : car.next_tread === 'dry' ? 'D' : '';
                 card.compoundSwitch.setAttribute('aria-label', onGrid ? 'Start on' : 'Next tires');
-                const heading = card.compoundSwitch.querySelector('legend');
-                if (heading) heading.textContent = onGrid ? 'Start on' : 'Next tires';
+                const heading = card.compoundSwitch.querySelector('.next-tires-label');
+                if (heading) heading.textContent = onGrid ? 'Start on' : 'Next';
                 card.compoundSwitch.querySelectorAll('.mini-option').forEach(button => {
                     const choice = button.dataset.compound;
                     button.setAttribute('aria-pressed', String(choice === picked));

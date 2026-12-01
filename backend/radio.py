@@ -1420,7 +1420,7 @@ TRACK_LINES = {
         ("funny", "There's a sheep on the hill watching every lap. Biggest fan I've got."),
     ],
     "dunesea": [
-        ("funny", "It's an oval in the Sahara. Who built this? Why? Thank you."),
+        ("funny", "It's a Grand Prix circuit in the Sahara. Who built this? Why? Thank you."),
         ("angry", "Sand blows across turn three every single lap!"),
         ("cocky", "King of the dunes. Bow, camels."),
         ("calm", "Sand's drifting over the back straight. Staying in the tire tracks."),

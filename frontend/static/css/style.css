@@ -812,6 +812,34 @@ p {
     outline-offset: 2px;
 }
 
+/* the country's menu lies over its row, unseen: the row reads as before, a click opens the menu */
+.setup-form-row.has-menu {
+    position: relative;
+}
+
+.setup-country-menu {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;                      /* over the scrolling name, so the click is the menu's */
+    appearance: none;                /* so it can be as tall as the row */
+    -webkit-appearance: none;
+    border: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.setup-form-row.has-menu:hover .setup-form-value {
+    color: var(--text-2);
+}
+
+.setup-form-row.has-menu:focus-within {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+    border-radius: 10px;
+}
+
 @keyframes setup-wrong {
     25% { transform: translateX(-3px); }
     75% { transform: translateX(3px); }
@@ -2064,11 +2092,12 @@ img.flag {
 [data-compound="W"] { --compound: var(--timing-cyan); }      /* wet-weather tires */
 [data-compound="D"] { --compound: #d1d1d6; }                 /* dry tires, in a race without compounds */
 
-/* With wet tires on offer beside the three compounds, the compounds go by their dots */
+/* With compounds, every choice goes by its dot and its letter, as on a timing screen */
 .next-tires.is-tight .compound-name { display: none; }
 .next-tires.is-tight .mini-option[data-compound="S"]::after { content: "S"; }
 .next-tires.is-tight .mini-option[data-compound="M"]::after { content: "M"; }
 .next-tires.is-tight .mini-option[data-compound="H"]::after { content: "H"; }
+.next-tires.is-tight .mini-option[data-compound="W"]::after { content: "W"; }
 
 .compound-letter {
     margin-right: 4px;
@@ -2076,34 +2105,39 @@ img.flag {
     font-weight: 600;
 }
 
+/* One line: what it picks ("Start on", "Next"), then the choices, each as wide as the next */
 .next-tires {
-    margin: 0 0 12px;
-    padding: 0;
-    border: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
 }
 
 .next-tires[hidden] { display: none; }
 
-.next-tires legend {
-    margin-bottom: 7px;
-    padding: 0;
+.next-tires-label {
+    flex: none;
     color: var(--text-2);
     font-size: var(--size-body);
 }
 
-.compound-switch {
+.next-tires .compound-switch {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    flex: 1;
+    min-width: 0;
 }
 
 .compound-switch .mini-option {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     min-width: 0;
-    padding: 5px 4px;
+    padding: 5px 2px;
     font-size: var(--size-footnote);
+    white-space: nowrap;
 }
 
 .compound-switch .mini-option[hidden] { display: none; }
@@ -3376,7 +3410,7 @@ img.flag {
 .track-map {
     display: block;
     width: 100%;
-    height: clamp(130px, calc(100vh - 745px), 230px);
+    height: clamp(116px, calc(100vh - 761px), 230px);
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
 }
@@ -5971,6 +6005,23 @@ img.flag {
 
 /* Short windows: the left column tightens up so it stays no taller than the middle one */
 @media (max-height: 845px) {
+    /* and a player card showing its tire choices tightens the way every card does under 820 */
+    .side-right .player-card:has(.next-tires:not([hidden])) {
+        padding: 18px 20px;
+    }
+
+    .side-right .player-card:has(.next-tires:not([hidden])) .strategy {
+        margin: 8px 0;
+    }
+
+    .side-right .player-card:has(.next-tires:not([hidden])) .pit-window {
+        margin-top: 6px;
+    }
+
+    .side-right .player-card:has(.next-tires:not([hidden])) .tire-panel {
+        margin-top: 2px;
+    }
+
     .side-left,
     .left-panel {
         gap: 10px;
