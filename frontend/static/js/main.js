@@ -199,6 +199,14 @@ function createCircuitBackdrop() {
     let light = 0;                  // 0 at night, 1 in full daylight
     let look = lookOf('Sunny');
     let skyBottom = [27, 35, 64];
+    let skyTop = [7, 11, 29];
+    let sunLight = 0;               // the daylight there would be without an eclipse (where the sun stands)
+    // The rare things in the sky (setScene's third argument): how much of each is wanted, 0..1,
+    // and how much is showing, easing toward it
+    let wondersWanted = {};
+    const wonders = {};
+    let meteors = [];
+    let skyClock = 0;
     const weatherFx = createWeatherFX(document.getElementById('weather'), { bolts: true });
     const stars = Array.from({ length: 110 }, () => ({
         x: Math.random(), y: Math.random() * 0.42, r: 0.4 + Math.random() * 0.9, phase: Math.random() * 6.3
@@ -527,6 +535,9 @@ function createCircuitBackdrop() {
         // Stars and the moon on a clear night
         const night = (1 - light) * (1 - light);
         const clear = 1 - cover * 0.9;
+        const eclipse = wonders.eclipse || 0, blood = wonders.bloodmoon || 0;
+        const seconds = Math.min(0.05, Math.max(0, time - skyClock));
+        skyClock = time;
         if (night * clear > 0.02) {
             stars.forEach(star => {
                 const twinkle = 0.5 + 0.5 * Math.sin(time * 1.7 + star.phase * 3);
@@ -535,27 +546,44 @@ function createCircuitBackdrop() {
                 ctx.arc(star.x * width, star.y * height, star.r, 0, Math.PI * 2);
                 ctx.fill();
             });
+        }
+        // The moon: bigger and deep red in a total lunar eclipse; in front of the sun in a solar one
+        const moon = Math.max(night * clear, 0.9 * blood) * (eclipse > 0.02 ? 0 : 1);
+        if (moon > 0.02) {
             const [mx, my] = [width * 0.18, height * 0.1];
-            const halo = ctx.createRadialGradient(mx, my, 0, mx, my, 70);
-            halo.addColorStop(0, `rgba(220, 230, 255, ${(0.22 * night * clear).toFixed(3)})`);
-            halo.addColorStop(1, 'rgba(220, 230, 255, 0)');
+            const reach = 70 + 60 * blood;
+            const glowColor = mix([220, 230, 255], [255, 70, 40], blood);
+            const halo = ctx.createRadialGradient(mx, my, 0, mx, my, reach);
+            halo.addColorStop(0, rgba(glowColor, ((0.22 + 0.2 * blood) * moon).toFixed(3)));
+            halo.addColorStop(1, rgba(glowColor, 0));
             ctx.fillStyle = halo;
-            ctx.fillRect(mx - 70, my - 70, 140, 140);
-            ctx.fillStyle = `rgba(242, 244, 255, ${(0.9 * night * clear).toFixed(3)})`;
+            ctx.fillRect(mx - reach, my - reach, reach * 2, reach * 2);
+            ctx.fillStyle = rgba(mix([242, 244, 255], [196, 56, 34], blood), (0.9 * moon).toFixed(3));
             ctx.beginPath();
-            ctx.arc(mx, my, 10, 0, Math.PI * 2);
+            ctx.arc(mx, my, 10 + 7 * blood, 0, Math.PI * 2);
             ctx.fill();
+            if (blood > 0.05) {
+                // the Earth's shadow: darker toward one edge
+                const shadow = ctx.createRadialGradient(mx - 9, my - 5, 2, mx, my, 10 + 7 * blood);
+                shadow.addColorStop(0, 'rgba(60, 8, 6, 0)');
+                shadow.addColorStop(1, `rgba(60, 8, 6, ${(0.55 * blood).toFixed(3)})`);
+                ctx.fillStyle = shadow;
+                ctx.beginPath();
+                ctx.arc(mx, my, 10 + 7 * blood, 0, Math.PI * 2);
+                ctx.fill();
+            }
         }
         // The sun's glow by day, golden toward sunset
         const sun = light * (1 - cover * 0.8);
         if (sun > 0.02) {
-            const [sx, sy] = [width * 0.82, height * (0.02 + 0.2 * (1 - light))];
+            const [sx, sy] = [width * 0.82, height * (0.02 + 0.2 * (1 - sunLight))];
             const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, height * 0.55);
             glow.addColorStop(0, rgba(mix([255, 246, 220], skyBottom, 1 - light), (0.4 * sun).toFixed(3)));
             glow.addColorStop(1, rgba(skyBottom, 0));
             ctx.fillStyle = glow;
             ctx.fillRect(0, 0, width, height);
         }
+        drawWonders(time, seconds, night * clear);
         // An overcast deck closing over the top of the sky, then the clouds drifting by
         if (cover >= 0.9) {
             const [top] = cloudColors();
@@ -582,9 +610,98 @@ function createCircuitBackdrop() {
         ctx.globalAlpha = 1;
     }
 
+    // The rare things in the sky: the moon crossing the sun, the aurora, shooting stars, a rainbow
+    const RAINBOW = [[255, 60, 60], [255, 150, 40], [255, 225, 70], [80, 210, 110], [70, 160, 255], [90, 90, 230], [160, 90, 220]];
+    function drawWonders(time, seconds, darkness) {
+        const eclipse = wonders.eclipse || 0;
+        if (eclipse > 0.01) {
+            // the sun's disc, the moon sliding over it from the left, and the corona at totality
+            const [sx, sy] = [width * 0.82, height * (0.06 + 0.16 * (1 - sunLight))];
+            const size = 15;
+            if (eclipse > 0.6) {
+                const corona = ctx.createRadialGradient(sx, sy, size * 0.9, sx, sy, size * 4);
+                corona.addColorStop(0, `rgba(255, 250, 236, ${(0.7 * (eclipse - 0.6) / 0.4).toFixed(3)})`);
+                corona.addColorStop(0.35, `rgba(255, 244, 220, ${(0.22 * (eclipse - 0.6) / 0.4).toFixed(3)})`);
+                corona.addColorStop(1, 'rgba(255, 244, 220, 0)');
+                ctx.fillStyle = corona;
+                ctx.fillRect(sx - size * 4, sy - size * 4, size * 8, size * 8);
+            }
+            ctx.fillStyle = `rgba(255, 246, 220, ${Math.min(1, eclipse * 3).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = rgb(mix(skyTop, [4, 5, 12], 0.6));
+            ctx.beginPath();
+            ctx.arc(sx - (1 - eclipse) * size * 2.15, sy, size * 1.03, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        const aurora = (wonders.aurora || 0) * (0.35 + 0.65 * darkness);
+        if (aurora > 0.02) {
+            // curtains of green with a violet one between, swaying; each a row of soft upright strips
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            for (let band = 0; band < 3; band++) {
+                const color = band === 1 ? [150, 96, 255] : [70, 255, 170];
+                for (let x = 0; x < width; x += 18) {
+                    const wave = Math.sin(x * 0.004 + time * 0.25 + band * 2.1) + 0.5 * Math.sin(x * 0.011 - time * 0.4 + band);
+                    const tall = height * (0.3 + 0.1 * wave + 0.05 * band);
+                    const y = height * (0.04 + band * 0.045 + 0.03 * Math.sin(x * 0.003 + time * 0.15 + band * 1.3));
+                    const strength = aurora * (0.13 + 0.1 * (0.5 + 0.5 * Math.sin(x * 0.02 + time * 0.9 + band * 4)));
+                    const strip = ctx.createLinearGradient(0, y, 0, y + tall);
+                    strip.addColorStop(0, rgba(color, 0));
+                    strip.addColorStop(0.25, rgba(color, strength.toFixed(3)));
+                    strip.addColorStop(1, rgba(color, 0));
+                    ctx.fillStyle = strip;
+                    ctx.fillRect(x, y, 19, tall);
+                }
+            }
+            ctx.restore();
+        }
+        const shower = (wonders.meteors || 0) * darkness;
+        if (shower > 0.02 && !still && Math.random() < shower * seconds * 2.4) {
+            const speed = 520 + Math.random() * 520;
+            meteors.push({ x: (0.15 + Math.random() * 0.95) * width, y: Math.random() * height * 0.26, vx: -speed, vy: speed * (0.35 + Math.random() * 0.3),
+                           age: 0, life: 0.45 + Math.random() * 0.5 });
+        }
+        meteors = meteors.filter(star => star.age < star.life);
+        meteors.forEach(star => {
+            star.age += seconds;
+            star.x += star.vx * seconds;
+            star.y += star.vy * seconds;
+            const glow = Math.sin(Math.PI * star.age / star.life) * Math.max(shower, 0.3);
+            const tail = ctx.createLinearGradient(star.x, star.y, star.x - star.vx * 0.11, star.y - star.vy * 0.11);
+            tail.addColorStop(0, `rgba(255, 255, 255, ${(0.95 * glow).toFixed(3)})`);
+            tail.addColorStop(1, 'rgba(190, 215, 255, 0)');
+            ctx.strokeStyle = tail;
+            ctx.lineWidth = 1.7;
+            ctx.beginPath();
+            ctx.moveTo(star.x, star.y);
+            ctx.lineTo(star.x - star.vx * 0.11, star.y - star.vy * 0.11);
+            ctx.stroke();
+        });
+        const rainbow = (wonders.rainbow || 0) * light;
+        if (rainbow > 0.02) {
+            ctx.lineWidth = 6;
+            RAINBOW.forEach((color, index) => {
+                ctx.strokeStyle = rgba(color, (0.3 * rainbow).toFixed(3));
+                ctx.beginPath();
+                ctx.arc(width * 0.5, height * 0.52, width * 0.34 - index * 6, Math.PI * 1.06, Math.PI * 1.94);
+                ctx.stroke();
+            });
+        }
+    }
+
     function frame(now) {
         const seconds = Math.min(0.05, (now - last) / 1000);
         last = now;
+        // what's in the sky comes and goes over a couple of seconds
+        const kinds = new Set([...Object.keys(wonders), ...Object.keys(wondersWanted)]);
+        kinds.forEach(kind => {
+            const wanted = wondersWanted[kind] || 0;
+            const shownNow = wonders[kind] || 0;
+            wonders[kind] = still ? wanted : shownNow + (wanted - shownNow) * (1 - Math.exp(-seconds / 1.2));
+            if (Math.abs(wonders[kind] - wanted) > 0.002 || (kind === 'meteors' && meteors.length)) dirty = true;
+        });
         // Fade out to the next track, then fade it in
         if (waiting) {
             shown = Math.max(0, shown - seconds / 0.5);
@@ -668,14 +785,39 @@ function createCircuitBackdrop() {
         },
         // The time of day and the weather: the sky's colors, the ground, the clouds, and
         // what's falling. hour is local time at the track; condition a key of WEATHER.
-        setScene(hour, condition) {
+        // sights is what's in the sky right now (the race's "sky"): an eclipse takes the light,
+        // a blood moon reddens the night, the worst of an extreme darkens everything
+        setScene(hour, condition, sights = []) {
             if (!sceneSet) {
                 sceneSet = true;
                 settle(document.documentElement);   // the first sky goes straight on
             }
             const sky = skyFor(hour, condition);
-            light = sky.light;
+            wondersWanted = Object.fromEntries(sights.map(item => [item.kind, item.amount]));
+            const { eclipse = 0, bloodmoon = 0, aurora = 0, surge = 0 } = wondersWanted;
+            sunLight = sky.light;
+            light = sky.light * (1 - 0.9 * eclipse);
             look = lookOf(condition);
+            if (eclipse) {
+                sky.top = mix(sky.top, [8, 10, 28], 0.92 * eclipse);
+                sky.bottom = mix(sky.bottom, [96, 64, 78], 0.8 * eclipse);     // a sunset all the way round the horizon
+            }
+            if (bloodmoon) {
+                sky.top = mix(sky.top, [44, 8, 12], 0.4 * bloodmoon);
+                sky.bottom = mix(sky.bottom, [84, 22, 18], 0.35 * bloodmoon);
+            }
+            if (aurora) {
+                sky.top = mix(sky.top, [10, 40, 44], 0.3 * aurora);
+                sky.bottom = mix(sky.bottom, [22, 96, 78], 0.4 * aurora);
+            }
+            if (surge) {
+                const murk = look.fx === 'sand' ? [70, 44, 22] : look.fx === 'heat' ? [120, 54, 22] : look.fx === 'snow' || look.fx === 'blizzard' ? [150, 160, 176] : [10, 13, 22];
+                sky.top = mix(sky.top, murk, 0.5 * surge);
+                sky.bottom = mix(sky.bottom, murk, 0.4 * surge);
+            }
+            weatherFx.boost(1 + surge);
+            holder.classList.toggle('is-gusting', surge > 0.3);
+            skyTop = sky.top;
             skyBottom = sky.bottom;
             let ground = mix([6, 7, 11], [30, 40, 54], light);
             if (look.fx === 'snow' || look.fx === 'blizzard') ground = mix(ground, [150, 162, 180], 0.3 * (0.4 + 0.6 * light));
@@ -719,7 +861,7 @@ const WEATHER_FX = {
 
 function createWeatherFX(canvas, { glass = false, bolts = false } = {}) {
     if (!canvas) {
-        return { set() {} };
+        return { set() {}, boost() {} };
     }
     const ctx = canvas.getContext('2d');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -732,6 +874,7 @@ function createWeatherFX(canvas, { glass = false, bolts = false } = {}) {
     let flash = 0, nextFlash = 0, bolt = null;
     let wanted;                              // the kind last asked for
     let switchTimer = null;
+    let more = 1;                            // how much more of it than usual (boost): the worst of an extreme
 
     const between = ([low, high]) => low + Math.random() * (high - low);
 
@@ -788,7 +931,7 @@ function createWeatherFX(canvas, { glass = false, bolts = false } = {}) {
                              slide: Math.random() < 0.35 ? 8 + Math.random() * 26 : 0 });
 
     function seed() {
-        const count = fx.count ? Math.round(fx.count * scale) : 0;
+        const count = fx.count ? Math.round(fx.count * scale * more) : 0;
         parts = Array.from({ length: count }, () => spawn(true));
         beads = glass && fx.beads ? Array.from({ length: fx.beads }, newBead) : [];
         const haze = look.haze || 0;
@@ -982,6 +1125,14 @@ function createWeatherFX(canvas, { glass = false, bolts = false } = {}) {
     return {
         // kind: a key of WEATHER_FX, or null for none; weatherLook: the haze and its color.
         // A change of weather fades the old one out and the new one in, rather than cutting.
+        // more (or the usual amount) of whatever is falling
+        boost(amount) {
+            const rounded = Math.round(amount * 4) / 4;
+            if (rounded !== more) {
+                more = rounded;
+                if (fx) seed();
+            }
+        },
         set(nextKind, weatherLook = {}) {
             if (nextKind === wanted) {
                 return;
@@ -1389,11 +1540,13 @@ function momentDate(item) {
 
 // A race run in RS24, as a moment: won it, a podium, or where they finished
 function raceMoment(race) {
-    const where = race.track ? ` at ${race.track}` : '';
-    const details = [race.mode, race.laps ? `${race.laps} laps` : '', race.led ? `led ${race.led}` : '',
+    // a race with a title goes by it ("Won the Italian Grand Prix"), and says where under it
+    const where = race.name ? ` the ${race.name}` : race.track ? ` at ${race.track}` : '';
+    const details = [race.name ? race.track : '', race.mode, race.laps ? `${race.laps} laps` : '',
+        race.running > 1 ? `${ordinal(race.running)} running` : '', race.led ? `led ${race.led}` : '',
         race.fastest ? 'fastest lap' : '', race.gained ? `+${race.gained} places` : ''].filter(Boolean).join(' · ');
     const kind = race.place === 1 ? 'win' : race.place <= 3 ? 'podium' : 'race';
-    const title = race.place === 1 ? `Won${where}` : `P${race.place}${where}`;
+    const title = race.place === 1 ? `Won${where}` : `P${race.place}${race.name ? ' in' : ''}${where}`;
     return { date: race.date, kind, title, text: details };
 }
 
@@ -1880,7 +2033,8 @@ function trackCardBody(track) {
         parts.push(activityList(record.winners.filter(race => race.winner).map(race => ({
             date: race.date, kind: 'win', title: race.winner, driver: race.winner,
             badge: race.winner_player ? 'Player' : '',
-            text: [race.mode, race.laps ? `${race.laps} laps` : '', race.podium.length > 1 ? `then ${race.podium.slice(1).join(', ')}` : '',
+            text: [race.name ? `${race.name}${race.running > 1 ? ` (${ordinal(race.running)} running)` : ''}` : '',
+                race.mode, race.laps ? `${race.laps} laps` : '', race.podium.length > 1 ? `then ${race.podium.slice(1).join(', ')}` : '',
                 race.fastest ? `fastest lap ${race.fastest}` : ''].filter(Boolean).join(' · ')
         }))));
         return parts;
@@ -2346,11 +2500,12 @@ const COLUMNS = {
         numeric: true,
         render(cell, car) {
             cell.textContent = `${car.tire_life.toFixed(0)}%`;
-            if (car.compound) {
+            const tires = car.tread === 'wet' ? 'W' : car.compound;     // wet-weather tires show as W
+            if (tires) {
                 const dot = document.createElement('span');
                 dot.className = 'compound-letter';
-                dot.dataset.compound = car.compound;
-                dot.textContent = car.compound;
+                dot.dataset.compound = tires;
+                dot.textContent = tires;
                 cell.prepend(dot);
             }
             cell.append(gauge(car.tire_life, healthClass(car.tire_life, 50, 25)));
@@ -3989,6 +4144,8 @@ function initializeSetupPage() {
                     [`player${i + 1}_id`, player.saved ? player.id : null]])),
                 track: chosenTrack,
                 mode: chosenMode,
+                // ?sky=eclipse (bloodmoon, meteors, aurora, rainbow, earthquake, surge) on the address asks for that one, for a look at it
+                sky: new URLSearchParams(location.search).get('sky') || undefined,
                 laps: sandboxLaps()            // only Sandbox goes by it
             });
             if (data.status === 'success') {
@@ -4405,13 +4562,16 @@ function initializeHomePage() {
     let shownTrackId = null;
 
     function renderTrack(track) {
-        if (track.id === shownTrackId) {
+        // a race with a title is shown by it, like an event's ticket: the title, then where it is
+        const event = track.event;
+        const shown = `${track.id}|${event ? event.title : ''}`;
+        if (shown === shownTrackId) {
             return;
         }
-        shownTrackId = track.id;
+        shownTrackId = shown;
 
-        setMarquee(document.getElementById('track-name'), track.name);
-        document.getElementById('track-location').textContent = track.location;
+        setMarquee(document.getElementById('track-name'), event ? event.title : track.name);
+        setMarquee(document.getElementById('track-location'), event ? `${track.short} · ${track.location}` : track.location);
         // The photo shows once it has loaded and the first grading is on
         const photo = document.getElementById('scene-photo');
         photo.classList.remove('is-ready');
@@ -4823,6 +4983,16 @@ function initializeHomePage() {
     const sceneCard = document.getElementById('weather-widget');
     const sceneWeather = createWeatherFX(document.getElementById('scene-rain'), { glass: true });
     let shownPhase = null;
+    // The rare things the sky and the ground do (the race's "sky"): the clock's name and symbol for each
+    const SIGHTS = { eclipse: ['Solar eclipse', 'moon'], bloodmoon: ['Blood moon', 'moon'], meteors: ['Meteor shower', 'sparkles'],
+                     aurora: ['Aurora', 'sparkles'], rainbow: ['Rainbow', 'sun.max'], earthquake: ['Earthquake', 'exclamationmark.triangle'],
+                     surge: ['Extreme weather', 'exclamationmark.triangle'] };
+    let shaken = null;               // the earthquake the page has already shaken for
+    // An earthquake: everything on the page shakes for a few seconds (not for someone who asked for less motion)
+    function shake() {
+        document.documentElement.classList.add('quake');
+        setTimeout(() => document.documentElement.classList.remove('quake'), 4200);
+    }
 
     // The sun's path across the clock: midnight at the edges, noon at the top,
     // crossing the horizon at six in the morning and six in the evening
@@ -4838,9 +5008,17 @@ function initializeHomePage() {
         const leaderTime = data.cars.length ? data.cars[0].total_race_time : 0;
         const minutes = track.start_time + leaderTime / 60;
         const hour = (minutes / 60) % 24;
-        const light = daylight(hour);
+        // what the sky or the ground is doing (an eclipse takes the daylight away for a while)
+        const sights = data.sky || [];
+        const sight = kind => (sights.find(item => item.kind === kind) || {}).amount || 0;
+        const light = daylight(hour) * (1 - 0.9 * sight('eclipse'));
         const weatherLook = lookOf(weather.condition);
         const grey = weatherLook.grey || 0;
+        const quake = sights.find(item => item.kind === 'earthquake');
+        if (quake && shaken !== `${data.race_serial}|${quake.from}`) {
+            shaken = `${data.race_serial}|${quake.from}`;
+            shake();
+        }
 
         // Grade the photo: darker and bluer toward night with floodlights, warm at sunset,
         // washed out under cloud and rain, orange in a sandstorm, burning in a heatwave
@@ -4850,18 +5028,22 @@ function initializeHomePage() {
         const brightness = (0.55 + 0.45 * light) * (1 - (weatherLook.dark || 0) * 0.3);
         const photoFilter = `saturate(${(1 - grey * 0.55).toFixed(2)}) brightness(${brightness.toFixed(2)}) contrast(${(1 + 0.08 * (1 - light)).toFixed(2)})`;
         sceneCard.style.setProperty('--photo-filter', photoFilter);
-        sceneCard.style.setProperty('--tint', weatherLook.tint || rgb(top));
-        sceneCard.style.setProperty('--tint-opacity', (weatherLook.tintOpacity || warm).toFixed(2));
+        const blood = sight('bloodmoon');
+        sceneCard.style.setProperty('--tint', blood > 0.3 && !weatherLook.tint ? '#8a1c14' : weatherLook.tint || rgb(top));
+        sceneCard.style.setProperty('--tint-opacity', (blood > 0.3 && !weatherLook.tint ? 0.3 * blood : weatherLook.tintOpacity || warm).toFixed(2));
         sceneCard.style.setProperty('--night-opacity', ((1 - light) * 0.55).toFixed(2));
         sceneCard.style.setProperty('--glow-opacity', ((1 - light) * 0.6).toFixed(2));
         sceneCard.classList.toggle('has-weather', Boolean(weatherLook.fx));
         sceneWeather.set(weatherLook.fx || null, weatherLook);
-        backdrop.setScene(hour, weather.condition);
-        map.fog = weatherLook.haze || 0;
+        sceneWeather.boost(1 + sight('surge'));
+        backdrop.setScene(hour, weather.condition, sights);
+        map.fog = Math.min(0.85, (weatherLook.haze || 0) + 0.3 * sight('surge'));
 
         // Text that changes with the time of day and the weather: a clear night shows a moon
+        // the clock's label is the part of the day, or what the sky is doing instead
+        const showing = sights.filter(item => item.amount > 0)[0];
         const phase = phaseOf(hour);
-        const sceneKey = `${phase}|${weather.condition}|${weather.temperature}`;
+        const sceneKey = `${phase}|${weather.condition}|${weather.temperature}|${showing ? showing.kind : ''}`;
         if (sceneKey !== shownPhase) {
             shownPhase = sceneKey;
             sceneCard.dataset.weather = weather.condition;
@@ -4873,9 +5055,10 @@ function initializeHomePage() {
             document.getElementById('weather-icon').replaceChildren(icon(weatherSymbol(weather.condition, night)));
             document.getElementById('weather-condition').textContent = `${label} · Track ${weather.surface.toLowerCase()}`;
             document.getElementById('clock-phase').dataset.phase = phase;
-            document.getElementById('clock-phase-name').textContent = phase;
+            const sightName = showing && (showing.kind === 'surge' ? showing.name.replace(/^./, letter => letter.toUpperCase()) : SIGHTS[showing.kind][0]);
+            document.getElementById('clock-phase-name').textContent = sightName || phase;
             document.getElementById('clock-phase-icon').style.setProperty('--icon',
-                `url("/static/icons/${{ Dawn: 'sunrise', Sunset: 'sunset', Dusk: 'moon', Night: 'moon' }[phase] || 'sun.max'}.svg")`);
+                `url("/static/icons/${showing ? SIGHTS[showing.kind][1] : { Dawn: 'sunrise', Sunset: 'sunset', Dusk: 'moon', Night: 'moon' }[phase] || 'sun.max'}.svg")`);
             document.getElementById('race-clock').toggleAttribute('data-dark', night);
         }
 
@@ -5720,7 +5903,7 @@ function initializeHomePage() {
             const data = raceData || {};
             const refuel = !(data.rules && data.rules.refuel === false);
             setMeter(card.fuelBar, card.fuelText, car.fuel_level, refuel ? LOW_FUEL : -1);   // no refuelling: never "low"
-            card.fuelLaps.textContent = refuel ? `${car.fuel_laps} laps` : 'to the flag';
+            setMarquee(card.fuelLaps, refuel ? `${car.fuel_laps} laps` : 'to the flag');     // scrolls where it doesn't fit
             renderCompounds(card, car, data);
             card.radios.forEach(radio => {
                 radio.checked = Number(radio.value) === car.push_tire;
@@ -5835,29 +6018,44 @@ function initializeHomePage() {
 
     // Formula 1's tires: the compound on the car, and the switch for the next set (Auto, S, M, H)
     const COMPOUND_NAMES = { S: 'Soft', M: 'Medium', H: 'Hard' };
+    const WET_SKIES = ['Rain', 'Downpour', 'Thunderstorm', 'Typhoon', 'Hail', 'Snow', 'Blizzard'];
+    const WET_TRACKS = ['Wet', 'Flooded', 'Snowy', 'Icy'];
     function renderCompounds(card, car, data) {
         const has = Boolean(car.compound);
+        const wet = car.tread === 'wet';
         if (card.compound) {
-            card.compound.hidden = !has;
-            if (has) {
-                card.compound.textContent = car.compound;
-                card.compound.dataset.compound = car.compound;
-                card.compound.title = `${COMPOUND_NAMES[car.compound]}s` + (car.needs_compound ? ' · still to run a second compound' : '');
-                card.compound.classList.toggle('is-owed', Boolean(car.needs_compound && data.lap > data.lap_count * 0.5));
+            card.compound.hidden = !(has || wet);
+            if (has || wet) {
+                // wet-weather tires show as W, whatever compound is under them
+                card.compound.textContent = wet ? 'W' : car.compound;
+                card.compound.dataset.compound = wet ? 'W' : car.compound;
+                card.compound.title = (wet ? 'Wet-weather tires' : `${COMPOUND_NAMES[car.compound]}s`)
+                    + (car.wrong_tires ? ` · the wrong tires for a ${wet ? 'dry' : 'wet'} track` : '')
+                    + (car.needs_compound ? ' · still to run a second compound' : '');
+                card.compound.classList.toggle('is-owed', Boolean(car.wrong_tires || (car.needs_compound && data.lap > data.lap_count * 0.5)));
             }
         }
         if (card.compoundSwitch) {
-            card.compoundSwitch.hidden = !has;
-            if (has) {
+            // wet tires (and, without compounds, the choice at all) are offered when there's rain about:
+            // on the track now, in the forecast, or already on the car
+            const weather = (data.track && data.track.weather) || {};
+            const rainAbout = wet || car.wrong_tires || Boolean(car.next_tread) || WET_TRACKS.includes(weather.surface)
+                || (data.forecast || []).some(change => WET_SKIES.includes(change.condition));
+            card.compoundSwitch.hidden = !(has || rainAbout);
+            card.compoundSwitch.classList.toggle('is-tight', has && rainAbout);
+            if (has || rainAbout) {
                 // on the grid the switch picks the tires to start on, so the one on the car is lit
                 const onGrid = data.lap === 1;
-                const picked = onGrid ? car.compound : (car.next_compound || '');
+                const picked = onGrid ? (wet ? 'W' : car.compound || 'D')
+                    : car.next_tread === 'wet' ? 'W' : has ? (car.next_compound || '') : car.next_tread === 'dry' ? 'D' : '';
                 card.compoundSwitch.setAttribute('aria-label', onGrid ? 'Start on' : 'Next tires');
                 const heading = card.compoundSwitch.querySelector('legend');
                 if (heading) heading.textContent = onGrid ? 'Start on' : 'Next tires';
                 card.compoundSwitch.querySelectorAll('.mini-option').forEach(button => {
-                    button.setAttribute('aria-pressed', String(button.dataset.compound === picked));
-                    button.hidden = onGrid && button.dataset.compound === '';
+                    const choice = button.dataset.compound;
+                    button.setAttribute('aria-pressed', String(choice === picked));
+                    button.hidden = (onGrid && choice === '') || (choice === 'W' && !rainAbout)
+                        || (choice === 'D' && has) || (!has && Boolean(COMPOUND_NAMES[choice]));
                 });
             }
         }
@@ -5892,7 +6090,7 @@ function initializeHomePage() {
         card.tireText.textContent = `${car.tire_life.toFixed(0)}%`;
         card.tireText.className = `tire-value ${car.tire_life <= LOW_TIRE ? 'is-bad' : ''}`;
         // the laps the tires have left, short enough to sit beside the compound and the share
-        card.tireLaps.textContent = `${car.tire_laps} laps`;
+        setMarquee(card.tireLaps, `${car.tire_laps} laps`);
         card.tireLaps.title = `About ${car.tire_laps} laps left on these tires`;
         card.tempText.textContent = tireTempText(average);
         card.tempText.className = `tire-value tire-temp ${color}`;
@@ -6692,8 +6890,10 @@ function initializeHomePage() {
         if (!raceData || raceData.finished) return;
         const run = raceData.lap - 1;
         const low = new Set(lowCars().map(item => item.card));
+        // ... or when the weather has turned and it's on the wrong kind of tire (with more than three laps left)
         const due = playerCards.filter(card => autoPitOn(card) && card.car && !card.car.out
-            && (low.has(card) || (card.car.pit_window && card.car.pit_window.stops && card.car.pit_window.ideal <= run)));
+            && (low.has(card) || (card.car.pit_window && card.car.pit_window.stops && card.car.pit_window.ideal <= run)
+                || (card.car.wrong_tires && raceData.lap_count - run > 3)));
         if (due.length) await pitCars(due.map(card => ({ card })));
     }
 
@@ -7069,7 +7269,14 @@ function initializeEndPage() {
                 const track = data.track;
                 const main = el('div', 'ticket-main');
                 const place = el('div', 'ticket-place');
-                place.append(el('p', 'ticket-name', track.short || track.name), el('p', 'ticket-where', [track.location, track.series].filter(Boolean).join(' · ')));
+                // the event's title where the race has one (a long one scrolls), then which running it was and where
+                const event = track.event;
+                const name = el('p', 'ticket-name');
+                const where = el('p', 'ticket-where');
+                place.append(name, where);
+                setMarquee(name, event ? event.title : track.short || track.name);
+                setMarquee(where, event ? [event.running > 1 ? `${ordinal(event.running)} running` : 'Inaugural', track.short, track.location].filter(Boolean).join(' · ')
+                    : [track.location, track.series].filter(Boolean).join(' · '));
                 const map = document.createElementNS(SVG, 'svg');
                 map.setAttribute('class', 'ticket-map');
                 map.setAttribute('aria-hidden', 'true');
@@ -7091,7 +7298,7 @@ function initializeEndPage() {
                 sky.title = `${weather.condition}, track ${String(weather.surface || 'dry').toLowerCase()}`;
                 stub.append(cell('Laps', String(data.lap_count)), sky, cell('Race time', raceText(data.cars[0].total_race_time)));
                 ticket.replaceChildren(main, stub);
-                ticket.title = `${track.name}, ${track.location}`;
+                ticket.title = `${event ? `${event.title}, ` : ''}${track.name}, ${track.location}`;
                 ticket.hidden = false;
                 // the outline fills its box, whatever the circuit's shape (measured once it's on the page)
                 if (track.outline) {
@@ -8178,9 +8385,9 @@ function initializeEndPage() {
         const story = data.aftermath || [];
         const track = data.track || {};
         const text = [
-            `# RS24: ${track.name || 'Race'}`,
+            `# RS24: ${track.event ? track.event.title : track.name || 'Race'}`,
             '',
-            `${track.location || ''} · ${data.lap_count} laps · ${track.weather ? track.weather.condition : ''} · ${now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`,
+            `${track.event ? `${track.event.running > 1 ? `${ordinal(track.event.running)} running` : 'Inaugural'} · ${track.name} · ` : ''}${track.location || ''} · ${data.lap_count} laps · ${track.weather ? track.weather.condition : ''} · ${now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`,
             '',
             data.winner_quote ? `> “${data.winner_quote}”\n> ${data.cars[0].name}, race winner\n` : '',
             '## Results',

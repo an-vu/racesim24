@@ -228,7 +228,7 @@ def main():
     with multiprocessing.Pool(initializer=bt.setup, initargs=(args26,)) as pool:
         log("== 2026")
         result = bt.evaluate(args26, ids26, pool, final)
-    result["note"] = "2026 run once with the final setup; an earlier 2026 run (the engine as it was) is in docs/RATINGS.md"
+    result["note"] = "2026 run once with the final setup; an earlier 2026 run (the engine as it was) came before it"
     with open(OUT_2026, "w", encoding="utf-8") as file:
         json.dump(result, file, indent=1)
     log("wrote", OUT_2026)

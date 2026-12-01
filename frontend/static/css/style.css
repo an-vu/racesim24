@@ -1915,7 +1915,6 @@ img.flag {
     font-size: var(--size-caption);
     text-align: right;
     white-space: nowrap;
-    text-overflow: ellipsis;
 }
 
 /* Formula 1's compounds, in the colors the tires wear: soft red, medium yellow, hard white */
@@ -1950,6 +1949,14 @@ img.flag {
 [data-compound="S"] { --compound: var(--compound-S); }
 [data-compound="M"] { --compound: var(--compound-M); }
 [data-compound="H"] { --compound: var(--compound-H); }
+[data-compound="W"] { --compound: var(--timing-cyan); }      /* wet-weather tires */
+[data-compound="D"] { --compound: #d1d1d6; }                 /* dry tires, in a race without compounds */
+
+/* With wet tires on offer beside the three compounds, the compounds go by their dots */
+.next-tires.is-tight .compound-name { display: none; }
+.next-tires.is-tight .mini-option[data-compound="S"]::after { content: "S"; }
+.next-tires.is-tight .mini-option[data-compound="M"]::after { content: "M"; }
+.next-tires.is-tight .mini-option[data-compound="H"]::after { content: "H"; }
 
 .compound-letter {
     margin-right: 4px;
@@ -7034,3 +7041,52 @@ body.shows-driver-card > :not(.driver-card-layer) {
 /* places gained and lost in a results or stats table */
 td.is-up   { color: var(--timing-green); }
 td.is-down { color: var(--timing-red); }
+
+/* ---- What the sky and the ground do (backend/phenomena.py) ---- */
+
+/* An earthquake: the whole page shakes for a few seconds, the scene behind a little more than
+   the windows in front of it */
+@keyframes quake {
+    0%, 100% { translate: 0 0; }
+    12% { translate: -5px 2px; }
+    25% { translate: 4px -3px; }
+    37% { translate: -3px -2px; }
+    50% { translate: 5px 3px; }
+    62% { translate: -4px 1px; }
+    75% { translate: 2px -4px; }
+    87% { translate: -2px 3px; }
+}
+
+html.quake .backdrop {
+    animation: quake 0.42s linear 10;
+}
+
+html.quake body > :not(.backdrop) {
+    animation: quake 0.5s linear 8 reverse;
+}
+
+/* The worst of an extreme: what's falling is thrown about by the gusts */
+@keyframes gust {
+    0%, 100% { translate: 0 0; }
+    30% { translate: 14px 3px; }
+    45% { translate: -6px -2px; }
+    70% { translate: 9px 2px; }
+}
+
+.backdrop.is-gusting .weather-canvas {
+    animation: gust 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.quake .backdrop,
+    html.quake body > :not(.backdrop),
+    .backdrop.is-gusting .weather-canvas {
+        animation: none;
+    }
+}
+
+/* A setting that isn't built yet: there to be seen, not to be used */
+.setting.is-soon .mini-switch {
+    opacity: 0.45;
+    pointer-events: none;
+}

@@ -40,6 +40,14 @@ COMPOUNDS = {
 }
 WORN = 10   # percent of tire left at which a car stops for new ones
 
+# Wet and dry tires: the surfaces that want each (backend/weather.py), and what the wrong ones cost
+WET_SURFACES = ("Wet", "Flooded", "Snowy", "Icy")
+DRY_SURFACES = ("Dry", "Scorching")
+DRY_ON_WET = 1.5          # dry tires on a wet track: this many seconds a lap for each second the weather costs everyone,
+DRY_ON_WET_LEAST = 2.0    # and never less than this
+WET_ON_DRY = 1.2          # wet tires on a dry track: seconds a lap,
+WET_ON_DRY_WEAR = 1.8     # and they wear this much faster
+
 class Car:
     """
     Car class representing a race car with attributes related to its performance, tire life, fuel, and race time.
@@ -105,6 +113,8 @@ class Car:
         self.compound = "M" if getattr(race_state, "compounds", False) is True else None
         self.compounds_used = [self.compound] if self.compound else []
         self.next_compound = None   # the compound a player asked for at the next stop (None: the team picks)
+        self.tread = "dry"          # the kind of tire on the car: "dry" or "wet" (see wants)
+        self.next_tread = None      # the kind a player picked for the next stop; None lets the track decide
         self.stint_start = 0        # race time at the last stop: where the driver in the car took over
         self.best_race_time = 0.0
         self.to_leader = self.best_race_time - self.total_race_time
@@ -118,9 +128,30 @@ class Car:
         self.total_race_time += starting_gap
 
 
+    # ---- Wet and dry tires ----
+    # A wet track wants wet-weather tires and a dry one dry tires. On the right ones a car loses
+    # only what the weather costs everyone; on the wrong ones it loses a lot more.
+
+    def wants(self):
+        """The tires the track wants right now: "wet", "dry", or None where either will do (a damp or dusty track)."""
+        surface = self.weather.surface
+        return "wet" if surface in WET_SURFACES else "dry" if surface in DRY_SURFACES else None
+
+    def wrong_tires(self):
+        """Whether the car is on the wrong kind of tire for the track as it is."""
+        return self.wants() not in (None, self.tread)
+
+    def tread_loss(self):
+        """Seconds a lap lost to being on the wrong kind of tire: dry tires on a wet track, or wet ones on a dry track."""
+        if not self.wrong_tires():
+            return 0.0
+        return max(DRY_ON_WET_LEAST, DRY_ON_WET * self.weather.pace) if self.tread == "dry" else WET_ON_DRY
+
     def wear(self, level=None, compound=None):
         """Tire life lost a lap, in percent, at a push level (the current one) on a compound (the current one)."""
         wear = self.levels[level or self.push_tire].wear * self.weather.wear * self.tire_factor * self.tire_care
+        if self.tread == "wet" and self.wrong_tires():
+            wear *= WET_ON_DRY_WEAR                        # wet tires overheat on a dry track
         compound = compound or self.compound
         return wear * COMPOUNDS[compound].wear if compound else wear
 
@@ -167,6 +198,7 @@ class Car:
         if level:
             # Bad weather costs time every lap, a bit more or less each lap, and changes tire wear
             loss = self.weather.pace * random.uniform(1 - PACE_SPREAD, 1 + PACE_SPREAD) if self.weather.pace else 0
+            loss += self.tread_loss()
             wear = self.wear()
             if self.caution:
                 loss += SC_LAP_LOSS
@@ -202,7 +234,7 @@ class Car:
 
         self.total_race_time += dirty_air_update
 
-    def pit_stop(self, compound=None):
+    def pit_stop(self, compound=None, tread=None):
         """
         A pit stop: new tires (of the compound given, in a race with compounds), a full tank
         where the rules allow refuelling, and the time a stop costs (less behind the safety car).
@@ -210,7 +242,11 @@ class Car:
         Args:
             compound (str, optional): "S", "M" or "H". Without one the car keeps the compound
                 it had, unless a player picked one for this stop.
+            tread (str, optional): "wet" or "dry". Without one the car gets what a player picked
+                for this stop, else what the track wants now.
         """
+        self.tread = tread or self.next_tread or self.wants() or self.tread
+        self.next_tread = None
 
         self.current_laptime_standing = self.fast_lap_time
         self.tire_life = 100

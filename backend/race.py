@@ -11,6 +11,7 @@ from backend.car_ai import AI
 from backend.names import surname
 from backend.drivers import profile_of
 from backend.highlights import stories as highlight_stories, feed_posts as highlight_posts
+from backend.race_names import running_text
 from backend.radio_team import ODD_CHANCE, ODD_EVENTS, ROLE_NAMES, TEAM_ROLES
 from backend.feed import (BOOTH, BOOTH_LINES, BOOTH_PER_LAP, FEED_CHANCE, POSTERS, POSTS, POSTS_PER_LAP, PRE_RACE,
                           AFTER_BOOTH, AFTER_POSTS, AFTERMATH, DRIVER_REPLIES, DRIVER_REPLY_SHARE, LATE_BOOTH, LATE_POSTS,
@@ -18,6 +19,7 @@ from backend.feed import (BOOTH, BOOTH_LINES, BOOTH_PER_LAP, FEED_CHANCE, POSTER
 from backend.radio import _pick
 from backend.radio import (CHANCE, TRACK_LINES, WEATHER_TALK, WEATHER_WORDS, messages_this_lap, radio_exchange,
                            radio_line, weather_change, winner_line)
+from backend import phenomena
 from backend import weather as weather_rules
 from backend.tracks import TRACKS
 from backend.weather import CALM, EFFECTS, WARNING_LAPS
@@ -156,6 +158,7 @@ class Race:
         self.highlights = [] # the race's story, a few lines from each outlet, for the finished screen (backend/highlights.py)
         self.recorded = False # whether this race has been added to the leaderboard
         self.odd_seen = set() # the odd events (radio_team.ODD_EVENTS) that have happened this race
+        self.phenomena = [] # what the sky and the ground will do this race, and on which laps (backend/phenomena.py)
         self.winner_quote = None # what the winner said crossing the line, for the podium
         self.trace = [] # every car's gap to the leader after each lap, for the race trace chart
         self.stints = {} # each car's stints, by car number: [first lap, last lap, compound, stops before it, tire left], for the tire chart
@@ -340,6 +343,7 @@ class Race:
 
         self.cars.append(car)
         car.weather = self.weather
+        car.tread = car.wants() or "dry"     # on the grid: the tires the track wants
         car.caution = self.safety_car > 0
         random_number = random.choice(self.starting_gaps)
         car.set_starting_pos(random_number)
@@ -462,6 +466,59 @@ class Race:
             car.best_race_time = smallest_race_time
             car.to_leader = car.total_race_time - car.best_race_time
 
+    def update_phenomena(self, lap):
+        """
+        What the sky and the ground do on the lap just run (backend/phenomena.py): race control
+        says when each begins and ends (an eclipse a few laps ahead, too), and a driver says
+        something on the radio. An earthquake puts the field behind the safety car while the
+        track is checked; the worst of an extreme makes the weather slower and riskier.
+        """
+        for item in self.phenomena:
+            kind = item["kind"]
+            begins, over = phenomena.NOTICES[kind]
+            words = {"magnitude": item.get("magnitude"), "NAME": (item.get("name") or "").upper()}
+            if kind == "eclipse" and item["from"] - lap == phenomena.WARNING_LAPS:
+                self.control(lap, phenomena.WARNING.format(laps=phenomena.WARNING_LAPS), "sky_warning")
+            if lap == item["from"]:
+                self.log_event(lap, begins.format(**words), "control", code="sky", sky=kind,
+                               magnitude=item.get("magnitude"), surge=item.get("name"))
+                if kind == "earthquake" and self.lap_count - lap > 6:
+                    self.inspect_track(lap)
+                if kind == "surge":
+                    self.worsen_weather(True)
+                if len(self.cars) > 1:
+                    car = self.radio_rng.choice(self.cars)
+                    rival = self.radio_rng.choice([other for other in self.cars if other is not car])
+                    pick = radio_line(f"sky:{kind}", self.radio_rng, self.radio_said, name=car.name, rival=rival.name)
+                    if pick:
+                        self.log_event(lap, pick[1], "radio", car, speaker=car.name, mood=pick[0])
+            if over and lap == (item["from"] + 1 if kind == "earthquake" else item["to"]):
+                self.control(lap, over.format(**words), "sky_over")
+                if kind == "surge":
+                    self.worsen_weather(False)
+
+    def sky_now(self):
+        """What's in the sky or under the track right now, for the page: each with how much of it there is, 0 to 1."""
+        lap = self.lap - 1
+        return [{**item, "amount": phenomena.amount(item, lap)} for item in self.phenomena if item["from"] <= lap <= item["to"]]
+
+    def inspect_track(self, lap):
+        """The safety car, for a few laps, while the track is checked after an earthquake."""
+        already = self.safety_car > 0
+        self.safety_car = max(self.safety_car, random.randint(*phenomena.INSPECTION_LAPS))
+        if self.mode == "f1" and getattr(self, "neutral", 0) is None:
+            self.neutral = "sc"            # Formula 1's model tells a safety car from a virtual one
+        self.set_caution(True)
+        if not already:
+            self.control(lap, "SAFETY CAR DEPLOYED", "sc_out")
+
+    def worsen_weather(self, on):
+        """The worst of an extreme: slower and easier to crash in than the weather it comes out of, until it eases."""
+        usual = EFFECTS.get(((self.track or {}).get("weather") or {}).get("condition"), CALM)
+        self.weather = usual._replace(pace=usual.pace * phenomena.SURGE_PACE, crash=usual.crash * phenomena.SURGE_CRASH) if on else usual
+        for car in self.cars:
+            car.weather = self.weather
+
     def next_lap(self):
         """
         Advances the race by one lap, updating the AI push levels and recalculating dirty air effects.
@@ -492,6 +549,7 @@ class Race:
             self.count_down_safety_car(lap_run)
         self.maybe_crash(lap_run)
         self.update_weather(lap_run)
+        self.update_phenomena(lap_run)
         self.race_control(lap_run)
         self.get_best_time()
         self.talk_window = (lap_start, max(lap_start, self.leader_clock()))
@@ -641,6 +699,11 @@ class Race:
                   "best": "--", "bestby": surname(order[0].name),
                   "p1": surname(players[0].name) if players else "the rookie",
                   "p2": surname(players[-1].name) if players else "the other rookie", **self.day_fields()}
+        event = (self.track or {}).get("event")
+        if event:
+            # the race has a title: the booth says which race this is before anything else
+            self.post("booth", "event", 0, {**fields, "event": event["title"], "EVENT": event["title"].upper(),
+                                              "running": running_text(event.get("running", 1))})
         self.post("booth", "pre", 0, fields)
         for _ in range(rng.randint(*PRE_RACE) - 1):
             self.post("social", "pre", 0, fields)
@@ -1093,6 +1156,9 @@ class Race:
                     add("safety_car")
                 elif event.get("code") == "green":
                     add("restart")
+                elif event.get("code") == "sky":
+                    # the sky or the ground did something: the booth and the Feed say so
+                    add(event["sky"], magnitude=event.get("magnitude"), surge=event.get("surge"))
                 elif event["text"] in odd:
                     add("odd")
             elif event["kind"] == "weather" and event.get("code") == "change":
@@ -1822,6 +1888,7 @@ def restart(race_instance):
     race_instance.highlights = []
     race_instance.recorded = False
     race_instance.odd_seen = set()
+    race_instance.phenomena = []
     race_instance.trace = []
     race_instance.stints = {}
     race_instance.best_sectors = [None, None, None]

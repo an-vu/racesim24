@@ -1,0 +1,4 @@
+# What the tests need, on top of what RS24 runs with
+-r requirements.txt
+pytest==8.4.2
+pytest-mock==3.15.1

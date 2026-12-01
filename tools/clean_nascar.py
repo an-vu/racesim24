@@ -17,7 +17,7 @@ can be rebuilt even if the feeds go away):
                  compares with the one before (no starts then, a different team)
   coverage.json  what came in, what's missing, and how many races and drivers are usable
 
-The rules are written down in docs/DATA.md; the constants below are the ones it describes.
+The constants below are the cleaning rules.
 Run it from the repository root:  python tools/clean_nascar.py
 """
 

@@ -11,6 +11,7 @@ from collections import Counter, deque
 # more than MOST_TIMES times.
 # ---------------------------------------------------------------------------
 
+from backend import phenomena
 from backend.radio_team import ODD_EVENTS, TEAM_LINES
 
 LINES = {
@@ -1313,6 +1314,83 @@ TRACK_LINES = {
         ("cocky", "Big stops, long straights. {rival}'s getting out-braked all night."),
         ("funny", "The rears are cooked. This track eats them for dinner."),
     ],
+    "albertpark": [
+        ("calm", "Round the lake, walls close, trees closer. Keep it tidy."),
+        ("funny", "There's a black swan on the lake watching me. It's not impressed."),
+        ("cocky", "First race of the year and I'm already bored of being quick."),
+        ("funny", "It's a public park the rest of the year. I just out-braked a jogging path."),
+        ("angry", "Dust everywhere off-line! One wheel wide and it's a skating rink!"),
+    ],
+    "shanghai": [
+        ("funny", "Turn one goes on forever. I've been turning right since Tuesday."),
+        ("calm", "Long back straight, then the hairpin. Brake late, mind the fronts."),
+        ("funny", "The front left's screaming. This place eats it like a dumpling."),
+        ("cocky", "Over a kilometer of back straight and {rival} ahead. Easy pickings."),
+        ("funny", "The track's shaped like a Chinese character. I'm signing my name on it."),
+    ],
+    "jeddah": [
+        ("angry", "Blind corners at 200 between two walls! Who drew this, a daredevil?"),
+        ("calm", "Fast and flowing by the Red Sea. Eyes up, trust the lights."),
+        ("funny", "Fastest street track there is. My eyeballs are filing a complaint."),
+        ("cocky", "Twenty-seven corners and I'm flat through most of them. Count them."),
+        ("funny", "Wall on the left, wall on the right, sea breeze in the middle. Cozy."),
+    ],
+    "miami": [
+        ("funny", "We're racing around a football stadium. Nobody's tackled me yet."),
+        ("funny", "There's a marina here with no water in it. Very Miami."),
+        ("calm", "Humidity's thick. Drinking on the straight, tires on the edge."),
+        ("cocky", "Long back straight, big stop. {rival}'s about to get a Florida welcome."),
+        ("angry", "The chicane under the overpass is a go-kart track! Who built this?"),
+    ],
+    "montreal": [
+        ("cocky", "Wall of Champions, dead ahead. I'm a champion. The wall can wait."),
+        ("funny", "A groundhog just crossed at turn six. He's got the better line."),
+        ("calm", "Hairpin, then the long run to the last chicane. Brakes are everything here."),
+        ("funny", "Racing on an island in a river. Miss the chicane and I'm swimming."),
+        ("angry", "Straight, chicane, straight, chicane! My brakes want a holiday!"),
+    ],
+    "barcelona": [
+        ("funny", "Everybody's tested here a million times. I could drive it asleep. I might be."),
+        ("calm", "Turn three, the long right-hander. Loading the front left gently."),
+        ("cocky", "If the car's good here, it's good everywhere. The car's good. So am I."),
+        ("funny", "Wind's changed direction again. The mountains are messing with us."),
+        ("angry", "Stuck behind {rival} and nowhere to pass! Same as every year here!"),
+    ],
+    "redbullring": [
+        ("funny", "Ten corners. Somebody ran out of ideas. I love it."),
+        ("calm", "Uphill to turn three, big stop at the top. Careful on the kerbs."),
+        ("cocky", "A lap here takes about a minute. Mine take less."),
+        ("funny", "There's a giant steel bull in the infield. It's judging my line."),
+        ("angry", "Track limits again?! I was on the white line! Mostly!"),
+    ],
+    "hungaroring": [
+        ("funny", "Like Monaco without the walls. Or the yachts. Or the passing."),
+        ("angry", "It's a hundred degrees and there's no straight to breathe on!"),
+        ("calm", "Corner after corner, no rest. Keep the rhythm, save the rears."),
+        ("cocky", "Can't pass here, they say. Watch me into turn one."),
+        ("funny", "Dusty off-line. I went wide once and came back with a sandbox."),
+    ],
+    "mexicocity": [
+        ("funny", "Air's so thin up here the rear wing's just decoration."),
+        ("cocky", "Into the stadium. Thirty thousand people, all looking at me."),
+        ("calm", "Brakes are running hot in the thin air. Lifting early into turn one."),
+        ("funny", "Seven thousand feet up. The engine's out of breath. So am I."),
+        ("funny", "Longest run to turn one there is. {rival}'s been in my mirrors for a week."),
+    ],
+    "lusail": [
+        ("calm", "Fast, flowing, lit up like daylight. Mind the kerbs, they bite."),
+        ("angry", "Sand's blowing across the track again! Somebody sweep the desert!"),
+        ("funny", "Built for motorbikes. I keep wanting to put a knee down."),
+        ("cocky", "Triple right-hander, flat. My neck's fine. Totally fine."),
+        ("funny", "It's nighttime and I'm still sweating through the seat. Qatar."),
+    ],
+    "imola": [
+        ("calm", "Old school. Grass, gravel, no second chances. Respect it."),
+        ("cocky", "Down through Acque Minerali, kissing the kerbs. Beautiful."),
+        ("funny", "The tifosi brought flares. I can't see turn two. I can smell it, though."),
+        ("angry", "Narrow, fast, and nowhere to pass! I've been staring at {rival}'s gearbox for an hour!"),
+        ("calm", "Tamburello. Tip of the cap to Ayrton, every lap."),
+    ],
     "baku": [
         ("angry", "The castle section's as wide as a bathtub! Who approved this?"),
         ("funny", "Two kilometers flat out, then a ninety-degree left. Very Baku."),
@@ -1634,6 +1712,8 @@ def weather_change(condition, was):
 # The team's lines and the odd events' reactions are radio lines like any other
 LINES.update({situation: lines for situation, (_, lines) in TEAM_LINES.items()})
 LINES.update({f"odd:{index}": event["lines"] for index, event in enumerate(ODD_EVENTS)})
+# and so is what a driver says when the sky or the ground does something (backend/phenomena.py)
+LINES.update({f"sky:{kind}": lines for kind, lines in phenomena.RADIO.items()})
 
 CHANCE = {
     "crash": 1.0,

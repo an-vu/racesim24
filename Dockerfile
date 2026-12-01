@@ -1,9 +1,9 @@
 FROM python:3.12-alpine
 
-# Unbuffered logs, and listen on every interface so the published port is reachable
+# Unbuffered logs, and every browser gets a race of its own: the image is for hosting RS24
+# where strangers open it, not for one household sharing a race
 ENV PYTHONUNBUFFERED=1 \
-    HOST=0.0.0.0 \
-    PORT=5001
+    RS24_PRIVATE_RACES=1
 
 WORKDIR /app
 
@@ -15,4 +15,6 @@ COPY . .
 
 EXPOSE 5001
 
-CMD ["python", "routes.py"]
+# gunicorn, listening on every interface so the published port is reachable. One worker: the
+# races are kept in its memory, so a second worker wouldn't know the first one's races.
+CMD ["gunicorn", "--bind", "0.0.0.0:5001", "--workers", "1", "--threads", "8", "routes:app"]

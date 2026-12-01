@@ -999,10 +999,15 @@ def test_nascar_races_the_2026_cup_model(client):
 
     client.post('/api/race/lap', json={"laps": 20})
     out = next(car for car in race.cars if car.ai_or_player == 3)
-    # a player still running (the model may already have retired one in the first 20 laps)
-    ann = next(car for car in race.cars if car.ai_or_player != 3)
+    # a player still running (the model may already have retired one in the first 20 laps, now and then both)
+    ann = next((car for car in race.cars if car.ai_or_player != 3), None)
     cup.retire(race, out, race.lap, "crash")
-    cup.retire(race, ann, race.lap, "mechanical")
+    if ann:
+        cup.retire(race, ann, race.lap, "mechanical")
+    else:
+        entry = next(entry for entry in race.retired if entry["car"].ai_or_player != 3)
+        ann = entry["car"]
+        entry.update(laps=race.lap, cause="mechanical")
     state = client.get('/api/race').get_json()
     running = [car for car in state["cars"] if not car["out"]]
     assert state["cars"][len(running):] and all(car["out"] for car in state["cars"][len(running):]), "out cars at the back"
@@ -1155,7 +1160,8 @@ def test_a_formula_one_card_radar_is_car_driver_and_qualifying():
 
 
 def test_a_finished_race_has_its_highlights(client):
-    """After the flag the highlights tell the race's story (backend/highlights.py) in sixteen posts or more: the
+    """After the flag the highlights tell the race's story (backend/highlights.py) in sixteen to thirty posts (more
+    the more happened; past thirty the least telling give way): the
     headline first, the race as it went, each player's team debrief (grid, finish, what worked and what cost time),
     the analysis of the figures, the finish, the first three in the press conference, and one star's reaction to
     close. Every one of them is a post in the Feed too, marked with the highlight it is."""
@@ -1166,7 +1172,7 @@ def test_a_finished_race_has_its_highlights(client):
     of = lambda kind: [item for item in reel if item["kind"] == kind]
     winner = state["cars"][0]
     assert {"report", "stats", "press", "team", "reaction"} <= {item["kind"] for item in reel} <= {"report", "stats", "press", "team", "radio", "reaction"}
-    assert 16 <= len(reel) <= 26 and [item["id"] for item in reel] == [f"h{index}" for index in range(1, len(reel) + 1)]
+    assert 16 <= len(reel) <= 30 and [item["id"] for item in reel] == [f"h{index}" for index in range(1, len(reel) + 1)]
     assert all(item["by"] and item["role"] and item["text"] and "{" not in item["text"] for item in reel)
     assert reel[0]["kind"] == "report" and all(item["title"] for item in of("report") + of("stats") + of("team"))
     assert winner["name"].split()[-1] in reel[0]["title"] + reel[0]["text"]
@@ -1269,3 +1275,126 @@ def test_an_ai_car_stops_on_plan_and_not_for_nothing(client):
     assert not last.check_pit_stop(2, False) and last.pit_stops == 0, "two laps on worn tires beat a stop"
     last.tire_life = 1.0
     assert last.check_pit_stop(2, False) and last.pit_stops == 1, "tires that won't see the flag are changed"
+
+
+def test_a_race_has_a_title_and_the_event_counts_up(client, leaderboard_file):
+    """A race starts with a title like a real event's (backend/race_names.py) and which running of it this is; the
+    booth says so before the start, the record keeps both with the race, and the next race by that title at the
+    same track is the next running."""
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1"}).status_code == 200
+    state = client.get('/api/race').get_json()
+    event = state["track"]["event"]
+    assert "Grand Prix" in event["title"] and event["running"] == 1
+    assert any(item["kind"] == "booth" and event["title"].lower() in item["text"].lower() for item in state["feed"])
+    client.post('/api/race/lap', json={"laps": 1000})
+    client.get('/api/race')
+    board = routes.leaderboard.load(leaderboard_file)
+    assert board["events"] == {f"Monza|{event['title']}": 1}
+    entries = [line["history"][0] for line in board["drivers"].values()]
+    assert entries and all(entry["name"] == event["title"] and entry["running"] == 1 for entry in entries)
+    assert routes.leaderboard.running("Monza", event["title"], leaderboard_file) == 2
+    assert routes.leaderboard.track_record("Monza", leaderboard_file)["winners"][0]["name"] == event["title"]
+
+
+def test_sandbox_ai_cars_plan_their_stops_and_spread_their_pace(client):
+    """In Sandbox (and Endurance) the AI cars plan the race like Formula 1's do, without compounds: stints of about
+    the same length, nobody in for tires with the flag a few laps away, and not everyone at the same push level."""
+    stops, pushes, shortest = [], set(), []
+    for _ in range(3):
+        assert client.post('/initialize_race', json={**PLAYERS, "track": "daytona", "mode": "sandbox", "laps": 100}).status_code == 200
+        race = routes.race
+        race.track["forecast"] = []                       # a dry race from start to finish: no stops for the weather
+        race.phenomena = []
+        if race.weather.surface not in ("Dry", "Scorching"):
+            continue
+        cars = [car for car in race.cars if car.ai_or_player == 3]
+        assert all(car.stints for car in cars), "every AI car has a plan"
+        pushes |= {car.strategy[4] for car in cars}
+        client.post('/api/race/lap', json={"laps": 1000})
+        for car in cars:
+            if car not in race.cars:
+                continue
+            stints = [last - first + 1 for first, last, *_ in race.stints.get(car.number, [])]
+            stops.append(len(stints) - 1)
+            if len(stints) > 1:
+                shortest.append(min(stints))
+    if stops:
+        assert max(stops) <= 5 and min(shortest) >= 4, (stops, shortest)
+        assert len(pushes) >= 2, pushes
+
+
+def test_wet_and_dry_tires(client):
+    """A wet track wants wet-weather tires: dry ones lose seconds a lap there, wet ones are slow and wear fast in the
+    dry. Cars start on what the track wants, a stop fits it unless a player picked otherwise, and when the weather
+    turns the AI cars come in for the other kind."""
+    from backend.weather import EFFECTS
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "spa", "mode": "sandbox", "laps": 60}).status_code == 200
+    race = routes.race
+    race.track["forecast"], race.phenomena = [], []
+    race.set_weather("Sunny", 0)
+    for car in race.cars:
+        car.tread = "dry"
+    ann = next(car for car in race.cars if car.ai_or_player != 3)
+    assert ann.wants() == "dry" and not ann.wrong_tires() and ann.tread_loss() == 0
+    dry_wear = ann.wear(3)
+    # the rain comes: dry tires are the wrong ones, and cost more than the rain itself costs everyone
+    race.set_weather("Rain", 1)
+    assert ann.wants() == "wet" and ann.wrong_tires() and ann.tread_loss() >= 2.0 > EFFECTS["Rain"].pace
+    state = client.get('/api/race').get_json()
+    mine = next(car for car in state["cars"] if car["number"] == ann.number)
+    assert mine["tread"] == "dry" and mine["wrong_tires"] is True
+    # a stop fits what the track wants; the AI cars are called in over the next few laps
+    assert client.post('/api/race/pit', json={"number": ann.number}).status_code == 200
+    assert ann.tread == "wet" and not ann.wrong_tires() and ann.tread_loss() == 0
+    client.post('/api/race/lap', json={"laps": 8})
+    ai = [car for car in race.cars if car.ai_or_player == 3]
+    assert ai and all(car.tread == "wet" for car in ai)
+    # it dries: wet tires are slow and wear fast; a player can also pick the tires for the next stop
+    race.set_weather("Sunny", race.lap)
+    assert ann.wrong_tires() and ann.tread_loss() > 0 and ann.wear(3) > dry_wear * 1.5
+    assert client.post('/api/race/tires', json={"number": ann.number, "compound": "W"}).get_json()["next_tread"] == "wet"
+    client.post('/api/race/pit', json={"number": ann.number})
+    assert ann.tread == "wet" and ann.next_tread is None            # what was asked for, once
+    assert client.post('/api/race/tires', json={"number": ann.number, "compound": "D"}).get_json()["next_tread"] == "dry"
+    assert client.post('/api/race/tires', json={"number": ann.number, "compound": None}).get_json()["next_tread"] is None
+    client.post('/api/race/pit', json={"number": ann.number})
+    assert ann.tread == "dry"
+    # damp or dusty, either will do
+    race.set_weather("Fog", race.lap)
+    assert ann.wants() is None and not ann.wrong_tires()
+    # in Formula 1 a compound is a dry tire, and W the wet one
+    assert client.post('/initialize_race', json={**PLAYERS, "track": "spa", "mode": "f1"}).status_code == 200
+    ann = next(car for car in routes.race.cars if car.ai_or_player != 3)
+    assert client.post('/api/race/tires', json={"number": ann.number, "compound": "W"}).get_json()["tread"] == "wet"
+    assert ann.tread == "wet"
+    assert client.post('/api/race/tires', json={"number": ann.number, "compound": "S"}).status_code == 200
+    assert (ann.tread, ann.compound) == ("dry", "S")
+    assert client.post('/api/race/tires', json={"number": ann.number, "compound": "D"}).status_code == 400
+
+
+def test_private_races_give_every_browser_its_own(client):
+    """On your own machine every browser shares the one race. With private races on (RS24_PRIVATE_RACES=1, as the
+    Docker image runs) each browser gets its own, found again by a cookie: one's laps never move another's race."""
+    other = routes.app.test_client()
+    start(client)
+    assert other.get('/api/race').get_json()["cars"], "one race, shared"
+    routes.app.config["PRIVATE_RACES"] = True
+    try:
+        first, second = routes.app.test_client(), routes.app.test_client()
+        assert first.post('/initialize_race', json={**PLAYERS, "track": "monza", "mode": "f1"}).status_code == 200
+        assert first.get_cookie(routes.RACE_COOKIE) is not None
+        assert second.get('/api/race').get_json()["cars"] == [], "a new browser starts with no race"
+        assert second.post('/initialize_race', json={**PLAYERS, "track": "daytona", "mode": "nascar"}).status_code == 200
+        first.post('/api/race/lap', json={"laps": 5})
+        one, two = first.get('/api/race').get_json(), second.get('/api/race').get_json()
+        assert (one["track"]["id"], one["lap"]) == ("monza", 6) and (two["track"]["id"], two["lap"]) == ("daytona", 1)
+        assert one["race_serial"] != two["race_serial"]
+        # each race runs its own model: Formula 1's safety cars on one, the Cup's stages on the other
+        second.post('/api/race/lap', json={"laps": 3})
+        assert first.get('/api/race').get_json()["lap"] == 6 and second.get('/api/race').get_json()["lap"] == 4
+        assert first.get('/api/race').get_json()["stages"] is None and second.get('/api/race').get_json()["stages"]
+        assert len(routes.RACES) == 2
+    finally:
+        routes.app.config.pop("PRIVATE_RACES", None)
+        routes.RACES.clear()
+        routes.LAST_RACE[0] = routes.Race()

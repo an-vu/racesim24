@@ -4,10 +4,10 @@
   python tools/derive_nascar.py 2025       # ratings from 2025 only (for the backtest on 2026)
   python tools/derive_nascar.py 2026       # ratings from 2026 (shipped)
 
-The steps, written down in docs/RATINGS.md:
+The steps:
 
-1. Race pace. For every race that isn't on a superspeedway, each clean green-flag lap (see
-   docs/DATA.md) as a share of the race's median clean lap is fitted with a term for each car
+1. Race pace. For every race that isn't on a superspeedway, each clean green-flag lap (as
+   tools/clean_nascar.py keeps them) as a share of the race's median clean lap is fitted with a term for each car
    plus tire age (laps since its last tire change), running in traffic (within 1.0 s of the
    car ahead) and the race's progress (fuel burning off, the track rubbering in). A car's
    race pace is its term against the field's average: below zero is quicker.

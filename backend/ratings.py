@@ -126,8 +126,8 @@ def cup_card(numbers, field, model, player=False):
 
 def f1_card(numbers, field, model, player=False, driver=None):
     """
-    A card's ratings in Formula 1 mode (backend/f1sim.py): only the two that passed for Formula 1
-    (docs/F1_RATINGS.md). "pace" is the base lap (race pace), "qualifying" the lap over one lap
+    A card's ratings in Formula 1 mode (backend/f1sim.py): only the two that passed for Formula 1.
+    "pace" is the base lap (race pace), "qualifying" the lap over one lap
     (the team's pace plus the qualifying gap to the teammate); each out of 99 across the 2026
     roster (the quickest 99, the slowest 40), with its rank and what it's worth on the reference
     lap. numbers: (base lap, one-lap lap); field: name -> the same for every roster driver;

@@ -4,13 +4,15 @@
 
 It is built with Flask and plain JavaScript.
 
+![The pit wall during a Formula 1 night race](docs/screenshots/race.jpg)
+
 ---
 
 ## How It Works
 
 1. **Set up**: pick a mode (Sandbox, Formula 1, Endurance or NASCAR) and a track, then press **Start Race**. Each mode runs its series' rules: NASCAR's stages, Formula 1's tire compounds with no refuelling, six hours of endurance into the night. Lap times are the track's real ones for that kind of car.
 2. **Race**: run it lap by lap or with **Auto Play**. For each car, set the push level from 1 (conserve) to 5 (attack) and call the pit stops, or switch on that car's **Auto-strategy** and **Auto-pit**. Every car, the players' too, has form on the day, and in every mode a car can crash or break down and be out of the race. The arrows step back through earlier laps.
-3. **Follow it**: live timing, a 3D map of the track, weather that changes during the race, team radio, and a feed of the commentary booth and the internet reacting.
+3. **Follow it**: live timing, a 3D map of the track, weather that changes during the race (with wet and dry tires to match), team radio, and a feed of the commentary booth and the internet reacting. Every race has a title like a real event's, and an event counts its runnings. Now and then the sky or the ground joins in: an eclipse, a blood moon, the aurora, a small earthquake.
 4. **Finish**: the results, the race's stats and awards, an all-time leaderboard kept on your machine, and an export to CSV or Markdown.
 
 The AI drivers are real Formula 1 and NASCAR Cup drivers, with profiles and careers built from real data (see `tools/`). Click any driver for their card: their record in RS24, the ratings the simulator races them with, and their real career.
@@ -47,11 +49,14 @@ docker run -p 5001:5001 rs24
 
 Then open `http://localhost:5001`.
 
+The image runs RS24 under gunicorn and gives every browser a race of its own (`RS24_PRIVATE_RACES=1`). Run with `python routes.py`, there is one race and every browser on your network shares it, so a phone can follow the race a computer is running.
+
 ---
 
 ## Testing
 
 ```bash
+pip install -r requirements-dev.txt
 pytest
 ```
 
@@ -108,9 +113,7 @@ tests/               Pytest suite
 - **NASCAR's own data feeds** (`cf.nascar.com`): every lap, pit stop, caution, result and loop-data line of the 2024, 2025 and 2026 Cup seasons.
 - **The Jolpica F1 API** (`api.jolpi.ca`): the Formula 1 profiles and track histories.
 
-[docs/DATA.md](docs/DATA.md) has the sources, the cleaning rules and what's missing.
-
-**Method, in short.** The details are in [docs/RATINGS.md](docs/RATINGS.md).
+**Method, in short.**
 - **Pace:** each race's clean laps are fitted for every driver, with tire age, traffic and race progress taken out.
 - **Team and driver:** pace is split into the team's and the driver's gap to his teammates, and shrunk over a season (k = 20).
 - **Passing and defending:** positions gained and lost per green lap, adjusted for pace and running position.
@@ -137,9 +140,7 @@ tests/               Pytest suite
 - **The Jolpica F1 API** (`api.jolpi.ca`, the Ergast data's successor): every Grand Prix from 2021 to 2026, with the real starting grid, results, qualifying, every lap time and every pit stop.
 - **OpenF1** (`api.openf1.org`, unofficial, from 2023): race control's safety cars, virtual safety cars and red flags, and the tire stints.
 
-[docs/F1_DATA.md](docs/F1_DATA.md) has the sources, the cleaning rules and what's missing.
-
-**Method, in short.** The details are in [docs/F1_RATINGS.md](docs/F1_RATINGS.md).
+**Method, in short.**
 - **Pace:** each race's clean laps are fitted for every car, with tire age, compound, fuel and traffic taken out.
 - **Team and driver:** a team's pace this season, starting from last season's (shrunk to 0.64 of it in 2026, a rules change); a driver's gap to his teammate, weighted toward recent races.
 - **Qualifying:** the one-lap gap to the teammate. It's stable from race to race and more than race pace, so it sets the grid in qualifying.

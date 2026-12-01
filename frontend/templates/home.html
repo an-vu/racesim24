@@ -287,15 +287,19 @@
                     </div>
                 </fieldset>
 
-                <!-- Formula 1: the tires for the next stop (on the grid, the ones to start on); Auto lets
-                     the team pick. Auto-strategy and Auto-pit are in the dock, for both cars. -->
+                <!-- The tires for the next stop (on the grid, the ones to start on); Auto lets the team
+                     pick. Formula 1 has its three compounds; wet-weather tires (and, without compounds,
+                     dry ones) are offered when there's rain about. Auto-strategy and Auto-pit are in
+                     the dock, for both cars. -->
                 <fieldset class="next-tires" id="player-car-{{ slot }}-compounds" hidden>
                     <legend>Next tires</legend>
                     <div class="mini-switch compound-switch" role="group" aria-label="Next tires">
                         <button class="mini-option" data-compound="" aria-pressed="true" title="The team picks the tires">Auto</button>
-                        <button class="mini-option" data-compound="S" aria-pressed="false" title="Soft: quickest, wears fastest"><span class="compound-dot" data-compound="S"></span>Soft</button>
-                        <button class="mini-option" data-compound="M" aria-pressed="false" title="Medium: between the two"><span class="compound-dot" data-compound="M"></span>Medium</button>
-                        <button class="mini-option" data-compound="H" aria-pressed="false" title="Hard: slowest, lasts longest"><span class="compound-dot" data-compound="H"></span>Hard</button>
+                        <button class="mini-option" data-compound="S" aria-pressed="false" title="Soft: quickest, wears fastest"><span class="compound-dot" data-compound="S"></span><span class="compound-name">Soft</span></button>
+                        <button class="mini-option" data-compound="M" aria-pressed="false" title="Medium: between the two"><span class="compound-dot" data-compound="M"></span><span class="compound-name">Medium</span></button>
+                        <button class="mini-option" data-compound="H" aria-pressed="false" title="Hard: slowest, lasts longest"><span class="compound-dot" data-compound="H"></span><span class="compound-name">Hard</span></button>
+                        <button class="mini-option" data-compound="D" aria-pressed="false" title="Dry tires: for a dry track" hidden><span class="compound-dot" data-compound="D"></span>Dry</button>
+                        <button class="mini-option" data-compound="W" aria-pressed="false" title="Wet-weather tires: for a wet track; slow and quick to wear on a dry one" hidden><span class="compound-dot" data-compound="W"></span>Wet</button>
                     </div>
                 </fieldset>
                 <button id="player-car-{{ slot }}-pit" class="btn btn-block pit-button"><span>Pit</span><span id="player-car-{{ slot }}-pit-cost" class="pit-cost"></span><span id="player-car-{{ slot }}-pit-auto" class="pit-auto"><span class="icon" style="--icon: url('{{ url_for('static', filename='icons/wrench.and.screwdriver.svg') }}')" aria-label="Auto Pit"></span><span></span></span></button>

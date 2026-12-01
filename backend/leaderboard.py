@@ -25,7 +25,19 @@ def remember(line, place, figures, race):
     entry = {"date": race.get("date") or datetime.now().isoformat(timespec="minutes"), "track": race.get("track"),
              "mode": race.get("mode"), "laps": race.get("laps"), "field": race.get("field"), "place": place,
              "led": figures.get("led", 0), "fastest": bool(figures.get("fastest")), "gained": figures.get("gained", 0)}
+    if race.get("name"):                 # the race's title, and which running of that event it was
+        entry["name"], entry["running"] = race["name"], race.get("running", 1)
     line["history"] = ([entry] + line.get("history", []))[:HISTORY]
+
+
+def event_key(track, name):
+    """An event is a title at a track: the same title somewhere else is another event."""
+    return f"{track}|{name}"
+
+
+def running(track, name, path=None):
+    """Which running of an event its next race will be: 1 for a title never run at that track."""
+    return load(path).get("events", {}).get(event_key(track, name), 0) + 1
 
 
 def points_for(place):
@@ -129,6 +141,8 @@ def record_players(finishes, path=None, race=None):
             figures led, fastest and gained.
     """
     board = load(path)
+    if race and race.get("name"):        # record() has counted this running already
+        race = {**race, "running": board.get("events", {}).get(event_key(race.get("track"), race["name"]), 1)}
     for place, player_id, details in finishes:
         line = board.setdefault("players", {}).setdefault(player_id, new_record())
         line["races"] += 1
@@ -178,7 +192,7 @@ def track_record(short, path=None):
             return
         race = races.setdefault((entry["date"], entry.get("mode")), {
             "date": entry["date"], "mode": entry.get("mode"), "laps": entry.get("laps"), "field": entry.get("field"),
-            "winner": None, "winner_player": None, "podium": [], "fastest": None})
+            "name": entry.get("name"), "running": entry.get("running"), "winner": None, "winner_player": None, "podium": [], "fastest": None})
         place = entry.get("place")
         if place == 1:
             race["winner"], race["winner_player"] = name, player_id
@@ -226,6 +240,12 @@ def record(finishers, path=None, race=None):
     # the order as it stood before this race, so the board can show who moved
     board["previous"] = [driver["name"] for driver in ranked(board)]
     board["races"] += 1
+    if race and race.get("name"):
+        # the event has been run once more; everyone's history says which running this was
+        events = board.setdefault("events", {})
+        key = event_key(race.get("track"), race["name"])
+        events[key] = events.get(key, 0) + 1
+        race = {**race, "running": events[key]}
     for place, driver in enumerate(finishers, start=1):
         if driver is None:
             continue

@@ -5,7 +5,7 @@
   (datasets/f1/ratings_now.csv): race pace (his team's pace plus his gap to his teammate) and
   one-lap pace (his team's pace plus his qualifying gap to his teammate), both as a share of a
   lap. The engine's base lap is 30.5 × (1 + race pace). Passing and defending are the field's
-  middle for everyone: in Formula 1 they aren't stable enough to rate (docs/F1_RATINGS.md).
+  middle for everyone: in Formula 1 they aren't stable enough to rate.
 - The middle of the field (the players' car unless they drive as a real driver): the roster's
   median race pace and one-lap pace.
 - Form on the day: the spread of a car's race pace around its rating before the race, over
@@ -50,7 +50,10 @@ STANDINGS = os.path.join(ROOT, "data", "raw", "f1", str(SEASON), "driver_standin
 # the app's Grand Prix tracks (backend/modes.py) as Jolpica's circuits; None: not raced since 2021
 CIRCUITS = {"monaco": "monaco", "silverstone": "silverstone", "spa": "spa", "monza": "monza", "suzuka": "suzuka",
             "interlagos": "interlagos", "nurburgring": None, "cota": "americas", "singapore": "marina_bay",
-            "lasvegas": "vegas", "baku": "baku", "zandvoort": "zandvoort", "yasmarina": "yas_marina", "bahrain": "bahrain"}
+            "lasvegas": "vegas", "baku": "baku", "zandvoort": "zandvoort", "yasmarina": "yas_marina", "bahrain": "bahrain",
+            "albertpark": "albert_park", "shanghai": "shanghai", "jeddah": "jeddah", "miami": "miami", "montreal": "villeneuve",
+            "barcelona": "catalunya", "redbullring": "red_bull_ring", "hungaroring": "hungaroring", "mexicocity": "rodriguez",
+            "lusail": "losail", "imola": "imola"}
 COUNTRIES = {"British": "United Kingdom", "Dutch": "Netherlands", "Monegasque": "Monaco", "Australian": "Australia",
              "Spanish": "Spain", "Mexican": "Mexico", "French": "France", "German": "Germany", "Japanese": "Japan",
              "Canadian": "Canada", "Brazilian": "Brazil", "Argentine": "Argentina", "Finnish": "Finland",

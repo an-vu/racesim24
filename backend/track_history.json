@@ -4822,5 +4822,2333 @@
     }
    ]
   }
+ ],
+ "albertpark": [
+  {
+   "series": "Formula 1",
+   "source": "Jolpica F1 API",
+   "races": 29,
+   "first": 1996,
+   "last": 2026,
+   "most_wins": [
+    {
+     "name": "Michael Schumacher",
+     "wins": 4
+    },
+    {
+     "name": "Sebastian Vettel",
+     "wins": 3
+    },
+    {
+     "name": "Jenson Button",
+     "wins": 3
+    },
+    {
+     "name": "Nico Rosberg",
+     "wins": 2
+    },
+    {
+     "name": "Lewis Hamilton",
+     "wins": 2
+    }
+   ],
+   "winners": [
+    {
+     "year": 2026,
+     "date": "2026-03-08",
+     "race": "Australian Grand Prix",
+     "winner": "George Russell",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2025,
+     "date": "2025-03-16",
+     "race": "Australian Grand Prix",
+     "winner": "Lando Norris",
+     "team": "McLaren"
+    },
+    {
+     "year": 2024,
+     "date": "2024-03-24",
+     "race": "Australian Grand Prix",
+     "winner": "Carlos Sainz",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2023,
+     "date": "2023-04-02",
+     "race": "Australian Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2022,
+     "date": "2022-04-10",
+     "race": "Australian Grand Prix",
+     "winner": "Charles Leclerc",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2019,
+     "date": "2019-03-17",
+     "race": "Australian Grand Prix",
+     "winner": "Valtteri Bottas",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2018,
+     "date": "2018-03-25",
+     "race": "Australian Grand Prix",
+     "winner": "Sebastian Vettel",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2017,
+     "date": "2017-03-26",
+     "race": "Australian Grand Prix",
+     "winner": "Sebastian Vettel",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2016,
+     "date": "2016-03-20",
+     "race": "Australian Grand Prix",
+     "winner": "Nico Rosberg",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2015,
+     "date": "2015-03-15",
+     "race": "Australian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2014,
+     "date": "2014-03-16",
+     "race": "Australian Grand Prix",
+     "winner": "Nico Rosberg",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2013,
+     "date": "2013-03-17",
+     "race": "Australian Grand Prix",
+     "winner": "Kimi Räikkönen",
+     "team": "Lotus F1"
+    },
+    {
+     "year": 2012,
+     "date": "2012-03-18",
+     "race": "Australian Grand Prix",
+     "winner": "Jenson Button",
+     "team": "McLaren"
+    },
+    {
+     "year": 2011,
+     "date": "2011-03-27",
+     "race": "Australian Grand Prix",
+     "winner": "Sebastian Vettel",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2010,
+     "date": "2010-03-28",
+     "race": "Australian Grand Prix",
+     "winner": "Jenson Button",
+     "team": "McLaren"
+    },
+    {
+     "year": 2009,
+     "date": "2009-03-29",
+     "race": "Australian Grand Prix",
+     "winner": "Jenson Button",
+     "team": "Brawn"
+    },
+    {
+     "year": 2008,
+     "date": "2008-03-16",
+     "race": "Australian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "McLaren"
+    },
+    {
+     "year": 2007,
+     "date": "2007-03-18",
+     "race": "Australian Grand Prix",
+     "winner": "Kimi Räikkönen",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2006,
+     "date": "2006-04-02",
+     "race": "Australian Grand Prix",
+     "winner": "Fernando Alonso",
+     "team": "Renault"
+    },
+    {
+     "year": 2005,
+     "date": "2005-03-06",
+     "race": "Australian Grand Prix",
+     "winner": "Giancarlo Fisichella",
+     "team": "Renault"
+    },
+    {
+     "year": 2004,
+     "date": "2004-03-07",
+     "race": "Australian Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2003,
+     "date": "2003-03-09",
+     "race": "Australian Grand Prix",
+     "winner": "David Coulthard",
+     "team": "McLaren"
+    },
+    {
+     "year": 2002,
+     "date": "2002-03-03",
+     "race": "Australian Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2001,
+     "date": "2001-03-04",
+     "race": "Australian Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2000,
+     "date": "2000-03-12",
+     "race": "Australian Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1999,
+     "date": "1999-03-07",
+     "race": "Australian Grand Prix",
+     "winner": "Eddie Irvine",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1998,
+     "date": "1998-03-08",
+     "race": "Australian Grand Prix",
+     "winner": "Mika Häkkinen",
+     "team": "McLaren"
+    },
+    {
+     "year": 1997,
+     "date": "1997-03-09",
+     "race": "Australian Grand Prix",
+     "winner": "David Coulthard",
+     "team": "McLaren"
+    },
+    {
+     "year": 1996,
+     "date": "1996-03-10",
+     "race": "Australian Grand Prix",
+     "winner": "Damon Hill",
+     "team": "Williams"
+    }
+   ]
+  }
+ ],
+ "shanghai": [
+  {
+   "series": "Formula 1",
+   "source": "Jolpica F1 API",
+   "races": 19,
+   "first": 2004,
+   "last": 2026,
+   "most_wins": [
+    {
+     "name": "Lewis Hamilton",
+     "wins": 6
+    },
+    {
+     "name": "Nico Rosberg",
+     "wins": 2
+    },
+    {
+     "name": "Fernando Alonso",
+     "wins": 2
+    },
+    {
+     "name": "Andrea Kimi Antonelli",
+     "wins": 1
+    },
+    {
+     "name": "Oscar Piastri",
+     "wins": 1
+    }
+   ],
+   "winners": [
+    {
+     "year": 2026,
+     "date": "2026-03-15",
+     "race": "Chinese Grand Prix",
+     "winner": "Andrea Kimi Antonelli",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2025,
+     "date": "2025-03-23",
+     "race": "Chinese Grand Prix",
+     "winner": "Oscar Piastri",
+     "team": "McLaren"
+    },
+    {
+     "year": 2024,
+     "date": "2024-04-21",
+     "race": "Chinese Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2019,
+     "date": "2019-04-14",
+     "race": "Chinese Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2018,
+     "date": "2018-04-15",
+     "race": "Chinese Grand Prix",
+     "winner": "Daniel Ricciardo",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2017,
+     "date": "2017-04-09",
+     "race": "Chinese Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2016,
+     "date": "2016-04-17",
+     "race": "Chinese Grand Prix",
+     "winner": "Nico Rosberg",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2015,
+     "date": "2015-04-12",
+     "race": "Chinese Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2014,
+     "date": "2014-04-20",
+     "race": "Chinese Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2013,
+     "date": "2013-04-14",
+     "race": "Chinese Grand Prix",
+     "winner": "Fernando Alonso",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2012,
+     "date": "2012-04-15",
+     "race": "Chinese Grand Prix",
+     "winner": "Nico Rosberg",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2011,
+     "date": "2011-04-17",
+     "race": "Chinese Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "McLaren"
+    },
+    {
+     "year": 2010,
+     "date": "2010-04-18",
+     "race": "Chinese Grand Prix",
+     "winner": "Jenson Button",
+     "team": "McLaren"
+    },
+    {
+     "year": 2009,
+     "date": "2009-04-19",
+     "race": "Chinese Grand Prix",
+     "winner": "Sebastian Vettel",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2008,
+     "date": "2008-10-19",
+     "race": "Chinese Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "McLaren"
+    },
+    {
+     "year": 2007,
+     "date": "2007-10-07",
+     "race": "Chinese Grand Prix",
+     "winner": "Kimi Räikkönen",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2006,
+     "date": "2006-10-01",
+     "race": "Chinese Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2005,
+     "date": "2005-10-16",
+     "race": "Chinese Grand Prix",
+     "winner": "Fernando Alonso",
+     "team": "Renault"
+    },
+    {
+     "year": 2004,
+     "date": "2004-09-26",
+     "race": "Chinese Grand Prix",
+     "winner": "Rubens Barrichello",
+     "team": "Ferrari"
+    }
+   ]
+  }
+ ],
+ "jeddah": [
+  {
+   "series": "Formula 1",
+   "source": "Jolpica F1 API",
+   "races": 5,
+   "first": 2021,
+   "last": 2025,
+   "most_wins": [
+    {
+     "name": "Max Verstappen",
+     "wins": 2
+    },
+    {
+     "name": "Oscar Piastri",
+     "wins": 1
+    },
+    {
+     "name": "Sergio Pérez",
+     "wins": 1
+    },
+    {
+     "name": "Lewis Hamilton",
+     "wins": 1
+    }
+   ],
+   "winners": [
+    {
+     "year": 2025,
+     "date": "2025-04-20",
+     "race": "Saudi Arabian Grand Prix",
+     "winner": "Oscar Piastri",
+     "team": "McLaren"
+    },
+    {
+     "year": 2024,
+     "date": "2024-03-09",
+     "race": "Saudi Arabian Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2023,
+     "date": "2023-03-19",
+     "race": "Saudi Arabian Grand Prix",
+     "winner": "Sergio Pérez",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2022,
+     "date": "2022-03-27",
+     "race": "Saudi Arabian Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2021,
+     "date": "2021-12-05",
+     "race": "Saudi Arabian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    }
+   ]
+  }
+ ],
+ "miami": [
+  {
+   "series": "Formula 1",
+   "source": "Jolpica F1 API",
+   "races": 5,
+   "first": 2022,
+   "last": 2026,
+   "most_wins": [
+    {
+     "name": "Max Verstappen",
+     "wins": 2
+    },
+    {
+     "name": "Andrea Kimi Antonelli",
+     "wins": 1
+    },
+    {
+     "name": "Oscar Piastri",
+     "wins": 1
+    },
+    {
+     "name": "Lando Norris",
+     "wins": 1
+    }
+   ],
+   "winners": [
+    {
+     "year": 2026,
+     "date": "2026-05-03",
+     "race": "Miami Grand Prix",
+     "winner": "Andrea Kimi Antonelli",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2025,
+     "date": "2025-05-04",
+     "race": "Miami Grand Prix",
+     "winner": "Oscar Piastri",
+     "team": "McLaren"
+    },
+    {
+     "year": 2024,
+     "date": "2024-05-05",
+     "race": "Miami Grand Prix",
+     "winner": "Lando Norris",
+     "team": "McLaren"
+    },
+    {
+     "year": 2023,
+     "date": "2023-05-07",
+     "race": "Miami Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2022,
+     "date": "2022-05-08",
+     "race": "Miami Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    }
+   ]
+  }
+ ],
+ "montreal": [
+  {
+   "series": "Formula 1",
+   "source": "Jolpica F1 API",
+   "races": 45,
+   "first": 1978,
+   "last": 2026,
+   "most_wins": [
+    {
+     "name": "Lewis Hamilton",
+     "wins": 7
+    },
+    {
+     "name": "Michael Schumacher",
+     "wins": 7
+    },
+    {
+     "name": "Max Verstappen",
+     "wins": 3
+    },
+    {
+     "name": "Nelson Piquet",
+     "wins": 3
+    },
+    {
+     "name": "Sebastian Vettel",
+     "wins": 2
+    }
+   ],
+   "winners": [
+    {
+     "year": 2026,
+     "date": "2026-05-24",
+     "race": "Canadian Grand Prix",
+     "winner": "Andrea Kimi Antonelli",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2025,
+     "date": "2025-06-15",
+     "race": "Canadian Grand Prix",
+     "winner": "George Russell",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2024,
+     "date": "2024-06-09",
+     "race": "Canadian Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2023,
+     "date": "2023-06-18",
+     "race": "Canadian Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2022,
+     "date": "2022-06-19",
+     "race": "Canadian Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2019,
+     "date": "2019-06-09",
+     "race": "Canadian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2018,
+     "date": "2018-06-10",
+     "race": "Canadian Grand Prix",
+     "winner": "Sebastian Vettel",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2017,
+     "date": "2017-06-11",
+     "race": "Canadian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2016,
+     "date": "2016-06-12",
+     "race": "Canadian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2015,
+     "date": "2015-06-07",
+     "race": "Canadian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2014,
+     "date": "2014-06-08",
+     "race": "Canadian Grand Prix",
+     "winner": "Daniel Ricciardo",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2013,
+     "date": "2013-06-09",
+     "race": "Canadian Grand Prix",
+     "winner": "Sebastian Vettel",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2012,
+     "date": "2012-06-10",
+     "race": "Canadian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "McLaren"
+    },
+    {
+     "year": 2011,
+     "date": "2011-06-12",
+     "race": "Canadian Grand Prix",
+     "winner": "Jenson Button",
+     "team": "McLaren"
+    },
+    {
+     "year": 2010,
+     "date": "2010-06-13",
+     "race": "Canadian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "McLaren"
+    },
+    {
+     "year": 2008,
+     "date": "2008-06-08",
+     "race": "Canadian Grand Prix",
+     "winner": "Robert Kubica",
+     "team": "BMW Sauber"
+    },
+    {
+     "year": 2007,
+     "date": "2007-06-10",
+     "race": "Canadian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "McLaren"
+    },
+    {
+     "year": 2006,
+     "date": "2006-06-25",
+     "race": "Canadian Grand Prix",
+     "winner": "Fernando Alonso",
+     "team": "Renault"
+    },
+    {
+     "year": 2005,
+     "date": "2005-06-12",
+     "race": "Canadian Grand Prix",
+     "winner": "Kimi Räikkönen",
+     "team": "McLaren"
+    },
+    {
+     "year": 2004,
+     "date": "2004-06-13",
+     "race": "Canadian Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2003,
+     "date": "2003-06-15",
+     "race": "Canadian Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2002,
+     "date": "2002-06-09",
+     "race": "Canadian Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2001,
+     "date": "2001-06-10",
+     "race": "Canadian Grand Prix",
+     "winner": "Ralf Schumacher",
+     "team": "Williams"
+    },
+    {
+     "year": 2000,
+     "date": "2000-06-18",
+     "race": "Canadian Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1999,
+     "date": "1999-06-13",
+     "race": "Canadian Grand Prix",
+     "winner": "Mika Häkkinen",
+     "team": "McLaren"
+    },
+    {
+     "year": 1998,
+     "date": "1998-06-07",
+     "race": "Canadian Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1997,
+     "date": "1997-06-15",
+     "race": "Canadian Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1996,
+     "date": "1996-06-16",
+     "race": "Canadian Grand Prix",
+     "winner": "Damon Hill",
+     "team": "Williams"
+    },
+    {
+     "year": 1995,
+     "date": "1995-06-11",
+     "race": "Canadian Grand Prix",
+     "winner": "Jean Alesi",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1994,
+     "date": "1994-06-12",
+     "race": "Canadian Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Benetton"
+    },
+    {
+     "year": 1993,
+     "date": "1993-06-13",
+     "race": "Canadian Grand Prix",
+     "winner": "Alain Prost",
+     "team": "Williams"
+    },
+    {
+     "year": 1992,
+     "date": "1992-06-14",
+     "race": "Canadian Grand Prix",
+     "winner": "Gerhard Berger",
+     "team": "McLaren"
+    },
+    {
+     "year": 1991,
+     "date": "1991-06-02",
+     "race": "Canadian Grand Prix",
+     "winner": "Nelson Piquet",
+     "team": "Benetton"
+    },
+    {
+     "year": 1990,
+     "date": "1990-06-10",
+     "race": "Canadian Grand Prix",
+     "winner": "Ayrton Senna",
+     "team": "McLaren"
+    },
+    {
+     "year": 1989,
+     "date": "1989-06-18",
+     "race": "Canadian Grand Prix",
+     "winner": "Thierry Boutsen",
+     "team": "Williams"
+    },
+    {
+     "year": 1988,
+     "date": "1988-06-12",
+     "race": "Canadian Grand Prix",
+     "winner": "Ayrton Senna",
+     "team": "McLaren"
+    },
+    {
+     "year": 1986,
+     "date": "1986-06-15",
+     "race": "Canadian Grand Prix",
+     "winner": "Nigel Mansell",
+     "team": "Williams"
+    },
+    {
+     "year": 1985,
+     "date": "1985-06-16",
+     "race": "Canadian Grand Prix",
+     "winner": "Michele Alboreto",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1984,
+     "date": "1984-06-17",
+     "race": "Canadian Grand Prix",
+     "winner": "Nelson Piquet",
+     "team": "Brabham"
+    },
+    {
+     "year": 1983,
+     "date": "1983-06-12",
+     "race": "Canadian Grand Prix",
+     "winner": "René Arnoux",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1982,
+     "date": "1982-06-13",
+     "race": "Canadian Grand Prix",
+     "winner": "Nelson Piquet",
+     "team": "Brabham"
+    },
+    {
+     "year": 1981,
+     "date": "1981-09-27",
+     "race": "Canadian Grand Prix",
+     "winner": "Jacques Laffite",
+     "team": "Ligier"
+    },
+    {
+     "year": 1980,
+     "date": "1980-09-28",
+     "race": "Canadian Grand Prix",
+     "winner": "Alan Jones",
+     "team": "Williams"
+    },
+    {
+     "year": 1979,
+     "date": "1979-09-30",
+     "race": "Canadian Grand Prix",
+     "winner": "Alan Jones",
+     "team": "Williams"
+    },
+    {
+     "year": 1978,
+     "date": "1978-10-08",
+     "race": "Canadian Grand Prix",
+     "winner": "Gilles Villeneuve",
+     "team": "Ferrari"
+    }
+   ]
+  }
+ ],
+ "barcelona": [
+  {
+   "series": "Formula 1",
+   "source": "Jolpica F1 API",
+   "races": 36,
+   "first": 1991,
+   "last": 2026,
+   "most_wins": [
+    {
+     "name": "Lewis Hamilton",
+     "wins": 7
+    },
+    {
+     "name": "Michael Schumacher",
+     "wins": 6
+    },
+    {
+     "name": "Max Verstappen",
+     "wins": 4
+    },
+    {
+     "name": "Mika Häkkinen",
+     "wins": 3
+    },
+    {
+     "name": "Fernando Alonso",
+     "wins": 2
+    }
+   ],
+   "winners": [
+    {
+     "year": 2026,
+     "date": "2026-06-14",
+     "race": "Barcelona Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2025,
+     "date": "2025-06-01",
+     "race": "Spanish Grand Prix",
+     "winner": "Oscar Piastri",
+     "team": "McLaren"
+    },
+    {
+     "year": 2024,
+     "date": "2024-06-23",
+     "race": "Spanish Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2023,
+     "date": "2023-06-04",
+     "race": "Spanish Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2022,
+     "date": "2022-05-22",
+     "race": "Spanish Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2021,
+     "date": "2021-05-09",
+     "race": "Spanish Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2020,
+     "date": "2020-08-16",
+     "race": "Spanish Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2019,
+     "date": "2019-05-12",
+     "race": "Spanish Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2018,
+     "date": "2018-05-13",
+     "race": "Spanish Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2017,
+     "date": "2017-05-14",
+     "race": "Spanish Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2016,
+     "date": "2016-05-15",
+     "race": "Spanish Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2015,
+     "date": "2015-05-10",
+     "race": "Spanish Grand Prix",
+     "winner": "Nico Rosberg",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2014,
+     "date": "2014-05-11",
+     "race": "Spanish Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2013,
+     "date": "2013-05-12",
+     "race": "Spanish Grand Prix",
+     "winner": "Fernando Alonso",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2012,
+     "date": "2012-05-13",
+     "race": "Spanish Grand Prix",
+     "winner": "Pastor Maldonado",
+     "team": "Williams"
+    },
+    {
+     "year": 2011,
+     "date": "2011-05-22",
+     "race": "Spanish Grand Prix",
+     "winner": "Sebastian Vettel",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2010,
+     "date": "2010-05-09",
+     "race": "Spanish Grand Prix",
+     "winner": "Mark Webber",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2009,
+     "date": "2009-05-10",
+     "race": "Spanish Grand Prix",
+     "winner": "Jenson Button",
+     "team": "Brawn"
+    },
+    {
+     "year": 2008,
+     "date": "2008-04-27",
+     "race": "Spanish Grand Prix",
+     "winner": "Kimi Räikkönen",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2007,
+     "date": "2007-05-13",
+     "race": "Spanish Grand Prix",
+     "winner": "Felipe Massa",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2006,
+     "date": "2006-05-14",
+     "race": "Spanish Grand Prix",
+     "winner": "Fernando Alonso",
+     "team": "Renault"
+    },
+    {
+     "year": 2005,
+     "date": "2005-05-08",
+     "race": "Spanish Grand Prix",
+     "winner": "Kimi Räikkönen",
+     "team": "McLaren"
+    },
+    {
+     "year": 2004,
+     "date": "2004-05-09",
+     "race": "Spanish Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2003,
+     "date": "2003-05-04",
+     "race": "Spanish Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2002,
+     "date": "2002-04-28",
+     "race": "Spanish Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2001,
+     "date": "2001-04-29",
+     "race": "Spanish Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2000,
+     "date": "2000-05-07",
+     "race": "Spanish Grand Prix",
+     "winner": "Mika Häkkinen",
+     "team": "McLaren"
+    },
+    {
+     "year": 1999,
+     "date": "1999-05-30",
+     "race": "Spanish Grand Prix",
+     "winner": "Mika Häkkinen",
+     "team": "McLaren"
+    },
+    {
+     "year": 1998,
+     "date": "1998-05-10",
+     "race": "Spanish Grand Prix",
+     "winner": "Mika Häkkinen",
+     "team": "McLaren"
+    },
+    {
+     "year": 1997,
+     "date": "1997-05-25",
+     "race": "Spanish Grand Prix",
+     "winner": "Jacques Villeneuve",
+     "team": "Williams"
+    },
+    {
+     "year": 1996,
+     "date": "1996-06-02",
+     "race": "Spanish Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1995,
+     "date": "1995-05-14",
+     "race": "Spanish Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Benetton"
+    },
+    {
+     "year": 1994,
+     "date": "1994-05-29",
+     "race": "Spanish Grand Prix",
+     "winner": "Damon Hill",
+     "team": "Williams"
+    },
+    {
+     "year": 1993,
+     "date": "1993-05-09",
+     "race": "Spanish Grand Prix",
+     "winner": "Alain Prost",
+     "team": "Williams"
+    },
+    {
+     "year": 1992,
+     "date": "1992-05-03",
+     "race": "Spanish Grand Prix",
+     "winner": "Nigel Mansell",
+     "team": "Williams"
+    },
+    {
+     "year": 1991,
+     "date": "1991-09-29",
+     "race": "Spanish Grand Prix",
+     "winner": "Nigel Mansell",
+     "team": "Williams"
+    }
+   ]
+  }
+ ],
+ "redbullring": [
+  {
+   "series": "Formula 1",
+   "source": "Jolpica F1 API",
+   "races": 40,
+   "first": 1970,
+   "last": 2026,
+   "most_wins": [
+    {
+     "name": "Max Verstappen",
+     "wins": 5
+    },
+    {
+     "name": "Alain Prost",
+     "wins": 3
+    },
+    {
+     "name": "George Russell",
+     "wins": 2
+    },
+    {
+     "name": "Lewis Hamilton",
+     "wins": 2
+    },
+    {
+     "name": "Valtteri Bottas",
+     "wins": 2
+    }
+   ],
+   "winners": [
+    {
+     "year": 2026,
+     "date": "2026-06-28",
+     "race": "Austrian Grand Prix",
+     "winner": "George Russell",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2025,
+     "date": "2025-06-29",
+     "race": "Austrian Grand Prix",
+     "winner": "Lando Norris",
+     "team": "McLaren"
+    },
+    {
+     "year": 2024,
+     "date": "2024-06-30",
+     "race": "Austrian Grand Prix",
+     "winner": "George Russell",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2023,
+     "date": "2023-07-02",
+     "race": "Austrian Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2022,
+     "date": "2022-07-10",
+     "race": "Austrian Grand Prix",
+     "winner": "Charles Leclerc",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2021,
+     "date": "2021-07-04",
+     "race": "Austrian Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2021,
+     "date": "2021-06-27",
+     "race": "Styrian Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2020,
+     "date": "2020-07-12",
+     "race": "Styrian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2020,
+     "date": "2020-07-05",
+     "race": "Austrian Grand Prix",
+     "winner": "Valtteri Bottas",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2019,
+     "date": "2019-06-30",
+     "race": "Austrian Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2018,
+     "date": "2018-07-01",
+     "race": "Austrian Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2017,
+     "date": "2017-07-09",
+     "race": "Austrian Grand Prix",
+     "winner": "Valtteri Bottas",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2016,
+     "date": "2016-07-03",
+     "race": "Austrian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2015,
+     "date": "2015-06-21",
+     "race": "Austrian Grand Prix",
+     "winner": "Nico Rosberg",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2014,
+     "date": "2014-06-22",
+     "race": "Austrian Grand Prix",
+     "winner": "Nico Rosberg",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2003,
+     "date": "2003-05-18",
+     "race": "Austrian Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2002,
+     "date": "2002-05-12",
+     "race": "Austrian Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2001,
+     "date": "2001-05-13",
+     "race": "Austrian Grand Prix",
+     "winner": "David Coulthard",
+     "team": "McLaren"
+    },
+    {
+     "year": 2000,
+     "date": "2000-07-16",
+     "race": "Austrian Grand Prix",
+     "winner": "Mika Häkkinen",
+     "team": "McLaren"
+    },
+    {
+     "year": 1999,
+     "date": "1999-07-25",
+     "race": "Austrian Grand Prix",
+     "winner": "Eddie Irvine",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1998,
+     "date": "1998-07-26",
+     "race": "Austrian Grand Prix",
+     "winner": "Mika Häkkinen",
+     "team": "McLaren"
+    },
+    {
+     "year": 1997,
+     "date": "1997-09-21",
+     "race": "Austrian Grand Prix",
+     "winner": "Jacques Villeneuve",
+     "team": "Williams"
+    },
+    {
+     "year": 1987,
+     "date": "1987-08-16",
+     "race": "Austrian Grand Prix",
+     "winner": "Nigel Mansell",
+     "team": "Williams"
+    },
+    {
+     "year": 1986,
+     "date": "1986-08-17",
+     "race": "Austrian Grand Prix",
+     "winner": "Alain Prost",
+     "team": "McLaren"
+    },
+    {
+     "year": 1985,
+     "date": "1985-08-18",
+     "race": "Austrian Grand Prix",
+     "winner": "Alain Prost",
+     "team": "McLaren"
+    },
+    {
+     "year": 1984,
+     "date": "1984-08-19",
+     "race": "Austrian Grand Prix",
+     "winner": "Niki Lauda",
+     "team": "McLaren"
+    },
+    {
+     "year": 1983,
+     "date": "1983-08-14",
+     "race": "Austrian Grand Prix",
+     "winner": "Alain Prost",
+     "team": "Renault"
+    },
+    {
+     "year": 1982,
+     "date": "1982-08-15",
+     "race": "Austrian Grand Prix",
+     "winner": "Elio de Angelis",
+     "team": "Team Lotus"
+    },
+    {
+     "year": 1981,
+     "date": "1981-08-16",
+     "race": "Austrian Grand Prix",
+     "winner": "Jacques Laffite",
+     "team": "Ligier"
+    },
+    {
+     "year": 1980,
+     "date": "1980-08-17",
+     "race": "Austrian Grand Prix",
+     "winner": "Jean-Pierre Jabouille",
+     "team": "Renault"
+    },
+    {
+     "year": 1979,
+     "date": "1979-08-12",
+     "race": "Austrian Grand Prix",
+     "winner": "Alan Jones",
+     "team": "Williams"
+    },
+    {
+     "year": 1978,
+     "date": "1978-08-13",
+     "race": "Austrian Grand Prix",
+     "winner": "Ronnie Peterson",
+     "team": "Team Lotus"
+    },
+    {
+     "year": 1977,
+     "date": "1977-08-14",
+     "race": "Austrian Grand Prix",
+     "winner": "Alan Jones",
+     "team": "Shadow"
+    },
+    {
+     "year": 1976,
+     "date": "1976-08-15",
+     "race": "Austrian Grand Prix",
+     "winner": "John Watson",
+     "team": "Penske"
+    },
+    {
+     "year": 1975,
+     "date": "1975-08-17",
+     "race": "Austrian Grand Prix",
+     "winner": "Vittorio Brambilla",
+     "team": "March"
+    },
+    {
+     "year": 1974,
+     "date": "1974-08-18",
+     "race": "Austrian Grand Prix",
+     "winner": "Carlos Reutemann",
+     "team": "Brabham"
+    },
+    {
+     "year": 1973,
+     "date": "1973-08-19",
+     "race": "Austrian Grand Prix",
+     "winner": "Ronnie Peterson",
+     "team": "Team Lotus"
+    },
+    {
+     "year": 1972,
+     "date": "1972-08-13",
+     "race": "Austrian Grand Prix",
+     "winner": "Emerson Fittipaldi",
+     "team": "Team Lotus"
+    },
+    {
+     "year": 1971,
+     "date": "1971-08-15",
+     "race": "Austrian Grand Prix",
+     "winner": "Jo Siffert",
+     "team": "BRM"
+    },
+    {
+     "year": 1970,
+     "date": "1970-08-16",
+     "race": "Austrian Grand Prix",
+     "winner": "Jacky Ickx",
+     "team": "Ferrari"
+    }
+   ]
+  }
+ ],
+ "hungaroring": [
+  {
+   "series": "Formula 1",
+   "source": "Jolpica F1 API",
+   "races": 41,
+   "first": 1986,
+   "last": 2026,
+   "most_wins": [
+    {
+     "name": "Lewis Hamilton",
+     "wins": 8
+    },
+    {
+     "name": "Michael Schumacher",
+     "wins": 4
+    },
+    {
+     "name": "Ayrton Senna",
+     "wins": 3
+    },
+    {
+     "name": "Lando Norris",
+     "wins": 2
+    },
+    {
+     "name": "Max Verstappen",
+     "wins": 2
+    }
+   ],
+   "winners": [
+    {
+     "year": 2026,
+     "date": "2026-07-26",
+     "race": "Hungarian Grand Prix",
+     "winner": "Lando Norris",
+     "team": "McLaren"
+    },
+    {
+     "year": 2025,
+     "date": "2025-08-03",
+     "race": "Hungarian Grand Prix",
+     "winner": "Lando Norris",
+     "team": "McLaren"
+    },
+    {
+     "year": 2024,
+     "date": "2024-07-21",
+     "race": "Hungarian Grand Prix",
+     "winner": "Oscar Piastri",
+     "team": "McLaren"
+    },
+    {
+     "year": 2023,
+     "date": "2023-07-23",
+     "race": "Hungarian Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2022,
+     "date": "2022-07-31",
+     "race": "Hungarian Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2021,
+     "date": "2021-08-01",
+     "race": "Hungarian Grand Prix",
+     "winner": "Esteban Ocon",
+     "team": "Alpine F1 Team"
+    },
+    {
+     "year": 2020,
+     "date": "2020-07-19",
+     "race": "Hungarian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2019,
+     "date": "2019-08-04",
+     "race": "Hungarian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2018,
+     "date": "2018-07-29",
+     "race": "Hungarian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2017,
+     "date": "2017-07-30",
+     "race": "Hungarian Grand Prix",
+     "winner": "Sebastian Vettel",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2016,
+     "date": "2016-07-24",
+     "race": "Hungarian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2015,
+     "date": "2015-07-26",
+     "race": "Hungarian Grand Prix",
+     "winner": "Sebastian Vettel",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2014,
+     "date": "2014-07-27",
+     "race": "Hungarian Grand Prix",
+     "winner": "Daniel Ricciardo",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2013,
+     "date": "2013-07-28",
+     "race": "Hungarian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2012,
+     "date": "2012-07-29",
+     "race": "Hungarian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "McLaren"
+    },
+    {
+     "year": 2011,
+     "date": "2011-07-31",
+     "race": "Hungarian Grand Prix",
+     "winner": "Jenson Button",
+     "team": "McLaren"
+    },
+    {
+     "year": 2010,
+     "date": "2010-08-01",
+     "race": "Hungarian Grand Prix",
+     "winner": "Mark Webber",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2009,
+     "date": "2009-07-26",
+     "race": "Hungarian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "McLaren"
+    },
+    {
+     "year": 2008,
+     "date": "2008-08-03",
+     "race": "Hungarian Grand Prix",
+     "winner": "Heikki Kovalainen",
+     "team": "McLaren"
+    },
+    {
+     "year": 2007,
+     "date": "2007-08-05",
+     "race": "Hungarian Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "McLaren"
+    },
+    {
+     "year": 2006,
+     "date": "2006-08-06",
+     "race": "Hungarian Grand Prix",
+     "winner": "Jenson Button",
+     "team": "Honda"
+    },
+    {
+     "year": 2005,
+     "date": "2005-07-31",
+     "race": "Hungarian Grand Prix",
+     "winner": "Kimi Räikkönen",
+     "team": "McLaren"
+    },
+    {
+     "year": 2004,
+     "date": "2004-08-15",
+     "race": "Hungarian Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2003,
+     "date": "2003-08-24",
+     "race": "Hungarian Grand Prix",
+     "winner": "Fernando Alonso",
+     "team": "Renault"
+    },
+    {
+     "year": 2002,
+     "date": "2002-08-18",
+     "race": "Hungarian Grand Prix",
+     "winner": "Rubens Barrichello",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2001,
+     "date": "2001-08-19",
+     "race": "Hungarian Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2000,
+     "date": "2000-08-13",
+     "race": "Hungarian Grand Prix",
+     "winner": "Mika Häkkinen",
+     "team": "McLaren"
+    },
+    {
+     "year": 1999,
+     "date": "1999-08-15",
+     "race": "Hungarian Grand Prix",
+     "winner": "Mika Häkkinen",
+     "team": "McLaren"
+    },
+    {
+     "year": 1998,
+     "date": "1998-08-16",
+     "race": "Hungarian Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1997,
+     "date": "1997-08-10",
+     "race": "Hungarian Grand Prix",
+     "winner": "Jacques Villeneuve",
+     "team": "Williams"
+    },
+    {
+     "year": 1996,
+     "date": "1996-08-11",
+     "race": "Hungarian Grand Prix",
+     "winner": "Jacques Villeneuve",
+     "team": "Williams"
+    },
+    {
+     "year": 1995,
+     "date": "1995-08-13",
+     "race": "Hungarian Grand Prix",
+     "winner": "Damon Hill",
+     "team": "Williams"
+    },
+    {
+     "year": 1994,
+     "date": "1994-08-14",
+     "race": "Hungarian Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Benetton"
+    },
+    {
+     "year": 1993,
+     "date": "1993-08-15",
+     "race": "Hungarian Grand Prix",
+     "winner": "Damon Hill",
+     "team": "Williams"
+    },
+    {
+     "year": 1992,
+     "date": "1992-08-16",
+     "race": "Hungarian Grand Prix",
+     "winner": "Ayrton Senna",
+     "team": "McLaren"
+    },
+    {
+     "year": 1991,
+     "date": "1991-08-11",
+     "race": "Hungarian Grand Prix",
+     "winner": "Ayrton Senna",
+     "team": "McLaren"
+    },
+    {
+     "year": 1990,
+     "date": "1990-08-12",
+     "race": "Hungarian Grand Prix",
+     "winner": "Thierry Boutsen",
+     "team": "Williams"
+    },
+    {
+     "year": 1989,
+     "date": "1989-08-13",
+     "race": "Hungarian Grand Prix",
+     "winner": "Nigel Mansell",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1988,
+     "date": "1988-08-07",
+     "race": "Hungarian Grand Prix",
+     "winner": "Ayrton Senna",
+     "team": "McLaren"
+    },
+    {
+     "year": 1987,
+     "date": "1987-08-09",
+     "race": "Hungarian Grand Prix",
+     "winner": "Nelson Piquet",
+     "team": "Williams"
+    },
+    {
+     "year": 1986,
+     "date": "1986-08-10",
+     "race": "Hungarian Grand Prix",
+     "winner": "Nelson Piquet",
+     "team": "Williams"
+    }
+   ]
+  }
+ ],
+ "mexicocity": [
+  {
+   "series": "Formula 1",
+   "source": "Jolpica F1 API",
+   "races": 26,
+   "first": 1963,
+   "last": 2026,
+   "most_wins": [
+    {
+     "name": "Max Verstappen",
+     "wins": 6
+    },
+    {
+     "name": "Lewis Hamilton",
+     "wins": 2
+    },
+    {
+     "name": "Nigel Mansell",
+     "wins": 2
+    },
+    {
+     "name": "Alain Prost",
+     "wins": 2
+    },
+    {
+     "name": "Jim Clark",
+     "wins": 2
+    }
+   ],
+   "winners": [
+    {
+     "year": 2026,
+     "date": "2026-11-01",
+     "race": "Mexico City Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2025,
+     "date": "2025-10-26",
+     "race": "Mexico City Grand Prix",
+     "winner": "Lando Norris",
+     "team": "McLaren"
+    },
+    {
+     "year": 2024,
+     "date": "2024-10-27",
+     "race": "Mexico City Grand Prix",
+     "winner": "Carlos Sainz",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2023,
+     "date": "2023-10-29",
+     "race": "Mexico City Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2022,
+     "date": "2022-10-30",
+     "race": "Mexico City Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2021,
+     "date": "2021-11-07",
+     "race": "Mexico City Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2019,
+     "date": "2019-10-27",
+     "race": "Mexican Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2018,
+     "date": "2018-10-28",
+     "race": "Mexican Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2017,
+     "date": "2017-10-29",
+     "race": "Mexican Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2016,
+     "date": "2016-10-30",
+     "race": "Mexican Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2015,
+     "date": "2015-11-01",
+     "race": "Mexican Grand Prix",
+     "winner": "Nico Rosberg",
+     "team": "Mercedes"
+    },
+    {
+     "year": 1992,
+     "date": "1992-03-22",
+     "race": "Mexican Grand Prix",
+     "winner": "Nigel Mansell",
+     "team": "Williams"
+    },
+    {
+     "year": 1991,
+     "date": "1991-06-16",
+     "race": "Mexican Grand Prix",
+     "winner": "Riccardo Patrese",
+     "team": "Williams"
+    },
+    {
+     "year": 1990,
+     "date": "1990-06-24",
+     "race": "Mexican Grand Prix",
+     "winner": "Alain Prost",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1989,
+     "date": "1989-05-28",
+     "race": "Mexican Grand Prix",
+     "winner": "Ayrton Senna",
+     "team": "McLaren"
+    },
+    {
+     "year": 1988,
+     "date": "1988-05-29",
+     "race": "Mexican Grand Prix",
+     "winner": "Alain Prost",
+     "team": "McLaren"
+    },
+    {
+     "year": 1987,
+     "date": "1987-10-18",
+     "race": "Mexican Grand Prix",
+     "winner": "Nigel Mansell",
+     "team": "Williams"
+    },
+    {
+     "year": 1986,
+     "date": "1986-10-12",
+     "race": "Mexican Grand Prix",
+     "winner": "Gerhard Berger",
+     "team": "Benetton"
+    },
+    {
+     "year": 1970,
+     "date": "1970-10-25",
+     "race": "Mexican Grand Prix",
+     "winner": "Jacky Ickx",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1969,
+     "date": "1969-10-19",
+     "race": "Mexican Grand Prix",
+     "winner": "Denny Hulme",
+     "team": "McLaren-Ford"
+    },
+    {
+     "year": 1968,
+     "date": "1968-11-03",
+     "race": "Mexican Grand Prix",
+     "winner": "Graham Hill",
+     "team": "Lotus-Ford"
+    },
+    {
+     "year": 1967,
+     "date": "1967-10-22",
+     "race": "Mexican Grand Prix",
+     "winner": "Jim Clark",
+     "team": "Lotus-Ford"
+    },
+    {
+     "year": 1966,
+     "date": "1966-10-23",
+     "race": "Mexican Grand Prix",
+     "winner": "John Surtees",
+     "team": "Cooper-Maserati"
+    },
+    {
+     "year": 1965,
+     "date": "1965-10-24",
+     "race": "Mexican Grand Prix",
+     "winner": "Richie Ginther",
+     "team": "Honda"
+    },
+    {
+     "year": 1964,
+     "date": "1964-10-25",
+     "race": "Mexican Grand Prix",
+     "winner": "Dan Gurney",
+     "team": "Brabham-Climax"
+    },
+    {
+     "year": 1963,
+     "date": "1963-10-27",
+     "race": "Mexican Grand Prix",
+     "winner": "Jim Clark",
+     "team": "Lotus-Climax"
+    }
+   ]
+  }
+ ],
+ "lusail": [
+  {
+   "series": "Formula 1",
+   "source": "Jolpica F1 API",
+   "races": 5,
+   "first": 2021,
+   "last": 2026,
+   "most_wins": [
+    {
+     "name": "Max Verstappen",
+     "wins": 3
+    },
+    {
+     "name": "Andrea Kimi Antonelli",
+     "wins": 1
+    },
+    {
+     "name": "Lewis Hamilton",
+     "wins": 1
+    }
+   ],
+   "winners": [
+    {
+     "year": 2026,
+     "date": "2026-11-29",
+     "race": "Qatar Grand Prix",
+     "winner": "Andrea Kimi Antonelli",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2025,
+     "date": "2025-11-30",
+     "race": "Qatar Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2024,
+     "date": "2024-12-01",
+     "race": "Qatar Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2023,
+     "date": "2023-10-08",
+     "race": "Qatar Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2021,
+     "date": "2021-11-21",
+     "race": "Qatar Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    }
+   ]
+  }
+ ],
+ "imola": [
+  {
+   "series": "Formula 1",
+   "source": "Jolpica F1 API",
+   "races": 32,
+   "first": 1980,
+   "last": 2025,
+   "most_wins": [
+    {
+     "name": "Michael Schumacher",
+     "wins": 7
+    },
+    {
+     "name": "Max Verstappen",
+     "wins": 4
+    },
+    {
+     "name": "Alain Prost",
+     "wins": 3
+    },
+    {
+     "name": "Ayrton Senna",
+     "wins": 3
+    },
+    {
+     "name": "Damon Hill",
+     "wins": 2
+    }
+   ],
+   "winners": [
+    {
+     "year": 2025,
+     "date": "2025-05-18",
+     "race": "Emilia Romagna Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2024,
+     "date": "2024-05-19",
+     "race": "Emilia Romagna Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2022,
+     "date": "2022-04-24",
+     "race": "Emilia Romagna Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2021,
+     "date": "2021-04-18",
+     "race": "Emilia Romagna Grand Prix",
+     "winner": "Max Verstappen",
+     "team": "Red Bull"
+    },
+    {
+     "year": 2020,
+     "date": "2020-11-01",
+     "race": "Emilia Romagna Grand Prix",
+     "winner": "Lewis Hamilton",
+     "team": "Mercedes"
+    },
+    {
+     "year": 2006,
+     "date": "2006-04-23",
+     "race": "San Marino Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2005,
+     "date": "2005-04-24",
+     "race": "San Marino Grand Prix",
+     "winner": "Fernando Alonso",
+     "team": "Renault"
+    },
+    {
+     "year": 2004,
+     "date": "2004-04-25",
+     "race": "San Marino Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2003,
+     "date": "2003-04-20",
+     "race": "San Marino Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2002,
+     "date": "2002-04-14",
+     "race": "San Marino Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 2001,
+     "date": "2001-04-15",
+     "race": "San Marino Grand Prix",
+     "winner": "Ralf Schumacher",
+     "team": "Williams"
+    },
+    {
+     "year": 2000,
+     "date": "2000-04-09",
+     "race": "San Marino Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1999,
+     "date": "1999-05-02",
+     "race": "San Marino Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1998,
+     "date": "1998-04-26",
+     "race": "San Marino Grand Prix",
+     "winner": "David Coulthard",
+     "team": "McLaren"
+    },
+    {
+     "year": 1997,
+     "date": "1997-04-27",
+     "race": "San Marino Grand Prix",
+     "winner": "Heinz-Harald Frentzen",
+     "team": "Williams"
+    },
+    {
+     "year": 1996,
+     "date": "1996-05-05",
+     "race": "San Marino Grand Prix",
+     "winner": "Damon Hill",
+     "team": "Williams"
+    },
+    {
+     "year": 1995,
+     "date": "1995-04-30",
+     "race": "San Marino Grand Prix",
+     "winner": "Damon Hill",
+     "team": "Williams"
+    },
+    {
+     "year": 1994,
+     "date": "1994-05-01",
+     "race": "San Marino Grand Prix",
+     "winner": "Michael Schumacher",
+     "team": "Benetton"
+    },
+    {
+     "year": 1993,
+     "date": "1993-04-25",
+     "race": "San Marino Grand Prix",
+     "winner": "Alain Prost",
+     "team": "Williams"
+    },
+    {
+     "year": 1992,
+     "date": "1992-05-17",
+     "race": "San Marino Grand Prix",
+     "winner": "Nigel Mansell",
+     "team": "Williams"
+    },
+    {
+     "year": 1991,
+     "date": "1991-04-28",
+     "race": "San Marino Grand Prix",
+     "winner": "Ayrton Senna",
+     "team": "McLaren"
+    },
+    {
+     "year": 1990,
+     "date": "1990-05-13",
+     "race": "San Marino Grand Prix",
+     "winner": "Riccardo Patrese",
+     "team": "Williams"
+    },
+    {
+     "year": 1989,
+     "date": "1989-04-23",
+     "race": "San Marino Grand Prix",
+     "winner": "Ayrton Senna",
+     "team": "McLaren"
+    },
+    {
+     "year": 1988,
+     "date": "1988-05-01",
+     "race": "San Marino Grand Prix",
+     "winner": "Ayrton Senna",
+     "team": "McLaren"
+    },
+    {
+     "year": 1987,
+     "date": "1987-05-03",
+     "race": "San Marino Grand Prix",
+     "winner": "Nigel Mansell",
+     "team": "Williams"
+    },
+    {
+     "year": 1986,
+     "date": "1986-04-27",
+     "race": "San Marino Grand Prix",
+     "winner": "Alain Prost",
+     "team": "McLaren"
+    },
+    {
+     "year": 1985,
+     "date": "1985-05-05",
+     "race": "San Marino Grand Prix",
+     "winner": "Elio de Angelis",
+     "team": "Team Lotus"
+    },
+    {
+     "year": 1984,
+     "date": "1984-05-06",
+     "race": "San Marino Grand Prix",
+     "winner": "Alain Prost",
+     "team": "McLaren"
+    },
+    {
+     "year": 1983,
+     "date": "1983-05-01",
+     "race": "San Marino Grand Prix",
+     "winner": "Patrick Tambay",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1982,
+     "date": "1982-04-25",
+     "race": "San Marino Grand Prix",
+     "winner": "Didier Pironi",
+     "team": "Ferrari"
+    },
+    {
+     "year": 1981,
+     "date": "1981-05-03",
+     "race": "San Marino Grand Prix",
+     "winner": "Nelson Piquet",
+     "team": "Brabham"
+    },
+    {
+     "year": 1980,
+     "date": "1980-09-14",
+     "race": "Italian Grand Prix",
+     "winner": "Nelson Piquet",
+     "team": "Brabham"
+    }
+   ]
+  }
  ]
 }

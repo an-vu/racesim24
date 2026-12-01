@@ -288,7 +288,7 @@ def test_safety_car_period(race_state, mocker):
     car.edit_push(3)
     tires, time = car.tire_life, car.total_race_time
     car.drive()
-    assert car.tire_life == pytest.approx(tires - LEVELS[3].wear * 0.45)
+    assert car.tire_life == pytest.approx(tires - LEVELS[3].wear * 0.45 * car.tire_care)     # each car a little easier or harder on its tires
     assert car.last_lap_time > 30.5 + 8
     before = car.total_race_time
     car.pit_stop()
@@ -330,7 +330,7 @@ def test_every_track_and_condition_can_come_up():
     assert {day["id"] for day in days} == {track["id"] for track in TRACKS}
     night_tracks = {track["id"] for track in TRACKS if track.get("night")}
     starts = {day["start_time"] for day in days if day["id"] not in night_tracks}
-    assert min(starts) >= 11 * 60 and max(starts) <= 21 * 60 and len(starts) >= 5
+    assert min(starts) >= 5 * 60 and max(starts) <= 21 * 60 and len(starts) >= 5      # from a dawn start to a late one
     assert {day["weather"]["condition"] for day in days} == set(EFFECTS)
     for day in days:
         weather = day["weather"]
@@ -431,7 +431,10 @@ def test_feed_follows_the_race():
                   humid=50, high=81, low=60, stage=1,
                   # the weather on its way, and the time elsewhere
                   coming="a thunderstorm", Coming="A thunderstorm", mins=12, wasword="fog", owl="Tokyo", owltime="3:12 am",
-                  hometime="4:40 am")
+                  hometime="4:40 am",
+                      # the race's title, and what the sky and the ground do (backend/phenomena.py)
+                      event="Italian Grand Prix", EVENT="ITALIAN GRAND PRIX", running="4th running of the", magnitude=4.4,
+                      surge="whiteout")
     assert set(BOOTH_LINES) | set(POSTS) <= set(FEED_CHANCE)
     for situation, lines in BOOTH_LINES.items():
         assert all(voice in BOOTH and "{" not in text.format(**fields) for voice, text in lines), situation
@@ -450,9 +453,11 @@ def test_feed_follows_the_race():
     client.post('/api/race/lap', json={"laps": 267})
     feed = client.get('/api/race').get_json()["feed"]
     assert {item["kind"] for item in feed} == {"booth", "social"} and len(feed) > 100
-    # before the start there are a few things to read: the booth, then posts; then the race, to the flag
+    # before the start there are a few things to read: the booth (first its welcome to the race by its title),
+    # then posts; then the race, to the flag
     before = [item for item in feed if item["lap"] == 0]
-    assert 3 <= len([item for item in before if not item.get("reply_to")]) <= 5
+    assert 4 <= len([item for item in before if not item.get("reply_to")]) <= 6
+    assert race.track["event"]["title"].lower() in before[0]["text"].lower()
     assert before[0]["kind"] == "booth" and feed[:len(before)] == before
     assert feed[len(before)]["lap"] == 1 and feed[-1]["lap"] == 267
     grid_calls = [event for event in race.events if event["lap"] == 0 and event["kind"] == "radio"]
@@ -669,8 +674,8 @@ def test_tracks_are_complete():
     """Every track has what the picker and the map need."""
     from backend.tracks import TRACKS
 
-    assert len(TRACKS) == 22
-    assert len({track["id"] for track in TRACKS}) == 22
+    assert len(TRACKS) == 33
+    assert len({track["id"] for track in TRACKS}) == 33
     for track in TRACKS:
         assert track["short"] and track["name"] and track["location"]
         assert track["series"] in {"Oval", "Formula 1", "Street", "Road course", "Figure 8"}

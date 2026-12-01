@@ -2,18 +2,23 @@
 
 """ Module to run the flask api """
 
-import copy, csv, gzip, os, random, re, unicodedata
+import copy, csv, gzip, itertools, os, random, re, unicodedata, uuid
+from collections import OrderedDict
 from datetime import datetime
-from flask import Flask, render_template, jsonify, redirect, request, send_from_directory, url_for
+from flask import Flask, g, has_request_context, render_template, jsonify, redirect, request, send_from_directory, url_for
+from werkzeug.local import LocalProxy
 from backend.car import COMPOUNDS, WORN, Car
 from backend.car_ai import AI
 from backend.race import Race, restart
 from backend.tracks import REAL_HISTORY, TRACKS, TRACK_BY_ID, TRACK_IDS, pick_race_day
+from backend.weather import EFFECTS as weather_kinds
+
+TREADS = {"W": "wet", "D": "dry"}      # the tire choices that aren't a compound
 from backend.modes import (lap_length, ENDURANCE_START, ENGINE_LAP, MODES, SANDBOX_CHOICES, SANDBOX_LAPS, lap_seconds, race_laps, rules,
                            setup_modes)
 from backend.drivers import (FICTIONAL, FICTION_CHANCE, HISTORY, LEGEND_CHANCE, LEGENDS, PLACES, PROFILES, REAL_NUMBERS, SCREEN,
                              SCREEN_TIMELINE, flag_and_age, headline, place_of, profile_of)
-from backend import cup, f1sim, leaderboard, ratings
+from backend import cup, f1sim, leaderboard, phenomena, race_names, ratings
 from backend.names import F1_DRIVERS, FIRST_NAMES, LAST_NAMES, REAL_DRIVERS, TEAM_KINDS, TEAM_WORDS, random_names, random_team, surname
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -39,9 +44,38 @@ class RS24App(Flask):
 
 app = RS24App(__name__,  template_folder="frontend/templates", static_folder="frontend/static")
 
-# Initialize the actual race instance
-race = Race()
-RACE_SERIAL = [0]        # which race this is: a page that held another race's feed gets it all again
+# The race. On your own machine there is one, shared by every browser that opens the page: a phone
+# on the Wi-Fi sees the race the computer is running. Somewhere public that would put strangers in
+# each other's race, so with RS24_PRIVATE_RACES=1 (the Docker image sets it) every browser gets a
+# race of its own instead, found again by a cookie. The races live in memory, the most recently
+# used MOST_RACES of them; `race` is whichever one the request at hand belongs to (outside a
+# request, the one used last).
+PRIVATE_RACES = os.environ.get("RS24_PRIVATE_RACES") == "1"
+RACE_COOKIE = "rs24_race"
+MOST_RACES = 50
+RACES = OrderedDict()                 # browser id -> its race, the most recently used last
+LAST_RACE = [Race()]                  # the shared race, or in private mode the one used last
+RACE_SERIALS = itertools.count(1)     # each race started gets the next: a page that held another race's feed gets it all again
+
+
+def current_race():
+    """The race this request belongs to: the shared one, or this browser's own."""
+    if not app.config.get("PRIVATE_RACES", PRIVATE_RACES) or not has_request_context():
+        return LAST_RACE[0]
+    if "race" not in g:
+        browser = request.cookies.get(RACE_COOKIE)
+        if browser not in RACES:
+            browser = uuid.uuid4().hex                 # a new browser (or one whose race has been let go): a new race
+            RACES[browser] = Race()
+            g.new_browser = browser
+            while len(RACES) > MOST_RACES:
+                RACES.popitem(last=False)
+        RACES.move_to_end(browser)
+        g.race = LAST_RACE[0] = RACES[browser]
+    return g.race
+
+
+race = LocalProxy(current_race)
 
 def read_version():
     """The release name from the VERSION file, e.g. rs24x26.1128.0607.12."""
@@ -78,6 +112,14 @@ def asset(filename):
 COMPRESSIBLE = ("text/", "application/json", "application/javascript", "image/svg+xml")
 SMALLEST_TO_COMPRESS = 1024          # bytes: below this gzip isn't worth it
 _compressed = {}
+
+
+@app.after_request
+def remember_browser(response):
+    """With private races: a browser new to the server is given the cookie its race is found by."""
+    if g.get("new_browser"):
+        response.set_cookie(RACE_COOKIE, g.new_browser, max_age=30 * 24 * 60 * 60, httponly=True, samesite="Lax")
+    return response
 
 
 @app.after_request
@@ -309,10 +351,12 @@ def initialize_race():
         track_id = random.choice(TRACKS)["id"]
 
     # Always start from a clean race, so pressing START twice can't stack a second field on top
-    restart(race)
-    RACE_SERIAL[0] += 1
-    cup.uninstall(race)
-    f1sim.uninstall(race)
+    # (the race itself, not the stand-in for whichever race is current: the models bind their methods to it)
+    this = race._get_current_object()
+    restart(this)
+    this.serial = next(RACE_SERIALS)
+    cup.uninstall(this)
+    f1sim.uninstall(this)
     race.mode = mode
     race.lap_count = race_laps(mode, TRACK_BY_ID[track_id], data.get("laps"))
     race.scale = lap_seconds(mode, TRACK_BY_ID[track_id]) / ENGINE_LAP      # a real lap here, against the engine's
@@ -327,10 +371,32 @@ def initialize_race():
     if grand_prix:
         race_rules = f1sim.add_rules(race_rules, track_id, race.scale)
     race.set_rules(race_rules)
-    race.set_track(pick_race_day(track_id=track_id, lap_count=race.lap_count))
+    day = pick_race_day(track_id=track_id, lap_count=race.lap_count)
     if mode == "endurance":
         # six hours from the afternoon, so the race ends after dark
-        race.track["start_time"] = random.randrange(ENDURANCE_START[0], ENDURANCE_START[1] + 1, 15)
+        day["start_time"] = random.randrange(ENDURANCE_START[0], ENDURANCE_START[1] + 1, 15)
+    # "sky" asks for one of the rare things the sky and the ground do (backend/phenomena.py), for a
+    # look at it: the day is set up so it can happen (the time of day, or the weather it needs)
+    wanted = data.get("sky") if data.get("sky") in phenomena.KINDS else None
+    if wanted in phenomena.FORCED_START:
+        day["start_time"] = phenomena.FORCED_START[wanted]
+    if wanted:
+        needed = phenomena.SURGES if wanted == "surge" else phenomena.WET if wanted == "rainbow" else \
+            phenomena.CLEAR if wanted in phenomena.SKY_KINDS else set(weather_kinds)
+        for _ in range(400):
+            if day["weather"]["condition"] in needed:
+                break
+            day = {**pick_race_day(track_id=track_id, lap_count=race.lap_count), "start_time": day["start_time"]}
+        if wanted == "rainbow":
+            day.update(start_time=13 * 60, forecast=[{"lap": max(3, race.lap_count // 3), "condition": "Partly Cloudy"}])
+        elif wanted != "earthquake":
+            day["forecast"] = []
+    race.set_track(day)
+    race.phenomena = phenomena.plan(race.track, race.lap_count, lap_seconds(mode, TRACK_BY_ID[track_id]), force=wanted)
+    # The race's title, like a real event's, from what fits the day, and which running of it this is
+    title = race_names.title_for(track_id, mode, race.lap_count, datetime.now().date(), race.track["start_time"],
+                                 race.track["weather"]["condition"], race.track["weather"]["temperature"])
+    race.track["event"] = {"title": title, "running": leaderboard.running(race.track["short"], title, app.config.get("LEADERBOARD_PATH"))}
 
     # Each player's card, as set up on the setup page: name, number, flag, age, team and picture.
     # A blank name gets a made-up one, mixed from racing legends. A number has to be free: two digits at most, not a real driver's, and not the other
@@ -388,15 +454,15 @@ def initialize_race():
     for car in cars:
         race.add_car(car)
     if cup_kind:
-        cup.qualify(race)                 # the grid by qualifying, not by draw
-        cup.install_model(race, cup_kind)
+        cup.qualify(this)                 # the grid by qualifying, not by draw
+        cup.install_model(this, cup_kind)
     if grand_prix:
-        f1sim.qualify(race)               # the grid by qualifying: race pace moved by the one-lap gap
-        f1sim.install_model(race)
+        f1sim.qualify(this)               # the grid by qualifying: race pace moved by the one-lap gap
+        f1sim.install_model(this)
     if not cup_kind and not grand_prix:
         # Sandbox and Endurance: retirements too. The engine's own crashes, the crashed car out of
         # the race at the chance the 2026 Cup season measured, and mechanical failures at its rate
-        cup.install(race, {"dnf": "crash_retires"}, cup.MODEL["params"], cup.kind_of(TRACK_BY_ID[track_id]))
+        cup.install(this, {"dnf": "crash_retires"}, cup.MODEL["params"], cup.kind_of(TRACK_BY_ID[track_id]))
     race.record_trace(0)
     race.pre_race()
     race.log_event(race.lap, "Green flag", "start")
@@ -423,9 +489,9 @@ def get_race_state():
     kept = [min(race.snapshots), max(race.snapshots)] if race.snapshots else None
     lap = request.args.get("lap")
     if lap is None:
-        state = {**race_state(), "laps_kept": kept, "race_serial": RACE_SERIAL[0], "feed_from": 0, "events_from": 0}
+        state = {**race_state(), "laps_kept": kept, "race_serial": getattr(race, "serial", 0), "feed_from": 0, "events_from": 0}
         try:
-            same_race = int(request.args.get("race", -1)) == RACE_SERIAL[0]
+            same_race = int(request.args.get("race", -1)) == getattr(race, "serial", 0)
             feed_from, events_from = int(request.args.get("feed_from", 0)), int(request.args.get("events_from", 0))
         except ValueError:
             same_race = False
@@ -494,6 +560,8 @@ def race_state():
             "compound": car.compound,                      # "S", "M" or "H" in a race with compounds, else None
             "compounds_used": car.compounds_used,
             "next_compound": car.next_compound,
+            # wet or dry tires: what's on the car, what a player picked for the next stop, and whether they're wrong for the track
+            "tread": car.tread, "next_tread": car.next_tread, "wrong_tires": car.wrong_tires(),
             "needs_compound": race.needs_compound(car),     # the rules still want a second compound from this car
             "compound_penalty": getattr(car, "compound_penalty", False),
             "stage_points": race.stage_points.get(car.number, 0),
@@ -538,6 +606,8 @@ def race_state():
         "aftermath": race.aftermath,
         "awards": race.awards,
         "highlights": getattr(race, "highlights", []),
+        # what the sky or the ground is doing right now: an eclipse, a blood moon, an earthquake... (backend/phenomena.py)
+        "sky": race.sky_now(),
         "lead_changes": race.lead_changes,
         "cars": cars_data
     }
@@ -555,7 +625,8 @@ def record_result():
     figures = lambda car, place: {"led": race.laps_led.get(car.number, 0), "fastest": car.number == fastest,
                                   "gained": max(0, grid.get(car.number, place) - place)}
     details = {"track": (race.track or {}).get("short"), "mode": MODES.get(race.mode, {}).get("name"), "laps": race.lap_count,
-               "field": len(order), "date": datetime.now().isoformat(timespec="minutes")}
+               "field": len(order), "date": datetime.now().isoformat(timespec="minutes"),
+               "name": ((race.track or {}).get("event") or {}).get("title")}
     leaderboard.record([(car.name, series(car.name), figures(car, place)) if series(car.name) else None
                         for place, car in enumerate(order, start=1)], app.config.get("LEADERBOARD_PATH"), details)
     # the two saved players have a record of their own, for their cards (a shuffled one, raced
@@ -936,7 +1007,8 @@ def pit_stop():
 @app.route('/api/race/tires', methods=['POST'])
 def pick_tires():
     """
-    Picks a player car's tires, in a race with compounds. Body: {"number": 2, "compound": "H"},
+    Picks a player car's tires. Body: {"number": 2, "compound": "H"} in a race with compounds,
+    "W" for wet-weather tires (any race), "D" for dry ones in a race without compounds,
     or "compound": null to let the team pick. Before the start it changes the tires the car
     starts on; after that, the ones it gets at its next stop.
     """
@@ -944,12 +1016,27 @@ def pick_tires():
     car, error = get_player_car(data)
     if error:
         return error
+    compound = data.get("compound")
+    if compound in TREADS:
+        # wet-weather tires, or (in a race without compounds) dry ones
+        tread = TREADS[compound]
+        if tread == "dry" and car.compound:
+            return jsonify({"error": "Pick a compound for dry tires"}), 400
+        if race.lap == 1:
+            car.tread, car.next_tread = tread, None
+            return jsonify({"message": f"Car {car.number} starts on {tread} tires", "tread": tread})
+        car.next_tread = tread
+        return jsonify({"message": f"Car {car.number} next tires: {tread}", "next_tread": tread})
+    if compound is None and not car.compound:
+        car.next_tread = None
+        return jsonify({"message": f"Car {car.number} next tires: what the track wants", "next_tread": None})
     if not car.compound:
         return jsonify({"error": "This race has no tire compounds"}), 409
-    compound = data.get("compound")
     if compound is not None and compound not in COMPOUNDS:
-        return jsonify({"error": f"compound must be one of {', '.join(COMPOUNDS)}"}), 400
+        return jsonify({"error": f"compound must be one of {', '.join(COMPOUNDS)}, W or D"}), 400
+    car.next_tread = "dry" if compound else None       # a compound is a dry tire; Auto lets the track decide
     if race.lap == 1 and compound:          # still on the grid: change the tires it starts on
+        car.tread = "dry"
         car.compound, car.compounds_used, car.next_compound = compound, [compound], None
         car.strategy = car.choose_strat(race.lap_count) if isinstance(car, AI) else None
         return jsonify({"message": f"Car {car.number} starts on {COMPOUNDS[compound].name}s", "compound": compound})

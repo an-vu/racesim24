@@ -13,6 +13,14 @@ PLAN_MOVES = (-3, -2, -2, -1, -1, 0, 0, 1, 1, 2, 3)   # laps a stop is moved: ea
 SC_STOP_WITHIN = 8           # behind the safety car, a planned stop this many laps away or fewer is taken now
 SC_STOP_SHARE = 0.6          # ... or one in a stint this far run
 SC_STOP_FROM = 0.4           # but never on tires that have done less of their stint than this (or under four laps)
+# The kinds of race whose AI cars plan their stops without compounds to choose from: even stints,
+# each at the push level that suits it. NASCAR isn't one of them: its numbers were set against
+# the real 2026 season with the cars stopping when the tires or the tank ran low.
+PLANNED_MODES = ("sandbox", "endurance")
+MOST_STOPS = 60              # a plan never has more stops than this (a long race on a small tank)
+PUSH_CAPS = ((3, 2), (4, 3), (5, 5))   # without compounds: the hardest level a driver plans to run at, and how many drivers of ten
+TREAD_REACTION = 0.7         # on the wrong kind of tire after the weather turns: the chance, each lap, a team calls the car in
+TREAD_LAPS = 3               # but not with this few laps left: the stop costs more than the tires give back
 
 
 class AI(car.Car):
@@ -45,19 +53,24 @@ class AI(car.Car):
         self.fuel_threshold = 5  # Fuel level (percent) below which the AI pits
         self.stints = None       # a race with compounds: the plan from here, [laps, compound, push level] a stint
         self.stops_seen = 0      # the stops the plan knows of (a forced one isn't one of them)
-        if self.compound:
+        self.push_cap = None     # the hardest push level this driver plans around (None: any)
+        if self.compound or getattr(race_state, "mode", None) in PLANNED_MODES:
             # How the car treats its tires today: a little easier or harder than the field (so two
             # cars on the same compound don't wear out on the same lap), then the team's plan for
             # the race: the compounds, how many stops, and the lap for each
             self.weather = getattr(race_state, "weather", None) or self.weather
             self.tire_care = min(TIRE_CARE[1], max(TIRE_CARE[0], random.gauss(1, TIRE_CARE_SPREAD)))
+            if not self.compound:
+                # and how hard the driver likes to run: not everyone plans a race flat out, so
+                # the field isn't all on the same push level
+                self.push_cap = random.choices([cap for cap, _ in PUSH_CAPS], weights=[share for _, share in PUSH_CAPS])[0]
             self.plan_stints(race_state.lap_count)
         else:
             self.strategy = self.choose_strat(race_state.lap_count)
         self.push_level = self.strategy[-1]  # Get the push level from the strategy
         self.push_tire = self.push_level  # Drive at the strategy's push level from lap one
 
-    # ---- A race with tire compounds (Formula 1): the team's plan ----
+    # ---- The team's plan: a race with tire compounds (Formula 1), or one of PLANNED_MODES ----
     # Every way to split the laps into one to four stints on the three compounds is costed with
     # the numbers the cars drive with (the pace and wear of each push level, what each compound
     # gives and loses, what a stop costs), each stint at the push level that makes it quickest
@@ -69,8 +82,10 @@ class AI(car.Car):
         """The push level that runs a stint of `laps` on `compound` quickest with the tires lasting: (seconds over the base, level), or None."""
         budget = 100 - self.tire_life_threshold - PLAN_MARGIN
         best = None
+        if self.refuel and laps * self.fuel_per_lap > 100 - self.fuel_threshold:
+            return None                                     # the tank doesn't last that long
         for push, level in self.levels.items():
-            if self.wear(push, compound) * laps > budget:
+            if self.wear(push, compound) * laps > budget or (self.push_cap and push > max(self.push_cap, min(self.levels))):
                 continue
             time = laps * (level.pace + self.compound_pace(compound)) + self.falloff(push, compound) * laps * (laps - 1) / 2
             if best is None or time < best[0]:
@@ -87,19 +102,23 @@ class AI(car.Car):
                 tires it didn't choose (after a forced stop). Otherwise the first stint's is chosen too.
             need_another (bool): The rules still want a second compound from this car.
         """
-        names = list(car.COMPOUNDS)
+        # without compounds there's one kind of tire, so one plan for each number of stops
+        names = list(car.COMPOUNDS) if self.compound else [None]
+        need_another = need_another and bool(self.compound)
         used = set(self.compounds_used) if first is None and self.stints is not None else set()
         if first:
             used = set(self.compounds_used)
-        shortest = max(3, round(laps_to_go * 0.08))
+        shortest = max(3, round(laps_to_go * 0.08)) if self.compound else 3
         plans = []
         sequences = [[name] for name in ([first] if first else names)]
-        for stops in range(4):
+        for stops in range(4 if self.compound else MOST_STOPS):
+            if not self.compound and len(plans) >= 3:
+                break                                       # more stops than the first few that work only cost more
             for sequence in sequences:
                 if need_another and len(used | set(sequence)) < 2:
                     continue
                 # the laps shared out by how long each compound lasts
-                lasting = [1 / car.COMPOUNDS[name].wear for name in sequence]
+                lasting = [1 / car.COMPOUNDS[name].wear if name else 1 for name in sequence]
                 laps = [max(1, round(laps_to_go * share / sum(lasting))) for share in lasting]
                 laps[laps.index(max(laps))] += laps_to_go - sum(laps)
                 if min(laps) < min(shortest, laps_to_go):
@@ -137,7 +156,7 @@ class AI(car.Car):
                 laps[stop], laps[stop + 1] = earlier, later
                 pushes[stop], pushes[stop + 1] = fits[0][1], fits[1][1]
         self.stints = [list(stint) for stint in zip(laps, sequence, pushes)]
-        if first is None and self.tire_age == 0 and self.pit_stops == 0:
+        if sequence[0] and first is None and self.tire_age == 0 and self.pit_stops == 0:
             self.compound = sequence[0]                    # on the grid: the plan picks the tires it starts on
             self.compounds_used = [self.compound]
         self.stops_seen = self.pit_stops
@@ -173,8 +192,10 @@ class AI(car.Car):
         wear = self.wear(self.strategy[4])
         more = len(self.stints) > 1                         # the plan has another stop to make
         planned = more and self.tire_age >= self.stints[0][0]
-        reaches = self.tire_life - wear * laps_to_go > 0.5
-        due = planned
+        # where a stop fills the tank, the fuel has to last too
+        fuel_reaches = not self.refuel or self.fuel_level - self.fuel_per_lap * laps_to_go > 0.5
+        reaches = self.tire_life - wear * laps_to_go > 0.5 and fuel_reaches
+        due = planned or (self.refuel and not fuel_reaches and self.fuel_level - self.fuel_per_lap <= max(0.5, self.fuel_threshold - self.fuel_per_lap))
         if not due and self.tire_life < self.tire_life_threshold:
             # sooner than planned: stop, unless these reach the flag and fresh ones wouldn't win back the stop
             gain = laps_to_go * (self.current_laptime_standing - self.fast_lap_time)
@@ -294,7 +315,13 @@ class AI(car.Car):
         Returns:
             bool: True if the car pitted.
         """
-        if self.compound and self.stints is not None and laps_to_go is not None:
+        if laps_to_go is not None and laps_to_go > TREAD_LAPS and self.wrong_tires() and random.random() < TREAD_REACTION:
+            # the weather turned: in for the other kind of tire (the plan is made again from there)
+            self.pit_stop(self.choose_compound(laps_to_go, need_another))
+            if self.stints is None:
+                self.strategy = self.choose_strat(laps_to_go)
+            return True
+        if self.stints is not None and laps_to_go is not None:
             return self.check_planned_stop(laps_to_go, need_another)
         low_fuel = self.refuel and self.fuel_level < self.fuel_threshold
         due = self.tire_life < self.tire_life_threshold or low_fuel

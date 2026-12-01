@@ -36,7 +36,10 @@ NASCAR_TRACKS = {"daytona": 105, "indianapolis": 123, "bristol": 14, "martinsvil
 F1_CIRCUITS = {"monaco": "monaco", "silverstone": "silverstone", "spa": "spa", "monza": "monza", "suzuka": "suzuka",
                "interlagos": "interlagos", "nurburgring": "nurburgring", "cota": "americas", "singapore": "marina_bay",
                "lasvegas": "vegas", "baku": "baku", "zandvoort": "zandvoort", "indianapolis": "indianapolis",
-               "yasmarina": "yas_marina", "bahrain": "bahrain"}
+               "yasmarina": "yas_marina", "bahrain": "bahrain",
+               "albertpark": "albert_park", "shanghai": "shanghai", "jeddah": "jeddah", "miami": "miami", "montreal": "villeneuve",
+               "barcelona": "catalunya", "redbullring": "red_bull_ring", "hungaroring": "hungaroring", "mexicocity": "rodriguez",
+               "lusail": "losail", "imola": "imola"}
 
 
 TRACK_WORDS = {"daytona": ("Daytona",), "indianapolis": ("Indianapolis", "Brickyard"), "bristol": ("Bristol",),

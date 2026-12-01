@@ -379,7 +379,18 @@
   "baku": 23.93,
   "zandvoort": 22.98,
   "yasmarina": 23.57,
-  "bahrain": 24.75
+  "bahrain": 24.75,
+  "albertpark": 22.1,
+  "shanghai": 24.99,
+  "jeddah": 22.24,
+  "miami": 20.24,
+  "montreal": 20.14,
+  "barcelona": 22.89,
+  "redbullring": 21.64,
+  "hungaroring": 21.97,
+  "mexicocity": 23.98,
+  "lusail": 28.95,
+  "imola": 28.61
  },
  "pit_loss_field_s": 23.27,
  "rates": {

@@ -1,5 +1,8 @@
 """ The race's highlights, for the finished screen: the story of the race, told the way you'd tell
-it to someone who wasn't there, in sixteen to two dozen posts (more when more happened). They are
+it to someone who wasn't there: about twenty posts for a quiet race, up to thirty for one where a
+lot happened (a safety car, the lead changing and staying changed, a penalty, a front-runner who
+didn't finish, a turn in the weather each get their own; past thirty, the ones that changed the
+race least give way: they're highlights). They are
 the best of the Feed: every one of them is a post in the Feed too, marked as a highlight there.
 Each is worked out from what happened (the grid, the laps led, the stops and stints, the crashes
 and safety cars, the weather, the stages, the retirements, the lap times), so no two races read
@@ -28,7 +31,12 @@ OUTLETS = {
     "nascar": ["FOX Sports", "NBC Sports", "NASCAR.com", "The Athletic", "ESPN", "Jayski"],
     "other": ["ESPN", "Sky Sports", "The Athletic", "Motorsport.com", "BBC Sport", "Autosport"],
 }
-MOST = 26                   # the most highlights a race has; the least it can have is about sixteen
+STUCK = 3                   # laps a new leader has to stay in front for the change of lead to be told
+MOST = 30                   # the most highlights a race has: past it, the least telling give way
+# how much each kind of story tells about the race (100: always told); the things that happened
+# along the way get theirs where they're told, by how much they changed
+WEIGHT = {"headline": 100, "lead": 100, "strategy": 100, "pace": 100, "finish": 100, "numbers": 100, "fastest": 65,
+          "out": 62, "climber": 60, "awards": 58, "steady": 55, "course": 50, "slide": 25}
 
 # Famous people reacting to the race, between the stories: made-up lines, harmless jokes about
 # what happened. Each is (who, handle, line); the line is filled with the race's facts. The ones
@@ -128,9 +136,9 @@ def stories(race, order, started, finished, rng):
     by_number = {car.number: car for car in order}
     told = {}                            # the stories, by what they're about (put in order at the end)
 
-    def tell(about, title, text, kind="report", lap=None):
-        told.setdefault(about, []).append({"kind": kind, "role": "Report" if kind == "report" else "Analysis",
-                                           "title": title, "text": text, "lap": lap})
+    def tell(about, title, text, kind="report", lap=None, weight=None):
+        told.setdefault(about, []).append({"kind": kind, "role": "Report" if kind == "report" else "Analysis", "title": title,
+                                           "text": text, "lap": lap, "weight": WEIGHT[about] if weight is None else weight})
 
     def quote(car, text):
         return {"kind": "press", "role": "Press conference", "by": car.name, "number": car.number, "title": "", "text": text}
@@ -217,12 +225,15 @@ def stories(race, order, started, finished, rng):
     w, start = surname(winner.name), grid(winner)
     margin = race.real(second.total_race_time - winner.total_race_time) if second.number not in out else None
     took = next((lap for lap, number in leaders if number == winner.number), None)
+    event = ((race.track or {}).get("event") or {}).get("title")     # the race's title, where it has one
     if start == 1 and led(winner) >= 0.8 * laps:
         title = rng.choice([f"{w} wins from pole, never headed", f"Lights to flag for {w}", f"{w} owns {track}"])
     elif start == 1:
         title = rng.choice([f"{w} turns pole into the win", f"{w} does it from the front"])
     elif start >= 6:
         title = rng.choice([f"{w} wins from {place_text(start)}", f"From {place_text(start)} to the top step: {w}"])
+    elif event:
+        title = rng.choice([f"{w} wins the {event}", f"{w} takes the {event}"])
     else:
         title = rng.choice([f"{w} takes {track}", f"{w} wins at {track}"])
     if led(winner) >= laps:
@@ -237,6 +248,8 @@ def stories(race, order, started, finished, rng):
     elif winner.pit_stops > median_stops:
         sentence += f", and made an extra stop pay ({plural(winner.pit_stops, 'stop')})"
     sentence += "."
+    if event and event not in title:
+        sentence = f"The {event} goes to {winner.name}. " + sentence
     if margin is not None:
         sentence += f" {surname(second.name)} was {seconds(margin)}s back at the flag." if margin < 10 else f" {surname(second.name)} finished {seconds(margin)}s behind."
     tell("headline", title, sentence)
@@ -253,7 +266,7 @@ def stories(race, order, started, finished, rng):
         jump = max(movers, key=lambda car: grid(car) - after_one[car.number], default=None)
         if jump and grid(jump) - after_one[jump.number] >= 2:
             text += f" {jump.name} made the best start, {place_text(grid(jump))} to {place_text(after_one[jump.number])} on the opening lap."
-        tell("course", rng.choice(["Lights out", "The start", f"Lap one at {track}"]), text, lap=1)
+        tell("course", rng.choice(["Lights out", "The start", f"Lap one at {track}"]), text, lap=1, weight=90)
 
     # each stage's end (NASCAR)
     for stage in getattr(race, "stage_winners", []) or []:
@@ -267,16 +280,16 @@ def stories(race, order, started, finished, rng):
             text += f"; {surname(car.name)} finished {place_text(finished[car.number])}."
         else:
             text += "."
-        tell("course", f"Stage {stage['stage']} to {surname(stage['name'])}", text, lap=stage["lap"] + 0.5)
+        tell("course", f"Stage {stage['stage']} to {surname(stage['name'])}", text, lap=stage["lap"] + 0.5, weight=85)
 
-    # each safety car (the first three; a stage break's caution is the stage's story): who brought it
+    # each safety car (a stage break's caution is the stage's story): who brought it
     # out, how many took the cheap stop, and who led when it pulled in
     stop_laps = {car.number: {stint[0] for stint in race.stints.get(car.number, [])[1:]} for car in order}
     called = [event for event in race.events if event["kind"] == "control" and event.get("code") == "sc_out" and event["lap"] >= 1]
     cautions = [event for event in called if "STAGE" not in event["text"]]
     sc_word = "caution" if race.mode == "nascar" else "safety car"
     caution = cautions[0] if cautions else None
-    for index, event in enumerate(cautions[:3]):
+    for index, event in enumerate(cautions):
         lap = event["lap"]
         virtual = "VIRTUAL" in event["text"]
         car_word = "virtual safety car" if virtual else sc_word
@@ -302,11 +315,24 @@ def stories(race, order, started, finished, rng):
             text += ", and the field bunched up again." if not virtual else ", and the gaps froze where they were."
         title = rng.choice([f"Lap {lap} changed the race", "The turning point"]) if turned and index == 0 \
             else f"{car_word.capitalize()}, lap {lap}" if index == 0 else f"{car_word.capitalize()} again, lap {lap}"
-        tell("course", title, text, lap=lap)
-    if len(cautions) > 3:
-        tell("course", f"{len(cautions)} {sc_word}s", f"There were {len(cautions)} in all: {len(cautions) - 3} more after lap {cautions[2]['lap']}, "
-             f"the last on lap {cautions[-1]['lap']}.", kind="stats", lap=cautions[3]["lap"])
-
+        # the first one and the ones that changed who led tell the most
+        tell("course", title, text, lap=lap, weight=(80 if index == 0 else 45) + (15 if turned else 0) + min(10, 2 * len(crashed)))
+    # what the sky and the ground did (backend/phenomena.py): rare enough to be told every time
+    for item in getattr(race, "phenomena", []):
+        kind, first, last = item["kind"], item["from"], item["to"]
+        if first > race.lap - 1:
+            continue
+        over = f"laps {first} to {last}" if last > first else f"lap {first}"
+        title, text = {
+            "eclipse": ("Racing through an eclipse", f"A solar eclipse took the daylight away over {over}: the field raced through totality with the lights on."),
+            "bloodmoon": ("Under a blood moon", f"The moon turned red over {track} from lap {first}, a total lunar eclipse hanging over the circuit."),
+            "meteors": ("Shooting stars over the track", f"A meteor shower crossed the sky over {over}. Nobody lifted to make a wish."),
+            "aurora": ("The aurora came out", f"From lap {first} the sky over {track} was green: the aurora, right over the circuit."),
+            "rainbow": ("A rainbow after the rain", f"The rain cleared and a rainbow stood over {track} from lap {first}."),
+            "earthquake": ("The ground shook", f"A magnitude {item.get('magnitude')} earthquake shook {track} on lap {first}. The track was checked and found sound."),
+            "surge": (f"Into the {item.get('name')}", f"The weather was at its worst over {over}: a {item.get('name')}, slower and riskier than anything else all day."),
+        }[kind]
+        tell("course", title, text, lap=first, weight=90)
     # the weather, when it mattered: the track getting wet, or drying out again
     wet = lambda word: any(key in str(word or "").lower() for key in ("rain", "storm", "drizzle", "downpour", "shower", "snow", "wet", "damp", "flood"))
     for turn in (event for event in race.events if event["kind"] == "weather" and event.get("code") == "change" and event["lap"] >= 1):
@@ -316,12 +342,11 @@ def stories(race, order, started, finished, rng):
             crashes_after = sum(1 for event in race.events if event["kind"] == "crash" and event["lap"] >= turn["lap"])
             text = f"{now} arrived on lap {turn['lap']} and the track went {surface}"
             text += f": {plural(crashes_after, 'crash')} followed." if crashes_after else ", and nobody put a wheel wrong."
-            tell("course", rng.choice(["The weather turned", f"{now} on lap {turn['lap']}"]), text, lap=turn["lap"])
-            break
-        if wet(was) and not wet(surface):
+            tell("course", rng.choice(["The weather turned", f"{now} on lap {turn['lap']}"]), text, lap=turn["lap"],
+                 weight=40 if any(item["title"] in ("The weather turned", "Drying out") or " on lap " in item["title"] for item in told.get("course", [])) else 75)
+        elif wet(was) and not wet(surface):
             tell("course", "Drying out", f"The {was.lower()} cleared on lap {turn['lap']} and the track dried out; the race was there for whoever got the timing right.",
-                 lap=turn["lap"])
-            break
+                 lap=turn["lap"], weight=50)
 
     # the move that won it: the last time the lead changed hands
     changes = [(lap, before, number) for (_, before), (lap, number) in zip(leaders, leaders[1:]) if before != number]
@@ -332,7 +357,53 @@ def stories(race, order, started, finished, rng):
         else:
             text = rng.choice([f"{winner.name} took the lead from {surname(loser.name)} on lap {lap} and never gave it back.",
                                f"Lap {lap}: {w} past {surname(loser.name)} for the lead, and that was the race."])
-        tell("course", rng.choice(["The winning move", f"Lap {lap}: the lead changes for good"]), text, lap=lap)
+        tell("course", rng.choice(["The winning move", f"Lap {lap}: the lead changes for good"]), text, lap=lap, weight=95)
+
+    # every other time the lead changed and stayed changed for a few laps (not a shuffle through the stops)
+    led_on = dict(leaders)
+    for lap, before, number in changes[:-1] if changes and changes[-1][2] == winner.number else changes:
+        if before not in by_number or number not in by_number or any(led_on.get(lap + ahead) != number for ahead in range(STUCK)):
+            continue
+        taker, loser = by_number[number], by_number[before]
+        if lap in stop_laps[loser.number]:
+            text = f"{taker.name} took over at the front when {surname(loser.name)} pitted on lap {lap}."
+        elif loser.number in out and out[loser.number]["laps"] <= lap:
+            text = f"{taker.name} inherited the lead on lap {lap} when {surname(loser.name)} went out."
+        else:
+            text = rng.choice([f"{taker.name} passed {surname(loser.name)} for the lead on lap {lap}.",
+                               f"Lap {lap}: {surname(taker.name)} got by {surname(loser.name)} and into the lead."])
+        stayed = next((ahead for ahead in range(1, laps) if led_on.get(lap + ahead) != number), 0)
+        text += f" {surname(taker.name)} stayed there for {plural(stayed, 'lap')}."
+        tell("course", f"Lap {lap}: {surname(taker.name)} leads", text, lap=lap + 0.2, weight=30 + min(35, round(100 * stayed / laps)))
+
+    # every penalty (a car with several gets them in one post)
+    penalised = {}
+    for event in race.events:
+        if event["kind"] == "penalty" and event.get("car") in by_number and event["lap"] >= 1:
+            penalised.setdefault(event["car"], []).append(event)
+    for number, given in penalised.items():
+        car = by_number[number]
+        why = given[0]["text"].replace(car.name, "").strip(" ,")
+        if len(given) == 1:
+            tell("course", f"Penalty for {surname(car.name)}", f"{car.name} {why}, on lap {given[0]['lap']}.", lap=given[0]["lap"] + 0.4,
+                 weight=35 if isinstance(car, AI) else 70)
+        else:
+            on = ", ".join(str(event["lap"]) for event in given[:-1]) + f" and {given[-1]['lap']}"
+            tell("course", f"{len(given)} penalties for {surname(car.name)}",
+                 f"{car.name} was penalised {len(given)} times, on laps {on}. The first: {why}.", lap=given[0]["lap"] + 0.4,
+                 weight=40 if isinstance(car, AI) else 72)
+
+    # every front-runner who didn't finish: out of the first five, or after leading
+    for entry in sorted(out.values(), key=lambda entry: entry["laps"]):
+        car, gone = entry["car"], entry["laps"]
+        last = next((lapped for lapped in reversed(race.trace) if lapped["lap"] < gone and car.number in lapped["gaps"]), None)
+        place = place_on(last, car) if last else None
+        if isinstance(car, AI) and place and (place <= 5 or led(car)):
+            how = "a crash" if entry["cause"] == "crash" else "a mechanical failure"
+            text = f"{car.name} was running {place_text(place)} when {how} ended the race on lap {gone}"
+            text += f", after leading {plural(led(car), 'lap')}." if led(car) else "."
+            tell("course", rng.choice([f"Heartbreak for {surname(car.name)}", f"{surname(car.name)} out from {place_text(place)}"]), text, lap=gone + 0.3,
+                 weight=45 + min(30, round(100 * led(car) / laps)) + (10 if place == 1 else 0))
 
     # ---- the analysis: what the Stats tab's charts show, in words ----
     # who led
@@ -399,12 +470,19 @@ def stories(race, order, started, finished, rng):
 
     # ---- the others: the climber, the one who went backwards, who didn't finish ----
     if running:
-        mover = max(running, key=lambda car: grid(car) - finished[car.number])
+        movers = sorted(running, key=lambda car: finished[car.number] - grid(car))
+        mover = movers[0]
         gained = grid(mover) - finished[mover.number]
         if gained >= 4 and mover is not winner and isinstance(mover, AI):
             tell("climber", rng.choice([f"{surname(mover.name)}, the climber", "Drive of the day?", f"{surname(mover.name)} through the field"]),
                  rng.choice([f"{mover.name} started {place_text(grid(mover))} and finished {place_text(finished[mover.number])}: {plural(gained, 'place')}, more than anyone made up.",
                              f"Nobody gained more than {mover.name}, {place_text(grid(mover))} on the grid and {place_text(finished[mover.number])} at the flag."]))
+        # and anyone else who made up a lot (six places or more)
+        for other in movers[1:3]:
+            more = grid(other) - finished[other.number]
+            if more >= 6 and other is not winner and isinstance(other, AI):
+                tell("climber", f"{surname(other.name)} too: +{more}",
+                     f"{other.name} came from {place_text(grid(other))} to {place_text(finished[other.number])}, {plural(more, 'place')} made up.", weight=20)
         slider = max(running, key=lambda car: finished[car.number] - grid(car))
         lost = finished[slider.number] - grid(slider)
         if lost >= 4 and isinstance(slider, AI):
@@ -543,13 +621,16 @@ def stories(race, order, started, finished, rng):
                 told.get("steady", []), told.get("fastest", []), told.get("climber", []), told.get("slide", []), told.get("out", []),
                 told.get("finish", []), press, told.get("awards", []), told.get("numbers", []), radio, reaction]
     reel = [item for group in order_of for item in group]
-    # (a race with everything in it: the lesser ones give way)
-    for about in ("slide", "steady", "awards", "climber"):
-        if len(reel) > MOST and told.get(about):
-            reel = [item for item in reel if item not in told[about]]
+    # a race with more in it than the reel holds: the stories that tell the least give way, one by one
+    while len(reel) > MOST:
+        least = min((item for item in reel if item.get("weight", 100) < 100), key=lambda item: item["weight"], default=None)
+        if least is None:
+            break
+        reel.remove(least)
     turn = 0
     for index, item in enumerate(reel):
         item.pop("lap", None)
+        item.pop("weight", None)
         item["id"] = f"h{index + 1}"
         if "by" not in item:
             item["by"] = outlets[turn % len(outlets)]

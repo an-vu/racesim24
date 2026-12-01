@@ -7,7 +7,7 @@ compounds, no refuelling), with:
 - each car's pace: its team's rating plus the driver's gap to his teammates (tools/derive_f1.py),
   as they stood before the race, and form on the day drawn from the measured spread;
 - passing and defending at the field's middle for everyone (in F1 they aren't stable enough to
-  rate: docs/F1_RATINGS.md);
+  rate);
 - the pit loss measured at the circuit before (else the field's), the tires losing the measured
   pace with age (this season's races so far, else last season's);
 - safety cars and virtual safety cars at the rates and lengths race control shows in the races

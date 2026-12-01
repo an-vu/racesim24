@@ -16,6 +16,8 @@ sentence), {time} the local time, {daypart} morning, afternoon, evening or night
 stage, {stage} is its number and {driver} who won it.
 """
 
+from backend import phenomena
+
 # The booth: a lead commentator calling it, a color man, an ex-driver, a pit reporter, a stats
 # voice, and a run of guests
 BOOTH = {
@@ -44,6 +46,17 @@ BOOTH_LINES = {
         ("color", "{leader} on pole, {rival} right next to him. That first corner is going to be violent."),
         ("lead", "Conditions for the start: {temp} degrees, wind {wind} miles an hour, grip at {grip} percent."),
         ("color", "The energy here at {track} is insane. You can feel it in your chest before a single engine fires."),
+    ],
+    # The race by its title: {event}, and {running}, "inaugural" or "4th running of the" ({EVENT} shouted)
+    "event": [
+        ("lead", "Welcome to the {running} {event}, here at {track}. {laps} laps, and {leader} starts from pole."),
+        ("lead", "This is the {running} {event}. {temp} degrees, a {surface} track, and {leader} leads them to the green."),
+        ("stats", "For the record books: this is the {running} {event}. {laps} laps of {track} to settle it."),
+        ("color", "The {event}! I've had this one circled on the calendar. {leader} on pole, {rival} alongside."),
+        ("mcafee", "IT'S THE {EVENT}! AT {track}! {laps} LAPS! I HAVE BEEN AWAKE SINCE FOUR!"),
+        ("analyst", "People ask which ones I wanted to win most. The {event} was right up there. Whoever takes it today will remember it."),
+        ("pit", "Down in pit lane the trophy for the {event} is already out on its table. Everybody walks past and pretends not to look."),
+        ("chuck", "They told me this is the {event}. I said that's a terrible name for a race. They said it's the {running} one. So, respect."),
     ],
     # The leader's real season (only when the leader is a real driver): {team}, {home}, {wins},
     # {rank}, {series}, {finish} their average finish, {led} laps led or podiums in words
@@ -1995,5 +2008,9 @@ FEED_CHANCE = {
     "fair": 0.2,
     "home_late": 0.06, "home_early": 0.05, "world_clock": 0.04,
 }
+# What the sky and the ground do (backend/phenomena.py) is always said, before anything else that lap
+BOOTH_LINES.update(phenomena.BOOTH)
+POSTS.update(phenomena.POSTS)
+FEED_CHANCE = {**{kind: 1.0 for kind in phenomena.KINDS}, "event": 1.0, **FEED_CHANCE}
 BOOTH_PER_LAP = 2
 POSTS_PER_LAP = 2
