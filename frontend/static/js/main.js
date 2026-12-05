@@ -4571,7 +4571,7 @@ function initializeHomePage() {
             github.append(icon('github'));
             github.title = 'GitHub';
             github.setAttribute('aria-label', 'GitHub');
-            github.href = 'https://github.com/an-vu/racesim24';
+            github.href = 'https://github.com/an-vu/rs24';
             github.target = '_blank';
             github.rel = 'noopener';
             about.append(aboutText, github);

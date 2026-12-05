@@ -76,8 +76,8 @@ Settings are on the home screen and in the race page's RS24 menu.
 You need Python 3.9 or newer.
 
 ```bash
-git clone https://github.com/an-vu/racesim24.git
-cd racesim24
+git clone https://github.com/an-vu/rs24.git
+cd rs24
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
